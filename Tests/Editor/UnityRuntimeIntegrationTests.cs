@@ -1,0 +1,347 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Yedan.EagleTexturePicker.Tests
+{
+    /// <summary>
+    /// Real EditMode tests for assets/decoding and for constructing the complete
+    /// UI Toolkit workbench against a fake in-memory EAGLE catalog. They do not
+    /// require EAGLE to be running.
+    /// </summary>
+    public sealed class UnityRuntimeIntegrationTests
+    {
+        private sealed class UiFakeGateway : IEagleGateway
+        {
+            public Task<EagleLibraryData> GetLibraryAsync(CancellationToken cancellationToken)
+            {
+                return Task.FromResult(new EagleLibraryData
+                {
+                    library = new EagleLibraryDescriptor
+                    {
+                        path = "Z:/EagleRuntimeIntegrationTestLibrary",
+                        name = "Runtime Test Library"
+                    },
+                    folders = new[]
+                    {
+                        new EagleFolder
+                        {
+                            id = "root", name = "特效纹理素材", children = new[]
+                            {
+                                new EagleFolder { id = "fluid", name = "水与流体" }
+                            }
+                        }
+                    }
+                });
+            }
+
+            public Task<EagleItemPage> GetItemsPageAsync(
+                int limit, int offset, CancellationToken cancellationToken)
+            {
+                if (offset > 0)
+                    return Task.FromResult(new EagleItemPage { items = new EagleItem[0], limit = limit, offset = offset });
+                return Task.FromResult(new EagleItemPage
+                {
+                    limit = limit,
+                    offset = offset,
+                    items = new[]
+                    {
+                        new EagleItem
+                        {
+                            id = "runtime-1", name = "Water Flow", ext = "png",
+                            size = 128, width = 64, height = 64,
+                            tags = new[] { "水", "flow" }, folders = new[] { "fluid" },
+                            modificationTime = 100, lastModified = 100
+                        }
+                    }
+                });
+            }
+
+            public Task<string> GetItemFilePathAsync(string itemId, CancellationToken cancellationToken)
+            {
+                return Task.FromResult<string>(null);
+            }
+
+            public Task<EagleItem> GetItemAsync(string itemId, CancellationToken cancellationToken)
+            {
+                return Task.FromResult<EagleItem>(null);
+            }
+
+            public Task<EagleItem> UpdateItemTagsAsync(
+                string itemId, string[] tags, CancellationToken cancellationToken)
+            {
+                return Task.FromResult<EagleItem>(null);
+            }
+        }
+
+        [Test]
+        public void WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet()
+        {
+            VisualTreeAsset layout = PickerUiAssets.LoadWorkbenchLayout();
+            Assert.IsNotNull(layout, "PickerUiAssets must load the workbench UXML from its stable GUID.");
+            var document = new VisualElement();
+            layout.CloneTree(document);
+            Assert.IsNotNull(document.Q<VisualElement>("workbench-root"));
+            string[] requiredNames =
+            {
+                "top-bar", "search-field", "category-tree-host", "grid-list-host",
+                "preview-stage", "tag-section-host", "apply-button", "apply-zone",
+                "narrow-apply-bar", "status-bar", "focus-overlay", "notice-bar-host"
+            };
+            for (int i = 0; i < requiredNames.Length; i++)
+            {
+                Assert.IsNotNull(document.Q<VisualElement>(requiredNames[i]),
+                    "Missing workbench element: " + requiredNames[i]);
+            }
+            string ussPath = PickerUiAssets.WorkbenchUssPath;
+            Assert.IsFalse(string.IsNullOrEmpty(ussPath), "Stable USS GUID must resolve to a path.");
+            StyleSheet sheet = UnityEditor.AssetDatabase.LoadAssetAtPath<StyleSheet>(ussPath);
+            Assert.IsNotNull(sheet, "Workbench USS must import as a Unity StyleSheet.");
+        }
+
+        [Test]
+        public async Task WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly()
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var controller = new PickerSessionController(
+                new UiFakeGateway(),
+                new ProjectSettingsStore(projectRoot),
+                new PickerPreferencesStore(),
+                new WorkspaceStateStore(projectRoot));
+            VisualTreeAsset layout = PickerUiAssets.LoadWorkbenchLayout();
+            Assert.IsNotNull(layout);
+            var document = new VisualElement();
+            layout.CloneTree(document);
+            var view = new WorkbenchView(controller, document);
+            try
+            {
+                await controller.InitializeAsync();
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsNotNull(controller.Snapshot);
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                view.RefreshAll();
+                Label summary = document.Q<Label>("grid-summary-label");
+                Assert.IsNotNull(summary);
+                StringAssert.Contains("当前匹配 1", summary.text);
+                Label connection = document.Q<Label>("connection-label");
+                Assert.IsNotNull(connection);
+                Assert.AreEqual("EAGLE 已连接", connection.text);
+                Button applyButton = document.Q<Button>("apply-button");
+                Assert.IsNotNull(applyButton);
+                Assert.AreEqual("导入并选中", applyButton.text);
+            }
+            finally
+            {
+                view.Dispose();
+                controller.Dispose();
+            }
+        }
+
+        [Test]
+        public void EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow()
+        {
+            EagleTexturePickerWindow window = ScriptableObject.CreateInstance<EagleTexturePickerWindow>();
+            try
+            {
+                window.CreateGUI();
+                VisualElement workbench = window.rootVisualElement.Q("workbench-root");
+                Assert.IsNotNull(workbench, "The real EditorWindow must create the workbench tree.");
+                Assert.IsNull(window.rootVisualElement.Q("eagle-ui-install-error"),
+                    "Installed UXML must load without showing the installation-error label.");
+                Assert.IsNotNull(window.rootVisualElement.Q<Button>("apply-button"));
+                Assert.IsNotNull(window.rootVisualElement.Q<TextField>("search-field"));
+                Assert.AreEqual("EditorWindow", window.GetType().BaseType.Name);
+            }
+            finally
+            {
+                // This instance was never shown (no native host window), so
+                // EditorWindow.Close cannot be used. Invoke the window's own
+                // presentation cleanup before destroying the ScriptableObject.
+                MethodInfo cleanup = typeof(EagleTexturePickerWindow).GetMethod(
+                    "CleanupPresentation", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(cleanup);
+                cleanup.Invoke(window, null);
+                UnityEngine.Object.DestroyImmediate(window);
+            }
+        }
+
+        [Test]
+        public void FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes()
+        {
+            const int size = 8;
+            var source = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            try
+            {
+                var pixels = new Color32[size * size];
+                for (int i = 0; i < pixels.Length; i++)
+                    pixels[i] = new Color32(20, 90, 200, 128);
+                pixels[0] = new Color32(220, 30, 40, 255);
+                source.SetPixels32(pixels);
+                source.Apply(false, false);
+                byte[] png = ImageConversion.EncodeToPNG(source);
+                Assert.IsNotNull(png);
+                Assert.IsTrue(png.Length > 32);
+
+                var decoder = new FreeImageDecoder();
+                DecodedImage decoded;
+                string error;
+                bool ok = decoder.TryDecode(png, 512, out decoded, out error);
+
+                Assert.IsTrue(ok, error);
+                Assert.IsNotNull(decoded);
+                Assert.AreEqual(size, decoded.width);
+                Assert.AreEqual(size, decoded.height);
+                Assert.AreEqual(size * size * 4, decoded.rgbaBottomUp.Length);
+                // FreeImage returns bottom-up pixels. Compare the top-left source
+                // pixel with the last decoded row and verify full RGBA ordering.
+                int lastRowFirst = (size - 1) * size * 4;
+                // pixels[0] set above is the bottom-left pixel in Unity's
+                // bottom-up Color32 order; the rest of the image uses one color.
+                Assert.AreEqual(220, decoded.rgbaBottomUp[0], "R channel at bottom-left.");
+                Assert.AreEqual(30, decoded.rgbaBottomUp[1], "G channel at bottom-left.");
+                Assert.AreEqual(40, decoded.rgbaBottomUp[2], "B channel at bottom-left.");
+                Assert.AreEqual(255, decoded.rgbaBottomUp[3], "A channel at bottom-left.");
+                Assert.AreEqual(20, decoded.rgbaBottomUp[lastRowFirst], "R channel at top-left.");
+                Assert.AreEqual(90, decoded.rgbaBottomUp[lastRowFirst + 1], "G channel at top-left.");
+                Assert.AreEqual(200, decoded.rgbaBottomUp[lastRowFirst + 2], "B channel at top-left.");
+                Assert.AreEqual(128, decoded.rgbaBottomUp[lastRowFirst + 3], "A channel at top-left.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+            }
+        }
+
+        [Test]
+        public void WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts()
+        {
+            string tempRoot = Path.Combine(
+                Path.GetTempPath(), "EaglePickerWorkspaceTest_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new WorkspaceStateStore(tempRoot);
+                var state = new WorkspaceStateData
+                {
+                    libraryKey = "workspace-roundtrip-key",
+                    viewInitialized = true,
+                    selectedItemId = "a1"
+                };
+                Assert.IsTrue(store.Save(state));
+
+                WorkspaceStateData clean = store.Load("workspace-roundtrip-key");
+                Assert.IsTrue(clean.viewInitialized);
+                Assert.AreEqual("a1", clean.selectedItemId);
+                Assert.IsNull(clean.pendingTagEdit,
+                    "A clean workspace must not reload a phantom default Editing snapshot.");
+                Assert.IsNull(clean.lastTagUndo,
+                    "A clean workspace must not reload an empty undo placeholder.");
+
+                clean.pendingTagEdit = new TagEditSnapshot
+                {
+                    libraryKey = clean.libraryKey,
+                    itemId = "a1",
+                    itemName = "Alpha",
+                    state = TagEditState.Editing,
+                    draftTags = new[] { "Draft" },
+                    baselineTags = new[] { "Original" },
+                    baselineLastModified = 123
+                };
+                clean.lastTagUndo = new TagUndoRecord(
+                    clean.libraryKey, "a1", "Alpha",
+                    new[] { "Original" }, new[] { "Draft" }, 123);
+                Assert.IsTrue(store.Save(clean));
+                WorkspaceStateData loaded = store.Load("workspace-roundtrip-key");
+                Assert.IsNotNull(loaded.pendingTagEdit);
+                Assert.AreEqual("a1", loaded.pendingTagEdit.itemId);
+                Assert.AreEqual(new[] { "Draft" }, loaded.pendingTagEdit.draftTags);
+                Assert.IsNotNull(loaded.lastTagUndo);
+                Assert.AreEqual("a1", loaded.lastTagUndo.itemId);
+                Assert.AreEqual(new[] { "Original" }, loaded.lastTagUndo.beforeTags);
+            }
+            finally
+            {
+                if (Directory.Exists(tempRoot))
+                    Directory.Delete(tempRoot, true);
+            }
+        }
+
+        [Test]
+        public void EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById()
+        {
+            if (Environment.GetEnvironmentVariable("EAGLE_ASSET_IMPORT_TESTS") != "1")
+                Assert.Ignore("Set EAGLE_ASSET_IMPORT_TESTS=1 to run the AssetDatabase mutation test in its own Unity process.");
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string tempLibrary = Path.Combine(Path.GetTempPath(), "EaglePickerImportLib_" + token + ".library");
+            string assetFolder = "Assets/EaglePickerRuntimeImportTest_" + token;
+            const string itemId = "runtime-import-probe";
+            const string itemName = "import_probe";
+            try
+            {
+                string infoDir = Path.Combine(tempLibrary, "images", itemId + ".info");
+                Directory.CreateDirectory(infoDir);
+                var source = new Texture2D(8, 8, TextureFormat.RGBA32, false);
+                try
+                {
+                    var pixels = new Color32[64];
+                    for (int i = 0; i < pixels.Length; i++)
+                        pixels[i] = new Color32(40, 120, 210, 255);
+                    source.SetPixels32(pixels);
+                    source.Apply(false, false);
+                    File.WriteAllBytes(Path.Combine(infoDir, itemName + ".png"), ImageConversion.EncodeToPNG(source));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(source);
+                }
+
+                var item = new EagleItem
+                {
+                    id = itemId,
+                    name = itemName,
+                    ext = "png",
+                    size = 200,
+                    width = 8,
+                    height = 8,
+                    tags = new string[0],
+                    folders = new[] { "root" },
+                    lastModified = 100
+                };
+                string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+                var importer = new EagleTextureImporter(new UiFakeGateway(), projectRoot);
+                EagleImportResult first = importer.ImportAsync(
+                    item, tempLibrary, assetFolder, CancellationToken.None).GetAwaiter().GetResult();
+                Assert.IsNotNull(first);
+                Assert.IsNotNull(first.texture);
+                Assert.IsFalse(first.wasAlreadyImported);
+                Assert.AreEqual(8, first.texture.width);
+                Assert.AreEqual(8, first.texture.height);
+                StringAssert.StartsWith(assetFolder + "/", first.assetPath);
+                string firstGuid = UnityEditor.AssetDatabase.AssetPathToGUID(first.assetPath);
+                Assert.IsFalse(string.IsNullOrEmpty(firstGuid));
+                Texture2D loaded = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(first.assetPath);
+                Assert.AreSame(first.texture, loaded);
+
+                EagleImportResult second = importer.ImportAsync(
+                    item, tempLibrary, assetFolder, CancellationToken.None).GetAwaiter().GetResult();
+                Assert.IsTrue(second.wasAlreadyImported,
+                    "A second import of the same EAGLE item ID must reuse the existing Unity asset.");
+                Assert.AreEqual(first.assetPath, second.assetPath);
+                Assert.AreEqual(firstGuid, UnityEditor.AssetDatabase.AssetPathToGUID(second.assetPath));
+                Assert.AreSame(loaded, second.texture);
+            }
+            finally
+            {
+                if (UnityEditor.AssetDatabase.IsValidFolder(assetFolder))
+                    UnityEditor.AssetDatabase.DeleteAsset(assetFolder);
+                if (Directory.Exists(tempLibrary))
+                    Directory.Delete(tempLibrary, true);
+            }
+        }
+    }
+}

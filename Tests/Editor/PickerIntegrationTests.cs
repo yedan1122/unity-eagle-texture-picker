@@ -101,7 +101,9 @@ namespace Yedan.EagleTexturePicker.Tests
             CatalogLoadResult result = service.LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
             Assert.IsNotNull(result.snapshot);
             Assert.AreEqual(CatalogService.PageSize + 3, result.snapshot.TotalCount);
-            Assert.AreEqual(2, result.pageCount);
+            // CatalogService deliberately keeps paging until an empty page so a
+            // short page can never be mistaken for the end of the catalog.
+            Assert.AreEqual(3, result.pageCount);
 
             var switched = new PagingGateway
             {

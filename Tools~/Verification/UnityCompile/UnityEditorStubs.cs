@@ -226,6 +226,8 @@ namespace UnityEditor
                 (assetPath ?? string.Empty).Replace('/', Path.DirectorySeparatorChar)));
         }
         public static bool IsValidFolder(string path) { return Directory.Exists(FullPath(path)); }
+        public static string AssetPathToGUID(string path) { return "stub-guid-" + path; }
+        public static bool DeleteAsset(string path) { return true; }
         public static string CreateFolder(string parentFolder, string newFolderName)
         {
             string full = FullPath(parentFolder + "/" + newFolderName);

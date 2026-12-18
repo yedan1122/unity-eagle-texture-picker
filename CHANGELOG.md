@@ -2,7 +2,7 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
-> 这是 v0.6.0 的候选包。核心规则与桩集成验证通过，但当前环境没有 Unity 2022.3 / 活动 EAGLE，M0–M5 的实机验收尚未完成，不应当把本版本标记为已通过发行验收。
+> 这是 v0.6.0 的候选包。核心规则、桩集成与 **Unity 2023.1.20f1c1 + EAGLE 4.0.0** 的实机兼容验证通过；Unity 2022.3（主目标）、真实键鼠/GUI 截图、性能与 Player 等 M0–M5 验收尚未完成，不应当把本版本标记为已通过全面发行验收。
 
 ### 窗口与浏览
 
@@ -40,9 +40,9 @@
 ### 验证
 
 - 通过 .NET 8 离线规则/集成测试 **178** 个：CatalogRules 33、TagRules 65、ImagePixels 63、桩集成 GlueTests 17（全部用 Unity API 功能桩，不等同于 Unity 运行）。
-- 生产 Editor/Runtime 源码及 4 个 Unity EditMode 集成测试在自行编写的 Unity API 桩下 `dotnet build`：0 warning / 0 error。4 个 Unity 测试仅完成桩编译，**未在 Unity Test Runner 执行**。
+- 生产 Editor/Runtime 源码及 12 个 Unity EditMode 测试在自行编写的 Unity API 桩下 `dotnet build`：0 warning / 0 error。另在 **Unity 2023.1.20f1c1** 真实 Editor 中导入编译通过；12 个 EditMode 测试全部通过（11 个在含 EAGLE 实机读/写与窗口构造的主套件，AssetDatabase 写资产测试独立进程运行）。实机覆盖：UXML/USS 加载与工作台/EditorWindow 构造；真实 FreeImage PNG 解码（RGBA 与上下行序）；真实 AssetDatabase 导入与同 ID 复用；Material/SerializedProperty 写入与 Undo；JSON 工作区空占位归一化；真实 EAGLE 4.0.0 的 1218 项只读目录与真实原图 100% 解码；隔离 EAGLE 测试库专用条目标签保存→撤销→回读（原库 1218 项未改，原库与测试条目标签已核对恢复）。
 - UXML/USS 静态核查：107 个唯一 name、无重复；92 个 C# 查询字面量全部匹配；553 个 USS 规则块无 2022.3 不支持属性。此为静态校验，不是实际布局截图。
-- 未实测：Unity 编译/三入口/真实键鼠/Undo/Player 构建、真实 EAGLE API/标签写入、FreeImage 解码与像素朝向、Profiler/性能目标。详见 [验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
+- 仍未实测：Unity 2022.3、桌面三入口点击/真实键盘鼠标/布局截图与 DPI、完整 GUI 主闭环、真实故障注入、PlayMode/域名重载、Player 构建与 UPM/Assets 双安装路径、Profiler/性能目标；真实 EAGLE 写入只在隔离库进行。详见 [验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
 
 ### 未包含（v0.7+）
 

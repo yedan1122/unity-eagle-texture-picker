@@ -1,0 +1,9 @@
+Built from '2023.1/china_unity/20f1' branch; Version is '2023.1.20f1c1 (fa3cb5b92819) revision 16399541'; Using compiler version '192829333'; Build Type 'Release'
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 1
+[ScriptCompilation] Requested script compilation because: Assembly Definition File(s) changed
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity 2023.1.20f1c1\Editor\Data\Tools\netcorerun\netcorerun.exe "C:\Program Files\Unity 2023.1.20f1c1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+Application.AssetDatabase Initial Refresh End
+[Performance] Application.Shutdown.ScriptCompilationCleanUp                                                                  :        1 samples, Peak.  30.8 ms (1.0x), Avg.  30.8 ms, Total. 30.81 ms (0.1%)
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

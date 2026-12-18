@@ -1,0 +1,25 @@
+LIVE_ROUNDTRIP_START=2026-12-19T04:23:36.3003986+08:00
+CURRENT_LIBRARY=F:\纹理库\我的图库.library
+TEMP_ACTIVE=Q:\Products\DeepSeedWorkStatesion\UnityFieldTest\EagleIsolated-614011ab.library
+TEST_ITEM_INITIAL={"status":"success","data":{"id":"MXTF6UTPZL77A","name":"EaglePickerVerify_614011ab","size":228828,"btime":1797616751415,"mtime":1797616751415,"ext":"png","tags":["PickerOriginalTag","原始标签"],"folders":["MXTD0PVLXATJR"],"isDeleted":false,"url":"","annotation":"","modificationTime":1797624460429,"height":731,"width":1152,"lastModified":1797625325913,"palettes":[{"color":[56,56,56],"ratio":69,"$$hashKey":"object:1765"},{"color":[10,11,11],"ratio":14,"$$hashKey":"object:1770"},{"color":[93,93,93],"ratio":4.77,"$$hashKey":"object:1766"},{"color":[239,239,238],"ratio":3.95,"$$hashKey":"object:1768"},{"color":[130,130,128],"ratio":3.28,"$$hashKey":"object:1767"},{"color":[39,62,96],"ratio":2.07,"$$hashKey":"object:1772"},{"color":[65,92,125],"ratio":0.51,"$$hashKey":"object:1771"},{"color":[101,118,108],"ratio":0.32,"$$hashKey":"object:1769"}]}}
+UNITY_PARSED_RESULTS=True KILLED_AFTER_RESULTS=True PROCESS_EXIT=-1
+UNITY_RESULT=Skipped:Ignored TOTAL=12 PASSED=11 FAILED=0 SKIPPED=1 DURATION=2.0044092
+CASE=Passed NAME=LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip DURATION=1.350597
+CASE=Passed NAME=LiveEagle_ReadOnlyCatalogWorkbenchAndPreview DURATION=0.460272
+CASE=Passed NAME=CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch DURATION=0.022305
+CASE=Passed NAME=UnityTargetAdapter_MaterialApply_Readback_AndUndo DURATION=0.047271
+CASE=Passed NAME=UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets DURATION=0.000717
+CASE=Passed NAME=UnityTargetAdapter_SerializedProperty_ApplyAndUndo DURATION=0.006155
+CASE=Skipped NAME=EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById DURATION=0.003758
+CASE=Passed NAME=EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow DURATION=0.025061
+CASE=Passed NAME=FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes DURATION=0.001437
+CASE=Passed NAME=WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet DURATION=0.008490
+CASE=Passed NAME=WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly DURATION=0.018230
+CASE=Passed NAME=WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts DURATION=0.018993
+FAILED_TEST_CASES=0
+--- compile/test log cues ---
+Test run completed. Exiting with code 0 (Ok). Run completed.
+SWITCH_BACK_BEGIN
+RESTORED_LIBRARY=F:\纹理库\我的图库.library
+RESTORED_ITEM_COUNT=1218 TEST_ITEM_IN_ORIGINAL=0
+LIVE_ROUNDTRIP_DONE=2026-12-19T04:23:57.2043038+08:00 SUCCESS=True

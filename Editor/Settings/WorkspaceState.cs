@@ -72,6 +72,37 @@ namespace Yedan.EagleTexturePicker
                 pendingTagEdit.baselineTags = pendingTagEdit.baselineTags ?? new string[0];
                 pendingTagEdit.pendingDesiredTags = pendingTagEdit.pendingDesiredTags ?? new string[0];
                 pendingTagEdit.pendingBeforeTags = pendingTagEdit.pendingBeforeTags ?? new string[0];
+                // Unity's JsonUtility serializes a null nested [Serializable] field
+                // as a non-null object initialized with field defaults. A clean
+                // workspace therefore reloads with a phantom empty "Editing"
+                // snapshot and an empty undo record. Normalize those placeholders
+                // back to null so they can never block editing or be treated as a
+                // resumable draft.
+                bool invalidPending =
+                    string.IsNullOrEmpty(pendingTagEdit.libraryKey) ||
+                    string.IsNullOrEmpty(pendingTagEdit.itemId) ||
+                    !string.Equals(pendingTagEdit.libraryKey, libraryKey, StringComparison.Ordinal) ||
+                    pendingTagEdit.state == TagEditState.Idle ||
+                    pendingTagEdit.state == TagEditState.Loading ||
+                    pendingTagEdit.state == TagEditState.Saving ||
+                    pendingTagEdit.state == TagEditState.Saved ||
+                    pendingTagEdit.state == TagEditState.Detached;
+                if (invalidPending)
+                    pendingTagEdit = null;
+            }
+            if (lastTagUndo != null)
+            {
+                lastTagUndo.libraryKey = lastTagUndo.libraryKey ?? string.Empty;
+                lastTagUndo.itemId = lastTagUndo.itemId ?? string.Empty;
+                lastTagUndo.itemName = lastTagUndo.itemName ?? string.Empty;
+                lastTagUndo.beforeTags = lastTagUndo.beforeTags ?? new string[0];
+                lastTagUndo.afterTags = lastTagUndo.afterTags ?? new string[0];
+                if (string.IsNullOrEmpty(lastTagUndo.libraryKey) ||
+                    string.IsNullOrEmpty(lastTagUndo.itemId) ||
+                    !string.Equals(lastTagUndo.libraryKey, libraryKey, StringComparison.Ordinal))
+                {
+                    lastTagUndo = null;
+                }
             }
             for (int i = receipts.Count - 1; i >= 0; i--)
             {

@@ -89,6 +89,12 @@ namespace UnityEngine
         public void SetPixels32(Color32[] colors) { }
     }
 
+    public static class ImageConversion
+    {
+        public static byte[] EncodeToPNG(Texture2D texture) { return new byte[64]; }
+        public static byte[] EncodeToJPG(Texture2D texture, int quality) { return new byte[64]; }
+    }
+
     public class Shader : Object
     {
         public readonly List<string> PropertyNames = new List<string>();

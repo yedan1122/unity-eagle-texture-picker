@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace UnityEngine.UIElements
 {
+    public class StyleSheet : UnityEngine.Object { }
     public enum DisplayStyle { Flex = 0, None = 1 }
     public enum Position { Relative = 0, Absolute = 1 }
     public enum FlexDirection { Column = 0, ColumnReverse = 1, Row = 2, RowReverse = 3 }
@@ -179,6 +180,7 @@ namespace UnityEngine.UIElements
         private readonly List<VisualElement> _children = new List<VisualElement>();
 
         public T Q<T>(string name = null) where T : VisualElement { return null; }
+        public VisualElement Q(string name, string className = null) { return null; }
         public void Add(VisualElement child) { _children.Add(child); child.parent = this; }
         public void Insert(int index, VisualElement child) { _children.Add(child); child.parent = this; }
         public bool Remove(VisualElement child) { return _children.Remove(child); }
