@@ -14,16 +14,32 @@ namespace Yedan.EagleTexturePicker
         private const string TagInputControlName = "EagleTexturePickerNewTag";
         private const int PageSize = 96;
         private const float GridGap = 8f;
-        private const float GridCellHeight = 166f;
-        private const float GridThumbnailSize = 126f;
-        private const float GridMinCellWidth = 158f;
+        private const float GridCardHeightExtra = 40f;
+        private const float GridMinCellWidthExtra = 32f;
+        private static readonly float[] ThumbnailSizes = { 96f, 126f, 168f };
+        private static readonly string[] ThumbnailSizeLabels = { "小", "中", "大" };
+        private const int DefaultThumbnailSizeIndex = 1;
         private const float CategoryRailWidth = 214f;
         private const float DetailRailWidth = 286f;
+        private const float CategoryRailMinWidth = 168f;
+        private const float CategoryRailMaxWidth = 340f;
+        private const float DetailRailMinWidth = 224f;
+        private const float DetailRailMaxWidth = 380f;
+        private const float CenterMinWidth = 320f;
         private const float RailGap = 8f;
         private const float WindowMinWidth = 960f;
         private const float WindowMinHeight = 620f;
         private const float CategoryRowHeight = 22f;
+        private const float PagerHeight = 24f;
+        private const float PagerButtonWidth = 88f;
         private const int MaxCachedThumbnails = 240;
+        private const int MaxCachedGrayscaleThumbnails = 120;
+
+        private const string ViewShowColorKey = "EagleTexturePicker.View.ShowColor";
+        private const string ViewShowTransparencyKey = "EagleTexturePicker.View.ShowTransparency";
+        private const string ViewThumbnailSizeKey = "EagleTexturePicker.View.ThumbnailSize";
+        private const string ViewCategoryWidthKey = "EagleTexturePicker.View.CategoryWidth";
+        private const string ViewDetailWidthKey = "EagleTexturePicker.View.DetailWidth";
 
         private static readonly string[] SortLabels =
         {
@@ -82,6 +98,16 @@ namespace Yedan.EagleTexturePicker
         private Vector2 _scroll;
         private string _selectedItemId;
 
+        private bool _showPreviewColor = true;
+        private bool _showPreviewTransparency = true;
+        private int _thumbnailSizeIndex = DefaultThumbnailSizeIndex;
+        private float _categoryRailWidth = CategoryRailWidth;
+        private float _detailRailWidth = DetailRailWidth;
+        private int _draggingSplitter;
+        private float _splitterDragStartMouseX;
+        private float _splitterDragStartWidth;
+        private int _lastGridColumnCount = -1;
+
         private bool _isTagEditing;
         private bool _tagDraftLoading;
         private bool _tagSaving;
@@ -107,6 +133,8 @@ namespace Yedan.EagleTexturePicker
 
         private readonly Dictionary<string, Texture2D> _thumbnails = new Dictionary<string, Texture2D>();
         private readonly LinkedList<string> _thumbnailOrder = new LinkedList<string>();
+        private readonly Dictionary<string, Texture2D> _grayscaleThumbnails = new Dictionary<string, Texture2D>();
+        private readonly LinkedList<string> _grayscaleThumbnailOrder = new LinkedList<string>();
         private readonly Dictionary<string, string> _thumbnailPathCache = new Dictionary<string, string>();
         private readonly HashSet<string> _thumbnailLoadFailures = new HashSet<string>();
 
@@ -122,6 +150,9 @@ namespace Yedan.EagleTexturePicker
         private GUIStyle _detailNameStyle;
         private GUIStyle _badgeStyle;
         private GUIStyle _primaryButtonStyle;
+        private GUIStyle _fieldLabelStyle;
+        private GUIStyle _pagerLabelStyle;
+        private GUIStyle _pagerButtonStyle;
         private static bool s_ThumbnailDecodeErrorLogged;
 
         [MenuItem("Tools/EAGLE/纹理选择器")]
@@ -214,6 +245,7 @@ namespace Yedan.EagleTexturePicker
         {
             minSize = new Vector2(WindowMinWidth, WindowMinHeight);
             titleContent = new GUIContent(WindowTitle);
+            LoadViewPreferences();
 
             if (_catalog == null && s_SharedCatalog != null)
             {
@@ -229,6 +261,7 @@ namespace Yedan.EagleTexturePicker
 
         private void OnDisable()
         {
+            SaveViewPreferences();
             ClearThumbnailCache();
         }
 
@@ -258,6 +291,170 @@ namespace Yedan.EagleTexturePicker
             _targetPropertyPath = null;
             _materialPropertyName = null;
             _targetLabel = null;
+            Repaint();
+        }
+
+        private void LoadViewPreferences()
+        {
+            _showPreviewColor = EditorPrefs.GetBool(ViewShowColorKey, true);
+            _showPreviewTransparency = EditorPrefs.GetBool(ViewShowTransparencyKey, true);
+            _thumbnailSizeIndex = Mathf.Clamp(
+                EditorPrefs.GetInt(ViewThumbnailSizeKey, DefaultThumbnailSizeIndex),
+                0,
+                ThumbnailSizes.Length - 1);
+            _categoryRailWidth = Mathf.Clamp(
+                EditorPrefs.GetFloat(ViewCategoryWidthKey, CategoryRailWidth),
+                CategoryRailMinWidth,
+                CategoryRailMaxWidth);
+            _detailRailWidth = Mathf.Clamp(
+                EditorPrefs.GetFloat(ViewDetailWidthKey, DetailRailWidth),
+                DetailRailMinWidth,
+                DetailRailMaxWidth);
+            _draggingSplitter = 0;
+        }
+
+        private void SaveViewPreferences()
+        {
+            try
+            {
+                EditorPrefs.SetBool(ViewShowColorKey, _showPreviewColor);
+                EditorPrefs.SetBool(ViewShowTransparencyKey, _showPreviewTransparency);
+                EditorPrefs.SetInt(ViewThumbnailSizeKey, _thumbnailSizeIndex);
+                EditorPrefs.SetFloat(ViewCategoryWidthKey, _categoryRailWidth);
+                EditorPrefs.SetFloat(ViewDetailWidthKey, _detailRailWidth);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[EAGLE 纹理选择器] 无法保存视图偏好：" + exception.Message);
+            }
+        }
+
+        private float GetGridThumbnailSize()
+        {
+            return ThumbnailSizes[Mathf.Clamp(_thumbnailSizeIndex, 0, ThumbnailSizes.Length - 1)];
+        }
+
+        private float GetGridCellHeight()
+        {
+            return GetGridThumbnailSize() + GridCardHeightExtra;
+        }
+
+        private float GetGridMinCellWidth()
+        {
+            return GetGridThumbnailSize() + GridMinCellWidthExtra;
+        }
+
+        private int GetGridColumnCount()
+        {
+            float availableWidth = GetGridAvailableWidth();
+            float minCellWidth = GetGridMinCellWidth();
+            return Mathf.Max(1,
+                Mathf.FloorToInt((availableWidth + GridGap) / (minCellWidth + GridGap)));
+        }
+
+        private void SetThumbnailSizeIndex(int index)
+        {
+            index = Mathf.Clamp(index, 0, ThumbnailSizes.Length - 1);
+            if (index == _thumbnailSizeIndex)
+                return;
+            _thumbnailSizeIndex = index;
+            SaveViewPreferences();
+            EnsureSelectedVisibleAfterViewChange();
+            Repaint();
+        }
+
+        private void ResetViewOptions()
+        {
+            _showPreviewColor = true;
+            _showPreviewTransparency = true;
+            _thumbnailSizeIndex = DefaultThumbnailSizeIndex;
+            _categoryRailWidth = CategoryRailWidth;
+            _detailRailWidth = DetailRailWidth;
+            _draggingSplitter = 0;
+            SaveViewPreferences();
+            ClampPaneWidthsForWindow();
+            EnsureSelectedVisibleAfterViewChange();
+            Repaint();
+        }
+
+        private void EnsureSelectedVisibleAfterViewChange()
+        {
+            if (_results == null || _results.Count == 0)
+                return;
+
+            int pageStart = _page * PageSize;
+            if (pageStart < 0 || pageStart >= _results.Count)
+                return;
+            int pageEnd = Mathf.Min(_results.Count, pageStart + PageSize);
+            int withinPage = -1;
+            for (int i = pageStart; i < pageEnd; i++)
+            {
+                if (string.Equals(_results[i].id, _selectedItemId, StringComparison.Ordinal))
+                {
+                    withinPage = i - pageStart;
+                    break;
+                }
+            }
+            if (withinPage < 0)
+                return;
+
+            int columns = GetGridColumnCount();
+            int row = withinPage / columns;
+            _scroll = new Vector2(0f, Mathf.Max(0f, row * (GetGridCellHeight() + GridGap) - 2f));
+        }
+
+        private void ClampPaneWidthsForWindow()
+        {
+            if (position.width <= 0f)
+                return;
+            float allowedForRails = Mathf.Max(
+                CategoryRailMinWidth + DetailRailMinWidth,
+                position.width - RailGap * 2f - 28f - CenterMinWidth);
+            float total = _categoryRailWidth + _detailRailWidth;
+            if (total <= allowedForRails)
+                return;
+
+            float leftSlack = Mathf.Max(0f, _categoryRailWidth - CategoryRailMinWidth);
+            float rightSlack = Mathf.Max(0f, _detailRailWidth - DetailRailMinWidth);
+            float slack = leftSlack + rightSlack;
+            float excess = total - allowedForRails;
+            if (slack <= 0f)
+            {
+                _categoryRailWidth = CategoryRailMinWidth;
+                _detailRailWidth = DetailRailMinWidth;
+                return;
+            }
+
+            float takeLeft = Mathf.Min(leftSlack, excess * (leftSlack / slack));
+            float rest = excess - takeLeft;
+            float takeRight = Mathf.Min(rightSlack, rest);
+            _categoryRailWidth -= takeLeft;
+            _detailRailWidth -= takeRight;
+        }
+
+        private void SetCategoryRailWidth(float width)
+        {
+            float availableForLeft = position.width - RailGap * 2f - 28f - CenterMinWidth - _detailRailWidth;
+            float maxWidth = Mathf.Max(CategoryRailMinWidth,
+                Mathf.Min(CategoryRailMaxWidth, availableForLeft));
+            float next = Mathf.Clamp(width, CategoryRailMinWidth, maxWidth);
+            if (Mathf.Approximately(next, _categoryRailWidth))
+                return;
+            _categoryRailWidth = next;
+            EnsureSelectedVisibleAfterViewChange();
+            Repaint();
+        }
+
+        private void SetDetailRailWidth(float width)
+        {
+            float availableForRight = position.width - RailGap * 2f - 28f - CenterMinWidth - _categoryRailWidth;
+            float maxWidth = Mathf.Max(DetailRailMinWidth,
+                Mathf.Min(DetailRailMaxWidth, availableForRight));
+            float next = Mathf.Clamp(width, DetailRailMinWidth, maxWidth);
+            if (Mathf.Approximately(next, _detailRailWidth))
+                return;
+            _detailRailWidth = next;
+            EnsureSelectedVisibleAfterViewChange();
             Repaint();
         }
 
@@ -696,6 +893,7 @@ namespace Yedan.EagleTexturePicker
         private void OnGUI()
         {
             EnsureStyles();
+            ClampPaneWidthsForWindow();
 
             if (_catalog == null)
             {
@@ -705,13 +903,20 @@ namespace Yedan.EagleTexturePicker
 
             DrawTargetBar();
             DrawFilterToolbar();
+            DrawViewOptionsBar();
+            int gridColumns = GetGridColumnCount();
+            if (gridColumns != _lastGridColumnCount)
+            {
+                _lastGridColumnCount = gridColumns;
+                EnsureSelectedVisibleAfterViewChange();
+            }
             if (!string.IsNullOrEmpty(_error))
                 EditorGUILayout.HelpBox(_error, MessageType.Warning);
 
             using (new EditorGUILayout.HorizontalScope(GUILayout.ExpandHeight(true)))
             {
                 DrawCategoryRail();
-                GUILayout.Space(RailGap);
+                DrawSplitter(1);
 
                 using (new EditorGUILayout.VerticalScope(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)))
                 {
@@ -721,7 +926,7 @@ namespace Yedan.EagleTexturePicker
                     DrawPager();
                 }
 
-                GUILayout.Space(RailGap);
+                DrawSplitter(2);
                 DrawDetails();
             }
 
@@ -797,6 +1002,24 @@ namespace Yedan.EagleTexturePicker
                 fontStyle = FontStyle.Bold,
                 fontSize = 13
             };
+            _fieldLabelStyle = new GUIStyle(EditorStyles.miniLabel)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                clipping = TextClipping.Clip
+            };
+            _pagerLabelStyle = new GUIStyle(EditorStyles.miniLabel)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = false,
+                clipping = TextClipping.Clip
+            };
+            _pagerButtonStyle = new GUIStyle(EditorStyles.miniButton)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = false,
+                clipping = TextClipping.Clip
+            };
             _nameStyle.richText = false;
             _metaStyle.richText = false;
             _placeholderStyle.richText = false;
@@ -809,6 +1032,9 @@ namespace Yedan.EagleTexturePicker
             _detailNameStyle.richText = false;
             _badgeStyle.richText = false;
             _primaryButtonStyle.richText = false;
+            _fieldLabelStyle.richText = false;
+            _pagerLabelStyle.richText = false;
+            _pagerButtonStyle.richText = false;
         }
 
         private void DrawTopBar()
@@ -870,62 +1096,52 @@ namespace Yedan.EagleTexturePicker
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                using (new EditorGUILayout.VerticalScope(GUILayout.MinWidth(200f), GUILayout.ExpandWidth(true)))
+                GUILayout.Label("搜索", _fieldLabelStyle, GUILayout.Width(24f), GUILayout.Height(18f));
+                GUI.SetNextControlName(SearchControlName);
+                string nextSearch = EditorGUILayout.TextField(
+                    _searchText,
+                    EditorStyles.toolbarSearchField,
+                    GUILayout.MinWidth(160f),
+                    GUILayout.ExpandWidth(true),
+                    GUILayout.Height(18f));
+                if (!string.Equals(nextSearch, _searchText, StringComparison.Ordinal))
                 {
-                    GUILayout.Label("搜索", EditorStyles.miniLabel);
-                    GUI.SetNextControlName(SearchControlName);
-                    string nextSearch = EditorGUILayout.TextField(
-                        _searchText,
-                        EditorStyles.toolbarSearchField,
-                        GUILayout.MinWidth(180f),
-                        GUILayout.ExpandWidth(true));
-                    if (!string.Equals(nextSearch, _searchText, StringComparison.Ordinal))
-                    {
-                        _searchText = nextSearch;
-                        _searchDirty = true;
-                        _searchDueAt = EditorApplication.timeSinceStartup + 0.25;
-                    }
+                    _searchText = nextSearch;
+                    _searchDirty = true;
+                    _searchDueAt = EditorApplication.timeSinceStartup + 0.25;
                 }
 
-                GUILayout.Space(4f);
-                using (new EditorGUILayout.VerticalScope(GUILayout.Width(180f)))
+                GUILayout.Space(6f);
+                GUILayout.Label("格式", _fieldLabelStyle, GUILayout.Width(24f), GUILayout.Height(18f));
+                int nextExtension = EditorGUILayout.Popup(
+                    _extensionOptionIndex,
+                    _extensionLabels,
+                    GUILayout.Width(160f),
+                    GUILayout.Height(18f));
+                if (nextExtension != _extensionOptionIndex)
                 {
-                    GUILayout.Label("格式", EditorStyles.miniLabel);
-                    int nextExtension = EditorGUILayout.Popup(
-                        _extensionOptionIndex,
-                        _extensionLabels,
-                        GUILayout.Width(180f));
-                    if (nextExtension != _extensionOptionIndex)
-                    {
-                        _extensionOptionIndex = nextExtension;
-                        _rebuildRequested = true;
-                    }
+                    _extensionOptionIndex = nextExtension;
+                    _rebuildRequested = true;
                 }
 
-                GUILayout.Space(4f);
-                using (new EditorGUILayout.VerticalScope(GUILayout.Width(140f)))
+                GUILayout.Space(6f);
+                GUILayout.Label("排序", _fieldLabelStyle, GUILayout.Width(24f), GUILayout.Height(18f));
+                int nextSort = EditorGUILayout.Popup(
+                    _sortIndex,
+                    SortLabels,
+                    GUILayout.Width(138f),
+                    GUILayout.Height(18f));
+                if (nextSort != _sortIndex)
                 {
-                    GUILayout.Label("排序", EditorStyles.miniLabel);
-                    int nextSort = EditorGUILayout.Popup(
-                        _sortIndex,
-                        SortLabels,
-                        GUILayout.Width(140f));
-                    if (nextSort != _sortIndex)
-                    {
-                        _sortIndex = nextSort;
-                        _rebuildRequested = true;
-                    }
+                    _sortIndex = nextSort;
+                    _rebuildRequested = true;
                 }
 
-                GUILayout.Space(4f);
-                using (new EditorGUILayout.VerticalScope(GUILayout.Width(52f)))
+                GUILayout.Space(6f);
+                using (new EditorGUI.DisabledScope(_loading))
                 {
-                    GUILayout.Label(" ", EditorStyles.miniLabel);
-                    using (new EditorGUI.DisabledScope(_loading))
-                    {
-                        if (GUILayout.Button(_loading ? "读取中" : "刷新", EditorStyles.miniButton, GUILayout.Height(18f)))
-                            ReloadCatalog();
-                    }
+                    if (GUILayout.Button(_loading ? "读取中" : "刷新", EditorStyles.miniButton, GUILayout.Width(52f), GUILayout.Height(18f)))
+                        ReloadCatalog();
                 }
             }
 
@@ -948,6 +1164,58 @@ namespace Yedan.EagleTexturePicker
             {
                 _rebuildRequested = false;
                 ApplySearchImmediately();
+            }
+        }
+
+        private void DrawViewOptionsBar()
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("预览", _accentMiniLabel, GUILayout.Width(28f));
+
+                bool nextColor = GUILayout.Toggle(
+                    _showPreviewColor,
+                    new GUIContent("显示颜色", "开：按原始 RGB 颜色显示；关：按灰度亮度显示。只影响预览。"),
+                    EditorStyles.miniButton,
+                    GUILayout.Width(68f),
+                    GUILayout.Height(18f));
+                if (nextColor != _showPreviewColor)
+                {
+                    _showPreviewColor = nextColor;
+                    SaveViewPreferences();
+                    Repaint();
+                }
+
+                bool nextTransparency = GUILayout.Toggle(
+                    _showPreviewTransparency,
+                    new GUIContent("启用透明显示", "开：按 Alpha 叠在透明棋盘格上；关：忽略 Alpha，按不透明原色显示。只影响预览。"),
+                    EditorStyles.miniButton,
+                    GUILayout.Width(88f),
+                    GUILayout.Height(18f));
+                if (nextTransparency != _showPreviewTransparency)
+                {
+                    _showPreviewTransparency = nextTransparency;
+                    SaveViewPreferences();
+                    Repaint();
+                }
+
+                GUILayout.Space(14f);
+                GUILayout.Label(
+                    new GUIContent("缩略图", "缩略图大小：小 96px / 中 126px / 大 168px"),
+                    _fieldLabelStyle,
+                    GUILayout.Height(18f));
+                int nextSize = GUILayout.Toolbar(
+                    _thumbnailSizeIndex,
+                    ThumbnailSizeLabels,
+                    EditorStyles.miniButton,
+                    GUILayout.Width(96f),
+                    GUILayout.Height(18f));
+                if (nextSize != _thumbnailSizeIndex)
+                    SetThumbnailSizeIndex(nextSize);
+
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("重置视图", EditorStyles.miniButton, GUILayout.Width(64f), GUILayout.Height(18f)))
+                    ResetViewOptions();
             }
         }
 
@@ -1040,9 +1308,80 @@ namespace Yedan.EagleTexturePicker
             GUILayout.FlexibleSpace();
         }
 
+        private void DrawSplitter(int which)
+        {
+            Rect rect = GUILayoutUtility.GetRect(
+                RailGap, 1f, GUILayout.Width(RailGap), GUILayout.ExpandHeight(true));
+            Event current = Event.current;
+            bool hovered = rect.Contains(current.mousePosition);
+            bool dragging = _draggingSplitter == which;
+
+            if (current.type == EventType.Repaint)
+            {
+                if (dragging || hovered)
+                {
+                    Color color = dragging
+                        ? GetAccentColor()
+                        : new Color(1f, 1f, 1f, EditorGUIUtility.isProSkin ? 0.16f : 0.24f);
+                    float thickness = dragging ? 2f : 1f;
+                    EditorGUI.DrawRect(
+                        new Rect(
+                            rect.x + (rect.width - thickness) * 0.5f,
+                            rect.y + 4f,
+                            thickness,
+                            Mathf.Max(0f, rect.height - 8f)),
+                        color);
+                }
+                if (hovered || dragging)
+                {
+                    EditorGUIUtility.AddCursorRect(
+                        dragging ? new Rect(0f, rect.y, position.width, rect.height) : rect,
+                        MouseCursor.ResizeHorizontal);
+                }
+            }
+
+            if (current.type == EventType.MouseDown && current.button == 0 && hovered)
+            {
+                if (current.clickCount == 2)
+                {
+                    if (which == 1)
+                        SetCategoryRailWidth(CategoryRailWidth);
+                    else
+                        SetDetailRailWidth(DetailRailWidth);
+                    SaveViewPreferences();
+                    current.Use();
+                    Repaint();
+                    return;
+                }
+
+                _draggingSplitter = which;
+                _splitterDragStartMouseX = current.mousePosition.x;
+                _splitterDragStartWidth = which == 1 ? _categoryRailWidth : _detailRailWidth;
+                current.Use();
+                Repaint();
+            }
+            else if (_draggingSplitter == which && current.type == EventType.MouseDrag)
+            {
+                float delta = current.mousePosition.x - _splitterDragStartMouseX;
+                if (which == 1)
+                    SetCategoryRailWidth(_splitterDragStartWidth + delta);
+                else
+                    SetDetailRailWidth(_splitterDragStartWidth - delta);
+                current.Use();
+                Repaint();
+            }
+            else if (_draggingSplitter == which && current.type == EventType.MouseUp)
+            {
+                _draggingSplitter = 0;
+                SaveViewPreferences();
+                current.Use();
+                Repaint();
+            }
+        }
+
         private void DrawCategoryRail()
         {
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(CategoryRailWidth), GUILayout.ExpandHeight(true)))
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(_categoryRailWidth), GUILayout.ExpandHeight(true)))
             {
                 GUILayout.Label("分类", _sectionHeadingStyle);
                 GUILayout.Label("点击分类筛选；箭头展开子类。数字为当前搜索 / 格式下的可导入数量。", _categoryHintStyle);
@@ -1185,8 +1524,7 @@ namespace Yedan.EagleTexturePicker
                 int start = _page * PageSize;
                 int end = Mathf.Min(_results.Count, start + PageSize);
                 float availableWidth = GetGridAvailableWidth();
-                int columns = Mathf.Max(1,
-                    Mathf.FloorToInt((availableWidth + GridGap) / (GridMinCellWidth + GridGap)));
+                int columns = GetGridColumnCount();
                 float cellWidth = Mathf.Max(96f,
                     Mathf.Floor((availableWidth - GridGap * (columns - 1)) / columns));
 
@@ -1215,12 +1553,12 @@ namespace Yedan.EagleTexturePicker
         private float GetGridAvailableWidth()
         {
             return Mathf.Max(120f,
-                position.width - CategoryRailWidth - DetailRailWidth - RailGap * 2f - 28f);
+                position.width - _categoryRailWidth - _detailRailWidth - RailGap * 2f - 28f);
         }
 
         private void DrawCell(EagleItem item, float cellWidth)
         {
-            Rect rect = GUILayoutUtility.GetRect(cellWidth, GridCellHeight);
+            Rect rect = GUILayoutUtility.GetRect(cellWidth, GetGridCellHeight());
             Event current = Event.current;
             bool selected = item.id == _selectedItemId;
 
@@ -1239,7 +1577,7 @@ namespace Yedan.EagleTexturePicker
                 if (selected)
                     DrawOutline(rect, GetAccentColor(), 2f);
 
-                float thumbnailSize = Mathf.Min(GridThumbnailSize, rect.width - 20f);
+                float thumbnailSize = Mathf.Min(GetGridThumbnailSize(), rect.width - 20f);
                 Rect thumbnailRect = new Rect(
                     rect.x + (rect.width - thumbnailSize) * 0.5f,
                     rect.y + 4f,
@@ -1322,13 +1660,81 @@ namespace Yedan.EagleTexturePicker
             Texture2D thumbnail = GetThumbnail(item);
             if (thumbnail != null)
             {
-                GUI.DrawTexture(rect, thumbnail, ScaleMode.ScaleToFit, true);
+                if (!_showPreviewColor)
+                {
+                    Texture2D grayscale = GetGrayscaleThumbnail(item.id, thumbnail);
+                    if (grayscale != null)
+                        thumbnail = grayscale;
+                }
+
+                if (_showPreviewTransparency)
+                {
+                    Rect imageRect = GetAspectFitRect(rect, thumbnail.width, thumbnail.height);
+                    DrawCheckerboard(imageRect);
+                }
+                GUI.DrawTexture(rect, thumbnail, ScaleMode.ScaleToFit, _showPreviewTransparency);
             }
             else
             {
                 GUI.Label(rect, item.ext.ToUpperInvariant(), _placeholderStyle);
             }
             GUI.color = previousColor;
+        }
+
+        private static Rect GetAspectFitRect(Rect bounds, int width, int height)
+        {
+            if (width <= 0 || height <= 0 || bounds.width <= 0f || bounds.height <= 0f)
+                return bounds;
+
+            float textureAspect = width / (float)height;
+            float boundsAspect = bounds.width / bounds.height;
+            if (textureAspect > boundsAspect)
+            {
+                float fittedHeight = bounds.width / textureAspect;
+                return new Rect(
+                    bounds.x,
+                    bounds.y + (bounds.height - fittedHeight) * 0.5f,
+                    bounds.width,
+                    fittedHeight);
+            }
+
+            float fittedWidth = bounds.height * textureAspect;
+            return new Rect(
+                bounds.x + (bounds.width - fittedWidth) * 0.5f,
+                bounds.y,
+                fittedWidth,
+                bounds.height);
+        }
+
+        private static void DrawCheckerboard(Rect rect)
+        {
+            if (rect.width <= 0f || rect.height <= 0f)
+                return;
+
+            const float cell = 9f;
+            Color light = EditorGUIUtility.isProSkin
+                ? new Color(0.28f, 0.28f, 0.28f, 1f)
+                : new Color(0.82f, 0.82f, 0.82f, 1f);
+            Color dark = EditorGUIUtility.isProSkin
+                ? new Color(0.19f, 0.19f, 0.19f, 1f)
+                : new Color(0.69f, 0.69f, 0.69f, 1f);
+
+            EditorGUI.DrawRect(rect, light);
+            int rows = Mathf.CeilToInt(rect.height / cell);
+            int columns = Mathf.CeilToInt(rect.width / cell);
+            for (int row = 0; row < rows; row++)
+            {
+                float y = rect.y + row * cell;
+                float height = Mathf.Min(cell, rect.yMax - y);
+                for (int column = 0; column < columns; column++)
+                {
+                    if (((row + column) & 1) != 0)
+                        continue;
+                    float x = rect.x + column * cell;
+                    float width = Mathf.Min(cell, rect.xMax - x);
+                    EditorGUI.DrawRect(new Rect(x, y, width, height), dark);
+                }
+            }
         }
 
         private static void DrawOutline(Rect rect, Color color, float thickness)
@@ -1356,7 +1762,11 @@ namespace Yedan.EagleTexturePicker
                 GUILayout.FlexibleSpace();
                 using (new EditorGUI.DisabledScope(_page <= 0))
                 {
-                    if (GUILayout.Button("← 上一页", GUILayout.Width(86f), GUILayout.Height(22f)))
+                    if (GUILayout.Button(
+                            "← 上一页",
+                            _pagerButtonStyle,
+                            GUILayout.Width(PagerButtonWidth),
+                            GUILayout.Height(PagerHeight)))
                     {
                         int targetPage = _page - 1;
                         int targetIndex = targetPage * PageSize;
@@ -1371,14 +1781,19 @@ namespace Yedan.EagleTexturePicker
                         }
                     }
                 }
-                GUILayout.Space(10f);
+                GUILayout.Space(8f);
                 GUILayout.Label(
                     "第 " + (_page + 1).ToString("N0") + " / " + pageCount.ToString("N0") + " 页",
-                    EditorStyles.miniLabel);
-                GUILayout.Space(10f);
+                    _pagerLabelStyle,
+                    GUILayout.Height(PagerHeight));
+                GUILayout.Space(8f);
                 using (new EditorGUI.DisabledScope(_page >= pageCount - 1))
                 {
-                    if (GUILayout.Button("下一页 →", GUILayout.Width(86f), GUILayout.Height(22f)))
+                    if (GUILayout.Button(
+                            "下一页 →",
+                            _pagerButtonStyle,
+                            GUILayout.Width(PagerButtonWidth),
+                            GUILayout.Height(PagerHeight)))
                     {
                         int targetPage = _page + 1;
                         int targetIndex = targetPage * PageSize;
@@ -1401,7 +1816,7 @@ namespace Yedan.EagleTexturePicker
         {
             EagleItem item = GetSelectedItem();
             using (new EditorGUILayout.VerticalScope(
-                       EditorStyles.helpBox, GUILayout.Width(DetailRailWidth), GUILayout.ExpandHeight(true)))
+                       EditorStyles.helpBox, GUILayout.Width(_detailRailWidth), GUILayout.ExpandHeight(true)))
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
@@ -2176,6 +2591,61 @@ namespace Yedan.EagleTexturePicker
             }
         }
 
+        private Texture2D GetGrayscaleThumbnail(string itemId, Texture2D source)
+        {
+            Texture2D cached;
+            if (_grayscaleThumbnails.TryGetValue(itemId, out cached))
+                return cached;
+            if (source == null)
+                return null;
+
+            try
+            {
+                Color32[] pixels = source.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    Color32 pixel = pixels[i];
+                    byte luminance = (byte)((pixel.r * 77 + pixel.g * 150 + pixel.b * 29) >> 8);
+                    pixel.r = luminance;
+                    pixel.g = luminance;
+                    pixel.b = luminance;
+                    pixels[i] = pixel;
+                }
+
+                var grayscale = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+                grayscale.SetPixels32(pixels);
+                grayscale.Apply(false, false);
+                grayscale.name = "EagleThumbnailGray_" + itemId;
+                grayscale.hideFlags = HideFlags.HideAndDontSave;
+                _grayscaleThumbnails[itemId] = grayscale;
+                _grayscaleThumbnailOrder.AddLast(itemId);
+                TrimGrayscaleThumbnailCache();
+                return grayscale;
+            }
+            catch (Exception exception)
+            {
+                _grayscaleThumbnails[itemId] = null;
+                Debug.LogWarning("[EAGLE 纹理选择器] 灰度预览失败：" + exception.Message);
+                return null;
+            }
+        }
+
+        private void TrimGrayscaleThumbnailCache()
+        {
+            while (_grayscaleThumbnailOrder.Count > MaxCachedGrayscaleThumbnails)
+            {
+                string oldestId = _grayscaleThumbnailOrder.First.Value;
+                _grayscaleThumbnailOrder.RemoveFirst();
+                Texture2D old;
+                if (_grayscaleThumbnails.TryGetValue(oldestId, out old))
+                {
+                    _grayscaleThumbnails.Remove(oldestId);
+                    if (old != null)
+                        DestroyImmediate(old);
+                }
+            }
+        }
+
         private void TrimThumbnailCache()
         {
             while (_thumbnailOrder.Count > MaxCachedThumbnails)
@@ -2189,6 +2659,15 @@ namespace Yedan.EagleTexturePicker
                     if (old != null)
                         DestroyImmediate(old);
                 }
+
+                Texture2D oldGrayscale;
+                if (_grayscaleThumbnails.TryGetValue(oldestId, out oldGrayscale))
+                {
+                    _grayscaleThumbnails.Remove(oldestId);
+                    _grayscaleThumbnailOrder.Remove(oldestId);
+                    if (oldGrayscale != null)
+                        DestroyImmediate(oldGrayscale);
+                }
             }
         }
 
@@ -2201,6 +2680,13 @@ namespace Yedan.EagleTexturePicker
             }
             _thumbnails.Clear();
             _thumbnailOrder.Clear();
+            foreach (Texture2D texture in _grayscaleThumbnails.Values)
+            {
+                if (texture != null)
+                    DestroyImmediate(texture);
+            }
+            _grayscaleThumbnails.Clear();
+            _grayscaleThumbnailOrder.Clear();
         }
 
         private async void ApplySelected()
