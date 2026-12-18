@@ -65,10 +65,25 @@ namespace Yedan.EagleTexturePicker
             if (!TryDecodeRgba(sourceBytes, maxDimension, out width, out height, out pixels, out error))
                 return false;
 
+            return TryCreateTexture(width, height, pixels, out texture, out error);
+        }
+
+        internal static bool TryCreateTexture(
+            int width, int height, byte[] rgbaBottomUp, out Texture2D texture, out string error)
+        {
+            texture = null;
+            error = null;
+            if (width <= 0 || height <= 0 || rgbaBottomUp == null ||
+                (long)rgbaBottomUp.Length < (long)width * height * 4)
+            {
+                error = "图像像素数据无效。";
+                return false;
+            }
+
             try
             {
                 texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-                texture.LoadRawTextureData(pixels);
+                texture.LoadRawTextureData(rgbaBottomUp);
                 texture.Apply(false, false);
                 return true;
             }
@@ -178,9 +193,18 @@ namespace Yedan.EagleTexturePicker
                 var raw = new byte[checked(pitch * h)];
                 Marshal.Copy(bits, raw, 0, raw.Length);
 
-                // Format 3.18 returns tightly packed RGBA scanlines (verified
-                // inside Unity 2022.3). Only copy the visible width because pitch
-                // may be padded. The rows are already bottom-up, matching Unity.
+                // Format 3.18 returns RGBA scanlines that are already bottom-up,
+                // matching Unity. When there is no row padding, reuse the copied
+                // buffer instead of allocating and copying the same pixels twice.
+                if (pitch == w * 4)
+                {
+                    width = w;
+                    height = h;
+                    rgbaBottomUp = raw;
+                    return true;
+                }
+
+                // Padded rows: only keep the visible width.
                 var pixels = new byte[checked(w * h * 4)];
                 int rowBytes = w * 4;
                 for (int y = 0; y < h; y++)
@@ -226,7 +250,7 @@ namespace Yedan.EagleTexturePicker
             }
         }
 
-        private static void EnsureFreeImageLoaded()
+        internal static void EnsureFreeImageLoaded()
         {
             if (s_TriedLoad)
                 return;

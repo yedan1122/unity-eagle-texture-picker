@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -34,6 +37,8 @@ namespace Yedan.EagleTexturePicker
         private const float PagerButtonWidth = 88f;
         private const int MaxCachedThumbnails = 240;
         private const int MaxCachedGrayscaleThumbnails = 120;
+        private static readonly int ThumbnailDecodeWorkers =
+            Math.Max(2, Math.Min(16, Environment.ProcessorCount));
 
         private const string ViewShowColorKey = "EagleTexturePicker.View.ShowColor";
         private const string ViewShowTransparencyKey = "EagleTexturePicker.View.ShowTransparency";
@@ -53,6 +58,27 @@ namespace Yedan.EagleTexturePicker
         {
             public string extension;
             public string label;
+        }
+
+        private sealed class ThumbnailDecodeOutcome
+        {
+            public string itemId;
+            public int epoch;
+            public bool success;
+            public string path;
+            public int width;
+            public int height;
+            public byte[] rgbaBottomUp;
+            public string error;
+        }
+
+        private sealed class ThumbnailDecodeRequest
+        {
+            public string itemId;
+            public string libraryPath;
+            public EagleItem item;
+            public string knownPath;
+            public int epoch;
         }
 
         private sealed class EagleCategoryNode
@@ -137,6 +163,12 @@ namespace Yedan.EagleTexturePicker
         private readonly LinkedList<string> _grayscaleThumbnailOrder = new LinkedList<string>();
         private readonly Dictionary<string, string> _thumbnailPathCache = new Dictionary<string, string>();
         private readonly HashSet<string> _thumbnailLoadFailures = new HashSet<string>();
+        private readonly HashSet<string> _thumbnailLoading = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<ThumbnailDecodeRequest> _thumbnailPending = new List<ThumbnailDecodeRequest>();
+        private readonly ConcurrentQueue<ThumbnailDecodeOutcome> _thumbnailCompleted =
+            new ConcurrentQueue<ThumbnailDecodeOutcome>();
+        private int _thumbnailBatchRunning;
+        private int _thumbnailCacheEpoch;
 
         private GUIStyle _nameStyle;
         private GUIStyle _metaStyle;
@@ -246,6 +278,8 @@ namespace Yedan.EagleTexturePicker
             minSize = new Vector2(WindowMinWidth, WindowMinHeight);
             titleContent = new GUIContent(WindowTitle);
             LoadViewPreferences();
+            EditorApplication.update -= PumpThumbnailLoading;
+            EditorApplication.update += PumpThumbnailLoading;
 
             if (_catalog == null && s_SharedCatalog != null)
             {
@@ -261,6 +295,7 @@ namespace Yedan.EagleTexturePicker
 
         private void OnDisable()
         {
+            EditorApplication.update -= PumpThumbnailLoading;
             SaveViewPreferences();
             ClearThumbnailCache();
         }
@@ -2548,47 +2583,171 @@ namespace Yedan.EagleTexturePicker
             if (_thumbnails.TryGetValue(item.id, out cached))
                 return cached;
 
-            string thumbnailPath;
-            if (!_thumbnailPathCache.TryGetValue(item.id, out thumbnailPath))
-            {
-                thumbnailPath = EagleTextureFiles.FindPreviewSourcePath(_catalog.library.path, item);
-                _thumbnailPathCache[item.id] = thumbnailPath;
-            }
-            if (string.IsNullOrEmpty(thumbnailPath))
-            {
-                _thumbnailLoadFailures.Add(item.id);
+            if (_thumbnailLoading.Contains(item.id))
                 return null;
-            }
+            if (_catalog == null || _catalog.library == null ||
+                string.IsNullOrEmpty(_catalog.library.path))
+                return null;
 
+            string knownPath;
+            _thumbnailPathCache.TryGetValue(item.id, out knownPath);
+            _thumbnailLoading.Add(item.id);
+            _thumbnailPending.Add(new ThumbnailDecodeRequest
+            {
+                itemId = item.id,
+                libraryPath = _catalog.library.path,
+                item = item,
+                knownPath = knownPath,
+                epoch = _thumbnailCacheEpoch
+            });
+            EagleImageDecoder.EnsureFreeImageLoaded();
+            return null;
+        }
+
+        private void PumpThumbnailLoading()
+        {
+            bool createdAny = false;
+            ThumbnailDecodeOutcome outcome;
+            while (_thumbnailCompleted.TryDequeue(out outcome))
+            {
+                if (outcome == null || outcome.epoch != _thumbnailCacheEpoch)
+                    continue;
+                string itemId = outcome.itemId;
+                _thumbnailLoading.Remove(itemId);
+                if (!string.IsNullOrEmpty(outcome.path))
+                    _thumbnailPathCache[itemId] = outcome.path;
+                if (string.IsNullOrEmpty(outcome.path))
+                {
+                    _thumbnailLoadFailures.Add(itemId);
+                    continue;
+                }
+                if (!outcome.success)
+                {
+                    LogThumbnailDecodeError(outcome.error);
+                    _thumbnailLoadFailures.Add(itemId);
+                    continue;
+                }
+
+                Texture2D texture;
+                string createError;
+                if (!EagleImageDecoder.TryCreateTexture(
+                        outcome.width, outcome.height, outcome.rgbaBottomUp, out texture, out createError))
+                {
+                    LogThumbnailDecodeError(createError);
+                    _thumbnailLoadFailures.Add(itemId);
+                    continue;
+                }
+
+                texture.name = "EagleThumbnail_" + itemId;
+                texture.hideFlags = HideFlags.HideAndDontSave;
+                _thumbnails[itemId] = texture;
+                _thumbnailOrder.AddLast(itemId);
+                TrimThumbnailCache();
+                createdAny = true;
+            }
+            if (createdAny)
+                Repaint();
+
+            if (_thumbnailPending.Count > 0 && Volatile.Read(ref _thumbnailBatchRunning) == 0)
+                StartThumbnailDecodeBatch();
+        }
+
+        private static void LogThumbnailDecodeError(string error)
+        {
+            if (s_ThumbnailDecodeErrorLogged)
+                return;
+            s_ThumbnailDecodeErrorLogged = true;
+            Debug.LogWarning("[EAGLE 纹理选择器] 缩略图解码失败：" + error);
+        }
+
+        private void StartThumbnailDecodeBatch()
+        {
+            if (_thumbnailPending.Count == 0 || Volatile.Read(ref _thumbnailBatchRunning) != 0)
+                return;
+
+            var batch = new List<ThumbnailDecodeRequest>(_thumbnailPending);
+            _thumbnailPending.Clear();
+            int epoch = _thumbnailCacheEpoch;
+            Interlocked.Exchange(ref _thumbnailBatchRunning, 1);
             try
             {
-                byte[] bytes = System.IO.File.ReadAllBytes(thumbnailPath);
-                Texture2D texture;
-                string decodeError;
-                if (!EagleImageDecoder.TryDecodeTexture(bytes, 512, out texture, out decodeError))
-                {
-                    if (!s_ThumbnailDecodeErrorLogged)
-                    {
-                        s_ThumbnailDecodeErrorLogged = true;
-                        Debug.LogWarning("[EAGLE 纹理选择器] 缩略图解码失败：" + decodeError);
-                    }
-                    _thumbnailLoadFailures.Add(item.id);
-                    return null;
-                }
-                texture.name = "EagleThumbnail_" + item.id;
-                texture.hideFlags = HideFlags.HideAndDontSave;
-                _thumbnails[item.id] = texture;
-                _thumbnailOrder.AddLast(item.id);
-                TrimThumbnailCache();
-                return texture;
+                _ = Task.Run(() => DecodeThumbnailBatch(batch, epoch));
             }
-            catch (Exception exception) when (
-                exception is System.IO.IOException ||
-                exception is System.UnauthorizedAccessException)
+            catch
             {
-                _thumbnailLoadFailures.Add(item.id);
-                return null;
+                Interlocked.Exchange(ref _thumbnailBatchRunning, 0);
+                throw;
             }
+        }
+
+        private void DecodeThumbnailBatch(List<ThumbnailDecodeRequest> batch, int epoch)
+        {
+            try
+            {
+                Parallel.For(0, batch.Count, new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = ThumbnailDecodeWorkers
+                }, index =>
+                {
+                    ThumbnailDecodeRequest request = batch[index];
+                    if (Volatile.Read(ref _thumbnailCacheEpoch) != request.epoch)
+                        return;
+                    ThumbnailDecodeOutcome outcome = DecodeThumbnailOffMainThread(
+                        request.itemId, request.libraryPath, request.item, request.knownPath);
+                    outcome.itemId = request.itemId;
+                    outcome.epoch = request.epoch;
+                    _thumbnailCompleted.Enqueue(outcome);
+                });
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _thumbnailBatchRunning, 0);
+            }
+        }
+
+        private static ThumbnailDecodeOutcome DecodeThumbnailOffMainThread(
+            string itemId, string libraryPath, EagleItem item, string knownPath)
+        {
+            var outcome = new ThumbnailDecodeOutcome();
+            try
+            {
+                string path = knownPath;
+                if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                    path = EagleTextureFiles.FindPreviewSourcePath(libraryPath, item);
+                outcome.path = path;
+                if (string.IsNullOrEmpty(path))
+                    return outcome;
+
+                byte[] bytes = File.ReadAllBytes(path);
+                int width;
+                int height;
+                byte[] rgba;
+                string error;
+                if (!EagleImageDecoder.TryDecodeRgba(
+                        bytes, 512, out width, out height, out rgba, out error))
+                {
+                    outcome.error = error;
+                    return outcome;
+                }
+
+                outcome.success = true;
+                outcome.width = width;
+                outcome.height = height;
+                outcome.rgbaBottomUp = rgba;
+            }
+            catch (IOException exception)
+            {
+                outcome.error = exception.Message;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                outcome.error = exception.Message;
+            }
+            catch (Exception exception)
+            {
+                outcome.error = exception.Message;
+            }
+            return outcome;
         }
 
         private Texture2D GetGrayscaleThumbnail(string itemId, Texture2D source)
@@ -2673,6 +2832,9 @@ namespace Yedan.EagleTexturePicker
 
         private void ClearThumbnailCache()
         {
+            _thumbnailCacheEpoch++;
+            _thumbnailLoading.Clear();
+            _thumbnailPending.Clear();
             foreach (Texture2D texture in _thumbnails.Values)
             {
                 if (texture != null)
