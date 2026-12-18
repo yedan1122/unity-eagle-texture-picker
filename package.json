@@ -1,8 +1,8 @@
 {
   "name": "com.yedan.eagle-texture-picker",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "displayName": "EAGLE Texture Picker",
-  "description": "在 Unity 纹理字段中搜索并选择本地 EAGLE 素材库的纹理，自动导入为 Texture2D；缩略图后台并行加载，可调预览、分栏与三级缩略图，并可在右栏显式编辑单条目标签写回 EAGLE。",
+  "description": "基于 UI Toolkit 的 EAGLE 纹理工作台：虚拟图墙、分类与标签筛选、专业通道预览与固定参考对比、显式标签事务与回执，以及可撤销的纹理导入与字段应用。",
   "unity": "2022.3",
   "keywords": [
     "eagle",

@@ -1,0 +1,22 @@
+{
+    "name": "Yedan.EagleTexturePicker.Tests",
+    "rootNamespace": "Yedan.EagleTexturePicker.Tests",
+    "references": [
+        "Yedan.EagleTexturePicker.Annotations",
+        "Yedan.EagleTexturePicker.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

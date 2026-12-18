@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../Uss/PickerWorkbench.uss" />
+
+    <!--
+        EAGLE 纹理工作台 v0.6.0 · 静态布局骨架
+        目标：Unity 2022.3 UI Toolkit（Editor）。
+        根元素 class 只含 workbench theme-dark；主代理按断点添加 layout-wide/layout-medium/layout-narrow，
+        并可在根元素上切换 theme-light、drawer-open、details-open。
+        所有 name 与动态子件约定见 Documentation~/development/ui-contract.md。
+    -->
+    <ui:VisualElement name="workbench-root" class="workbench theme-dark">
+        <!-- 顶栏：品牌 / 范围菜单 / 搜索 / 工具动作 -->
+        <ui:VisualElement name="top-bar" class="top-bar">
+            <ui:VisualElement class="brand-block">
+                <ui:VisualElement class="brand-mark">
+                    <ui:Label class="brand-mark-letter" text="E" />
+                </ui:VisualElement>
+                <ui:VisualElement class="brand-copy">
+                    <ui:Label class="brand-title" text="EAGLE 纹理工作台" />
+                    <ui:Label class="brand-subtitle" text="纹理选用工作台" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- is-hidden 由 USS 在中窄断点覆盖显示；无需 C# 移除该 class。 -->
+            <ui:Button name="category-toggle-button" class="btn btn-secondary tool-button category-toggle-button is-hidden" text="范围 ▾" tooltip="打开素材范围抽屉" />
+
+            <ui:VisualElement class="search-shell">
+                <ui:Label class="search-prefix" text="搜索" />
+                <ui:TextField name="search-field" class="search-field" value="" tooltip="搜索名称、EAGLE ID、标签或备注（Ctrl+F）" />
+                <ui:Label class="shortcut-hint" text="Ctrl F" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="top-actions">
+                <ui:Button name="refresh-button" class="btn btn-secondary tool-button" text="刷新" tooltip="重新读取 EAGLE 素材库（Ctrl+R）" />
+                <ui:Button name="format-button" class="btn btn-secondary tool-button" text="格式 · 全部" tooltip="筛选可导入纹理格式" />
+                <ui:Button name="sort-button" class="btn btn-secondary tool-button" text="排序 · 相关度" tooltip="更改素材排序方式" />
+                <ui:Button name="view-button" class="btn btn-secondary tool-button" text="视图" tooltip="视图与预览选项" />
+                <ui:Button name="toolbar-more-button" class="btn btn-secondary tool-button toolbar-more-button is-hidden" text="更多" tooltip="更多查看与显示动作" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!--
+            工作区 DOM 顺序故意是：inspection-rail → right-splitter → grid-pane → left-splitter → drawer-scrim → category-rail；
+            USS 用 row-reverse 得到视觉上的 左分类 / 中网格 / 右检查。
+            这样中窄窗抽屉打开时，drawer-scrim 与 category-rail 在绘制顺序上天然高于网格和检查区（2022.3 无 z-index），
+            不需要 C# BringToFront()。请勿按 DOM 顺序推断屏幕左右位置。
+        -->
+        <ui:VisualElement name="workspace" class="workspace">
+            <ui:VisualElement name="inspection-rail" class="inspection-rail">
+                <ui:ScrollView name="inspection-scroll" class="inspection-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                    <ui:VisualElement class="inspection-content">
+                        <ui:VisualElement name="preview-section" class="inspection-section preview-section">
+                            <ui:VisualElement class="section-title-row">
+                                <ui:Label class="section-heading" text="预览" />
+                                <ui:Label class="section-kicker" text="PREVIEW" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="preview-action-row">
+                                <ui:Button name="focus-preview-button" class="btn btn-quiet btn-small" text="大预览" tooltip="同窗放大查看当前素材与固定参考（Space）" />
+                                <ui:Button name="pin-reference-button" class="btn btn-quiet btn-small" text="固定参考" tooltip="把当前素材固定为参考，浏览其他素材时保持对照" />
+                                <ui:Button name="compare-button" class="btn btn-quiet btn-small" text="对比" tooltip="并排比较当前素材与固定参考" />
+                                <ui:Button name="reference-switch-button" class="btn btn-quiet btn-small is-hidden" text="切回参考" tooltip="切回固定参考" />
+                                <!-- is-hidden 由 CSS 在 layout-narrow + details-open 下覆盖显示；无需 C# 移除。 -->
+                                <ui:Button name="narrow-back-button" class="btn btn-quiet btn-small narrow-back-button is-hidden" text="返回网格" tooltip="返回素材网格" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement name="preview-stage" class="preview-stage">
+                                <ui:Label name="preview-placeholder-label" class="preview-placeholder" text="选择素材后在此预览" />
+                                <!-- 主代理动态添加图像与覆盖层；有图后可隐藏 preview-placeholder-label。 -->
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="caption-row">
+                                <ui:Label name="preview-caption-label" class="preview-caption-label" text="未选择素材" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="channel-row">
+                                <ui:Label class="mini-label" text="通道" />
+                                <ui:Button name="channel-rgb-button" class="chip is-selected" text="RGB" tooltip="合成查看" />
+                                <ui:Button name="channel-r-button" class="chip" text="R" tooltip="红色通道" />
+                                <ui:Button name="channel-g-button" class="chip" text="G" tooltip="绿色通道" />
+                                <ui:Button name="channel-b-button" class="chip" text="B" tooltip="蓝色通道" />
+                                <ui:Button name="channel-a-button" class="chip" text="A" tooltip="透明通道" />
+                                <ui:Button name="channel-luma-button" class="chip" text="明度" tooltip="亮度预览" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="preview-options-row">
+                                <ui:Button name="background-cycle-button" class="btn btn-quiet btn-small" text="底色 · 棋盘" tooltip="切换预览底色" />
+                                <ui:Button name="original-preview-button" class="btn btn-quiet btn-small" text="原图 100%" tooltip="按原图 100% 查看，可滚动预览" />
+                                <ui:Button name="fit-preview-button" class="btn btn-quiet btn-small is-selected" text="适合" tooltip="将预览缩放到可用区域" />
+                            </ui:VisualElement>
+
+                            <ui:Label name="preview-note-label" class="preview-note-label" text="预览与通道只改变查看方式，不改写导入设置。" />
+
+                            <ui:VisualElement class="reference-summary-card">
+                                <ui:Label class="mini-label" text="固定参考" />
+                                <ui:Label name="reference-summary-label" class="reference-summary-label" text="尚未固定参考。固定后，浏览其他素材时仍可对照。" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="section-divider" />
+
+                        <ui:VisualElement name="details-section" class="inspection-section details-section">
+                            <ui:VisualElement class="section-title-row">
+                                <ui:Label class="section-heading" text="素材信息" />
+                                <ui:Label class="section-kicker" text="DETAILS" />
+                            </ui:VisualElement>
+
+                            <ui:Label name="item-name-label" class="item-name-label" text="未选择素材" />
+                            <ui:Label name="item-meta-label" class="item-meta-label" text="从中间网格选择一项，查看尺寸、格式与来源。" />
+
+                            <ui:VisualElement class="detail-facts-card">
+                                <ui:VisualElement class="detail-fact-row">
+                                    <ui:Label class="detail-key" text="目录" />
+                                    <ui:Label name="item-folder-label" class="detail-value" text="—" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail-fact-row">
+                                    <ui:Label class="detail-key" text="EAGLE ID" />
+                                    <ui:Label name="item-id-label" class="detail-value" text="—" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="annotation-block">
+                                <ui:Label class="detail-key" text="备注" />
+                                <ui:Label name="item-annotation-label" class="item-annotation-label" text="暂无备注" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="tag-block">
+                                <ui:Label class="detail-key" text="标签" />
+                                <ui:VisualElement name="tag-section-host" class="tag-section-host">
+                                    <ui:Label name="tag-empty-label" class="placeholder-note" text="暂无标签" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:Label name="details-notice-label" class="details-notice-label is-hidden" text="" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+
+                <!-- 固定应用区：不随 inspection-scroll 增长；窄窗由 CSS 隐藏，改由 narrow-apply-bar 承担。 -->
+                <ui:VisualElement name="apply-zone" class="apply-zone">
+                    <ui:VisualElement class="section-title-row">
+                        <ui:Label class="section-heading" text="应用到目标" />
+                        <ui:Label class="section-kicker" text="APPLY" />
+                    </ui:VisualElement>
+
+                    <ui:Label name="target-title-label" class="target-title-label" text="目标字段" />
+                    <ui:Label name="target-summary-label" class="target-summary-label" text="尚未绑定目标 · 可作为独立素材导入" />
+                    <ui:Label name="target-detail-label" class="target-detail-label" text="选择素材后导入为 Texture2D；已绑定字段时会同步应用。" />
+                    <ui:VisualElement name="target-objects-foldout-host" class="target-objects-foldout-host" />
+
+                    <ui:Label name="pending-summary-label" class="pending-summary-label" text="尚未选择待应用素材" />
+
+                    <ui:VisualElement class="apply-actions">
+                        <ui:Button name="import-folder-button" class="btn btn-quiet import-folder-button" text="导入位置 · Assets/EagleImports" tooltip="选择 Unity 项目 Assets 内的导入目录" />
+                        <ui:Button name="apply-button" class="btn btn-primary apply-button" text="选择素材后应用" tooltip="导入所选素材并应用到目标（Enter）" />
+                    </ui:VisualElement>
+
+                    <ui:Label name="apply-hint-label" class="apply-hint-label" text="仅导入到当前 Unity 项目，不修改 EAGLE 源素材。" />
+
+                    <ui:VisualElement name="receipt-card" class="receipt-card is-hidden">
+                        <ui:Label name="receipt-title-label" class="receipt-title-label" text="已应用并导入" />
+                        <ui:Label name="receipt-detail-label" class="receipt-detail-label" text="已写入目标字段。" />
+                        <ui:VisualElement class="receipt-actions">
+                            <ui:Button name="receipt-path-button" class="btn btn-quiet btn-small" text="定位导入文件" tooltip="在 Project 窗口中定位导入的纹理资产" />
+                            <ui:Button name="reconcile-button" class="btn btn-secondary btn-small" text="重新同步" tooltip="重新核对目标字段与导入文件" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="right-splitter" class="splitter splitter-right" tooltip="拖动调整检查区宽度；双击复位">
+                <ui:VisualElement class="splitter-handle" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="grid-pane" class="grid-pane">
+                <ui:VisualElement name="grid-header" class="grid-header">
+                    <ui:VisualElement class="grid-header-row">
+                        <ui:VisualElement name="breadcrumb-host" class="breadcrumb-host">
+                            <ui:Label name="breadcrumb-placeholder-label" class="breadcrumb-placeholder" text="全部素材" />
+                        </ui:VisualElement>
+                        <ui:Label name="grid-summary-label" class="grid-summary-label" text="全库可导入 · 0 项" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="grid-toolbar" class="grid-toolbar">
+                        <ui:VisualElement class="grid-toolbar-left">
+                            <ui:Label name="grid-filter-label" class="filter-chip is-hidden" text="当前筛选" />
+                            <ui:Label name="grid-count-label" class="count-label" text="尚未读取素材" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="grid-toolbar-right">
+                            <ui:Label class="density-label" text="密度" />
+                            <ui:VisualElement class="density-group">
+                                <ui:Button name="density-compact-button" class="segmented-button" text="紧凑" tooltip="紧凑缩略图" />
+                                <ui:Button name="density-comfortable-button" class="segmented-button is-selected" text="舒适" tooltip="舒适缩略图" />
+                                <ui:Button name="density-large-button" class="segmented-button" text="大图" tooltip="大尺寸缩略图" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="grid-body">
+                    <!-- 主代理向 grid-list-host 添加 ListView，并让 ListView 填满该宿主。 -->
+                    <ui:VisualElement name="grid-list-host" class="grid-list-host" />
+
+                    <ui:VisualElement name="grid-state-overlay" class="grid-state-overlay is-hidden">
+                        <ui:VisualElement class="state-card">
+                            <ui:VisualElement class="state-accent" />
+                            <ui:Label class="state-eyebrow" text="MATERIAL LIBRARY" />
+                            <ui:Label name="grid-state-title" class="state-title" text="正在连接 EAGLE" />
+                            <ui:Label name="grid-state-detail" class="state-detail" text="读取本地素材库后即可搜索、预览并导入纹理。" />
+                            <ui:VisualElement class="state-actions">
+                                <ui:Button name="grid-state-primary-button" class="btn btn-primary" text="重新连接" />
+                                <ui:Button name="grid-state-secondary-button" class="btn btn-secondary is-hidden" text="查看全部素材" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="grid-footer">
+                    <ui:Label name="grid-footer-label" class="grid-footer-label" text="方向键移动 · Enter 应用 · Space 大预览" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="left-splitter" class="splitter splitter-left" tooltip="拖动调整范围栏宽度；双击复位">
+                <ui:VisualElement class="splitter-handle" />
+            </ui:VisualElement>
+
+            <!-- 与 category-rail 一同位于工作区 DOM 末尾，保证抽屉覆盖层在网格之上；见 ui-contract.md。 -->
+            <ui:VisualElement name="drawer-scrim" class="drawer-scrim is-hidden" />
+
+            <ui:VisualElement name="category-rail" class="category-rail">
+                <ui:VisualElement class="rail-heading-row">
+                    <ui:Label class="section-heading" text="素材范围" />
+                    <ui:Label class="section-kicker" text="SCOPE" />
+                </ui:VisualElement>
+
+                <!-- 可选“最近使用”容器；初始 is-hidden，C# 填充后移除 class 即可显示。 -->
+                <ui:VisualElement name="recent-categories-host" class="recent-categories-host is-hidden" />
+
+                <ui:ScrollView name="category-scroll" class="category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                    <ui:VisualElement name="category-tree-host" class="category-tree-host">
+                        <ui:Label class="placeholder-note" text="读取素材库后在此选择目录范围。" />
+                    </ui:VisualElement>
+                </ui:ScrollView>
+
+                <ui:Label class="rail-footnote" text="选择目录只限定检索范围，不移动 EAGLE 文件。" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 固定窄窗应用栏：初始 is-hidden，由 CSS 在 layout-narrow 下显示。 -->
+        <ui:VisualElement name="narrow-apply-bar" class="narrow-apply-bar is-hidden">
+            <ui:VisualElement class="compact-target-copy">
+                <ui:Label name="compact-target-label" class="compact-target-label" text="独立导入 · 未绑定目标" />
+                <ui:Label name="compact-pending-label" class="compact-pending-label" text="尚未选择素材" />
+            </ui:VisualElement>
+            <ui:Button name="import-folder-compact-button" class="btn btn-secondary import-folder-compact-button" text="目录" tooltip="更改导入目录" />
+            <ui:Button name="compact-apply-button" class="btn btn-primary compact-apply-button" text="应用" tooltip="导入所选素材并应用到目标（Enter）" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="status-bar" class="status-bar">
+            <ui:VisualElement class="connection-group">
+                <ui:VisualElement name="connection-dot" class="connection-dot" />
+                <ui:Label name="connection-label" class="connection-label" text="EAGLE 未连接" />
+            </ui:VisualElement>
+            <ui:VisualElement class="status-divider" />
+            <ui:Label name="library-label" class="library-label" text="素材库 —" />
+            <ui:Label name="status-message-label" class="status-message-label" text="准备就绪" />
+            <ui:Label name="thumbnail-progress-label" class="thumbnail-progress-label" text="" />
+            <ui:Button name="status-action-button" class="btn btn-quiet btn-small status-action-button is-hidden" text="查看详情" />
+        </ui:VisualElement>
+
+        <!-- 同窗大预览：绝对铺满根元素；初始 is-hidden，由 C# 切换。 -->
+        <ui:VisualElement name="focus-overlay" class="focus-overlay is-hidden">
+            <ui:VisualElement class="focus-shell">
+                <ui:VisualElement name="focus-overlay-header" class="focus-overlay-header">
+                    <ui:VisualElement class="focus-title-block">
+                        <ui:Label class="section-kicker" text="FOCUS VIEW" />
+                        <ui:Label name="focus-title-label" class="focus-title-label" text="大预览" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="focus-header-actions">
+                        <ui:VisualElement name="focus-channel-host" class="focus-channel-host">
+                            <ui:Button name="focus-channel-rgb-button" class="chip is-selected" text="RGB" tooltip="合成查看" />
+                            <ui:Button name="focus-channel-r-button" class="chip" text="R" tooltip="红色通道" />
+                            <ui:Button name="focus-channel-g-button" class="chip" text="G" tooltip="绿色通道" />
+                            <ui:Button name="focus-channel-b-button" class="chip" text="B" tooltip="蓝色通道" />
+                            <ui:Button name="focus-channel-a-button" class="chip" text="A" tooltip="透明通道" />
+                            <ui:Button name="focus-channel-luma-button" class="chip" text="明度" tooltip="亮度预览" />
+                        </ui:VisualElement>
+                        <ui:Button name="focus-close-button" class="btn btn-secondary focus-close-button" text="关闭  Esc" tooltip="关闭大预览（Esc）" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="focus-preview-body" class="focus-preview-body">
+                    <ui:Label name="focus-placeholder-label" class="preview-placeholder" text="选择素材后可在此放大查看，并与固定参考对照。" />
+                    <!-- 主代理动态添加图像/参考双栏；可用 .focus-preview-pane、.preview-image 等约定 class。 -->
+                </ui:VisualElement>
+
+                <ui:Label name="focus-caption-label" class="focus-caption-label" text="方向键切换素材 · Space / Esc 关闭 · 1–6 切换通道" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 全局确认/提示条容器：初始 is-hidden，C# 动态填充 .notice-bar。 -->
+        <ui:VisualElement name="notice-bar-host" class="notice-bar-host is-hidden" />
+    </ui:VisualElement>
+</ui:UXML>

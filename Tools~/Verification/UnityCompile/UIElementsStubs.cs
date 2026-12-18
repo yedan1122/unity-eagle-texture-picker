@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace UnityEngine.UIElements
+{
+    public enum DisplayStyle { Flex = 0, None = 1 }
+    public enum Position { Relative = 0, Absolute = 1 }
+    public enum FlexDirection { Column = 0, ColumnReverse = 1, Row = 2, RowReverse = 3 }
+    public enum Wrap { NoWrap = 0, Wrap = 1, WrapReverse = 2 }
+    public enum Align { Auto = 0, FlexStart = 1, Center = 2, FlexEnd = 3, Stretch = 4 }
+    public enum Justify { FlexStart = 0, Center = 1, FlexEnd = 2, SpaceBetween = 3, SpaceAround = 4 }
+    public enum WhiteSpace { Normal = 0, NoWrap = 1 }
+    public enum ScrollerVisibility { Hidden = 0, Auto = 1, AlwaysVisible = 2 }
+    public enum ScrollViewMode { Vertical = 0, Horizontal = 1, VerticalAndHorizontal = 2 }
+    public enum StyleKeyword { Undefined = 0, Null = 1, Auto = 2, None = 3 }
+    public enum TrickleDown { NoTrickleDown = 0, TrickleDown = 1 }
+
+    public struct Length
+    {
+        public float value;
+        public static Length Percent(float value) { return new Length { value = value }; }
+        public static implicit operator Length(float value) { return new Length { value = value }; }
+    }
+
+    public struct StyleLength
+    {
+        public Length length;
+        public StyleKeyword keyword;
+        public StyleLength(Length length) { this.length = length; keyword = StyleKeyword.Undefined; }
+        public StyleLength(StyleKeyword keyword) { length = default(Length); this.keyword = keyword; }
+        public static implicit operator StyleLength(float value) { return new StyleLength((Length)value); }
+        public static implicit operator StyleLength(Length value) { return new StyleLength(value); }
+        public static implicit operator StyleLength(StyleKeyword value) { return new StyleLength(value); }
+    }
+
+    public struct StyleFloat
+    {
+        public float value;
+        public StyleFloat(float value) { this.value = value; }
+        public static implicit operator StyleFloat(float value) { return new StyleFloat(value); }
+    }
+
+    public struct StyleEnum<T> where T : struct, IConvertible
+    {
+        public T value;
+        public StyleEnum(T value) { this.value = value; }
+        public static implicit operator StyleEnum<T>(T value) { return new StyleEnum<T>(value); }
+    }
+
+    public sealed class InlineStyle
+    {
+        public StyleEnum<DisplayStyle> display;
+        public StyleEnum<Position> position;
+        public StyleEnum<FlexDirection> flexDirection;
+        public StyleEnum<Wrap> flexWrap;
+        public StyleEnum<Align> alignItems;
+        public StyleEnum<Align> alignSelf;
+        public StyleEnum<WhiteSpace> whiteSpace;
+        public StyleFloat flexGrow;
+        public StyleFloat flexShrink;
+        public StyleLength flexBasis;
+        public StyleLength width;
+        public StyleLength height;
+        public StyleLength minWidth;
+        public StyleLength minHeight;
+        public StyleLength maxWidth;
+        public StyleLength maxHeight;
+        public StyleLength left;
+        public StyleLength right;
+        public StyleLength top;
+        public StyleLength bottom;
+        public StyleLength marginLeft;
+        public StyleLength marginRight;
+        public StyleLength marginTop;
+        public StyleLength marginBottom;
+        public StyleLength paddingLeft;
+        public StyleLength paddingRight;
+        public StyleLength paddingTop;
+        public StyleLength paddingBottom;
+    }
+
+    public sealed class ResolvedStyle
+    {
+        public float width;
+        public float height;
+    }
+
+    public sealed class GeometryChangedEvent : EventBase
+    {
+        public Rect newRect { get; set; }
+        public Rect oldRect { get; set; }
+    }
+
+    public class EventBase
+    {
+        public object target { get; set; }
+        public void StopPropagation() { }
+        public void PreventDefault() { }
+    }
+
+    public delegate void EventCallback<in TEventType>(TEventType evt);
+
+    public class ChangeEvent<T> : EventBase
+    {
+        public T newValue { get; set; }
+        public T previousValue { get; set; }
+    }
+
+    public class KeyDownEvent : EventBase
+    {
+        public KeyCode keyCode { get; set; }
+        public bool ctrlKey { get; set; }
+        public bool commandKey { get; set; }
+    }
+
+    public class ClickEvent : EventBase
+    {
+        public int clickCount { get; set; }
+        public int button { get; set; }
+    }
+
+    public class PointerDownEvent : EventBase
+    {
+        public int button { get; set; }
+        public int pointerId { get; set; }
+        public Vector3 position { get; set; }
+    }
+
+    public class PointerMoveEvent : EventBase
+    {
+        public int button { get; set; }
+        public int pointerId { get; set; }
+        public Vector3 position { get; set; }
+    }
+
+    public class PointerUpEvent : EventBase
+    {
+        public int button { get; set; }
+        public int pointerId { get; set; }
+        public Vector3 position { get; set; }
+    }
+
+    public class PointerCancelEvent : EventBase
+    {
+        public int button { get; set; }
+        public int pointerId { get; set; }
+        public Vector3 position { get; set; }
+    }
+
+    public class WheelEvent : EventBase { }
+
+    public interface IVisualElementScheduledItem
+    {
+        IVisualElementScheduledItem StartingIn(long delayMs);
+    }
+
+    public sealed class ScheduledItem : IVisualElementScheduledItem
+    {
+        public IVisualElementScheduledItem StartingIn(long delayMs) { return this; }
+    }
+
+    public sealed class Scheduler
+    {
+        public IVisualElementScheduledItem Execute(Action action) { return new ScheduledItem(); }
+    }
+
+    public class VisualElement
+    {
+        public string name { get; set; }
+        public bool focusable { get; set; }
+        public int tabIndex { get; set; }
+        public string tooltip { get; set; }
+        public object userData { get; set; }
+        public VisualElement parent { get; private set; }
+        public InlineStyle style { get; } = new InlineStyle();
+        public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
+        public Scheduler schedule { get; } = new Scheduler();
+        private readonly List<VisualElement> _children = new List<VisualElement>();
+
+        public T Q<T>(string name = null) where T : VisualElement { return null; }
+        public void Add(VisualElement child) { _children.Add(child); child.parent = this; }
+        public void Insert(int index, VisualElement child) { _children.Add(child); child.parent = this; }
+        public bool Remove(VisualElement child) { return _children.Remove(child); }
+        public int IndexOf(VisualElement child) { return _children.IndexOf(child); }
+        public void Clear() { _children.Clear(); }
+        public void RemoveFromHierarchy() { parent = null; }
+        public void BringToFront() { }
+        public void AddToClassList(string className) { }
+        public void RemoveFromClassList(string className) { }
+        public void EnableInClassList(string className, bool enable) { }
+        public void Focus() { }
+        public void SetEnabled(bool value) { }
+        public void CapturePointer(int pointerId) { }
+        public void ReleasePointer(int pointerId) { }
+        public bool HasPointerCapture(int pointerId) { return false; }
+        public void RegisterCallback<T>(EventCallback<T> callback, TrickleDown useTrickleDown = TrickleDown.NoTrickleDown) { }
+        public void UnregisterCallback<T>(EventCallback<T> callback, TrickleDown useTrickleDown = TrickleDown.NoTrickleDown) { }
+    }
+
+    public class TextElement : VisualElement
+    {
+        public string text { get; set; }
+    }
+
+    public class Label : TextElement
+    {
+        public Label() { }
+        public Label(string text) { this.text = text; }
+    }
+
+    public class Button : TextElement
+    {
+        public event Action clicked;
+        public Button() { }
+        public Button(Action clickEvent) { clicked += clickEvent; }
+    }
+
+    public class Image : VisualElement
+    {
+        public Texture2D image { get; set; }
+        public ScaleMode scaleMode { get; set; }
+    }
+
+    public class TextField : VisualElement
+    {
+        public string value { get; set; } = string.Empty;
+        public void SetValueWithoutNotify(string newValue) { value = newValue; }
+        public void RegisterValueChangedCallback(EventCallback<ChangeEvent<string>> callback) { }
+        public void SelectAll() { }
+    }
+
+    public class ScrollView : VisualElement
+    {
+        public ScrollView() { }
+        public ScrollView(ScrollViewMode mode) { }
+        public Vector2 scrollOffset { get; set; }
+        public ScrollerVisibility horizontalScrollerVisibility { get; set; }
+        public ScrollerVisibility verticalScrollerVisibility { get; set; }
+    }
+
+    public class Foldout : TextElement
+    {
+        public bool value { get; set; }
+    }
+
+    public class VisualTreeAsset : ScriptableObject
+    {
+        public void CloneTree(VisualElement target) { }
+    }
+}

@@ -1,26 +1,47 @@
-# EAGLE Texture Picker（Unity Editor）
+# EAGLE 纹理工作台 v0.6.0（Unity Editor）
 
-在 Unity 纹理字段旁打开一个轻量选择窗，搜索、预览本地 EAGLE 素材库里的游戏纹理，并把选中原图导入 Unity 后赋给字段。也可对当前一个条目做显式的标签编辑并写回 EAGLE。
+面向 Unity 美术、特效与 TA 的纹理选用工作台：从材质贴图槽进入，或独立打开，在同一个窗口内完成「缩小范围 → 查看候选 → 技术检查 → 导入应用 → 核对回执」。素材库管理仍由本机 EAGLE 负责，本插件负责连接素材与当前 Unity 制作任务。
 
-整个插件只在 Unity Editor 中运行，不进入运行时构建。搜索、预览、导入和字段赋值都不改 EAGLE 库；只有你在右栏主动点击“编辑标签”→“保存到 EAGLE”时，才会写回**当前单条目的标签**。
+> **交付状态（必读）**：这是 v0.6.0 的实现候选。核心规则、像素变换与控制器桩集成已通过 178 个 .NET 测试，全部生产源码已用 Unity API 桩完成编译；**当前执行环境没有可用的 Unity Editor，EAGLE 未运行且本地 API 拒绝连接，因此尚未完成 Unity 2022.3 实机编译、真实 EAGLE 闭环、真实键鼠、Undo 与性能验收**。详细边界见[验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)与[基线记录](Documentation~/acceptance/M0-baseline.md)。本文件不会把静态实现或桩测试写成实机通过。
 
-改版后的实际窗口（Unity 2022.3，窗口内容约 1138×702；图中是来自字段的目标模式）：
+## v0.6.0 能力
 
-![改版后的 EAGLE 纹理选择器](Documents/redesign-window.png)
+- **UI Toolkit 主窗口**：由 UXML、USS 与 C# 组件组成，支持深/浅色 Editor 主题、可停靠与浮动；不再使用 v0.5 的单文件 IMGUI 绘制。
+- **宽 / 中 / 窄三档响应式布局**：
+  - ≥1180：左侧范围栏 + 中间图墙 + 右侧检查区；间距与分栏可拖动，双击分隔条单侧复位。
+  - 900–1179：左栏折叠为「范围」抽屉，右检查区保留。
+  - <900：图墙为主；检查区变为同窗详情页，底部固定目标与主操作，状态栏「查看详情 / 返回网格」切换，返回时保留图墙滚动位置。
+- **连续虚拟图墙**：固定行高的按行虚拟化（可见行 + 上下各 2 行预取），没有 96 项分页；列数随宽度与三档密度变化。图墙由 UI Toolkit `ScrollView` 与自有行池实现（不调用 `ListView` 的私有滚动字段），因此可以精确恢复素材锚点。
+- **保留并完善检索**：搜索防抖 200ms / Enter 立即提交；多关键词 AND，匹配名称、ID、标签、备注；分类子树计数（facet）；可导入格式筛选；相关度/最新、名称、最近修改、分辨率、大小排序；分类路径面包屑；近期分类。
+- **专业预览**：RGB、R、G、B、A、明度灰度六种通道；透明合成开关与棋盘/深色/中性/浅色底色；Fit；显式「原图 100%」只在真正解码原图后按 Editor DPI 比例 1:1 显示并支持滚动平移；与网格缩略图分开的资源预算。
+- **固定参考对比**：候选与固定参考分开保存；对比模式共享通道、底色与缩放策略；可选关闭同步缩放；窄宽度用参考/候选切换，不把两张图硬挤到不可读。大预览为同窗覆盖层。
+- **可靠导入与应用**：
+  - 提交时固定 `requestId`、库身份、素材快照、目标会话、字段、导入目录；等待期间切换目标不会把旧请求写入新目标。
+  - 多对象先全部预检再写入，使用同一个 Undo 组，写入后回读；部分失败时尝试回退本次组内修改。
+  - 区分新导入、复用、已应用、仅导入/仅导入并选中、失败、已取消与待核对；回执含导入路径，可定位资产。
+  - 复用仍按「当前导入目录 + EAGLE ID 命名后缀」查找，不覆盖已存在文件；跨目录追踪与来源更新留待 v0.7。
+- **标签编辑事务**：显式保存；进入时及写前重读活动库、条目、整组标签与 `lastModified`；写后回读确认；冲突时保留「我的草稿」与「EAGLE 当前标签」；支持重新载入最新、保留草稿并采用最新基线、待确认写入手动核对；一次显式撤销会先核对当前标签仍等于保存后的整组标签；外部切库时草稿归原库暂存，不向新库重放。
+- **恢复、迁移与回退**：视图偏好从旧 `EagleTexturePicker.View.*` 迁移；导入目录从全局 `EditorPrefs` 迁移到当前项目的 `ProjectSettings/EagleTexturePickerSettings.json`；按项目与库把浏览位置、选中、参考、草稿、撤销记录与回执写入 `Library/EagleTexturePicker/Workspace/`。目标字段不持久化，重载/重开后必须重新从入口绑定。
+- **程序集边界**：`Runtime/Annotations` 只含 `[EagleTexture]` 标记，普通运行时组件可引用；`Editor` 程序集仅 Editor 平台，含全部检索、图像、事务、UI 与 Unity 写回。
 
-编辑单条目标签（下图是未保存草稿；标题栏的星号是 Unity 的未保存修改标记）：
+## 环境与前置条件
 
-![编辑单条目标签](Documents/tag-editor-draft.png)
+- Windows + Unity 2022.3 系列（主验收目标为 2022.3.62f2c1）。窗口使用 2022.3 可用的 UI Toolkit API，不使用更新版本才有的数据绑定 API。
+- EAGLE 正在运行并已打开素材库，本地 Web API 默认为 `http://127.0.0.1:41595`。
+- 预览解码沿用 Unity Editor 自带的 Windows `FreeImage.dll`。macOS 解码与安装适配不在 v0.6.0 范围。
+- 插件不连接云端，不建立独立服务；标签写回只针对当前单条目的 `tags`。
 
-可调预览、左右分栏与三级缩略图（默认显示颜色、启用透明显示；当前为 `中` = 126px）：
+## 安装与升级
 
-![可调预览与三级缩略图](Documents/view-options.png)
+完整步骤、旧文件清理与回退见[安装、迁移与回退](Documentation~/installation-and-migration.md)。核心要求：
 
-## 三种打开方式
+1. **推荐：完整 UPM 包安装**。在测试工程的 `Packages/manifest.json` 中将本地 `file:` 路径指向整个插件根目录（或把整个包放到 `Packages/com.yedan.eagle-texture-picker/`）。不要只复制某个 `Editor/*.cs`。
+2. **Assets 安装**：把**完整插件根目录**放进 `Assets/` 下普通目录，保留 `Runtime/`、`Editor/`、UXML/USS 与所有 `.meta`。只复制 `.cs` 会缺少 `[EagleTexture]` 程序集和界面资源。
+3. **从 v0.5.0 升级**：先移除旧安装复制到工程里的脚本（旧 `Editor/EagleTexturePicker.*.cs` 等 10 个文件及其 `.meta`），再放入 v0.6.0 完整包；不要两版并存。旧偏好和旧导入目录会被读取迁移，旧键不删除。已导入的 `Assets/EagleImports` 纹理资产不受影响。
 
-### 1. 字段旁直接点 EAGLE
+## 三个入口（保持兼容）
 
-给任意 `Texture` / `Texture2D` 字段加 `[EagleTexture]`：
+### 1. 字段旁 EAGLE 按钮
 
 ```csharp
 using UnityEngine;
@@ -33,156 +54,81 @@ public class ExampleEffect : MonoBehaviour
 }
 ```
 
-Inspector 中该字段右边会出现 `EAGLE` 按钮，点击后打开选择窗；选择纹理后会自动写回该字段，并保留 Unity 的 Undo。
+`EagleTextureAttribute` 现在位于运行时标记程序集 `Yedan.EagleTexturePicker.Annotations`。字段是 `Texture` / `Texture2D` 时 Inspector 显示 `EAGLE` 按钮，点击打开工作台并绑定该字段（支持多对象）。在自定义 asmdef 中引用标记的普通组件需显式引用 `Yedan.EagleTexturePicker.Annotations`。
 
-### 2. Inspector 顶部的通用入口
+### 2. Inspector 顶部 `EAGLE 贴图`
 
-选中 `Material`、`MonoBehaviour` 或其他带纹理字段的组件、`ScriptableObject` 后，Inspector 顶部会出现 **EAGLE 贴图**。
-
-点击它会列出当前对象可替换的纹理字段：
-
-- `Material` 列出 Shader 的贴图属性（例如 `_MainTex`、`_NoiseTex`）。
-- 其他组件 / `ScriptableObject` 列出它的 `Texture`、`Texture2D` 对象引用字段。
-
-再从菜单里选要替换的字段，打开选择窗。
+选中 `Material`、`MonoBehaviour` / 其他带纹理字段的组件或 `ScriptableObject`，顶部按钮列出可替换的纹理槽：材质列出 Shader 的 `TexEnv` 属性，其余列出可写的 `Texture`/`Texture2D` 序列化对象引用。多个候选时弹出菜单；无候选时打开独立浏览窗口。
 
 ### 3. 独立窗口
 
-菜单 `Tools > EAGLE > 纹理选择器`。适合先浏览素材：双击缩略图只导入并选中，不修改任何组件字段。
+菜单 `Tools > EAGLE > 纹理选择器`。此时为「仅浏览素材」：主按钮是「导入并选中」，不会修改任何组件字段。`Tools > EAGLE > 设置导入目录…` 仍可用。
 
-## 选择窗用法
+普通 Unity `Selection` 变化不会自动改绑目标；只有再次从明确的字段入口打开，或在应用中主动清除目标，才改变目标会话。
 
-- **布局**：顶部为当前目标字段卡片；单行工具栏是搜索、格式、排序和刷新；“预览”行提供显示颜色、启用透明显示和三档缩略图；左侧是常驻分类树，中间是缩略图网格，右侧是已选详情与主按钮；左右栏有可拖拽分隔条；分页居中放在网格下方。底栏显示库名、条目数、上次刷新时间和“导入不修改 EAGLE 库”的说明。
-- **分类**：左侧显示 EAGLE 的完整三层分类树（当前库 43 个节点）。点分类名称选择它的整棵子树；点 `▸ / ▾` 展开或折叠子类。每行右侧数量 = 当前搜索词与格式过滤下，该分类能给出的可导入数量。默认选中并展开 `特效纹理素材`。
-- **搜索范围**：网格上方始终显示 `搜索范围` 面包屑（例如 `全部文件夹 › 特效纹理素材 › 序列帧 › 水与流体`）；可点任意一层或 `全部文件夹` 直接切换范围。
-- **搜索**：匹配名称、EAGLE 条目 ID、标签、备注；输入即搜，回车立即搜索。
-- **格式**：只列 Unity 可导入的纹理格式，默认“全部可导入”。
-- **排序**：相关度/最新、名称、最近修改、分辨率、文件大小。
-- **选择**：单击查看右侧详情，双击直接导入；选中卡片显示蓝底、蓝边和 `已选`。也可选中后点右侧固定栏的“导入并应用 / 导入并选中”。
-- **分页**：每页 96 项；网格正下方居中显示上一页 / 当前页 / 下一页。
-- **刷新**：读取完素材目录后本 Editor 会话内复用该份快照；在 EAGLE 中增删素材后点“刷新”。
-- **缩略图**：优先读 EAGLE 的 `*_thumbnail.*`；EAGLE 没有生成缩略图的素材（很多 PNG/JPG）会回退读原图，并把预览缩至最长边 512 像素。
+## 使用与快捷键
 
-## 预览与视图大小
+| 操作 | 行为 |
+| --- | --- |
+| 单击卡片 | 仅选中并刷新检查区；不导入、不写字段、不保存标签 |
+| 双击卡片 / 焦点在卡片时 Enter | 执行主动作：有目标为「导入并应用」，独立窗为「导入并选中」。标签编辑中、写入忙碌或离线时禁用并说明原因 |
+| 方向键 | 卡片有焦点时按行列移动选择，末行与不足列按实际条目处理；自动滚动并保持卡片焦点 |
+| Space | 打开/关闭临时大预览；焦点在卡片或大预览空白处时生效，不抢占文本输入 |
+| Ctrl/Cmd+F | 聚焦搜索并全选已有文本 |
+| Ctrl/Cmd+R | 刷新素材库 |
+| Esc | 先关大预览覆盖层，再关分类抽屉，再退出窄窗详情页；不会丢弃标签草稿 |
+| Tab / Shift+Tab | 在有效控件间移动焦点；卡片与分类行可聚焦，回收的不可见行不在树中 |
+| Ctrl/Cmd+Z | 非文本输入时交还 Unity 全局 Undo；标签使用标签区自己的「撤销上次保存」 |
 
-这些是 view state，只改变“怎么看”：不改选中纹理、搜索词或结果、标签草稿或未保存星号，也不调用 EAGLE 写回。设置保存在本机 `EditorPrefs` 的 `EagleTexturePicker.View.*`，关闭重开后保持；点 `重置视图` 恢复默认。
+**提交前可见**：右侧固定应用区/窄窗底部始终显示目标摘要（项目 → 对象 → 字段或「独立导入」）、待处理素材、当前导入目录与主按钮；忙碌时进度仍指向已提交素材，并提示「当前新候选尚未提交」。
 
-- **显示颜色**：开 = 原始 RGB 颜色；关 = 灰度亮度预览（保留 alpha）。默认开。
-- **启用透明显示**：开 = 按 alpha 叠加，透明处显示棋盘格；关 = 忽略 alpha，按不透明原色显示。默认开。两个开关同时作用于中间缩略图和右侧大预览，只影响预览，不改 Unity 的纹理导入设置。
-- **缩略图**：`小` = 96px、`中` = 126px、`大` = 168px，默认 `中`。1138 宽、默认分栏时约为 4 / 3 / 2 列；其他宽度继续按可用宽度自动算列数。每页固定 96 项，结果总数与页数不变；列数变化时会把当前选中的卡片滚回视野（滚动锚定）。
-- **左右栏宽度**：拖动左右两条分隔条可调整，左栏 168–340px、右栏 224–380px；双击分隔条恢复该侧默认宽度（214 / 286）。窗口变窄时会按余量收缩，尽量给中间网格保留至少 320px。
-- **工具栏与分页**：`搜索 / 格式 / 排序` 标签与各自控件在同一行，不再占一行标题；上一页、页码、下一页共用 24px 行高与垂直中线，两个按钮同为 88px 宽。
+## 预览含义
 
-## 缩略图加载性能
+| 模式 | 准确含义 |
+| --- | --- |
+| RGB | 原 RGB；「透明合成」开时按源 Alpha 合成到所选底色/棋盘，关时忽略 Alpha 输出不透明原 RGB |
+| R / G / B | 取对应通道数值，以等值灰度显示；始终不透明，不用源 Alpha 遮挡数据 |
+| A | 源 Alpha 数值映射为灰度、始终不透明；无 Alpha 的源显示全白 |
+| 明度 | 由 RGB 计算的亮度灰度，与 A 不同；遵循透明合成开关与预览底色（网格灰度变体使用棋盘格） |
+| Fit | 适应当前区域；优先 EAGLE 缩略图，缺失时解码原图并降到最长边 ≤1024；题注写明来源与「不表示原图 100%」 |
+| 原图 100% | 仅显式点击「原图 100%」后读取原图文件；按 `EditorGUIUtility.pixelsPerPoint` 换算成 1:1 设备像素显示在可滚动的大预览中；失败或超预算保留 Fit 并说明，不把降采样冒充 100% |
 
-v0.5.0 起，新出现的缩略图不再在 `OnGUI` 里同步解码：主线程只负责提交请求、把完成的 RGBA 像素上传成 `Texture2D` 并重绘；文件查找、读取与 FreeImage 解码最多 16 路并行在后台执行，结果通过 `EditorApplication.update` 分批交回主线程。解码期间卡片先显示原有的格式占位，完成后自动替换；主线程不会在一次重绘里连续等待全部 96 张。仍使用同样的 EAGLE 缩略图/原图来源、512px 最长边与 RGBA 像素，不改画质、不写磁盘缓存、不改变持久缓存上限 240；32 位紧密排布的像素缓冲区直接复用，不再为同一份 RGBA 二次分配和拷贝。
+网格与候选/参考预览分别由 `ThumbnailService` 与 `PreviewService` 持有纹理并负责释放：缩略图逻辑上限 128 MiB、预览上限 256 MiB、等待上传高水位 32 MiB、缩略图解码并发 2–8、主线程每轮上传软预算约 2ms/最多 4 张。以上是代码预算，不是已测收益；实测要求与当前证据见验收报告。
 
-1138×702、默认分栏、`特效纹理素材` 第 1 页同一组 96 条素材：清空插件缩略图缓存后从 `Repaint` 到 96 张 `Texture2D` 全部就绪，文件系统热态，同一 Unity 2022.3.62f2c1 进程，两批交替顺序各 5 个样本，合计每版 10 个样本：
+## 回执、Undo 与标签撤销的边界
 
-| 版本 | 全部 96 张中位数 | 第一张可用中位数 |
-| --- | ---: | ---: |
-| v0.4.0（同步解码） | 284.4 ms（279.8–294.8） | 284.4 ms |
-| v0.5.0（后台并行） | 80.6 ms（73.2–89.9） | 44.1 ms（23.4–53.5） |
+- **导入复用**：默认导入到 `Assets/EagleImports/<净化名称>__<EAGLE ID>.<ext>`；若配置为别的 `Assets/` 子目录，复用查找只在该目录生效。UI 明确区分「已导入并应用 / 已复用并应用 / 已导入并选中 / 已复用并选中 / 仅导入（未应用） / 失败 / 待核对」。
+- **Unity Undo**：只撤销字段或材质的引用写入；不会删除已导入文件，也不会撤销 EAGLE 标签。仅当目标在同一 Undo 组全部成功时给出完成回执；失败回执不冒充成功。
+- **A → B 重绑**：若在 A 的导入已经动了事务后显式从 B 字段重新打开，未提交的 A 赋值取消；已完成的文件导入保留，回执为「已导入，因目标切换未应用」。不会自动写到 B。A 若在重绑前已经完成赋值，则保留完成回执与 Unity Undo。
+- **标签撤销**：仅保留最近一次成功保存的单级撤销、无 redo；不进入 Unity 全局 Undo 历史。撤销前 GET 最新数据并核对当前整组标签集合仍等于保存后的 `afterTags`（不是只看时间戳）；不一致则拒绝并说明。EAGLE V1 缺少条件写/CAS，最后一次读取与写入之间仍有竞争窗口，但任何回读不一致都会进入「待确认/冲突」而不会静默覆盖。
+- **失败后的恢复**：关闭或脚本重载若打断导入/应用，回执标为「结果待核对」；「重新核对」只读检查导入文件并解释无法确认的字段写入，不自动重试。标签草稿在退出/重载后恢复时先重读原数据；未生效的待确认写入可手动重新核对，已生效则恢复准确结果，不会自动重复 POST。
 
-全部 96 张的中位耗时降低 71.7%，约 3.53 倍（两批的 96 张降幅分别为 70.6% 和 71.8%）；第一张提前到 44.1ms。两版的 96 张 `Texture2D` 宽高与原始像素哈希逐张一致，结果总数仍是 37,161。翻到下一页后该页 96 张全部就绪 217.0ms；加载中清掉缓存再重画能恢复（133.9ms）；解码途中关窗再打开没有异常或残留 pending。
+## 数据与设置位置
 
-资源代价：后台解码会暂存解码后的 RGBA 像素供主线程上传；这个 96 张样本的原始 RGBA 合计约 43.6 MiB，是瞬时缓冲上界。上传完成后释放，不写入磁盘，不改变持久缓存上限。
+| 数据 | 位置 | 说明 |
+| --- | --- | --- |
+| 项目设置 | `ProjectSettings/EagleTexturePickerSettings.json` | 导入目录、schema v2；旧全局目录首次读取时迁移，无效则默认 `Assets/EagleImports` |
+| 本机视图偏好 | `EditorPrefs` 键 `EagleTexturePicker.Preferences.v2` | 栏宽、密度、通道、底色、透明、对比/同步缩放、endpoint；旧 `EagleTexturePicker.View.*` 仅读取迁移，不删除 |
+| 本机项目/库工作状态 | `<项目>/Library/EagleTexturePicker/Workspace/<libraryKey 摘要>.json` | 查询/分类/格式/排序、选中、参考、各查询锚点、近期分类、标签草稿/冲突/待确认、上次撤销、最近 8 条回执；不进 Git，不在项目间共享；删除 `Library` 会丢失本机恢复现场 |
+| 导入纹理 | 配置的 `Assets/...` 目录 | 仅复用同目录内带 `__<EAGLE ID>` 后缀的纹理；不自动覆盖 |
+| 原素材 | EAGLE 库目录 | 插件只读，仅在显式保存标签时修改该条目的 `tags` |
 
-## 编辑标签（写回 EAGLE）
+## 已知限制与未验收边界
 
-标签编辑是**单条目、显式保存、可撤回一次**的最小写回，不碰原图、缩略图或 Unity 导入副本。
+- **本轮未完成 Unity/EAGLE 实机验收**：没有 Unity 2022.3 编译/入口/Undo/Player 构建结果，没有真实窗口截图、真实键鼠、Profiler 或 1 万/10 万级库的 Unity 性能数据；不得据本仓库的桩测试推断实机通过。
+- **Windows-only 预览**：依赖 Unity Editor 的 FreeImage；macOS 适配属于后续。PSD/TIFF 仅预览解码后的合成图，不含图层；HDR/EXR 不做浮点精度、曝光或色彩管理一致性承诺。
+- **上次快照是会话内的**：EAGLE 刷新失败时保留本次 Editor 会话已载入的目录与结果；不会把整库快照写入磁盘。Editor 重启后若 EAGLE 仍离线，则没有目录快照可显示，会停在可重试的连接状态（本机工作状态仍保留）。
+- **v0.7 不包含**：跨目录 Eagle ID → Unity GUID 映射、内容指纹、已有资产更新与 GUID 保留、序列帧/平铺/用途预设/实际材质预览/批量标签。
+- 标签仍是单条目显式编辑；没有自动重试队列、redo 或原子 CAS。
+- 图墙当前未使用 `ListView`：Unity 2022.3 的 `ListView.scrollOffset` 不公开，无法可靠满足「精确锚点 + 按行回收」；改为 `ScrollView` + 行池。必须在目标 Unity 中用真实滚动/高 DPI 验收这一实现。
+- 界面关键动作使用中文文本与字符标记（`✓ 已选`、`×` 等），没有单独发布 PNG 图标资产；`Documentation~/development/ui-contract.md` 记录全部 107 个稳定 name 与布局约定。
 
-1. 选中一条素材，在右栏“标签”处点 **编辑标签**。进入编辑时会先 `GET /api/item/info?id=…` 重读该条目的最新标签，草稿以最新值为准；如果列表快照落后，会提示已载入最新值。
-2. 列表里点 `移除`；在输入框里一次输一个标签，回车或点 `添加`。首尾空白会去掉、空标签忽略，并按不区分大小写去重。出现“有未保存的更改”后，窗口标题栏还会出现 Unity 的未保存星号。
-3. 点 **保存到 EAGLE**：先重读最新条目。如果自进入编辑后 `lastModified` 或整组 `tags` 变了，就**不写入**，把最新标签重新载入草稿并提示你重新编辑；否则 `POST /api/item/update` 只提交 `id` + 这组完整标签数组。随后再次 `GET /api/item/info`，只有回读的 tags 与目标完全一致，才更新本地 `EagleItem`、搜索结果与计数，并显示“已保存标签到 EAGLE”。
-4. 成功后右栏出现 **撤销保存**（一次）：它再次重读，并用同一条验证写回路径恢复保存前的那组标签；如果期间标签又被改过，就拒绝撤销并载入最新值。只保留最近一次成功保存的撤销，没有 redo。
-5. 有未保存修改时切换条目 / 翻页，会先问“保存修改 / 取消 / 放弃并切换”。标签编辑期间，主“导入并应用 / 导入并选中”与双击导入暂时禁用。关闭窗口会走 Unity 的 `hasUnsavedChanges` 提示：保存会走同一套验证写回后关窗，丢弃会清掉草稿，取消则留在窗口。
-6. 写回的对象**只有 `tags`**，不提供名称、所属文件夹、备注、评分或删除的编辑。
+## 文档与验证入口
 
-## 纹理的导入方式
+- [安装、迁移与回退](Documentation~/installation-and-migration.md)
+- [验收计划与当前证据矩阵](Documentation~/acceptance/v0.6.0-acceptance.md)
+- [M0 环境与 v0.5.0 基线源审计](Documentation~/acceptance/M0-baseline.md)
+- [UI Toolkit 集成契约](Documentation~/development/ui-contract.md)
+- [变更记录](CHANGELOG.md)
 
-默认把 EAGLE 的原图复制到：
-
-```text
-Assets/EagleImports/<原名称>__<EAGLE条目ID>.<扩展名>
-```
-
-文件名包含 EAGLE 条目 ID，因此同一素材再次选择时会复用已导入的资产，不会反复复制。不同 EAGLE 条目不会因同名而冲突。
-
-修改导入目录：
-
-- 在右侧已选详情栏底部点击“导入位置：…”链接；或
-- 菜单 `Tools > EAGLE > 设置导入目录…`。
-
-目录必须位于当前 Unity 项目的 `Assets/` 下。设置保存在本机的 UnityEngine `EditorPrefs` 键 `EagleTexturePicker.ImportFolder` 中。
-
-导入使用 Unity 默认纹理导入设置（不会自动设置 sRGB、Normal Map、Alpha Is Transparency 等，按需在 Texture Importer 中调整）。PSD / TIFF 会被 Unity 展平；DDS 走 Unity 的 IHVImageFormatImporter。
-
-## 数据来源与前置条件
-
-- 需要 **EAGLE 正在运行，并且已经打开素材库**。
-- 使用 Eagle 本地 Web API V1：`http://127.0.0.1:41595`。
-  - `GET /api/library/info`：素材库路径与文件夹树；
-  - `GET /api/item/list?limit=100000&offset=0`：一次读取当前活动条目；
-  - `GET /api/item/thumbnail?id=<条目ID>`：仅在磁盘上找不到原图时作为原图路径回退。
-  - `GET /api/item/info?id=<条目ID>`：进入编辑、保存前和保存后重读单条目的最新数据；
-  - `POST /api/item/update`：只提交 `id` + `tags`，不发送 annotation、url、star 等字段。
-- 本机 Eagle 4.0.0（build 20250627）没有 V2 API，因此插件按 V1 接口实现；当前库活动条目约 4.4 万条，读取接口实测约 4 秒。
-- 素材和缩略图路径读自 Eagle 库目录 `images/<条目ID>.info/`。缩略图优先读其中的 `*_thumbnail.*`；部分条目的 metadata 标记 `noThumbnail: true`，此时回退读原图。
-- 预览解码使用 Unity 2022.3 Windows Editor 自带的 `FreeImage.dll`（与 Unity 的纹理导入器相同）：EAGLE 的 `*_thumbnail.png` 实际多为 WebP 内容，另外还有 BMP、CMYK JPG 等 `Texture2D.LoadImage` 不能直接读取的原图。本机实测这三种格式均可解码。
-- API 地址可用 `EditorPrefs` 的 `EagleTexturePicker.Endpoint` 覆盖；默认 `http://127.0.0.1:41595`。
-
-## 当前限制
-
-- 不能给 Unity 原生“Select Texture”弹窗无条件加一个标签页。字段旁按钮只对加了 `[EagleTexture]` 的字段生效；已有组件 / 材质使用 Inspector 顶部入口，或独立窗口。
-- 不会覆盖已导入的同 ID 资产。如果 EAGLE 中替换了原图，需要先在 Unity Project 中删掉/移走对应的 EagleImports 文件，再重新选择。
-- 不读取 EAGLE 回收站中的条目；只显示活动条目。
-- 选择窗只加载一次快照，不会监听 EAGLE 的实时变化；需要时点“刷新”。
-- 只有纹理图像（PNG/JPG/TGA/BMP/TIFF/PSD/EXR/HDR/DDS/GIF 等）；`.mov`、`.mp4`、`.tga` 序列帧打包工程等不是单张纹理的素材不会显示。
-- 只导入每张原图本身，不会自动建立 EAGLE 的文件夹到 Unity 文件夹映射，也不会重命名 EAGLE 素材。
-- 本版先实现“常驻分类树 + 计数 + 可见搜索范围”；尚未实现完整键盘导航、最近分类、Quick Open 和按分类记忆滚动位置。
-- 标签写回只改当前单个条目的 `tags`。Eagle V1 文档的 `/api/item/update` 可改 `tags / annotation / url / star`，没有 item 的 `name` 或 `folders` 接口；本版没有接入其余可写字段。
-- 并发保护依赖保存前重读和保存后回读：实测本机 EAGLE V1 的标签写回不一定会更新 `lastModified`，所以同时比较整组 `tags`。V1 没有条件写 / CAS，从最后一次重读到写入之间仍有极小的竞争窗口。
-- 尚未实现批量标签编辑、redo、直接修改一个已有标签的文本（需移除后重新添加）或标签编辑的完整键盘导航。
-- 缩略图只有三档，不做连续缩放；视图偏好是本机 `EditorPrefs`，不是项目资产，也不会随 EAGLE 库或项目一起同步。
-
-## 安装
-
-### 直接复制（最简单）
-
-把 `unity-eagle-texture-picker/Editor` 里的全部 `.cs` 文件复制到：
-
-```text
-<UnityProject>/Assets/Editor/EagleTexturePicker/
-```
-
-或把整个 `unity-eagle-texture-picker` 目录放到 `Assets/Editor/` 下，Unity 会忽略里面的 README 和 package.json。
-
-### 本地 UPM 包
-
-把整个 `unity-eagle-texture-picker` 目录放到 `<UnityProject>/Packages/com.yedan.eagle-texture-picker/`，或在 `Packages/manifest.json` 里用 `file:` 路径指向该目录。`package.json` 最低版本声明为 Unity 2022.3。
-
-## 验证状态
-
-- 插件 C# 源码已针对 Unity 2022.3.62f2c1 的 UnityEngine / UnityEditor 程序集编译通过（0 error、0 warning）。
-- **2026-12-18 布局改版已在 `D:\Ygame` 正式安装并完成真实 Unity 验收。** `EditorApplication.ExecuteMenuItem("Tools/EAGLE/纹理选择器")` 返回 true，窗口打开并读取 `aa` 库：43,124 条可导入素材，5 个顶层分类、43 个分类节点；默认选中 `特效纹理素材`，结果 37,161 条 = 该节点的 facet count；首屏 96 张缩略图，失败 0。
-- 点选深层分类 `特效纹理素材 / 序列帧 / 水与流体` 后结果 342 条 = 该节点 facet count，且祖先节点被展开；在该范围内搜索 `Particle` 后结果为 8 条，facet count 同步变为 8；切回 `全部文件夹` 后结果 43,124 = facet total。全程捕获 warning/error 为 0。
-- 通过 `OpenForMaterialProperty` 给临时 Standard 材质应用：`ApplySelected` 将临时选中项（`Untitled-1`，PSD）导入到临时 `…/Imports/Untitled-1__MGLN1FG2P2ZL4.psd`，`_MainTex` 写入成功，Undo 后 `_MainTex` 恢复为空，错误为 0。临时导入目录和测试材质随后删除，`EagleTexturePicker.ImportFolder` 恢复为 `Assets/@TextureLib`。
-- **2026-12-18 18:00 标签写回也在 `D:\Ygame` 的真实 `Assembly-CSharp-Editor` 中验收。** 通过实际菜单打开窗口，对活动条目 `Particle_Liquid_Trail_01_Test`（`MGLN1FH1KHSAL`）执行：原 `tags = [Trail]` → 在窗口加临时标签并保存 → 实时 `/api/item/info` 回读含新标签 → 点“撤销保存”后回读恢复 `[Trail]`。写入成功后本地 `EagleItem` 立即含新标签；用刚添加的标签搜索得到 1 条、facet total = 1；Undo 后本地恢复 `Trail`。也在编辑期间模拟另一个写入者修改同一标签：窗口保存被拒绝，没有写入冲突草稿，并载入最新标签。
-- `hasUnsavedChanges` 在加标签后为 true、取消后为 false；`SaveChanges` 钩子在脏状态触发同一验证写回并关闭窗口（回读有临时标签），验证结束后已恢复库中的 `tags`。测试全程捕获 warning/error 为 0；测试条目最终仍是 `Trail`、`lastModified` 仍为原值，没有残留含 `EAGLE_PICKER_` 的标签。实际关闭提示框上的按钮点击未自动化，调用的是 `SaveChanges` 方法路径。
-- **2026-12-18 18:33 可调预览与密度也在 `D:\Ygame` 的真实 Unity 中验收。** 1138×702 内容区、默认分栏下：三档缩略图分别得到 4 / 3 / 2 列，缩略图 96 / 126 / 168px，卡片高 136 / 166 / 208px；每页 96 项、结果数和页码不变。第 3 页选中的卡片在三档切换后仍是同一 ID，滚动位置分别落到选中行 1726 / 5398px。`显示颜色` 关闭时生成 256×512 的灰度预览且所有像素 R=G=B；两个预览开关切换前后选中、页码、滚动位置和 `hasUnsavedChanges` 都不变。
-- 左右栏设为 300 / 320px 后网格可用宽 474px、2 列；拉大到上限 340 / 380px 时中心仍不小于 320px。窗口缩到 960 宽时自动收成约 275 / 321px，中心可用宽 320px；列数变化后仍回到已选行（滚动 8698px）。将三档、两个开关和 260 / 300px 分栏写入偏好并关窗重开后，四项都恢复为设定值；`重置视图` 回到 214 / 286px、`中`、两个开关开。视图变化期间保留未保存的标签草稿（dirty 与 hasUnsavedChanges 仍为 true），取消后恢复 false。以上捕获 warning/error 为 0。
-- **2026-12-18 18:47 缩略图加载优化（v0.5.0）在真实 Unity 中完成 A/B 与回归。** dotnet 构建 0 error、0 warning，`D:\Ygame` 的 `Assembly-CSharp-Editor.dll` 编译成功；同一个 96 张输入的像素哈希和尺寸全部与基线一致。后台并行后第 1 页全部 96 张中位 284.4 → 80.6ms（两批各 5 个样本），第一张 284.4 → 44.1ms；翻页 217.0ms、中断重建 133.9ms，关闭途中在飞的解码不会污染新窗口。上述 `eb-view-acceptance` 全部可调视图回归值（列数、滚动锚定、灰度、分栏、持久化、标签草稿）复测通过，捕获 warning/error 为 0。
-- 之前在同一环境验证过：`[EagleTexture]` 的 Unity PropertyHandler 选中 `EagleTextureAttributeDrawer`，`Editor.finishedDefaultHeaderGUI` 已注册顶部 `DrawHeaderButton`，ScriptableObject 候选字段和 Material `_MainTex` 等属性可枚举；`OpenForProperty` → 导入 → 字段写入 → Undo 的完整路径通过，重复 `ImportAsync` 返回 `wasAlreadyImported = true` 且文件未重写。预览方面，实测 EAGLE 的 `*_thumbnail.png` 多为 WebP，另有 BMP、CMYK JPG、PNG 原图；使用 Unity 自带 `FreeImage.dll` 解码与缩放，像素朝向验证通过，缩略图为空时回退原图。
-- **已知边界**：独立新建 Unity 2022 测试工程仍被本机许可拦住（`-createProject` 返回 140063，机器绑定不匹配 / 无效许可）；`EditorWindow.SendEvent` 的模拟点击未能触发 `GUI.Button`，因此“真实鼠标点击按钮/拖动分隔条”这一动作没有自动化证据；本轮直接调用了同一套 setter 并观察布局/滚动/偏好结果，另有实际窗口截图。本版尚未实现完整键盘导航、最近分类、Quick Open 和按分类记忆滚动位置。
-
-### 首次打开后的检查清单
-
-1. 打开 `Tools > EAGLE > 纹理选择器`，应看到左侧分类树、中间网格和右侧已选详情；底部显示“EAGLE 库 aa · 43,xxx 项”。默认选中 `特效纹理素材`，它的数字应等于“匹配 N 项”的总数。
-2. 搜索一个已知文件名（如“火”），应出现结果，双击一项后 `Assets/EagleImports/` 中出现带条目 ID 的纹理文件，并选中为 `Texture2D`。
-3. 在测试脚本里加一个 `[EagleTexture] public Texture2D test;`，点字段旁的 `EAGLE` 按钮，选一张图，确认字段被赋值且 Ctrl+Z 可撤销。
-4. 选中一个 `Material`，点 Inspector 顶部 `EAGLE 贴图`，选择 `_MainTex` 等贴图属性，确认材质贴图槽被赋值。
-5. 点击左侧 `序列帧` 的 `▸` 展开子类，再点 `水与流体`：网格与 `搜索范围` 面包屑都应切到该子类，计数应等于匹配总数；点 `全部文件夹` 可回到全部。
-6. 选中一条测试素材，点右栏 `编辑标签`，加一个临时标签并点 `保存到 EAGLE`；在 EAGLE 中检查该条目标签已变。再点 `撤销保存`，标签应恢复。不要用重要素材做首次试写。
-7. 修改草稿但不保存：标题栏应出现星号；切换条目或翻页应弹出保存／取消／放弃提示。关闭窗口应出现 Unity 的保存／丢弃／取消提示。
-8. 在“预览”行切换 `显示颜色` / `启用透明显示`，再点 `小 / 中 / 大`：缩略图和右侧预览应变化，选中项、页码、搜索词与未保存星号不应变化。拖一下左右分隔条，再双击它应恢复默认；关窗重开后设置应保留。
+本地可复现的离线验证位于 `Tools~/Verification/`（`~` 后缀目录不会被 Unity 导入；.NET 8 SDK 是验证工具，不是插件依赖）。生产代码不依赖 `Tools~`、`.git` 或外部 NuGet 包。

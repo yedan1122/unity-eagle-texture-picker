@@ -1,0 +1,53 @@
+# 变更记录
+
+## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
+
+> 这是 v0.6.0 的候选包。核心规则与桩集成验证通过，但当前环境没有 Unity 2022.3 / 活动 EAGLE，M0–M5 的实机验收尚未完成，不应当把本版本标记为已通过发行验收。
+
+### 窗口与浏览
+
+- 以 UI Toolkit `EditorWindow`、UXML、USS 与 C# 组件替换 v0.5.0 的单文件 IMGUI 窗口；保留三个入口 API 与 `Tools > EAGLE > 纹理选择器` 菜单。
+- 三档宽度布局：≥1180 三栏、900–1179 右侧保留且左侧成为抽屉、<900 图墙 + 同窗详情页 + 底部固定主操作；支持宽/窄窗恢复时还原之前视图偏好。
+- 按行虚拟图墙替代每页 96 项的分页：动态列数、小/中/大三档密度、可见行加上下各 2 行预取、行列方向键移动选择、Enter 应用、Space 大预览；通过素材 ID + 行内偏移恢复锚点。
+- 分类树、近期分类、面包屑、facet 计数、格式、排序；搜索 200ms 防抖与 Enter 立即提交；新查询丢弃旧结果，选中不在结果时清空且不自动选择第一张。
+- 新查询后台执行；EAGLE 目录分页读取直到空页，检查读取前后库身份与重复页；空库是有效状态；刷新失败保留旧快照并明确显示离线。
+
+### 预览与对比
+
+- 独立预览预算；网格缩略图与候选/参考预览分开管理。
+- 六种预览：RGB、R、G、B、A、明度灰度；透明合成开关与四种底色（棋盘、深色、中性灰、浅色）。
+- 显式「原图 100%」：只读真实原图，按 Editor DPI 换算设备像素 1:1，在可滚动大预览中查看；Fit 与 100% 的题注、分辨率和来源分开，不把 512px 缩略图称为原图 100%。
+- 固定参考与候选分开；对比模式共享通道/底色/缩放操作，可关闭同步；窄宽度切换候选/参考而不是压缩双栏。
+- 大预览为同窗覆盖层，不另开窗口；重置视图不改变选中、参考、草稿或已提交请求。
+
+### 事务与正确性
+
+- 引入不可变 `ApplyRequest`、目标会话快照、执行阶段与回执：提交后固定素材、库、导入目录、目标对象与字段；A 导入途中显式重绑 B 时不会把 A 写入 B，已导入文件保留并给出「仅导入」回执。
+- 多对象先全部预检后写入；同一 Undo 组；写入后回读；失败时尝试回退并在回执中如实说明。Unity Undo 只撤销字段引用，不删除导入文件或 EAGLE 标签。
+- 新增强制区分新导入/复用/应用/仅导入/失败/待核对，以及清除当前导入目录查找范围说明；不自动覆盖已有资产。
+- `TagEditSession`：显式保存、完整标签集合 + `lastModified` 冲突检测、写后回读、待确认核对、保留草稿/最新值、一次撤销前检查当前集合等于 `afterTags`、外部切库暂存不跨库写入；支持恢复未保存草稿且不自动重放。
+- `ThumbnailService` 与 `PreviewService`：请求按代次失效、优先级、并发与上传软预算、缩略图 128 MiB / 预览 256 MiB 估算预算、等待上传 32 MiB 背压、LRU/需求保护与释放。
+- 导入/应用前持久化阶段；关闭或脚本重载若中断在途请求，恢复为「待核对」，不自动重试。标签写前也持久化 pending 意图。
+
+### 设置、程序集、安装与文档
+
+- `Runtime/Annotations/Yedan.EagleTexturePicker.Annotations.asmdef` 只含运行时标记；`Editor/Yedan.EagleTexturePicker.Editor.asmdef` 仅 Editor；`Tests/Editor` 测试程序集独立；新增全部 `.meta`（含 UXML/USS 的稳定 GUID）。
+- 视图偏好使用新键 `EagleTexturePicker.Preferences.v2`，迁移旧 `EagleTexturePicker.View.*` 与 `Endpoint`，旧键保留；栏宽范围更新为左 176–280、右 280–420，默认 200/320。
+- 导入目录写入 `ProjectSettings/EagleTexturePickerSettings.json`，旧 `EagleTexturePicker.ImportFolder` 首次读取迁移，非法旧值回退并留提示。
+- 本机工作状态按库保存至 `Library/EagleTexturePicker/Workspace/`，包含锚点、近期分类、草稿、上次标签撤销、最近回执；目标不做持久化。
+- 新增 M0 基线、安装/迁移/回退、验收矩阵、UI 契约文档；重写 README 与 package 描述，包版本升至 `0.6.0`。
+
+### 验证
+
+- 通过 .NET 8 离线规则/集成测试 **178** 个：CatalogRules 33、TagRules 65、ImagePixels 63、桩集成 GlueTests 17（全部用 Unity API 功能桩，不等同于 Unity 运行）。
+- 生产 Editor/Runtime 源码及 4 个 Unity EditMode 集成测试在自行编写的 Unity API 桩下 `dotnet build`：0 warning / 0 error。4 个 Unity 测试仅完成桩编译，**未在 Unity Test Runner 执行**。
+- UXML/USS 静态核查：107 个唯一 name、无重复；92 个 C# 查询字面量全部匹配；553 个 USS 规则块无 2022.3 不支持属性。此为静态校验，不是实际布局截图。
+- 未实测：Unity 编译/三入口/真实键鼠/Undo/Player 构建、真实 EAGLE API/标签写入、FreeImage 解码与像素朝向、Profiler/性能目标。详见 [验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
+
+### 未包含（v0.7+）
+
+跨目录来源追踪与已有资产更新、内容指纹、序列帧、平铺、用途预设、真实项目材质/粒子预览、批量标签、redo、自动重试队列、macOS 解码与安装；没有原子 CAS/多人并发保证。
+
+## [0.5.0] — 2026-12-18
+
+- 基线版本：`main` 提交 `7c678f64580a63ad27fbe8d6b7deb28bc1d2f845`，后台并行缩略图解码、可调预览/密度、显式单条目标签与一次撤销、ID 复用与 Undo。固定基线的旧功能、旧风险与旧契约审计见 [M0 基线记录](Documentation~/acceptance/M0-baseline.md)。

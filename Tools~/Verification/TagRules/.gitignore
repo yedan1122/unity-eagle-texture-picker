@@ -1,0 +1,5 @@
+# The repository root ignores *.csproj; keep this verification project visible.
+!*.csproj
+bin/
+obj/
+TestResults/
