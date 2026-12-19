@@ -23,6 +23,8 @@
 | 顶部工具栏搜索入口 | 搜索入口打开搜索浮层 | [18](./evidence/eagle-live/18-plugin-toolbar-search-popup.png) | 仅实屏确认入口打开；后台输入未证实提交/筛选，查询/清空/键盘真实行为仍未通过 |
 | 工具栏排列图标/搜索字段/密度滑杆 | 原生意为排列方式、放大镜+下拉+搜索、减/轨/加 | [19](./evidence/eagle-live/19-plugin-native-style-arrangement-icon-search-chevron.png)、[20](./evidence/eagle-live/20-plugin-arrangement-icon-opens-panel-preserves-selection.png) | 排列图标真实打开布局面板且保留选中；自绘chevron与滑杆轨道包含已实屏修正；原生插件/动作/筛选/找相似等其余图标未对齐 |
 | 筛选工具漏斗 | 原生打开颜色/标签/文件夹/形状/评分/格式内联筛选栏 | [21插件图标](./evidence/eagle-live/21-plugin-layout-funnel-toolbar-icons.png)、[22当前菜单](./evidence/eagle-live/22-plugin-funnel-opens-existing-more-menu.png)、[原生内联栏](./evidence/eagle-live/native-filter-tool-inline-bar.png) | 插件自绘漏斗/CtrlShiftF已接并真实打开；但内容仍是More菜单，非原生内联组合筛选栏，功能语义未完全对齐 |
+| 底部信息/动作栏 | 原生无底栏 | [23真实1487×712](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png) | 用户纠正后已整条删除；名称尺寸只在卡片/右Inspector，搜索在顶部；无重复底栏 |
+| 导入/应用主操作位置 | 用户要求放右侧大预览图下面 | [23真实](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png) | 全宽橙色按钮紧跟右预览图下方；选中显示并可用，未选中隐藏；真实窗口已验证存在/位置，不实际导入写业务 |
 
 ## 自动化证据
 

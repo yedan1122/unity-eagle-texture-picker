@@ -22,16 +22,9 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _leftRail;
         private readonly VisualElement _wallRegion;
         private readonly VisualElement _verticalDivider;
-        private readonly VisualElement _horizontalDivider;
         private readonly Label _libraryLabel;
-        private readonly Label _selectedName;
-        private readonly Label _metaLabel;
-        private readonly Label _targetHint;
         private readonly Label _emptyLabel;
         private readonly Label _noticeLabel;
-        private readonly Button _searchButton;
-        private readonly Button _previewButton;
-        private readonly Button _moreButton;
         private readonly Button _applyButton;
         private readonly Label _toolbarTitle;
         private readonly Label _toolbarCount;
@@ -151,16 +144,9 @@ namespace Yedan.EagleTexturePicker
             _leftRail = Required<VisualElement>(documentRoot, "v2-left-rail");
             _wallRegion = Required<VisualElement>(documentRoot, "v2-wall-region");
             _verticalDivider = Required<VisualElement>(documentRoot, "v2-vdivider");
-            _horizontalDivider = Required<VisualElement>(documentRoot, "v2-hdivider");
             _libraryLabel = Required<Label>(documentRoot, "v2-library-label");
-            _selectedName = Required<Label>(documentRoot, "v2-selected-name");
-            _metaLabel = Required<Label>(documentRoot, "v2-meta-label");
-            _targetHint = Required<Label>(documentRoot, "v2-target-hint");
             _emptyLabel = Required<Label>(documentRoot, "v2-empty-label");
             _noticeLabel = Required<Label>(documentRoot, "v2-notice-label");
-            _searchButton = Required<Button>(documentRoot, "v2-search-button");
-            _previewButton = Required<Button>(documentRoot, "v2-preview-button");
-            _moreButton = Required<Button>(documentRoot, "v2-more-button");
             _applyButton = Required<Button>(documentRoot, "apply-button");
             _toolbarTitle = Required<Label>(documentRoot, "v2-toolbar-title");
             _toolbarCount = Required<Label>(documentRoot, "v2-toolbar-count");
@@ -249,7 +235,6 @@ namespace Yedan.EagleTexturePicker
             float hairline = 1f / pp;
             _verticalDivider.style.width = hairline;
             _inspectorDivider.style.width = hairline;
-            _horizontalDivider.style.height = hairline;
             // Native Eagle current content window uses 239px side rails.
             // Old adjustable-rail preference is intentionally not preserved.
             _leftRail.style.width = 239f;
@@ -299,9 +284,6 @@ namespace Yedan.EagleTexturePicker
         private void ApplyBottomBarIcons()
         {
             float pp = EditorGUIUtility.pixelsPerPoint;
-            SetActionIcon(_searchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
-            SetActionIcon(_previewButton, PickerIcons.Get(PickerIconKind.Preview, pp), "◉");
-            SetActionIcon(_moreButton, PickerIcons.Get(PickerIconKind.More, pp), "⋯");
             SetActionIcon(_applyButton, PickerIcons.Get(PickerIconKind.Import, pp), "⇩");
             SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
             SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
@@ -343,9 +325,6 @@ namespace Yedan.EagleTexturePicker
             _root.RegisterCallback<KeyDownEvent>(OnRootKeyDown, TrickleDown.TrickleDown);
             _root.RegisterCallback<PointerDownEvent>(OnRootPointerDown);
             _wallRegion.RegisterCallback<PointerDownEvent>(OnWallPointerDown);
-            _searchButton.clicked += ShowSearch;
-            _previewButton.clicked += () => OpenPreview(false);
-            _moreButton.clicked += ShowMoreMenu;
             _applyButton.clicked += () => { _ = ActivatePrimaryAsync(); };
             _toolbarSearchButton.clicked += ShowSearch;
             _toolbarSearchBox.RegisterCallback<ClickEvent>(evt =>
@@ -364,7 +343,6 @@ namespace Yedan.EagleTexturePicker
             _toolbarBackButton.clicked += () => NavigateFolderHistory(-1);
             _toolbarForwardButton.clicked += () => NavigateFolderHistory(1);
             _railFilterButton.clicked += ShowRailFilterMenu;
-            _metaLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); OpenInfoPanel(); });
             _noticeLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); _controller.DismissNotice(); RefreshAll(); });
 
             _searchField.RegisterValueChangedCallback(evt => _controller.SetSearchText(evt.newValue ?? string.Empty));
@@ -808,7 +786,7 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             CloseSidePanels();
-            RememberBackgroundFocus(_searchButton);
+            RememberBackgroundFocus(_toolbarSearchButton);
             _menuModel = null;
             _popupOpen = true;
             _popupTitle.text = "搜索素材";
@@ -829,7 +807,7 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
-            ShowMenuAt(model, new Vector2(-1f, -1f), _moreButton);
+            ShowMenuAt(model, new Vector2(-1f, -1f), _toolbarFilterButton);
         }
 
         private void ShowToolbarArrangementPanel()
@@ -1349,7 +1327,7 @@ namespace Yedan.EagleTexturePicker
             ClosePopup();
             _infoOpen = false;
             _infoPanel.AddToClassList("is-hidden");
-            RememberBackgroundFocus(_previewButton);
+            RememberBackgroundFocus(_inspectorPreview);
             _previewSlot = _controller.SelectedItem != null ? PreviewSlot.Candidate : PreviewSlot.Reference;
             _previewOpen = true;
             _previewOverlay.RemoveFromClassList("is-hidden");
@@ -1429,7 +1407,7 @@ namespace Yedan.EagleTexturePicker
             ClosePopup();
             if (_tagOpen)
                 CloseTagPanel();
-            RememberBackgroundFocus(_metaLabel);
+            RememberBackgroundFocus(_inspectorName);
             _tagOpen = false;
             _tagPanel.AddToClassList("is-hidden");
             _infoOpen = true;
@@ -1454,7 +1432,7 @@ namespace Yedan.EagleTexturePicker
             ClosePopup();
             if (_infoOpen)
                 CloseInfoPanel();
-            RememberBackgroundFocus(_moreButton);
+            RememberBackgroundFocus(_inspectorAddTagButton);
             if (!_controller.IsEditingTags)
             {
                 await _controller.BeginTagEditingAsync();
@@ -1542,7 +1520,6 @@ namespace Yedan.EagleTexturePicker
         private void RefreshHeader()
         {
             CatalogSnapshot snapshot = _controller.Snapshot;
-            EagleItem selected = _controller.SelectedItem;
             PickerPreferencesData displayPrefs = _controller.Preferences;
             _leftRail.style.display = displayPrefs.showLeftSidebar ? DisplayStyle.Flex : DisplayStyle.None;
             _verticalDivider.style.display = displayPrefs.showLeftSidebar ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1575,39 +1552,6 @@ namespace Yedan.EagleTexturePicker
             _densityMinusButton.tooltip = density > 0 ? "减小缩略图（更紧凑）" : "已是紧凑密度";
             _densityPlusButton.tooltip = density < 2 ? "放大缩略图" : "已是大图密度";
             UpdateFolderHistory(snapshot);
-            _selectedName.text = selected != null ? JustifiedGridWallView.FormatCardFileName(selected) : "未选择图片";
-            _selectedName.tooltip = selected != null ? _selectedName.text : string.Empty;
-            TargetSnapshot boundTarget = _controller.TargetSnapshot;
-            if (boundTarget == null)
-            {
-                _targetHint.text = string.Empty;
-                _targetHint.tooltip = string.Empty;
-                _targetHint.AddToClassList("is-hidden");
-                _targetHint.style.display = DisplayStyle.None;
-            }
-            else
-            {
-                string hint = boundTarget.label ?? string.Empty;
-                int suffix = hint.LastIndexOf(" (", StringComparison.Ordinal);
-                if (suffix > 0 && hint.EndsWith(")", StringComparison.Ordinal))
-                    hint = hint.Substring(0, suffix);
-                if (string.IsNullOrEmpty(hint))
-                    hint = (boundTarget.objectSummary ?? "材质") + " · " + boundTarget.materialPropertyName;
-                _targetHint.text = hint;
-                _targetHint.tooltip = (boundTarget.label ?? hint) +
-                    (string.IsNullOrEmpty(boundTarget.materialPropertyName) ? string.Empty
-                        : "\nShader 属性：" + boundTarget.materialPropertyName);
-                _targetHint.RemoveFromClassList("is-hidden");
-                _targetHint.style.display = DisplayStyle.Flex;
-            }
-            if (selected == null)
-                _metaLabel.text = _controller.HasResult ? "未选择" : string.Empty;
-            else
-            {
-                string ext = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
-                _metaLabel.text = JustifiedGridWallView.FormatCardDimensions(selected) + " · " + (string.IsNullOrEmpty(ext) ? "未知格式" : ext);
-            }
-            _metaLabel.tooltip = _controller.Notice ?? string.Empty;
             string notice = _controller.Notice ?? string.Empty;
             if (notice != _lastControllerNotice)
             {
@@ -1714,12 +1658,6 @@ namespace Yedan.EagleTexturePicker
         private void UpdateBusyAndButtons()
         {
             RefreshApplyButtonState();
-            _previewButton.SetEnabled(_controller.SelectedItem != null || _controller.ReferenceItem != null);
-            _previewButton.tooltip = _controller.SelectedItem != null
-                ? "大图预览（Space）"
-                : "大图预览（Space） · 请先选择纹理";
-            _moreButton.SetEnabled(true);
-            _searchButton.SetEnabled(true);
             _tagSave.SetEnabled(_controller.IsEditingTags && !_controller.IsTagBusy &&
                                 (_controller.TagState == TagEditState.Editing || _controller.TagState == TagEditState.NotApplied ||
                                  _controller.TagState == TagEditState.Conflict));
@@ -1923,6 +1861,7 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPreview.image = null;
                 _inspectorPreview.style.display = DisplayStyle.None;
                 _inspectorPreviewEmpty.style.display = DisplayStyle.None;
+                _applyButton.style.display = DisplayStyle.None;
                 _inspectorUrl.style.display = DisplayStyle.None;
                 _inspectorTags.style.display = DisplayStyle.None;
                 _inspectorAddTagButton.style.display = DisplayStyle.None;
@@ -1933,6 +1872,7 @@ namespace Yedan.EagleTexturePicker
                 return;
             }
             _inspectorUrl.style.display = DisplayStyle.Flex;
+            _applyButton.style.display = DisplayStyle.Flex;
             _inspectorTags.style.display = DisplayStyle.Flex;
             _inspectorAddTagButton.style.display = DisplayStyle.Flex;
             _inspectorTagsTitle.style.display = DisplayStyle.Flex;

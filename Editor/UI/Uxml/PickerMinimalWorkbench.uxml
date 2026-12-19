@@ -43,18 +43,6 @@
                         <ui:VisualElement name="grid-list-host" class="v2-grid-host" />
                         <ui:Label name="v2-empty-label" class="v2-empty-label is-hidden" text="" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="v2-hdivider" class="v2-hdivider" picking-mode="Ignore" />
-                    <ui:VisualElement name="v2-bottom-bar" class="v2-bottom-bar">
-                        <ui:Label name="v2-selected-name" class="v2-selected-name" text="未选择图片" />
-                        <ui:Label name="v2-meta-label" class="v2-meta-label" text="" tooltip="点击查看详情与回执" />
-                        <ui:Label name="v2-target-hint" class="v2-target-hint is-hidden" text="" />
-                        <ui:Label name="v2-notice-label" class="v2-bottom-notice is-hidden" text="" tooltip="点击关闭提示" />
-                        <ui:VisualElement name="v2-bottom-spacer" class="v2-bottom-spacer" />
-                        <ui:Button name="v2-search-button" class="v2-icon-button" text="" tooltip="搜索素材（Ctrl+F）" />
-                        <ui:Button name="v2-preview-button" class="v2-icon-button" text="" tooltip="大图预览（Space）" />
-                        <ui:Button name="v2-more-button" class="v2-icon-button" text="" tooltip="更多查看与操作" />
-                        <ui:Button name="apply-button" class="v2-apply-button" text="" tooltip="导入并选中（Enter）" />
-                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="v2-inspector-divider" class="v2-inspector-divider" picking-mode="Ignore" />
                 <ui:VisualElement name="v2-inspector-rail" class="v2-inspector-rail">
@@ -62,6 +50,8 @@
                         <ui:VisualElement name="v2-inspector-content" class="v2-inspector-content">
                             <ui:Image name="v2-inspector-preview" class="v2-inspector-preview" />
                             <ui:Label name="v2-inspector-preview-empty" class="v2-inspector-preview-empty" text="从图墙选择素材查看详情" />
+                            <ui:Button name="apply-button" class="v2-inspector-apply-button" text="" tooltip="导入并选中（Enter）" />
+                            <ui:Label name="v2-notice-label" class="v2-inspector-notice is-hidden" text="" tooltip="点击关闭提示" />
                             <ui:Label name="v2-inspector-name" class="v2-inspector-field v2-inspector-name" text="未选择素材" />
                             <ui:Label name="v2-inspector-annotation" class="v2-inspector-field v2-inspector-placeholder" text="添加注释" />
                             <ui:Label name="v2-inspector-url" class="v2-inspector-field v2-inspector-placeholder" text="http://" />
@@ -76,7 +66,6 @@
                     </ui:ScrollView>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="v2-status-label" class="v2-status-label" text="" />
         </ui:VisualElement>
         <ui:VisualElement name="v2-popup-layer" class="v2-overlay is-hidden">
             <ui:VisualElement name="v2-popup-scrim" class="v2-scrim" />

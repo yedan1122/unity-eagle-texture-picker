@@ -234,3 +234,12 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 顶部新增自绘漏斗图标`v2-toolbar-filter`，位于排列方式与搜索框之间，tooltip=`筛选工具（Ctrl+Shift+F）`；接Ctrl+Shift+F（stub补shiftKey）和按钮点击，独立锚定在漏斗按钮下，不再错误锚到左下“筛选”。真实点击已打开标题“筛选工具”的弹出菜单：[eagle-live/21-plugin-layout-funnel-toolbar-icons.png](./evidence/eagle-live/21-plugin-layout-funnel-toolbar-icons.png)、[eagle-live/22-plugin-funnel-opens-existing-more-menu.png](./evidence/eagle-live/22-plugin-funnel-opens-existing-more-menu.png)。
 - **诚实差距**：只读点击原生漏斗后，原生在工具条下方展开内联筛选栏，包含`颜色 / 标签 / 文件夹 / 形状 / 评分 / 格式 / ＋`，而非弹出菜单；再点漏斗收起：[eagle-live/native-filter-tool-inline-bar.png](./evidence/eagle-live/native-filter-tool-inline-bar.png)。插件目前仅把漏斗接到现有More命令树的筛选相关操作并命名筛选工具，**不等同于原生内联筛选栏**；颜色/标签/文件夹/形状/评分等组合筛选尚未实现，继续列为未完成。
 - 自动回归：全套77=68通过+9跳过，0失败；真实图形panel复跑3/3通过（含760×650缩放）；桩0/0。已验证真实按钮打开、关闭并保留选中素材。
+
+## 25. 用户纠正：删除原版不存在的整条底栏；导入主按钮移到右预览图下方
+
+- 直接删除 UXML 中 `v2-hdivider` 与整条 `v2-bottom-bar`（含重复的素材名/尺寸、搜索/预览/更多/旧导入图标）。不再创建任何底部信息/操作栏；名称尺寸只在卡片与常驻右 Inspector 出现，搜索只在顶部搜索字段，预览入口在 Inspector 预览图/右键/键盘Space，避免重复层级。
+- `apply-button` 移入 `v2-inspector-content`，顺序紧跟 `v2-inspector-preview / preview-empty`：选中素材时大预览正下方出现全宽32px橙色主操作按钮（程序化导入箭头图标）；未选中/文件夹Inspector隐藏该按钮并随预览一起隐藏；目标绑定、禁用原因、导入/应用业务、Enter快捷键保持原 Controller。橙色只承担主操作，不用于普通模块。
+- 上一轮把恢复提示并入底栏的方案被本轮用户要求取代：已无底栏；`v2-notice-label` 仅在右Inspector内按需显示为小型plain文本（无绝对定位/无背景toast/无底栏），既可保留错误/上下文变化状态又不遮挡图墙。常规无提示时不占空间。
+- 模块分割线一致性：只剩1物理px的 `v2-vdivider` 与 `v2-inspector-divider` 两条结构竖线，移除 `v2-hdivider`；底栏及其背景/图标CSS已删除，图墙延伸至窗口底部。
+- 自动化：结构断言底栏/旧名称/尺寸/底部动作节点不存在，CTA是Inspector preview后的直接兄弟、初始隐藏，选中Flex，未选中隐藏；真实EditorWindow在交互缩到760×650后断言无底栏、右Inspector239px、预览下CTA父节点正确，选中后可见且宽度>150px；全套 **77=68通过+9跳过，0失败**，真实图形panel **3/3通过**，桩0/0。
+- 实屏：TA_Work被用户交互调整到1487×712后，底栏已整条消失、图墙底部直达窗口底边、左/右239语义栏与分隔线保持、Inspector橙色导入按钮紧贴大预览下方：[eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png)。未点击导入，避免改业务素材。

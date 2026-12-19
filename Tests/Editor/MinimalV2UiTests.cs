@@ -224,19 +224,28 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNull(doc.Q("category-rail"), "New shell uses its own left category rail.");
                 Assert.IsNotNull(doc.Q("v2-left-rail"));
                 Assert.IsNotNull(doc.Q("v2-category-host"));
-                Assert.IsNotNull(doc.Q("v2-selected-name"));
                 Assert.IsNull(doc.Q("v2-left-divider"), "v2.1 removes the old left footer divider.");
                 Assert.IsNull(doc.Q("v2-left-footer"), "v2.1 removes the old left footer node entirely.");
-                Assert.IsNotNull(doc.Q("v2-bottom-bar").Q<Label>("v2-selected-name"),
-                    "Selected name lives in the right bottom bar.");
                 Assert.IsTrue(ReferenceEquals(doc.Q("v2-left-rail").parent, doc.Q("v2-main")));
                 Assert.IsNotNull(doc.Q("v2-wall-region"));
-                Assert.IsNotNull(doc.Q("v2-bottom-bar"));
-                Assert.IsNotNull(doc.Q("v2-meta-label"));
-                Assert.IsTrue(ReferenceEquals(doc.Q("v2-bottom-bar").Q<Label>("v2-notice-label").parent,
-                    doc.Q("v2-bottom-bar")), "Notice text belongs inside the bottom information bar, never as a floating toast over the toolbar.");
-                Assert.IsFalse(doc.Q<Label>("v2-notice-label").ClassListContains("v2-notice-label"),
-                    "Legacy absolute-positioned toast class must be gone.");
+                Assert.IsNull(doc.Q("v2-bottom-bar"), "Native Eagle has no bottom info/action bar; it must not be recreated.");
+                Assert.IsNull(doc.Q("v2-selected-name"), "Selection metadata is no longer duplicated beneath the wall.");
+                Assert.IsNull(doc.Q("v2-meta-label"));
+                Assert.IsNull(doc.Q("v2-target-hint"));
+                VisualElement inspectorContent = doc.Q("v2-inspector-content");
+                Button apply = doc.Q<Button>("apply-button");
+                Assert.IsNotNull(apply);
+                Assert.IsTrue(ReferenceEquals(apply.parent, inspectorContent),
+                    "Import/apply primary action moves directly under the large Inspector preview.");
+                Assert.IsTrue(apply.ClassListContains("v2-inspector-apply-button"));
+                Assert.AreEqual(inspectorContent.IndexOf(doc.Q("v2-inspector-preview-empty")) + 1,
+                    inspectorContent.IndexOf(apply), "Apply sits immediately below the preview placeholder when loading.");
+                Assert.IsFalse(string.IsNullOrEmpty(apply.tooltip));
+                Label notice = doc.Q<Label>("v2-notice-label");
+                Assert.IsTrue(ReferenceEquals(notice.parent, inspectorContent),
+                    "Transient status must not become a floating toast or a new bottom bar.");
+                Assert.IsTrue(notice.ClassListContains("v2-inspector-notice"));
+                Assert.IsFalse(notice.ClassListContains("v2-notice-label"));
                 Assert.IsNotNull(doc.Q("grid-list-host"));
                 Assert.IsTrue(doc.Q("v2-category-host").childCount > 0, "Category tree populates from the fake library.");
                 Assert.IsTrue(ContainsLabel(doc.Q("v2-category-host"), "流体"));
@@ -244,18 +253,13 @@ namespace Yedan.EagleTexturePicker.Tests
 
                 float hairline = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
                 Assert.AreEqual(hairline, doc.Q("v2-vdivider").style.width.value.value);
-                Assert.AreEqual(hairline, doc.Q("v2-hdivider").style.height.value.value);
+                Assert.AreEqual(hairline, doc.Q("v2-inspector-divider").style.width.value.value);
+                Assert.IsNull(doc.Q("v2-hdivider"), "Removing the bottom bar also removes its horizontal divider.");
                 Assert.IsNull(doc.Q("v2-left-rail").Q("v2-vdivider"));
-                Assert.IsNull(doc.Q("v2-left-rail").Q<Label>("v2-selected-name"));
-                foreach (string buttonName in new[] { "v2-search-button", "v2-preview-button", "v2-more-button", "apply-button" })
-                {
-                    Button action = doc.Q<Button>(buttonName);
-                    Assert.IsNotNull(action);
-                    Assert.IsTrue(action.ClassListContains("v2-icon-button") || action.ClassListContains("v2-apply-button"));
-                    Assert.IsFalse(string.IsNullOrEmpty(action.tooltip), "Icon action must keep a descriptive tooltip.");
-                }
-                StringAssert.Contains("Ctrl+F", doc.Q<Button>("v2-search-button").tooltip);
-                StringAssert.Contains("Space", doc.Q<Button>("v2-preview-button").tooltip);
+                Assert.IsNull(doc.Q("v2-search-button"));
+                Assert.IsNull(doc.Q("v2-preview-button"));
+                Assert.IsNull(doc.Q("v2-more-button"));
+                StringAssert.Contains("Ctrl+F", doc.Q<Button>("v2-toolbar-search").tooltip);
                 Button arrangement = doc.Q<Button>("v2-toolbar-sort");
                 Assert.IsNotNull(arrangement);
                 StringAssert.Contains("排列方式", arrangement.tooltip,
@@ -284,27 +288,28 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(root.ClassListContains("theme-dark"));
                 Assert.IsFalse(root.ClassListContains("theme-light"));
 
-                Label name = doc.Q<Label>("v2-selected-name");
-                Label meta = doc.Q<Label>("v2-meta-label");
                 Label library = doc.Q<Label>("v2-library-label");
                 f.View.RefreshAll();
-                Assert.AreEqual("未选择图片", name.text);
-                Assert.AreEqual("未选择", meta.text);
+                Assert.IsFalse(string.IsNullOrEmpty(doc.Q<Label>("v2-inspector-name").text));
+                Assert.AreNotEqual("未选择图片", doc.Q<Label>("v2-inspector-name").text,
+                    "With no selected material the Inspector shows the real folder scope, never a bottom duplicate.");
+                StringAssert.Contains("类型　文件夹", doc.Q<Label>("v2-inspector-basics").text);
+                StringAssert.Contains("文件数", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.AreEqual("V2 Test Library", library.text);
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
                 f.View.RefreshAll();
-                Assert.AreEqual("Alpha Texture.png", name.text,
-                    "Bottom status uses the same filename-with-extension grammar as Eagle cards.");
-                Assert.AreEqual("128 × 64 · PNG", meta.text, "Selecting a new texture must replace stale info.");
                 Assert.AreEqual("Alpha Texture", doc.Q<Label>("v2-inspector-name").text,
                     "Persistent right Inspector follows the selected item.");
                 StringAssert.Contains("128 × 64", doc.Q<Label>("v2-inspector-basics").text);
+                Assert.AreEqual(DisplayStyle.Flex, doc.Q<Button>("apply-button").style.display.value,
+                    "Import/apply CTA appears directly below the selected material preview.");
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 f.View.RefreshAll();
-                Assert.AreEqual("Beta Texture.tga", name.text);
-                Assert.AreEqual("256 × 256 · TGA", meta.text);
+                Assert.AreEqual("Beta Texture", doc.Q<Label>("v2-inspector-name").text,
+                    "Selecting another texture refreshes the single Inspector without bottom duplication.");
+                StringAssert.Contains("256 × 256", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.IsNotNull(f.Controller.SelectedItem);
 
                 // Remove the selected item from the library result and refresh:
@@ -313,11 +318,13 @@ namespace Yedan.EagleTexturePicker.Tests
                 yield return WaitFor(f.Controller.RefreshCatalogAsync());
                 f.View.RefreshAll();
                 Assert.IsNull(f.Controller.SelectedItem);
-                Assert.AreEqual("未选择图片", name.text);
-                Assert.AreEqual("未选择", meta.text);
+                StringAssert.Contains("类型　文件夹", doc.Q<Label>("v2-inspector-basics").text,
+                    "After selection disappears the single Inspector returns to folder scope.");
                 Assert.AreEqual("导入图片", f.View.ApplyActionLabelForTests);
                 Assert.IsFalse(doc.Q<Button>("apply-button").text.Contains("导入"),
-                    "Bottom-bar actions are icons/glyphs, not text labels.");
+                    "Inspector import action uses the procedural arrow icon, not a text glyph.");
+                Assert.AreEqual(DisplayStyle.None, doc.Q<Button>("apply-button").style.display.value,
+                    "Without a material preview the import CTA hides with the preview.");
                 Assert.IsFalse(doc.Q<Button>("apply-button").enabledSelf);
             }
         }
@@ -585,7 +592,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 yield return WaitFor(f.View.InvokeMenuItemAsync(oldPrimary));
                 Assert.AreEqual("b", f.Controller.SelectedItemId);
-                Assert.IsTrue(f.Document.Q<Label>("v2-notice-label").text.Contains("上下文已变化"));
+                Assert.IsTrue(f.Document.Q<Label>("v2-notice-label").text.Contains("上下文已变化"),
+                    "When a transient notice is shown it belongs inside the Inspector, never a bottom overlay bar.");
                 Assert.IsTrue(f.Controller.SelectedItem != null && f.Controller.SelectedItem.id == "b");
             }
         }
@@ -1721,12 +1729,15 @@ namespace Yedan.EagleTexturePicker.Tests
                         "Resizing the workbench keeps native rail dimensions instead of crushing semantic navigation.");
                     Assert.AreEqual(239f, resizedRoot.Q("v2-inspector-rail").resolvedStyle.width, 0.75f,
                         "The persistent Inspector keeps its native semantic width through resize.");
-                    VisualElement resizedBottom = resizedRoot.Q("v2-bottom-bar");
-                    Assert.AreEqual(32f, resizedBottom.resolvedStyle.height, 0.75f,
-                        "Bottom information/actions bar keeps its native height across resize.");
-                    Assert.IsTrue(ReferenceEquals(resizedRoot.Q("v2-notice-label").parent, resizedBottom),
-                        "Status notices remain in the bottom information bar at every size.");
-                    Assert.GreaterOrEqual(resizedRoot.Q("v2-bottom-bar").resolvedStyle.width, 0f);
+                    Assert.IsNull(resizedRoot.Q("v2-bottom-bar"),
+                        "No bottom bar may appear at a smaller interactive window size.");
+                    VisualElement resizedInspector = resizedRoot.Q("v2-inspector-content");
+                    Button resizedApply = resizedRoot.Q<Button>("apply-button");
+                    Assert.IsTrue(ReferenceEquals(resizedApply.parent, resizedInspector),
+                        "Import CTA stays under the right preview through interactive resize.");
+                    Assert.AreEqual(DisplayStyle.None, resizedApply.style.display.value,
+                        "Without a selected preview the import CTA stays hidden with that preview.");
+                    Assert.IsTrue(ReferenceEquals(resizedRoot.Q("v2-notice-label").parent, resizedInspector));
 
                     // Real Up/Down row navigation chooses nearest horizontal center.
                     grid.ScrollView.scrollOffset = Vector2.zero;
@@ -1734,6 +1745,10 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return WaitFor(f.Controller.RequestSelectItemAsync(selectedStart.id));
                     for (int i = 0; i < 5; i++) yield return null;
                     Assert.AreEqual(selectedStart.id, f.Controller.SelectedItemId);
+                    Assert.AreEqual(DisplayStyle.Flex, resizedApply.style.display.value,
+                        "Selecting a material after resize reveals the import CTA under the Inspector preview.");
+                    Assert.Greater(resizedApply.resolvedStyle.width, 150f,
+                        "Inspector import CTA spans the persistent Inspector width after resize.");
                     int currentIndex = grid.FindItemIndex(selectedStart.id);
                     int currentRow = metrics.RowForItem(currentIndex);
                     int targetRow = Mathf.Min(metrics.Rows.Count - 1, currentRow + 1);

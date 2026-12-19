@@ -1,7 +1,7 @@
 /* EAGLE v2.2 · Eagle 深冷灰视觉契约 + 共享菜单/图标。
  * Eagle 当前深冷灰：主背景 #18191C、侧栏/浮层 #1F2023、边框 #353639、选中蓝 #3297FF。
  * 橙色 #FF8200 只承担导入/应用等主操作。
- * 结构分隔线仅 v2-vdivider / v2-hdivider 两条 1 物理像素留端线。 */
+ * 结构分隔线仅 v2-vdivider / v2-inspector-divider 两条 1 物理像素端线。 */
 .v2-root {
     background-color: #18191C;
     color: #E1E3E5;
@@ -38,7 +38,6 @@
 
 /* 仅有的两条结构性分隔线；两端留空、互不贯穿。宽度/高度由 view 设为 1/pixelsPerPoint。 */
 .v2-vdivider { background-color: #303238; margin-top: 8px; margin-bottom: 8px; align-self: stretch; flex-shrink: 0; }
-.v2-hdivider { background-color: #303238; margin-left: 8px; margin-right: 8px; flex-shrink: 0; }
 
 .v2-right-column { flex-grow: 1; flex-shrink: 1; min-width: 0px; flex-direction: column; min-height: 0px; background-color: #18191C; }
 .v2-inspector-divider { flex-shrink: 0; background-color: #353639; margin-top: 8px; margin-bottom: 8px; }
@@ -54,6 +53,10 @@
 .v2-inspector-add-button:hover { background-color: #303237; border-color: #4A4E55; color: #FFFFFF; }
 .v2-inspector-section { margin-top: 13px; margin-bottom: 1px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-inspector-basics { margin-top: 5px; color: #B8BBC0; font-size: 12px; white-space: normal; }
+.v2-inspector-apply-button { height: 32px; flex-shrink: 0; margin-top: 8px; padding: 0px; border-width: 0px; border-radius: 4px; background-color: #FF8200; -unity-background-scale-mode: scale-to-fit; }
+.v2-inspector-apply-button:hover { background-color: #FF982C; }
+.v2-inspector-apply-button:disabled { background-color: #3A3D42; }
+.v2-inspector-notice { margin-top: 7px; color: #FFB366; font-size: 11px; white-space: normal; -unity-text-align: middle-left; }
 .v2-top-toolbar { height: 46px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 14px; padding-right: 12px; background-color: #1F2023; }
 .v2-toolbar-title { max-width: 360px; color: #E1E3E5; font-size: 13px; -unity-font-style: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .v2-toolbar-count { margin-left: 8px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
@@ -78,19 +81,9 @@
 .v2-wall-region { flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; }
 .v2-grid-host { flex-grow: 1; min-height: 0px; }
 .v2-empty-label { position: absolute; left: 14px; right: 14px; top: 20px; color: #96999F; -unity-text-align: upper-left; white-space: normal; }
-.v2-bottom-bar { height: 32px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 12px; padding-right: 5px; background-color: #1F2023; }
-.v2-selected-name { flex-grow: 0; flex-shrink: 1; max-width: 40%; min-width: 0px; color: #E1E3E5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
-.v2-meta-label { flex-grow: 0; flex-shrink: 1; min-width: 0px; margin-left: 8px; color: #96999F; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
-.v2-target-hint { flex-grow: 0; flex-shrink: 1; max-width: 32%; min-width: 0px; margin-left: 10px; padding-left: 10px; border-left-width: 1px; border-left-color: #353639; color: #E1E3E5; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
-.v2-bottom-spacer { flex-grow: 1; flex-shrink: 1; min-width: 4px; }
 .v2-icon-button { width: 25px; height: 24px; min-width: 25px; padding: 0px; margin-left: 1px; border-width: 0px; border-radius: 3px; background-color: transparent; color: #d0d0d0; font-size: 12px; -unity-text-align: middle-center; -unity-background-scale-mode: scale-to-fit; }
 .v2-icon-button:hover { background-color: #303237; color: #ffffff; }
 .v2-icon-button:disabled { color: #707070; background-color: transparent; }
-.v2-apply-button { width: 30px; height: 24px; min-width: 30px; padding: 0px; margin-left: 5px; border-width: 0px; border-radius: 3px; background-color: #ff8200; color: #242424; font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; -unity-background-scale-mode: scale-to-fit; }
-.v2-apply-button:hover { background-color: #ff9a33; }
-.v2-apply-button:disabled { background-color: #424242; color: #777777; }
-.v2-status-label { height: 0px; display: none; }
-.v2-bottom-notice { flex-grow: 4; flex-shrink: 1; min-width: 0px; max-width: 66%; margin-left: 10px; color: #ffb366; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .is-hidden { display: none; }
 
 /* 弹层 #25272B；主界面、菜单、预览、标签、详情与回执共用同主题。 */
