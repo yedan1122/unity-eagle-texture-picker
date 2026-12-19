@@ -53,11 +53,11 @@
 | 阶段 | 状态 | 已验证 / 剩余 |
 | --- | --- | --- |
 | P0 基线与契约 | 进行中 | 基线提交/工作区核对；v2 契约锁定；一级 `Eagle/*` 菜单注册已改并添加反射回归；PDF/md 语义核对；真实桌面截图与材质标题同行样机未验 |
-| P1 布局/主题/宿主 | 未开始 | 旧右栏 `inspection-rail` 仍存在，`WorkbenchView.Required` 与 `PreviewPanelView` 强耦合 |
+| P1 布局/主题/宿主 | 已实现并通过自动化（待真实GUI） | 新窗口使用 `PickerMinimalView` + `PickerMinimalWorkbench.uxml` + `PickerTheme.uss`，不再构造旧 `WorkbenchView`/`PreviewPanelView`；左上目录/左下名称/右上图墙/右下底栏、单外框、两段留端1px线；预览/标签/详情按需侧层由新视图直接复用 PreviewService/controller 草稿；旧类仅留作历史回归测试，尚未物理删除 |
 | P2 无缝图墙 | 部分实现（无界面截图） | GridWallView 间隙/行附加/最小列附加改为 0，移除卡片名称/尺寸/勾选节点，缩略图占满单元；默认行高 126；选中等状态使用常量 2px 透明边框仅换色避免布局跳动；USS 末尾追加 v2 深色覆盖（透明卡底、零圆角/内边距、橙色选边、石墨占位底）。真实 Unity 测试验证常量/单子节点/显式宽高；P2 未完成：DPI 物理像素对齐、底栏主流程接线、右键/键盘/滚动真实交互与截图 |
-| P3 统一命令菜单 | 未开始 | 当前入口仍含 GenericMenu |
+| P3 统一命令菜单 | 已实现并通过自动化（待真实GUI） | `PickerCommandMenu` 建模图片/空白/目录/更多/材质属性五类入口；右键首项导入/导入并应用；右键等待实际选择并重校验；换库/重选/查询签名/目标会话保持校验；异步重复提交拒绝；新视图内统一主题弹出层渲染；旧 GenericMenu 仍在 legacy WorkbenchView 未删除 |
 | P4 材质标题/属性菜单 | 未开始 | 当前 `finishedDefaultHeaderGUI` 额外行仍存在 |
-| P5 次要能力/Alpha/Eagle 定位 | 部分：仅新增定位服务 | 新增 `EagleLocator` 服务并用真实 Unity 测试验证：先核对来源库/条目/本机 endpoint 再请求打开，区分 OpenRequested 与已定位，错误/离线/打开失败不谎报；UI 菜单入口未接线；按需预览/标签/详情/回执层、图墙 Alpha 与真实 Eagle 打开仍未实现 |
+| P5 次要能力/Alpha/Eagle 定位 | 部分实现并通过自动化（待真实GUI/Alpha） | `EagleLocator` 已接入 Image/More 菜单与详情层；新视图按需预览（RGB/A、底色、适合/原图、参考切换）、标签层（草稿/冲突/待核对/保存/核对/撤销/载入/采用基线/放弃）、详情与回执层迁移，关闭只隐藏不改业务状态；图墙真实 Alpha 渲染、定位实机窗口聚焦仍未实现/未验证 |
 | P6 迁移/真实 GUI/DPI/性能 | 未开始 | 偏好 schema 仍 v2 旧布局；桌面 CUA 授权此前超时，不能伪造截图/录屏 |
 
 ## 7. 验收边界

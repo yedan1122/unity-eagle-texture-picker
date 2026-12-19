@@ -175,6 +175,7 @@ namespace UnityEngine.UIElements
         public string tooltip { get; set; }
         public object userData { get; set; }
         public VisualElement parent { get; private set; }
+        public bool enabledSelf { get { return true; } }
         public int childCount { get { return _children.Count; } }
         public VisualElement this[int index] { get { return _children[index]; } }
         public InlineStyle style { get; } = new InlineStyle();

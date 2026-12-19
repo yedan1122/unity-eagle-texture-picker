@@ -13,6 +13,23 @@ namespace Yedan.EagleTexturePicker
     {
         public const string WorkbenchUxmlGuid = "e061e0a6006046c1a6800a5f40ec9a01";
         public const string WorkbenchUssGuid = "e061e0a6006046c1a6800a5f40ec9a02";
+        public const string MinimalWorkbenchUxmlGuid = "7103f0eaf4f241d1b60540a530583199";
+        public const string PickerThemeUssGuid = "e061e0a6006046c1a6800a5f40ec9a06";
+
+        public static VisualTreeAsset LoadMinimalWorkbenchLayout()
+        {
+            string path = AssetDatabase.GUIDToAssetPath(MinimalWorkbenchUxmlGuid);
+            if (string.IsNullOrEmpty(path))
+            {
+                Debug.LogError("[EAGLE 纹理工作台] 找不到极简工作台 UXML 资源 GUID " +
+                               MinimalWorkbenchUxmlGuid + "。请完整安装插件。");
+                return null;
+            }
+            VisualTreeAsset asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path);
+            if (asset == null)
+                Debug.LogError("[EAGLE 纹理工作台] 无法加载极简工作台 UXML 资源：" + path);
+            return asset;
+        }
 
         public static VisualTreeAsset LoadWorkbenchLayout()
         {

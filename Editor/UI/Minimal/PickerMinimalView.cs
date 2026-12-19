@@ -1,0 +1,1213 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Yedan.EagleTexturePicker
+{
+    /// <summary>
+    /// v2 presentational shell. It owns no business state: catalog, selection,
+    /// import/apply, thumbnails, previews, tag drafts and workspace persistence
+    /// stay in the existing controller/services. Closing preview, info, tag or
+    /// popup layers only hides presentation.
+    /// </summary>
+    internal sealed class PickerMinimalView : IDisposable
+    {
+        private readonly PickerSessionController _controller;
+        private readonly VisualElement _root;
+        private readonly VisualElement _frame;
+        private readonly VisualElement _leftRail;
+        private readonly VisualElement _wallRegion;
+        private readonly VisualElement _verticalDivider;
+        private readonly VisualElement _horizontalDivider;
+        private readonly VisualElement _leftDivider;
+        private readonly Label _libraryLabel;
+        private readonly Label _selectedName;
+        private readonly Label _metaLabel;
+        private readonly Label _emptyLabel;
+        private readonly Label _noticeLabel;
+        private readonly Button _searchButton;
+        private readonly Button _previewButton;
+        private readonly Button _moreButton;
+        private readonly Button _applyButton;
+        private readonly VisualElement _categoryHost;
+        private readonly ScrollView _categoryScroll;
+        private readonly GridWallView _grid;
+        private readonly PickerCommandMenu _commands;
+        private readonly EagleLocator _locator;
+
+        private readonly VisualElement _popupLayer;
+        private readonly VisualElement _popupPanel;
+        private readonly VisualElement _popupItems;
+        private readonly Label _popupTitle;
+        private readonly VisualElement _searchRow;
+        private readonly TextField _searchField;
+        private readonly Button _searchApply;
+        private readonly Button _searchClear;
+
+        private readonly VisualElement _previewOverlay;
+        private readonly Image _previewImage;
+        private readonly Label _previewTitle;
+        private readonly Label _previewPlaceholder;
+        private readonly Label _previewCaption;
+        private readonly Button _previewRgb;
+        private readonly Button _previewAlpha;
+        private readonly Button _previewBackground;
+        private readonly Button _previewFit;
+        private readonly Button _previewOriginal;
+        private readonly Button _previewReference;
+
+        private readonly VisualElement _infoPanel;
+        private readonly Label _infoName;
+        private readonly Label _infoMeta;
+        private readonly Label _infoId;
+        private readonly Label _infoFolders;
+        private readonly Label _infoAnnotation;
+        private readonly Label _infoTags;
+        private readonly Label _infoTarget;
+        private readonly Label _infoReceipt;
+        private readonly Button _infoTagsButton;
+        private readonly Button _infoLocateButton;
+        private readonly Button _infoReconcileButton;
+
+        private readonly VisualElement _tagPanel;
+        private readonly Label _tagTitle;
+        private readonly Label _tagStatus;
+        private readonly VisualElement _tagItems;
+        private readonly TextField _tagInput;
+        private readonly Button _tagAdd;
+        private readonly Button _tagSave;
+        private readonly Button _tagReconcile;
+        private readonly Button _tagUndo;
+        private readonly Button _tagReload;
+        private readonly Button _tagAccept;
+        private readonly Button _tagCancel;
+        private readonly Label _tagError;
+
+        private bool _popupOpen;
+        private bool _previewOpen;
+        private bool _infoOpen;
+        private bool _tagOpen;
+        private PreviewSlot _previewSlot = PreviewSlot.Candidate;
+        private bool _refreshing;
+        private bool _disposed;
+
+        public PickerMinimalView(PickerSessionController controller, VisualElement documentRoot, EagleLocator locator = null)
+        {
+            _controller = controller ?? throw new ArgumentNullException(nameof(controller));
+            if (documentRoot == null)
+                throw new ArgumentNullException(nameof(documentRoot));
+            _root = Required<VisualElement>(documentRoot, "workbench-root");
+            _frame = Required<VisualElement>(documentRoot, "v2-frame");
+            _leftRail = Required<VisualElement>(documentRoot, "v2-left-rail");
+            _wallRegion = Required<VisualElement>(documentRoot, "v2-wall-region");
+            _verticalDivider = Required<VisualElement>(documentRoot, "v2-vdivider");
+            _horizontalDivider = Required<VisualElement>(documentRoot, "v2-hdivider");
+            _leftDivider = Required<VisualElement>(documentRoot, "v2-left-divider");
+            _libraryLabel = Required<Label>(documentRoot, "v2-library-label");
+            _selectedName = Required<Label>(documentRoot, "v2-selected-name");
+            _metaLabel = Required<Label>(documentRoot, "v2-meta-label");
+            _emptyLabel = Required<Label>(documentRoot, "v2-empty-label");
+            _noticeLabel = Required<Label>(documentRoot, "v2-notice-label");
+            _searchButton = Required<Button>(documentRoot, "v2-search-button");
+            _previewButton = Required<Button>(documentRoot, "v2-preview-button");
+            _moreButton = Required<Button>(documentRoot, "v2-more-button");
+            _applyButton = Required<Button>(documentRoot, "apply-button");
+            _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
+            _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
+
+            _popupLayer = Required<VisualElement>(documentRoot, "v2-popup-layer");
+            _popupPanel = Required<VisualElement>(documentRoot, "v2-popup-panel");
+            _popupItems = Required<VisualElement>(documentRoot, "v2-popup-items");
+            _popupTitle = Required<Label>(documentRoot, "v2-popup-title");
+            _searchRow = Required<VisualElement>(documentRoot, "v2-search-row");
+            _searchField = Required<TextField>(documentRoot, "search-field");
+            _searchApply = Required<Button>(documentRoot, "v2-search-apply");
+            _searchClear = Required<Button>(documentRoot, "v2-search-clear");
+
+            _previewOverlay = Required<VisualElement>(documentRoot, "v2-preview-overlay");
+            _previewImage = Required<Image>(documentRoot, "v2-preview-image");
+            _previewTitle = Required<Label>(documentRoot, "v2-preview-title");
+            _previewPlaceholder = Required<Label>(documentRoot, "v2-preview-placeholder");
+            _previewCaption = Required<Label>(documentRoot, "v2-preview-caption");
+            _previewRgb = Required<Button>(documentRoot, "v2-preview-rgb");
+            _previewAlpha = Required<Button>(documentRoot, "v2-preview-a");
+            _previewBackground = Required<Button>(documentRoot, "v2-preview-background");
+            _previewFit = Required<Button>(documentRoot, "v2-preview-fit");
+            _previewOriginal = Required<Button>(documentRoot, "v2-preview-original");
+            _previewReference = Required<Button>(documentRoot, "v2-preview-reference");
+
+            _infoPanel = Required<VisualElement>(documentRoot, "v2-info-panel");
+            _infoName = Required<Label>(documentRoot, "v2-info-name");
+            _infoMeta = Required<Label>(documentRoot, "v2-info-meta");
+            _infoId = Required<Label>(documentRoot, "v2-info-id");
+            _infoFolders = Required<Label>(documentRoot, "v2-info-folders");
+            _infoAnnotation = Required<Label>(documentRoot, "v2-info-annotation");
+            _infoTags = Required<Label>(documentRoot, "v2-info-tags");
+            _infoTarget = Required<Label>(documentRoot, "v2-info-target");
+            _infoReceipt = Required<Label>(documentRoot, "v2-info-receipt");
+            _infoTagsButton = Required<Button>(documentRoot, "v2-info-tags-button");
+            _infoLocateButton = Required<Button>(documentRoot, "v2-info-locate-button");
+            _infoReconcileButton = Required<Button>(documentRoot, "v2-info-reconcile-button");
+
+            _tagPanel = Required<VisualElement>(documentRoot, "v2-tag-panel");
+            _tagTitle = Required<Label>(documentRoot, "v2-tag-title");
+            _tagStatus = Required<Label>(documentRoot, "v2-tag-status");
+            _tagItems = Required<VisualElement>(documentRoot, "v2-tag-items");
+            _tagInput = Required<TextField>(documentRoot, "v2-tag-input");
+            _tagAdd = Required<Button>(documentRoot, "v2-tag-add");
+            _tagSave = Required<Button>(documentRoot, "v2-tag-save");
+            _tagReconcile = Required<Button>(documentRoot, "v2-tag-reconcile");
+            _tagUndo = Required<Button>(documentRoot, "v2-tag-undo");
+            _tagReload = Required<Button>(documentRoot, "v2-tag-reload");
+            _tagAccept = Required<Button>(documentRoot, "v2-tag-accept");
+            _tagCancel = Required<Button>(documentRoot, "v2-tag-cancel");
+            _tagError = Required<Label>(documentRoot, "v2-tag-error");
+
+            _root.focusable = true;
+            float pp = Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+            float hairline = 1f / pp;
+            _verticalDivider.style.width = hairline;
+            _horizontalDivider.style.height = hairline;
+            _leftDivider.style.height = hairline;
+            _leftRail.style.width = Mathf.Clamp(_controller.LeftRailWidth, 120f, 260f);
+            _root.RemoveFromClassList("theme-light");
+            _root.AddToClassList("theme-dark");
+
+            _locator = locator ?? new EagleLocator(new EagleGateway(_controller.Preferences.endpoint));
+            _commands = new PickerCommandMenu(
+                _controller, _locator, OnMenuUiAction,
+                message =>
+                {
+                    if (!string.IsNullOrEmpty(message))
+                        ShowNotice(message);
+                });
+            _grid = new GridWallView(_gridHost(documentRoot), _controller, () => OpenPreview(false));
+            _grid.RightClickRequested = OnCardRightClick;
+            _grid.BlankRightClicked = OnBlankRightClick;
+            _grid.ActivateRequested = OnGridActivateAsync;
+
+            _controller.Changed += OnControllerChanged;
+            _controller.Thumbnails.ProgressChanged += OnThumbnailProgress;
+            _controller.Preview.Changed += RefreshPreview;
+            EditorApplication.update += OnEditorUpdate;
+
+            WireControls();
+            RefreshAll();
+        }
+
+        private static VisualElement _gridHost(VisualElement documentRoot)
+        {
+            return Required<VisualElement>(documentRoot, "grid-list-host");
+        }
+
+        private static T Required<T>(VisualElement root, string name) where T : VisualElement
+        {
+            T element = root.Q<T>(name);
+            if (element == null)
+                throw new InvalidOperationException("极简工作台 UXML 缺少必需元素：" + name);
+            return element;
+        }
+
+        private void WireControls()
+        {
+            _root.RegisterCallback<KeyDownEvent>(OnRootKeyDown, TrickleDown.TrickleDown);
+            _root.RegisterCallback<PointerDownEvent>(OnRootPointerDown);
+            _wallRegion.RegisterCallback<PointerDownEvent>(OnWallPointerDown);
+            _searchButton.clicked += ShowSearch;
+            _previewButton.clicked += () => OpenPreview(false);
+            _moreButton.clicked += ShowMoreMenu;
+            _applyButton.clicked += () => { _ = ActivatePrimaryAsync(); };
+            _metaLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); OpenInfoPanel(); });
+            _noticeLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); _controller.DismissNotice(); RefreshAll(); });
+
+            _searchField.RegisterValueChangedCallback(evt => _controller.SetSearchText(evt.newValue ?? string.Empty));
+            _searchField.RegisterCallback<KeyDownEvent>(OnSearchKeyDown);
+            _searchApply.clicked += ApplySearch;
+            _searchClear.clicked += () => { _controller.ClearSearch(); ClosePopup(); RefreshAll(); };
+            _popupLayer.Q<VisualElement>("v2-popup-scrim").RegisterCallback<ClickEvent>(evt =>
+            {
+                if (ParentOfPopupOnly(evt.target))
+                    ClosePopup();
+            });
+
+            _previewOverlay.Q<VisualElement>("v2-preview-scrim").RegisterCallback<ClickEvent>(evt =>
+            {
+                if (ParentOfPreviewOnly(evt.target))
+                    ClosePreview();
+            });
+            Required<Button>(RootOf(_previewOverlay), "v2-preview-close").clicked += ClosePreview;
+            _previewRgb.clicked += () => { _controller.SetPreviewChannel(PreviewChannel.Rgb); RefreshPreview(); };
+            _previewAlpha.clicked += () => { _controller.SetPreviewChannel(PreviewChannel.Alpha); RefreshPreview(); };
+            _previewBackground.clicked += () =>
+            {
+                _controller.SetPreviewBackground((PreviewBackground)(((int)_controller.PreviewBackground + 1) % 4));
+                RefreshPreview();
+            };
+            _previewFit.clicked += () =>
+            {
+                _controller.Preview.RequestFit(_previewSlot);
+                RefreshPreview();
+            };
+            _previewOriginal.clicked += () =>
+            {
+                _controller.Preview.RequestOriginal(_previewSlot);
+                RefreshPreview();
+            };
+            _previewReference.clicked += async () =>
+            {
+                PreviewSlot before = _previewSlot;
+                if (_controller.ReferenceItem == null && _controller.SelectedItem != null)
+                    await _controller.PinSelectedAsReferenceAsync();
+                if (_controller.ReferenceItem != null)
+                    _previewSlot = before == PreviewSlot.Candidate ? PreviewSlot.Reference : PreviewSlot.Candidate;
+                _controller.Preview.RequestFit(_previewSlot);
+                RefreshPreview();
+            };
+
+            Required<Button>(RootOf(_infoPanel), "v2-info-close").clicked += CloseInfoPanel;
+            _infoTagsButton.clicked += () => { CloseInfoPanel(); _ = OpenTagEditorAsync(); };
+            _infoLocateButton.clicked += () => { _ = ExecuteLocateFromInfoAsync(); };
+            _infoReconcileButton.clicked += ReconcileLastOperation;
+            Required<Button>(RootOf(_infoPanel), "v2-info-import-folder").clicked += _controller.ChooseImportFolder;
+
+            Required<Button>(RootOf(_tagPanel), "v2-tag-close").clicked += CloseTagPanel;
+            _tagInput.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
+                {
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                    AddDraftTagFromInput();
+                }
+            });
+            _tagAdd.clicked += AddDraftTagFromInput;
+            _tagSave.clicked += async () =>
+            {
+                await _controller.SaveTagsAsync();
+                RefreshAll();
+            };
+            _tagReconcile.clicked += async () =>
+            {
+                await _controller.ReconcileTagAsync();
+                RefreshAll();
+            };
+            _tagUndo.clicked += async () =>
+            {
+                await _controller.UndoLastTagSaveAsync();
+                RefreshAll();
+            };
+            _tagReload.clicked += () => { _controller.ReloadLatestTagConflict(); RefreshAll(); };
+            _tagAccept.clicked += () => { _controller.AcceptLatestBaselineKeepDraft(); RefreshAll(); };
+            _tagCancel.clicked += () => { _controller.CancelTagEditing(); RefreshAll(); };
+        }
+
+        private static VisualElement RootOf(VisualElement element)
+        {
+            VisualElement current = element;
+            while (current != null && current.parent != null && !current.ClassListContains("v2-overlay") &&
+                   !current.ClassListContains("v2-side-panel"))
+                current = current.parent;
+            return current ?? element;
+        }
+
+        private bool ParentOfPopupOnly(object target)
+        {
+            return ReferenceEquals(target, _popupLayer.Q<VisualElement>("v2-popup-scrim"));
+        }
+
+        private bool ParentOfPreviewOnly(object target)
+        {
+            return ReferenceEquals(target, _previewOverlay.Q<VisualElement>("v2-preview-scrim"));
+        }
+
+        private void OnRootPointerDown(PointerDownEvent evt)
+        {
+            if (_disposed || evt.button != 1)
+                return;
+            if (_popupOpen || _previewOpen || _infoOpen || _tagOpen)
+            {
+                evt.StopPropagation();
+                return;
+            }
+            if (ReferenceEquals(evt.target, _root) || ReferenceEquals(evt.target, _frame))
+            {
+                evt.StopPropagation();
+                ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), new Vector2(evt.position.x, evt.position.y));
+            }
+        }
+
+        private void OnWallPointerDown(PointerDownEvent evt)
+        {
+            if (_disposed || evt.button != 1)
+                return;
+            evt.StopPropagation();
+            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), new Vector2(evt.position.x, evt.position.y));
+        }
+
+        private void OnEditorUpdate()
+        {
+            if (!_disposed)
+                _grid.Tick();
+        }
+
+        private void OnControllerChanged()
+        {
+            if (!_disposed)
+                RefreshAll();
+        }
+
+        private void OnThumbnailProgress()
+        {
+            if (_disposed || _popupOpen || _previewOpen || _infoOpen || _tagOpen)
+                return;
+            UpdateBusyAndButtons();
+        }
+
+        private void OnSearchKeyDown(KeyDownEvent evt)
+        {
+            if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                ApplySearch();
+            }
+            else if (evt.keyCode == KeyCode.Escape)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                ClosePopup();
+            }
+        }
+
+        private void OnRootKeyDown(KeyDownEvent evt)
+        {
+            if (_disposed)
+                return;
+            bool control = evt.ctrlKey || evt.commandKey;
+            if (evt.keyCode == KeyCode.Escape)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                if (_popupOpen) ClosePopup();
+                else if (_previewOpen) ClosePreview();
+                else if (_tagOpen) CloseTagPanel();
+                else if (_infoOpen) CloseInfoPanel();
+                return;
+            }
+            if (_popupOpen || _previewOpen || _tagOpen || _infoOpen)
+                return;
+            if (control && evt.keyCode == KeyCode.F)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                ShowSearch();
+                return;
+            }
+            if (control && evt.keyCode == KeyCode.R)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _ = _controller.RefreshCatalogAsync();
+                return;
+            }
+            if (control && evt.keyCode == KeyCode.Alpha1)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _controller.SetPreviewChannel(PreviewChannel.Rgb);
+                return;
+            }
+            if (control && evt.keyCode == KeyCode.Alpha4)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _controller.SetPreviewChannel(PreviewChannel.Alpha);
+                return;
+            }
+            if (evt.keyCode == KeyCode.Space)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                OpenPreview(false);
+                return;
+            }
+            if (evt.keyCode == KeyCode.T)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _ = OpenTagEditorAsync();
+            }
+        }
+
+        private void ApplySearch()
+        {
+            _controller.CommitSearchNow();
+            ClosePopup();
+            RefreshAll();
+        }
+
+        private void ShowSearch()
+        {
+            if (_disposed)
+                return;
+            CloseSidePanels();
+            _menuModel = null;
+            _popupOpen = true;
+            _popupTitle.text = "搜索素材";
+            _searchRow.RemoveFromClassList("is-hidden");
+            _popupItems.Clear();
+            _searchField.SetValueWithoutNotify(_controller.SearchText ?? string.Empty);
+            _popupLayer.RemoveFromClassList("is-hidden");
+            _searchField.Focus();
+            _searchField.SelectAll();
+        }
+
+        private PickerMenuModel _menuModel;
+
+        private void ShowMoreMenu()
+        {
+            if (_disposed)
+                return;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
+            ShowMenuAt(model, new Vector2(-1f, -1f));
+        }
+
+        private void ShowMenuAt(PickerMenuModel model, Vector2 position)
+        {
+            if (_disposed || model == null)
+                return;
+            CloseSidePanels();
+            _popupOpen = true;
+            _menuModel = model;
+            _popupTitle.text = model.title;
+            _searchRow.AddToClassList("is-hidden");
+            _popupItems.Clear();
+            string lastGroup = string.Empty;
+            for (int i = 0; i < model.items.Count; i++)
+            {
+                PickerMenuItem item = model.items[i];
+                if (!string.Equals(lastGroup, item.group, StringComparison.Ordinal) && !item.primary)
+                {
+                    var heading = new Label(item.group);
+                    heading.AddToClassList("v2-popup-heading");
+                    _popupItems.Add(heading);
+                }
+                lastGroup = item.group;
+                var button = new Button();
+                button.AddToClassList("v2-menu-item");
+                if (item.primary)
+                    button.AddToClassList("v2-primary-menu-item");
+                button.text = (string.IsNullOrEmpty(item.checkedMark) ? "" : item.checkedMark + " ") +
+                              item.label +
+                              (string.IsNullOrEmpty(item.shortcut) ? "" : "    " + item.shortcut) +
+                              (item.IsEnabledNow || string.IsNullOrEmpty(item.disabledReason) ? "" : "    " + item.disabledReason);
+                button.tooltip = item.disabledReason;
+                button.SetEnabled(item.IsEnabledNow);
+                PickerMenuItem captured = item;
+                button.clicked += () => { _ = InvokeMenuItemAsync(captured); };
+                _popupItems.Add(button);
+            }
+            _popupLayer.RemoveFromClassList("is-hidden");
+            if (position.x < 0f || float.IsNaN(position.x) || float.IsNaN(position.y))
+            {
+                float rootWidth = _root.resolvedStyle.width;
+                float rootHeight = _root.resolvedStyle.height;
+                if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
+                if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
+                position = new Vector2(Mathf.Max(8f, rootWidth - 270f), Mathf.Max(44f, rootHeight - 330f));
+            }
+            else
+            {
+                float rootWidth = _root.resolvedStyle.width;
+                if (!(rootWidth > 0f)) rootWidth = 640f;
+                position.x = Mathf.Min(position.x, Mathf.Max(8f, rootWidth - 250f));
+            }
+            _popupPanel.style.left = Mathf.Max(8f, position.x);
+            _popupPanel.style.top = Mathf.Max(8f, position.y);
+        }
+
+        public async Task InvokeMenuItemAsync(PickerMenuItem item)
+        {
+            ClosePopup();
+            PickerCommandExecution execution = await _commands.ExecuteAsync(item);
+            if (execution.result == PickerCommandResult.StaleContext ||
+                execution.result == PickerCommandResult.Disabled ||
+                execution.result == PickerCommandResult.AlreadyRunning)
+            {
+                if (!string.IsNullOrEmpty(execution.message))
+                    ShowNotice(execution.message);
+            }
+            else if (!string.IsNullOrEmpty(execution.message))
+                ShowNotice(execution.message);
+            RefreshAll();
+        }
+
+        private async void OnCardRightClick(EagleItem item, Vector2 position)
+        {
+            await OpenCardMenuForItemAsync(item, position);
+        }
+
+        /// <summary>
+        /// Shared right-click selection entry. Selection is awaited first, then
+        /// the item/library/result are checked again. A cancelled or superseded
+        /// selection never opens a menu for the wrong image.
+        /// </summary>
+        public async Task<bool> OpenCardMenuForItemAsync(EagleItem item, Vector2 position)
+        {
+            if (_disposed || item == null)
+                return false;
+            if (!_controller.IsApplying)
+                await _controller.RequestSelectItemAsync(item.id);
+            if (_disposed)
+                return false;
+            EagleItem current = _controller.SelectedItem;
+            if (current == null || !string.Equals(current.id, item.id, StringComparison.Ordinal))
+                return false;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.Image, current.id);
+            if (!_commands.IsContextCurrent(model.context))
+                return false;
+            ShowMenuAt(model, position);
+            return true;
+        }
+
+        private void OnBlankRightClick(Vector2 position)
+        {
+            if (_disposed)
+                return;
+            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), position);
+        }
+
+        private void OnFolderMenu(CatalogFolderNode node, Vector2 position)
+        {
+            if (_disposed || node == null)
+                return;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.Folder, "", node.Id, node.Name);
+            if (_commands.IsContextCurrent(model.context))
+                ShowMenuAt(model, position);
+        }
+
+        private void OnFolderRowClicked(string folderId)
+        {
+            _controller.SelectFolder(folderId);
+        }
+
+        private void OnFolderArrowClicked(string folderId, ClickEvent evt)
+        {
+            evt.StopPropagation();
+            _controller.ToggleFolderExpanded(folderId);
+        }
+
+        private void OnFolderRowDown(CatalogFolderNode node, PointerDownEvent evt)
+        {
+            if (evt.button != 1)
+                return;
+            evt.StopPropagation();
+            OnFolderMenu(node, new Vector2(evt.position.x, evt.position.y));
+        }
+
+        private async Task OnGridActivateAsync(EagleItem item, bool apply)
+        {
+            if (_disposed || item == null)
+                return;
+            bool currentlySelected = string.Equals(_controller.SelectedItemId, item.id, StringComparison.Ordinal);
+            if (apply && currentlySelected && _controller.IsApplying)
+            {
+                ShowNotice(_controller.GetApplyBlockedReason());
+                return;
+            }
+            if (!currentlySelected || apply)
+                await _controller.RequestSelectItemAsync(item.id);
+            if (_disposed || !string.Equals(_controller.SelectedItemId, item.id, StringComparison.Ordinal))
+                return;
+            if (!apply)
+                return;
+            await ActivatePrimaryAsync();
+        }
+
+        private async Task ActivatePrimaryAsync()
+        {
+            if (_disposed)
+                return;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.Image, _controller.SelectedItemId);
+            PickerMenuItem primary = null;
+            for (int i = 0; i < model.items.Count; i++)
+            {
+                if (model.items[i].primary)
+                {
+                    primary = model.items[i];
+                    break;
+                }
+            }
+            if (primary == null)
+                return;
+            if (!_commands.IsContextCurrent(model.context))
+                return;
+            _applyButton.SetEnabled(false);
+            PickerCommandExecution execution = await _commands.ExecuteAsync(primary);
+            if (execution.result != PickerCommandResult.Executed && !string.IsNullOrEmpty(execution.message))
+                ShowNotice(execution.message);
+            RefreshAll();
+        }
+
+        private async Task ExecuteLocateFromInfoAsync()
+        {
+            if (_disposed || !_controller.IsConnected || _controller.SelectedItem == null)
+                return;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.Image, _controller.SelectedItemId);
+            PickerMenuItem locate = null;
+            for (int i = 0; i < model.items.Count; i++)
+                if (model.items[i].command == PickerCommandKind.LocateInEagle)
+                    locate = model.items[i];
+            if (locate == null)
+                return;
+            PickerCommandExecution execution = await _commands.ExecuteAsync(locate);
+            if (!string.IsNullOrEmpty(execution.message))
+                ShowNotice(execution.message);
+            RefreshAll();
+        }
+
+        private void ReconcileLastOperation()
+        {
+            _controller.ReconcileLastOperation();
+            ShowNotice(_controller.Notice);
+            RefreshAll();
+        }
+
+        private void OnMenuUiAction(PickerCommandKind command, string argument)
+        {
+            switch (command)
+            {
+                case PickerCommandKind.OpenPreview:
+                    OpenPreview(false);
+                    break;
+                case PickerCommandKind.OpenTagEditor:
+                    ClosePopup();
+                    _ = OpenTagEditorAsync();
+                    break;
+                case PickerCommandKind.OpenInfo:
+                    ClosePopup();
+                    OpenInfoPanel();
+                    break;
+                case PickerCommandKind.OpenSearch:
+                    ShowSearch();
+                    break;
+                case PickerCommandKind.ChooseImportFolder:
+                    ClosePopup();
+                    _controller.ChooseImportFolder();
+                    break;
+                case PickerCommandKind.CloseMenu:
+                    ClosePopup();
+                    break;
+            }
+        }
+
+        public void OpenPreview(bool original)
+        {
+            if (_disposed)
+                return;
+            if (_controller.SelectedItem == null && _controller.ReferenceItem == null)
+            {
+                ShowNotice("请先选择一张纹理，再打开预览。");
+                return;
+            }
+            ClosePopup();
+            _infoOpen = false;
+            _infoPanel.AddToClassList("is-hidden");
+            _previewSlot = _controller.SelectedItem != null ? PreviewSlot.Candidate : PreviewSlot.Reference;
+            _previewOpen = true;
+            _previewOverlay.RemoveFromClassList("is-hidden");
+            _controller.SyncPreviewItems();
+            if (original)
+                _controller.Preview.RequestOriginal(_previewSlot);
+            else
+                _controller.Preview.RequestFit(_previewSlot);
+            RefreshPreview();
+        }
+
+        public void ClosePreview()
+        {
+            _previewOpen = false;
+            _previewOverlay.AddToClassList("is-hidden");
+            _root.Focus();
+        }
+
+        private void RefreshPreview()
+        {
+            if (_disposed)
+                return;
+            bool usingOriginal = _controller.Preview.IsUsingOriginal(_previewSlot);
+            PreviewSlotView view = _controller.Preview.GetSlot(_previewSlot);
+            Texture2D texture = view != null && view.resource != null ? view.resource.texture : null;
+            _previewImage.image = texture;
+            _previewImage.scaleMode = ScaleMode.ScaleToFit;
+            _previewImage.style.display = texture != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (view == null || view.item == null)
+            {
+                _previewTitle.text = "预览";
+                _previewPlaceholder.text = _controller.IsConnected ? "请选择纹理" : "EAGLE 离线，请刷新连接";
+                _previewPlaceholder.style.display = DisplayStyle.Flex;
+                _previewCaption.text = string.Empty;
+            }
+            else
+            {
+                _previewTitle.text = (_previewSlot == PreviewSlot.Reference ? "固定参考 · " : "预览 · ") +
+                                     (view.item.name ?? "未命名");
+                string placeholder = !string.IsNullOrEmpty(view.error) ? view.error
+                    : (view.loading ? "正在读取预览…" : "暂无预览");
+                _previewPlaceholder.text = placeholder;
+                _previewPlaceholder.style.display = texture != null && string.IsNullOrEmpty(view.error)
+                    ? DisplayStyle.None : DisplayStyle.Flex;
+                _previewCaption.text = (view.caption ?? string.Empty) +
+                                       (string.IsNullOrEmpty(view.error) ? string.Empty : " · " + view.error) +
+                                       (usingOriginal ? " · 原图 100%" : " · 适合");
+            }
+            Highlight(_previewRgb, _controller.PreviewChannel == PreviewChannel.Rgb);
+            Highlight(_previewAlpha, _controller.PreviewChannel == PreviewChannel.Alpha);
+            _previewReference.text = _controller.ReferenceItem == null ? "固定为参考" :
+                (_previewSlot == PreviewSlot.Reference ? "切回候选" : "切到参考");
+        }
+
+        private static void Highlight(Button button, bool active)
+        {
+            button.EnableInClassList("v2-chip-active", active);
+        }
+
+        public void OpenInfoPanel()
+        {
+            if (_disposed)
+                return;
+            ClosePopup();
+            _tagOpen = false;
+            _tagPanel.AddToClassList("is-hidden");
+            _infoOpen = true;
+            _infoPanel.RemoveFromClassList("is-hidden");
+            RefreshInfoPanel();
+        }
+
+        public void CloseInfoPanel()
+        {
+            _infoOpen = false;
+            _infoPanel.AddToClassList("is-hidden");
+            _root.Focus();
+        }
+
+        public async Task OpenTagEditorAsync()
+        {
+            if (_disposed)
+                return;
+            ClosePopup();
+            _infoOpen = false;
+            _infoPanel.AddToClassList("is-hidden");
+            if (!_controller.IsEditingTags)
+            {
+                await _controller.BeginTagEditingAsync();
+                if (_disposed)
+                    return;
+            }
+            _tagOpen = true;
+            _tagPanel.RemoveFromClassList("is-hidden");
+            RefreshTagPanel();
+            if (_controller.IsEditingTags)
+                _tagInput.Focus();
+            RefreshAll();
+        }
+
+        public void CloseTagPanel()
+        {
+            _tagOpen = false;
+            _tagPanel.AddToClassList("is-hidden");
+            _root.Focus();
+        }
+
+        public void AddDraftTagFromInput()
+        {
+            if (_disposed || _controller.IsTagBusy || !_controller.IsEditingTags)
+                return;
+            string text = (_tagInput.value ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(text))
+                return;
+            _controller.AddTagToDraft(text);
+            _tagInput.SetValueWithoutNotify(string.Empty);
+            RefreshTagPanel();
+            RefreshAll();
+        }
+
+        public void ClosePopup()
+        {
+            bool wasOpen = _popupOpen;
+            _popupOpen = false;
+            _menuModel = null;
+            _popupLayer.AddToClassList("is-hidden");
+            if (wasOpen)
+                _root.Focus();
+        }
+
+        private void CloseSidePanels()
+        {
+            if (_previewOpen)
+                ClosePreview();
+            if (_infoOpen)
+                CloseInfoPanel();
+            if (_tagOpen)
+                CloseTagPanel();
+        }
+
+        private void ShowNotice(string message)
+        {
+            _noticeLabel.text = message ?? string.Empty;
+            _noticeLabel.EnableInClassList("is-hidden", string.IsNullOrEmpty(message));
+            _noticeLabel.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        public void RefreshAll()
+        {
+            if (_disposed || _refreshing)
+                return;
+            _refreshing = true;
+            try
+            {
+                RefreshHeader();
+                RefreshCategoryTree();
+                _grid.RefreshFromController();
+                RefreshInfoPanel();
+                RefreshTagPanel();
+                if (_previewOpen)
+                    RefreshPreview();
+                UpdateBusyAndButtons();
+            }
+            finally
+            {
+                _refreshing = false;
+            }
+        }
+
+        private void RefreshHeader()
+        {
+            CatalogSnapshot snapshot = _controller.Snapshot;
+            EagleItem selected = _controller.SelectedItem;
+            _libraryLabel.text = snapshot == null
+                ? (_controller.IsCatalogLoading ? "正在连接素材库…" : "未连接素材库")
+                : (_controller.IsConnected ? snapshot.LibraryName : snapshot.LibraryName + " · 离线快照");
+            _libraryLabel.tooltip = snapshot != null ? snapshot.LibraryPath ?? string.Empty : string.Empty;
+            _selectedName.text = selected != null ? (string.IsNullOrEmpty(selected.name) ? "未命名" : selected.name) : "未选择图片";
+            _selectedName.tooltip = selected != null ? selected.name ?? string.Empty : string.Empty;
+            if (selected == null)
+                _metaLabel.text = _controller.HasResult ? "未选择" : string.Empty;
+            else
+            {
+                string ext = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
+                _metaLabel.text = selected.width + "×" + selected.height + " · " + (string.IsNullOrEmpty(ext) ? "未知格式" : ext);
+            }
+            _metaLabel.tooltip = _controller.Notice ?? string.Empty;
+            string notice = _controller.Notice ?? string.Empty;
+            if (notice != _lastControllerNotice)
+            {
+                _lastControllerNotice = notice;
+                ShowNotice(notice);
+            }
+            bool noResult = snapshot != null && _controller.HasResult && _controller.Result != null && _controller.Result.TotalCount == 0;
+            _emptyLabel.EnableInClassList("is-hidden", !noResult && !_controller.IsCatalogLoading && snapshot != null);
+            _emptyLabel.style.display = noResult || (_controller.IsCatalogLoading && snapshot == null) ? DisplayStyle.Flex : DisplayStyle.None;
+            if (noResult)
+                _emptyLabel.text = string.IsNullOrEmpty(_controller.SearchText) && string.IsNullOrEmpty(_controller.FolderId) && string.IsNullOrEmpty(_controller.ExtensionFilter)
+                    ? "当前素材库没有可导入的纹理。"
+                    : "没有匹配当前搜索、目录与格式条件的纹理。";
+            else if (_controller.IsCatalogLoading && snapshot == null)
+                _emptyLabel.text = "正在读取 EAGLE 素材库…";
+        }
+
+        private string _lastControllerNotice = string.Empty;
+
+        private void UpdateBusyAndButtons()
+        {
+            string applyLabel;
+            if (_controller.IsApplying)
+                applyLabel = "正在应用 " + _controller.ActiveApplyItemName;
+            else if (_controller.HasTarget)
+                applyLabel = "导入并应用";
+            else
+                applyLabel = "导入图片";
+            _applyButton.text = applyLabel;
+            string reason = _controller.GetApplyBlockedReason();
+            _applyButton.SetEnabled(string.IsNullOrEmpty(reason));
+            _applyButton.tooltip = string.IsNullOrEmpty(reason) ? applyLabel : reason;
+            _previewButton.SetEnabled(_controller.SelectedItem != null || _controller.ReferenceItem != null);
+            _previewButton.tooltip = _controller.SelectedItem != null ? "大图预览（Space）" : "请先选择纹理";
+            _moreButton.SetEnabled(true);
+            _searchButton.SetEnabled(true);
+            _tagSave.SetEnabled(_controller.IsEditingTags && !_controller.IsTagBusy &&
+                                (_controller.TagState == TagEditState.Editing || _controller.TagState == TagEditState.NotApplied ||
+                                 _controller.TagState == TagEditState.Conflict));
+            _tagReconcile.SetEnabled(_controller.TagState == TagEditState.PendingConfirmation && !_controller.IsTagBusy);
+            _tagUndo.SetEnabled(_controller.LastTagUndo != null && !_controller.IsTagBusy && !_controller.IsApplying);
+            _tagReload.SetEnabled(_controller.TagState == TagEditState.Conflict && !_controller.IsTagBusy);
+            _tagAccept.SetEnabled(_controller.TagState == TagEditState.Conflict && !_controller.IsTagBusy);
+            _tagCancel.SetEnabled(_controller.IsEditingTags && !_controller.IsTagBusy &&
+                                  _controller.TagState != TagEditState.PendingConfirmation);
+            _tagAdd.SetEnabled(_controller.IsEditingTags && !_controller.IsTagBusy &&
+                               (_controller.TagState == TagEditState.Editing || _controller.TagState == TagEditState.NotApplied));
+            _infoReconcileButton.SetEnabled(_controller.LastReceipt != null &&
+                                            _controller.LastReceipt.status == ApplyStatus.NeedsReconcile);
+            _infoLocateButton.SetEnabled(_controller.IsConnected && _controller.SelectedItem != null && !_controller.IsApplying);
+            _infoTagsButton.SetEnabled(true);
+        }
+
+        private void RefreshCategoryTree()
+        {
+            _categoryHost.Clear();
+            CatalogSnapshot snapshot = _controller.Snapshot;
+            if (snapshot == null)
+                return;
+            AddCategoryRow(null, "全部素材", string.Empty, 0, _controller.GetFolderCount(null));
+            for (int i = 0; i < snapshot.FolderRoots.Count; i++)
+                AddCategoryBranch(snapshot.FolderRoots[i]);
+        }
+
+        private void AddCategoryBranch(CatalogFolderNode node)
+        {
+            if (node == null)
+                return;
+            AddCategoryRow(node, node.Name, node.Id, node.Depth, _controller.GetFolderCount(node.Id));
+            if (!_controller.IsFolderExpanded(node.Id))
+                return;
+            for (int i = 0; i < node.Children.Count; i++)
+                AddCategoryBranch(node.Children[i]);
+        }
+
+        private void AddCategoryRow(CatalogFolderNode node, string label, string folderId, int depth, int count)
+        {
+            bool current = string.Equals(_controller.FolderId ?? string.Empty, folderId ?? string.Empty, StringComparison.Ordinal);
+            var row = new VisualElement();
+            row.AddToClassList("v2-category-row");
+            if (current)
+                row.AddToClassList("is-current");
+            row.style.paddingLeft = 8f + depth * 12f;
+            row.tooltip = node != null ? node.Path ?? label : "全部目录";
+            if (node != null && node.HasChildren)
+            {
+                var arrow = new Button(() => { _controller.ToggleFolderExpanded(node.Id); });
+                arrow.text = _controller.IsFolderExpanded(node.Id) ? "▾" : "▸";
+                arrow.AddToClassList("v2-category-arrow-button");
+                arrow.tooltip = _controller.IsFolderExpanded(node.Id) ? "收起子目录" : "展开子目录";
+                arrow.RegisterCallback<ClickEvent>(evt => evt.StopPropagation());
+                _categoryHost.Add(row);
+                row.Add(arrow);
+            }
+            else
+            {
+                var spacer = new VisualElement { name = "category-indent" };
+                spacer.style.width = 16f;
+                spacer.style.flexShrink = 0f;
+                _categoryHost.Add(row);
+                row.Add(spacer);
+            }
+            var text = new Label(label ?? string.Empty);
+            text.AddToClassList("v2-category-label");
+            row.Add(text);
+            var countLabel = new Label(count.ToString());
+            countLabel.AddToClassList("v2-category-count");
+            row.Add(countLabel);
+            row.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (evt.button == 0)
+                    _controller.SelectFolder(folderId ?? string.Empty);
+            });
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button == 1)
+                    OnFolderMenu(node, new Vector2(evt.position.x, evt.position.y));
+            });
+        }
+
+        private void RefreshInfoPanel()
+        {
+            EagleItem selected = _controller.SelectedItem;
+            if (selected == null)
+            {
+                _infoName.text = "未选择图片";
+                _infoMeta.text = "从图墙选择纹理后，这里同步显示技术信息、目标与回执。";
+                _infoId.text = "—";
+                _infoFolders.text = "—";
+                _infoAnnotation.text = "暂无备注";
+                _infoTags.text = "暂无标签";
+            }
+            else
+            {
+                _infoName.text = string.IsNullOrEmpty(selected.name) ? "未命名" : selected.name;
+                _infoMeta.text = selected.width + "×" + selected.height + " · " +
+                                 ((selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant() is string ext && ext.Length > 0 ? ext : "未知格式") +
+                                 " · " + FormatBytes(selected.size);
+                _infoId.text = "ID: " + (selected.id ?? string.Empty);
+                if (selected.folders != null && selected.folders.Length > 0 && _controller.Snapshot != null)
+                {
+                    string folders = string.Empty;
+                    for (int i = 0; i < selected.folders.Length && i < 3; i++)
+                    {
+                        if (i > 0) folders += " / ";
+                        folders += _controller.Snapshot.GetFolderPath(selected.folders[i]);
+                    }
+                    _infoFolders.text = "目录: " + folders;
+                }
+                else
+                    _infoFolders.text = "目录: 未分类";
+                _infoAnnotation.text = string.IsNullOrEmpty(selected.annotation) ? "暂无备注" : selected.annotation;
+                if (_controller.IsEditingTags && string.Equals(_controller.TagEditItemId, selected.id, StringComparison.Ordinal))
+                {
+                    string[] draft = _controller.TagSession.DraftTags ?? new string[0];
+                    _infoTags.text = "标签草稿: " + (draft.Length == 0 ? "（空）" : string.Join("、", draft));
+                }
+                else
+                {
+                    string[] tags = selected.tags ?? new string[0];
+                    _infoTags.text = "标签: " + (tags.Length == 0 ? "暂无" : string.Join("、", tags));
+                }
+            }
+            TargetSnapshot target = _controller.TargetSnapshot;
+            if (target == null)
+                _infoTarget.text = "未绑定材质目标：主按钮仅导入并选中。";
+            else
+            {
+                string validation = _controller.GetTargetValidationError();
+                _infoTarget.text = "目标: " + (target.label ?? string.Empty) + " · " +
+                                   (string.IsNullOrEmpty(target.materialPropertyName) ? target.propertyPath ?? string.Empty : target.materialPropertyName) +
+                                   (string.IsNullOrEmpty(target.objectSummary) ? string.Empty : " · " + target.objectSummary) +
+                                   (string.IsNullOrEmpty(validation) ? string.Empty : "\n" + validation);
+            }
+            ApplyReceipt receipt = _controller.LastReceipt;
+            if (receipt == null)
+                _infoReceipt.text = "尚无导入/应用回执。";
+            else
+            {
+                string receiptText = "最近回执: " + ReceiptStatusText(receipt) +
+                                     "\n素材: " + (receipt.itemName ?? string.Empty) +
+                                     (string.IsNullOrEmpty(receipt.assetPath) ? string.Empty : "\n资产: " + receipt.assetPath) +
+                                     (receipt.expectedTargetCount > 0
+                                         ? "\n已应用目标: " + receipt.appliedTargetCount + " / " + receipt.expectedTargetCount
+                                         : string.Empty);
+                if (!string.IsNullOrEmpty(receipt.message))
+                    receiptText += "\n" + receipt.message;
+                if (!string.IsNullOrEmpty(receipt.nextAction))
+                    receiptText += "\n" + receipt.nextAction;
+                _infoReceipt.text = receiptText;
+            }
+            _infoReconcileButton.SetEnabled(receipt != null && receipt.status == ApplyStatus.NeedsReconcile);
+            _infoLocateButton.SetEnabled(_controller.IsConnected && selected != null && !_controller.IsApplying);
+        }
+
+        private static string FormatBytes(long bytes)
+        {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024f).ToString("0.#") + " KB";
+            return (bytes / (1024f * 1024f)).ToString("0.##") + " MB";
+        }
+
+        private static string ReceiptStatusText(ApplyReceipt receipt)
+        {
+            if (receipt.applied && receipt.appliedTargetCount >= receipt.expectedTargetCount) return "已应用并读取确认";
+            switch (receipt.status)
+            {
+                case ApplyStatus.Completed: return "已完成";
+                case ApplyStatus.ImportedOnly: return "仅导入素材";
+                case ApplyStatus.Failed: return "失败";
+                case ApplyStatus.Canceled: return "已取消";
+                case ApplyStatus.NeedsReconcile: return "待核对（未确认已应用）";
+                default: return receipt.status.ToString();
+            }
+        }
+
+        private void RefreshTagPanel()
+        {
+            _tagItems.Clear();
+            TagEditSession session = _controller.TagSession;
+            bool editing = _controller.IsEditingTags;
+            _tagTitle.text = editing && !string.IsNullOrEmpty(_controller.TagEditItemName)
+                ? "标签 · " + _controller.TagEditItemName : "标签";
+            string status;
+            switch (_controller.TagState)
+            {
+                case TagEditState.Editing: status = "编辑草稿 · 关闭弹层不会丢弃未保存标签。"; break;
+                case TagEditState.NotApplied: status = "上次写入未生效 · 草稿保留，可手动再次保存。"; break;
+                case TagEditState.Conflict: status = "发现外部标签变化：请重新载入最新，或采用最新基线保留草稿。"; break;
+                case TagEditState.PendingConfirmation: status = "写入结果待核对：请点击“重新核对”，不会自动重试写入。"; break;
+                case TagEditState.Detached: status = "草稿属于原素材库，切回该库后恢复。"; break;
+                case TagEditState.Saved: status = "已保存并回读确认。"; break;
+                case TagEditState.Idle: status = string.Empty; break;
+                default: status = _controller.IsTagBusy ? "正在读取或保存标签…" : _controller.TagState.ToString(); break;
+            }
+            _tagStatus.text = status;
+            _tagStatus.style.display = string.IsNullOrEmpty(status) ? DisplayStyle.None : DisplayStyle.Flex;
+            _tagError.text = _controller.TagError ?? string.Empty;
+            _tagError.style.display = string.IsNullOrEmpty(_tagError.text) ? DisplayStyle.None : DisplayStyle.Flex;
+            if (editing && session != null)
+            {
+                string[] draft = session.DraftTags ?? new string[0];
+                if (draft.Length == 0)
+                {
+                    var empty = new Label("草稿中没有标签，可在下方输入后添加。");
+                    empty.AddToClassList("v2-info-text");
+                    _tagItems.Add(empty);
+                }
+                for (int i = 0; i < draft.Length; i++)
+                {
+                    string tag = draft[i] ?? string.Empty;
+                    var row = new VisualElement();
+                    row.AddToClassList("v2-tag-row");
+                    var label = new Label(tag);
+                    label.AddToClassList("v2-tag-label");
+                    row.Add(label);
+                    int index = i;
+                    var remove = new Button(() => { _controller.RemoveTagAt(index); RefreshTagPanel(); RefreshAll(); });
+                    remove.text = "移除";
+                    remove.AddToClassList("v2-tag-remove");
+                    remove.SetEnabled(!_controller.IsTagBusy &&
+                                      (_controller.TagState == TagEditState.Editing || _controller.TagState == TagEditState.NotApplied));
+                    row.Add(remove);
+                    _tagItems.Add(row);
+                }
+            }
+            else
+            {
+                EagleItem selected = _controller.SelectedItem;
+                string[] tags = selected != null && selected.tags != null ? selected.tags : new string[0];
+                if (tags.Length == 0)
+                {
+                    var empty = new Label(selected == null ? "选择纹理后可查看标签。" : "暂无标签。");
+                    empty.AddToClassList("v2-info-text");
+                    _tagItems.Add(empty);
+                }
+                for (int i = 0; i < tags.Length; i++)
+                {
+                    var label = new Label(tags[i] ?? string.Empty);
+                    label.AddToClassList("v2-info-text");
+                    _tagItems.Add(label);
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            _controller.Changed -= OnControllerChanged;
+            _controller.Thumbnails.ProgressChanged -= OnThumbnailProgress;
+            _controller.Preview.Changed -= RefreshPreview;
+            EditorApplication.update -= OnEditorUpdate;
+            _root.UnregisterCallback<KeyDownEvent>(OnRootKeyDown, TrickleDown.TrickleDown);
+            _root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
+            _wallRegion.UnregisterCallback<PointerDownEvent>(OnWallPointerDown);
+            _grid.Dispose();
+        }
+
+        // Reviews and tests need read-only access to visual controls without
+        // reaching into private implementation through reflection.
+        public PickerCommandMenu CommandMenu { get { return _commands; } }
+        public bool IsPopupOpen { get { return _popupOpen; } }
+        public bool IsPreviewOpen { get { return _previewOpen; } }
+        public bool IsInfoOpen { get { return _infoOpen; } }
+        public bool IsTagPanelOpen { get { return _tagOpen; } }
+    }
+}

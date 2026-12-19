@@ -18,7 +18,7 @@ namespace Yedan.EagleTexturePicker
         private const float WindowMinHeight = 420f;
 
         private PickerSessionController _controller;
-        private WorkbenchView _view;
+        private PickerMinimalView _view;
         private UnityTargetBinding _pendingBinding;
         private bool _pendingChooseFolder;
         private bool _pendingClearTarget;
@@ -119,7 +119,7 @@ namespace Yedan.EagleTexturePicker
             rootVisualElement.Clear();
             rootVisualElement.style.flexGrow = 1f;
 
-            VisualTreeAsset layout = PickerUiAssets.LoadWorkbenchLayout();
+            VisualTreeAsset layout = PickerUiAssets.LoadMinimalWorkbenchLayout();
             if (layout == null)
             {
                 var error = new Label(
@@ -148,7 +148,8 @@ namespace Yedan.EagleTexturePicker
                 gateway, projectSettings, preferences, workspaceStore);
             _controller.SavedForClose += OnSavedForClose;
             _controller.Changed += SyncUnsavedState;
-            _view = new WorkbenchView(_controller, documentRoot);
+            var locator = new EagleLocator(gateway);
+            _view = new PickerMinimalView(_controller, documentRoot, locator);
 
             if (_pendingBinding != null)
             {

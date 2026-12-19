@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../Uss/PickerTheme.uss" />
+    <ui:VisualElement name="workbench-root" class="v2-root theme-dark">
+        <ui:VisualElement name="v2-frame" class="v2-frame">
+            <ui:VisualElement name="v2-main" class="v2-main">
+                <ui:VisualElement name="v2-left-rail" class="v2-left-rail">
+                    <ui:Label name="v2-library-label" class="v2-library-label" text="未连接素材库" />
+                    <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                        <ui:VisualElement name="v2-category-host" class="v2-category-host" />
+                    </ui:ScrollView>
+                    <ui:VisualElement name="v2-left-divider" class="v2-left-divider" picking-mode="Ignore" />
+                    <ui:VisualElement name="v2-left-footer" class="v2-left-footer">
+                        <ui:Label name="v2-selected-name" class="v2-selected-name" text="未选择图片" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="v2-vdivider" class="v2-vdivider" picking-mode="Ignore" />
+                <ui:VisualElement name="v2-right-column" class="v2-right-column">
+                    <ui:VisualElement name="v2-wall-region" class="v2-wall-region">
+                        <ui:VisualElement name="grid-list-host" class="v2-grid-host" />
+                        <ui:Label name="v2-empty-label" class="v2-empty-label is-hidden" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="v2-hdivider" class="v2-hdivider" picking-mode="Ignore" />
+                    <ui:VisualElement name="v2-bottom-bar" class="v2-bottom-bar">
+                        <ui:Label name="v2-meta-label" class="v2-meta-label" text="" tooltip="点击查看详情与回执" />
+                        <ui:VisualElement name="v2-bottom-spacer" class="v2-bottom-spacer" />
+                        <ui:Button name="v2-search-button" class="v2-icon-button" text="搜索" tooltip="搜索素材（Ctrl+F）" />
+                        <ui:Button name="v2-preview-button" class="v2-icon-button" text="预览" tooltip="大图预览（Space）" />
+                        <ui:Button name="v2-more-button" class="v2-icon-button" text="更多" tooltip="更多查看与操作" />
+                        <ui:Button name="apply-button" class="v2-apply-button" text="导入并选中" tooltip="导入并应用选中的纹理" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="v2-status-label" class="v2-status-label" text="" />
+        </ui:VisualElement>
+        <ui:Label name="v2-notice-label" class="v2-notice-label is-hidden" text="" picking-mode="Ignore" />
+
+        <ui:VisualElement name="v2-popup-layer" class="v2-overlay is-hidden">
+            <ui:VisualElement name="v2-popup-scrim" class="v2-scrim" />
+            <ui:VisualElement name="v2-popup-panel" class="v2-popup-panel">
+                <ui:Label name="v2-popup-title" class="v2-popup-title" text="" />
+                <ui:VisualElement name="v2-search-row" class="v2-search-row is-hidden">
+                    <ui:TextField name="search-field" class="v2-search-field" value="" tooltip="输入名称、ID、标签或备注" />
+                    <ui:Button name="v2-search-apply" class="v2-icon-button" text="搜索" />
+                    <ui:Button name="v2-search-clear" class="v2-icon-button" text="清空" />
+                </ui:VisualElement>
+                <ui:ScrollView name="v2-popup-scroll" class="v2-popup-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                    <ui:VisualElement name="v2-popup-items" class="v2-popup-items" />
+                </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="v2-preview-overlay" class="v2-overlay is-hidden">
+            <ui:VisualElement name="v2-preview-scrim" class="v2-scrim" />
+            <ui:VisualElement name="v2-preview-panel" class="v2-preview-panel">
+                <ui:VisualElement name="v2-preview-head" class="v2-overlay-head">
+                    <ui:Label name="v2-preview-title" class="v2-overlay-title" text="预览" />
+                    <ui:Button name="v2-preview-close" class="v2-icon-button" text="关闭" />
+                </ui:VisualElement>
+                <ui:VisualElement name="v2-preview-stage" class="v2-preview-stage">
+                    <ui:Image name="v2-preview-image" class="v2-preview-image" />
+                    <ui:Label name="v2-preview-placeholder" class="v2-preview-placeholder" text="" />
+                </ui:VisualElement>
+                <ui:Label name="v2-preview-caption" class="v2-preview-caption" text="" />
+                <ui:VisualElement name="v2-preview-actions" class="v2-preview-actions">
+                    <ui:Button name="v2-preview-rgb" class="v2-chip" text="RGB" tooltip="合成查看" />
+                    <ui:Button name="v2-preview-a" class="v2-chip" text="A" tooltip="Alpha 通道" />
+                    <ui:Button name="v2-preview-background" class="v2-chip" text="底色" tooltip="切换预览底色" />
+                    <ui:Button name="v2-preview-fit" class="v2-chip" text="适合" tooltip="适合窗口" />
+                    <ui:Button name="v2-preview-original" class="v2-chip" text="原图" tooltip="原图 100%" />
+                    <ui:Button name="v2-preview-reference" class="v2-chip" text="参考" tooltip="查看或固定参考" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="v2-info-panel" class="v2-side-panel is-hidden">
+            <ui:VisualElement class="v2-overlay-head">
+                <ui:Label name="v2-info-title" class="v2-overlay-title" text="详情与回执" />
+                <ui:Button name="v2-info-close" class="v2-icon-button" text="关闭" />
+            </ui:VisualElement>
+            <ui:ScrollView class="v2-side-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                <ui:VisualElement class="v2-side-content">
+                    <ui:Label name="v2-info-name" class="v2-info-name" text="未选择图片" />
+                    <ui:Label name="v2-info-meta" class="v2-info-meta" text="—" />
+                    <ui:Label name="v2-info-id" class="v2-info-muted" text="—" />
+                    <ui:Label name="v2-info-folders" class="v2-info-muted" text="—" />
+                    <ui:Label name="v2-info-annotation" class="v2-info-text" text="暂无备注" />
+                    <ui:Label name="v2-info-tags" class="v2-info-text" text="暂无标签" />
+                    <ui:Label name="v2-info-target" class="v2-info-text" text="未绑定材质目标" />
+                    <ui:Label name="v2-info-receipt" class="v2-info-text" text="尚无导入/应用回执" />
+                    <ui:VisualElement class="v2-preview-actions">
+                        <ui:Button name="v2-info-tags-button" class="v2-chip" text="标签…" tooltip="编辑标签（T）" />
+                        <ui:Button name="v2-info-locate-button" class="v2-chip" text="在 Eagle 中定位" />
+                        <ui:Button name="v2-info-reconcile-button" class="v2-chip" text="核对上次操作" />
+                        <ui:Button name="v2-info-import-folder" class="v2-chip" text="设置导入目录…" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:ScrollView>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="v2-tag-panel" class="v2-side-panel is-hidden">
+            <ui:VisualElement class="v2-overlay-head">
+                <ui:Label name="v2-tag-title" class="v2-overlay-title" text="标签" />
+                <ui:Button name="v2-tag-close" class="v2-icon-button" text="关闭" />
+            </ui:VisualElement>
+            <ui:Label name="v2-tag-status" class="v2-tag-status" text="" />
+            <ui:ScrollView class="v2-side-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                <ui:VisualElement name="v2-tag-items" class="v2-tag-items" />
+            </ui:ScrollView>
+            <ui:VisualElement class="v2-search-row">
+                <ui:TextField name="v2-tag-input" class="v2-search-field" value="" tooltip="输入标签后添加" />
+                <ui:Button name="v2-tag-add" class="v2-chip" text="添加" />
+            </ui:VisualElement>
+            <ui:VisualElement class="v2-preview-actions">
+                <ui:Button name="v2-tag-save" class="v2-chip v2-chip-primary" text="保存" />
+                <ui:Button name="v2-tag-reconcile" class="v2-chip" text="重新核对" />
+                <ui:Button name="v2-tag-undo" class="v2-chip" text="撤销上次保存" />
+                <ui:Button name="v2-tag-reload" class="v2-chip" text="载入最新" />
+                <ui:Button name="v2-tag-accept" class="v2-chip" text="采用最新基线保留草稿" />
+                <ui:Button name="v2-tag-cancel" class="v2-chip" text="放弃草稿" />
+            </ui:VisualElement>
+            <ui:Label name="v2-tag-error" class="v2-info-error" text="" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

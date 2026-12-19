@@ -51,6 +51,10 @@ namespace Yedan.EagleTexturePicker
         private readonly Dictionary<string, CardView> _cardsByItemId =
             new Dictionary<string, CardView>(StringComparer.Ordinal);
 
+        public Action<EagleItem, Vector2> RightClickRequested;
+        public Action<Vector2> BlankRightClicked;
+        public Func<EagleItem, bool, Task> ActivateRequested;
+
         private IReadOnlyList<EagleItem> _items = new EagleItem[0];
         private long _resultVersion = -1;
         private string _signature = string.Empty;
@@ -110,6 +114,7 @@ namespace Yedan.EagleTexturePicker
             _canvas.style.marginLeft = 10f;
             _scrollView.Add(_canvas);
             _scrollView.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
+            _canvas.RegisterCallback<PointerDownEvent>(OnCanvasPointerDown);
             _scrollView.RegisterCallback<WheelEvent>(evt => { _rowsNeedSync = true; });
             _controller.Thumbnails.TextureChanged += OnTextureChanged;
         }
@@ -545,6 +550,7 @@ namespace Yedan.EagleTexturePicker
             card.placeholder = placeholder;
 
             root.RegisterCallback<ClickEvent>(evt => OnCardClick(card, evt));
+            root.RegisterCallback<PointerDownEvent>(evt => OnCardPointerDown(card, evt));
             root.RegisterCallback<KeyDownEvent>(evt => OnCardKeyDown(card, evt));
             placeholder.RegisterCallback<ClickEvent>(evt => OnPlaceholderClick(card, evt));
             _cardsByItemId[item.id ?? string.Empty] = card;
@@ -558,6 +564,22 @@ namespace Yedan.EagleTexturePicker
             ApplySelectionClass(card);
             RefreshThumbnail(card);
             return card;
+        }
+
+        private void OnCardPointerDown(CardView card, PointerDownEvent evt)
+        {
+            if (evt.button != 1 || RightClickRequested == null)
+                return;
+            evt.StopPropagation();
+            RightClickRequested(card.item, new Vector2(evt.position.x, evt.position.y));
+        }
+
+        private void OnCanvasPointerDown(PointerDownEvent evt)
+        {
+            if (evt.button != 1 || BlankRightClicked == null)
+                return;
+            evt.StopPropagation();
+            BlankRightClicked(new Vector2(evt.position.x, evt.position.y));
         }
 
         private void OnPlaceholderClick(CardView card, ClickEvent evt)
@@ -583,9 +605,19 @@ namespace Yedan.EagleTexturePicker
                 return;
             card.element.Focus();
             if (evt.clickCount >= 2)
-                _ = ActivateCardAsync(card, true);
+            {
+                if (ActivateRequested != null)
+                    _ = ActivateRequested(card.item, true);
+                else
+                    _ = ActivateCardAsync(card, true);
+            }
             else
-                _ = ActivateCardAsync(card, false);
+            {
+                if (ActivateRequested != null)
+                    _ = ActivateRequested(card.item, false);
+                else
+                    _ = ActivateCardAsync(card, false);
+            }
             evt.StopPropagation();
         }
 
@@ -643,7 +675,12 @@ namespace Yedan.EagleTexturePicker
         private async Task ApplyFromKeyboardAsync()
         {
             if (!_disposed)
-                await _controller.ApplySelectedAsync();
+            {
+                if (ActivateRequested != null && _controller.SelectedItem != null)
+                    await ActivateRequested(_controller.SelectedItem, true);
+                else
+                    await _controller.ApplySelectedAsync();
+            }
         }
 
         private async Task MoveSelectionAsync(int deltaRow, int deltaColumn)
@@ -831,6 +868,10 @@ namespace Yedan.EagleTexturePicker
                 return;
             _disposed = true;
             _controller.Thumbnails.TextureChanged -= OnTextureChanged;
+            _canvas.UnregisterCallback<PointerDownEvent>(OnCanvasPointerDown);
+            RightClickRequested = null;
+            BlankRightClicked = null;
+            ActivateRequested = null;
             ClearAllRows();
             _rowPool.Clear();
             if (_scrollView != null)

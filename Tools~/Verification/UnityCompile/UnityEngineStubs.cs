@@ -196,7 +196,7 @@ namespace UnityEngine
     public enum KeyCode
     {
         None, Return, KeypadEnter, Escape, Space, LeftArrow, RightArrow, UpArrow, DownArrow,
-        F, R
+        F, R, T, Alpha1, Alpha4
     }
 
     public sealed class GUIContent

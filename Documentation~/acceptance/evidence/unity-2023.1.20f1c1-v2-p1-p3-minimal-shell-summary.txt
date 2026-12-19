@@ -1,0 +1,13 @@
+v2 P1/P2/P3 automation evidence - new minimal shell and shared menu (NOT GUI acceptance)
+unityVersion=2023.1.20f1c1
+defaultSuite=47 total, 41 passed, 0 failed, 6 opt-in skipped
+new tests (MinimalV2UiTests, 5 all passed):
+1 MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo: v2 layout has no old inspection-rail/top-bar/category-rail; left category host populates; hairline inline sizes equal 1/pixelsPerPoint for v/h and left divider; dark theme forced; selection A/B updates name and size/format meta; removing selected item from refreshed catalog clears to 未选择图片/未选择 and disables apply
+2 SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext: Image/Blank/Folder/More surfaces build shared catalog; primary first for image; channels/sorts/filters/density/tags/info/locate present; stale primary and stale locate after selection change return StaleContext and open zero URLs; fresh channel/sort/density commands update controller and checked marks; folder toggle flips expansion
+3 SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent: gated library refresh first call pending; duplicate activation returns AlreadyRunning and issues no second gateway call; released first refresh completes
+4 MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState: preview overlay opens/closes twice without clearing selection; tag overlay opens, DraftV2 added; close hides only and keeps Editing/dirty/draft; reopen shows same draft once; info panel shows selected name/id and empty receipt message
+5 MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction: ghost/unselectable item returns false without menu; valid card awaits selection and renders title Alpha Texture, first popup button primary with 导入图片; stale execution after selection change is stopped and notice explains context changed
+existing tests: EagleWindow_CreateGUI now constructs new minimal shell and passes; old WorkbenchView/PreviewPanelView remain in repo as legacy baseline tests but window no longer instantiates them
+package tree: new Editor/UI/Minimal/PickerMinimalView.cs, Editor/UI/Commands/PickerCommandMenu.cs, Editor/UI/Uxml/PickerMinimalWorkbench.uxml, Editor/UI/Uss/PickerTheme.uss plus metas; GridWallView right-click/activation delegates; PickerUiAssets minimal layout loader; window switched; UXML canonical GUID 7103f0eaf4f241d1b60540a530583199
+scope=real Unity 2023.1.20f1c1 EditMode API/structure/model tests with in-memory fake gateway. NOT real desktop clicks/screenshots/DPI, native Material Inspector header, real EAGLE open URL/window focus, or Unity 2022.3
+evidenceXml=unity-2023.1.20f1c1-v2-p1-p3-minimal-shell-results.xml
