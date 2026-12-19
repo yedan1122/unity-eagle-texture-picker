@@ -1482,6 +1482,17 @@ namespace Yedan.EagleTexturePicker.Tests
                         Assert.AreEqual(physicalPixel, card[1].style.borderLeftWidth.value, 0.0001f);
                         Assert.AreEqual(physicalPixel, card[1].style.borderTopWidth.value, 0.0001f);
                         Assert.AreEqual(physicalPixel, card[2].style.borderLeftWidth.value, 0.0001f);
+                        Rect cardWorld = card.worldBound;
+                        Rect boundaryWorld = card[1].worldBound;
+                        Rect selectionWorld = card[2].worldBound;
+                        Assert.AreEqual(cardWorld.xMin, selectionWorld.xMin, 0.05f, "Selection left is inside card.");
+                        Assert.AreEqual(cardWorld.yMin, selectionWorld.yMin, 0.05f, "Selection top is inside card.");
+                        Assert.AreEqual(cardWorld.xMax, selectionWorld.xMax, 0.05f,
+                            "Selection right stays on the card edge, not past it.");
+                        Assert.AreEqual(cardWorld.yMax, selectionWorld.yMax, 0.05f,
+                            "Selection bottom stays on the card edge and cannot be covered by the next row.");
+                        Assert.Greater(boundaryWorld.xMax, cardWorld.xMax, "Shared boundary extends into the next column.");
+                        Assert.Greater(boundaryWorld.yMax, cardWorld.yMax, "Shared boundary extends into the next row.");
                     }
                     // Ratios from real item dimensions: 1:4, 1:2, 1:1, 2:1, 4:1 in the first sequence.
                     for (int i = 0; i < 5; i++)

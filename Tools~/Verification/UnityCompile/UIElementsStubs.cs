@@ -198,6 +198,7 @@ namespace UnityEngine.UIElements
         public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
         public object panel { get; set; }
         public PickingMode pickingMode { get; set; }
+        public UnityEngine.Rect worldBound { get; set; }
         public FocusController focusController { get; } = new FocusController();
         public void SendEvent(EventBase evt) { }
         public Scheduler schedule { get; } = new Scheduler();

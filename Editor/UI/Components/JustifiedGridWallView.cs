@@ -571,8 +571,9 @@ namespace Yedan.EagleTexturePicker
             selection.style.borderRightWidth = pixel;
             selection.style.borderTopWidth = pixel;
             selection.style.borderBottomWidth = pixel;
-            selection.style.right = -pixel;
-            selection.style.bottom = -pixel;
+            // Selection is an emphasis frame *inside* the cell on all four
+            // edges. It must never extend into the next row: later rows paint
+            // above earlier siblings and would cover the bottom orange line.
             root.Add(selection);
             card.image = image;
             card.placeholder = placeholder;
