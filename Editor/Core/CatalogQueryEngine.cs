@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 namespace Yedan.EagleTexturePicker
 {
@@ -279,7 +280,7 @@ namespace Yedan.EagleTexturePicker
             }
             else if (mode == CatalogSortMode.Size)
             {
-                entries.Sort(CompareBySize);
+                SortBySizeWithPreparedNameKeys(entries);
             }
             else if (usedRelevance)
             {
@@ -290,6 +291,50 @@ namespace Yedan.EagleTexturePicker
                 // Modified, and RelevanceOrNewest without search terms.
                 entries.Sort(CompareByModified);
             }
+        }
+
+        private sealed class SizeSortRecord
+        {
+            public CatalogEntry Entry;
+            public SortKey NameKey;
+        }
+
+        /// <summary>
+        /// Size sorting can contain many equal sizes (for example repeated texture
+        /// resolutions compressed to similar byte sizes). Comparing the culture-
+        /// aware name for every tie is the dominant cost. Prepare one culture sort
+        /// key per entry for this query, then use the integer size and binary keys.
+        /// Comparing SortKeys built with CompareOptions.IgnoreCase is equivalent to
+        /// CompareByName's CurrentCultureIgnoreCase name comparison, and the ordinal
+        /// id tie-break is retained.
+        /// </summary>
+        private static void SortBySizeWithPreparedNameKeys(List<CatalogEntry> entries)
+        {
+            CompareInfo compareInfo = CultureInfo.CurrentCulture.CompareInfo;
+            var records = new SizeSortRecord[entries.Count];
+            for (int i = 0; i < entries.Count; i++)
+            {
+                CatalogEntry entry = entries[i];
+                records[i] = new SizeSortRecord
+                {
+                    Entry = entry,
+                    NameKey = compareInfo.GetSortKey(entry.Name ?? string.Empty, CompareOptions.IgnoreCase)
+                };
+            }
+            Array.Sort(records, ComparePreparedSizeRecords);
+            for (int i = 0; i < records.Length; i++)
+                entries[i] = records[i].Entry;
+        }
+
+        private static int ComparePreparedSizeRecords(SizeSortRecord left, SizeSortRecord right)
+        {
+            int result = right.Entry.Size.CompareTo(left.Entry.Size);
+            if (result != 0)
+                return result;
+            result = SortKey.Compare(left.NameKey, right.NameKey);
+            if (result != 0)
+                return result;
+            return string.CompareOrdinal(left.Entry.Id, right.Entry.Id);
         }
 
         private static CatalogSortMode NormalizeSortMode(CatalogSortMode mode)

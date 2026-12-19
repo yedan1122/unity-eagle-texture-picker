@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -124,6 +125,70 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.IsFalse(string.IsNullOrEmpty(ussPath), "Stable USS GUID must resolve to a path.");
             StyleSheet sheet = UnityEditor.AssetDatabase.LoadAssetAtPath<StyleSheet>(ussPath);
             Assert.IsNotNull(sheet, "Workbench USS must import as a Unity StyleSheet.");
+        }
+
+        [Test]
+        public void CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak()
+        {
+            CultureInfo previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("en-US");
+                var data = new EagleLibraryData
+                {
+                    library = new EagleLibraryDescriptor { path = "Z:/SortTieLibrary", name = "Sort Tie Library" },
+                    folders = new EagleFolder[0]
+                };
+                string[] names =
+                {
+                    "Éclair", "eclair", "alpha", "Alpha", "a-b", "ab",
+                    "中文", "Zeta", "å", "A", "Istanbul", "item"
+                };
+                var items = new List<EagleItem>();
+                for (int i = 0; i < names.Length; i++)
+                {
+                    items.Add(new EagleItem
+                    {
+                        id = "tie-" + i.ToString("D2", CultureInfo.InvariantCulture),
+                        name = names[i],
+                        ext = "png",
+                        size = 500,
+                        width = 16,
+                        height = 16,
+                        tags = new string[0],
+                        folders = new string[0],
+                        lastModified = 100 + i
+                    });
+                }
+                items.Add(new EagleItem
+                {
+                    id = "larger", name = "zzz", ext = "png", size = 900,
+                    width = 16, height = 16, tags = new string[0], folders = new string[0],
+                    lastModified = 200
+                });
+                var oracle = new List<EagleItem>(items);
+                oracle.Sort((left, right) =>
+                {
+                    int bySize = right.size.CompareTo(left.size);
+                    if (bySize != 0)
+                        return bySize;
+                    int byName = StringComparer.CurrentCultureIgnoreCase.Compare(left.name, right.name);
+                    return byName != 0 ? byName : string.CompareOrdinal(left.id, right.id);
+                });
+                var snapshot = new CatalogSnapshot(data, items.ToArray());
+                CatalogQueryResult result = new CatalogQueryEngine(snapshot).Execute(
+                    new CatalogQuery(null, null, null, CatalogSortMode.Size));
+                Assert.AreEqual(oracle.Count, result.TotalCount);
+                for (int i = 0; i < oracle.Count; i++)
+                {
+                    Assert.AreEqual(oracle[i].id, result.Items[i].id,
+                        "Size sort tie order must match CurrentCultureIgnoreCase name then ordinal id at index " + i + ".");
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
         }
 
         [Test]
