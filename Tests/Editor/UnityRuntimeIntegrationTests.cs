@@ -1495,6 +1495,107 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleTagDraftRestoreTestLibrary_" + token,
+                LibraryDisplayName = "Tag Draft Restore Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "draft_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                first.AddTagToDraft("SecondDraft");
+                Assert.AreEqual(TagEditState.Editing, first.TagState);
+                Assert.IsTrue(first.IsTagDraftDirty);
+                Assert.IsTrue(first.IsEditingTags);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls);
+                string libraryKey = first.LibraryKey;
+
+                first.Dispose();
+                first = null;
+                WorkspaceStateData stored = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(stored.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, stored.pendingTagEdit.state);
+                Assert.AreEqual("tag-1", stored.pendingTagEdit.itemId);
+                Assert.IsFalse(stored.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(3, stored.pendingTagEdit.draftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(stored.pendingTagEdit.draftTags, "DraftTag"), 0);
+                Assert.GreaterOrEqual(Array.IndexOf(stored.pendingTagEdit.draftTags, "SecondDraft"), 0);
+                Assert.IsTrue(stored.pendingTagEdit.pendingDesiredTags == null ||
+                              stored.pendingTagEdit.pendingDesiredTags.Length == 0);
+                Assert.IsNull(stored.lastTagUndo);
+
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.Editing, second.TagState);
+                Assert.IsTrue(second.IsEditingTags);
+                Assert.IsTrue(second.IsTagDraftDirty);
+                Assert.IsNotNull(second.TagSession.DraftTags);
+                Assert.AreEqual(3, second.TagSession.DraftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(second.TagSession.DraftTags, "Original"), 0);
+                Assert.GreaterOrEqual(Array.IndexOf(second.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.GreaterOrEqual(Array.IndexOf(second.TagSession.DraftTags, "SecondDraft"), 0);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls,
+                    "Restoring an unsaved draft must be read-only.");
+                Assert.IsNull(second.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags,
+                    "Restoring a draft must not mutate the EAGLE item before save.");
+                WorkspaceStateData restored = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(restored.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, restored.pendingTagEdit.state);
+                Assert.IsFalse(restored.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(3, restored.pendingTagEdit.draftTags.Length);
+                StringAssert.Contains("恢复", second.Notice ?? string.Empty);
+
+                second.DiscardTagsForClose();
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls,
+                    "Explicitly discarding a draft must not send any write.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.IsNull(second.LastTagUndo);
+                WorkspaceStateData discarded = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(discarded.pendingTagEdit);
+                Assert.IsNull(discarded.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing
+scenario=first controller edits tag-1, adds DraftTag and SecondDraft without saving (state Editing, dirty, pending write false), persists on Dispose; second controller reopens same workspace/library, resumes draft via read-only GET; then explicitly calls DiscardTagsForClose
+result=Passed: workspace stored Editing snapshot with draft [Original,DraftTag,SecondDraft] and no pending write; second restores same draft in Editing/dirty with restore notice, UpdateTagsCalls=0 and gateway item still [Original]; DiscardTagsForClose -> Idle, no write, draft/pending/undo cleared, workspace pendingTagEdit/lastTagUndo null
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway; explicit API discard simulates choosing discard on close, not the native dialog/keyboard UI
+defaultSuite=24 total, 18 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
