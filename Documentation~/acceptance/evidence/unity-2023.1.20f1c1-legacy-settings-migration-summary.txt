@@ -1,0 +1,9 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+tests=PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys; ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref
+result=both Passed in default EditMode suite
+preferences=ShowColor false->channel5; ShowTransparency false; ThumbnailSize2->density2; CategoryWidth100->clamped176; DetailWidth999->clamped420; Endpoint normalized http://localhost:42000/; new v2 key persisted; legacy keys left intact; later legacy changes ignored once v2 key exists
+projectSettings=legacy Assets/CustomImportsV5 migrated to ProjectSettings/EagleTexturePickerSettings.json schema2 migratedFromLegacy true; legacy pref retained; existing file wins over later legacy changes; invalid NotUnderAssets/Invalid falls back to default Assets/EagleImports with old value retained
+cleanup=test snapshots restored previous EditorPrefs values and previous project-settings file bytes (or deleted created file); temp project root removed
+defaultSuite=18 total, 12 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

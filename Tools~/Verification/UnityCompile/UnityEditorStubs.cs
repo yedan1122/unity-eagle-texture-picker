@@ -206,6 +206,7 @@ namespace UnityEditor
         }
         public static void SetInt(string key, int value) { Values[key] = value; }
         public static bool HasKey(string key) { return Values.ContainsKey(key); }
+        public static void DeleteKey(string key) { Values.Remove(key); }
     }
 
     [Flags]

@@ -110,6 +110,91 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        private sealed class EditorPrefSnapshot
+        {
+            public string key;
+            public bool exists;
+            public string kind;
+            public string stringValue;
+            public bool boolValue;
+            public int intValue;
+            public float floatValue;
+
+            public static EditorPrefSnapshot String(string key)
+            {
+                return new EditorPrefSnapshot
+                {
+                    key = key, kind = "string", exists = EditorPrefs.HasKey(key),
+                    stringValue = EditorPrefs.GetString(key, string.Empty)
+                };
+            }
+
+            public static EditorPrefSnapshot Bool(string key)
+            {
+                return new EditorPrefSnapshot
+                {
+                    key = key, kind = "bool", exists = EditorPrefs.HasKey(key),
+                    boolValue = EditorPrefs.GetBool(key, false)
+                };
+            }
+
+            public static EditorPrefSnapshot Int(string key)
+            {
+                return new EditorPrefSnapshot
+                {
+                    key = key, kind = "int", exists = EditorPrefs.HasKey(key),
+                    intValue = EditorPrefs.GetInt(key, 0)
+                };
+            }
+
+            public static EditorPrefSnapshot Float(string key)
+            {
+                return new EditorPrefSnapshot
+                {
+                    key = key, kind = "float", exists = EditorPrefs.HasKey(key),
+                    floatValue = EditorPrefs.GetFloat(key, 0f)
+                };
+            }
+
+            public void Restore()
+            {
+                if (!exists)
+                {
+                    EditorPrefs.DeleteKey(key);
+                    return;
+                }
+                if (kind == "string")
+                    EditorPrefs.SetString(key, stringValue);
+                else if (kind == "bool")
+                    EditorPrefs.SetBool(key, boolValue);
+                else if (kind == "int")
+                    EditorPrefs.SetInt(key, intValue);
+                else
+                    EditorPrefs.SetFloat(key, floatValue);
+            }
+        }
+
+        private static EditorPrefSnapshot[] CaptureLegacyPreferenceAndImportKeys()
+        {
+            return new[]
+            {
+                EditorPrefSnapshot.String(PickerPreferencesStore.PreferencesKey),
+                EditorPrefSnapshot.String(EagleGateway.LegacyEndpointPrefKey),
+                EditorPrefSnapshot.String(ProjectSettingsStore.LegacyImportFolderKey),
+                EditorPrefSnapshot.Bool("EagleTexturePicker.View.ShowColor"),
+                EditorPrefSnapshot.Bool("EagleTexturePicker.View.ShowTransparency"),
+                EditorPrefSnapshot.Int("EagleTexturePicker.View.ThumbnailSize"),
+                EditorPrefSnapshot.Float("EagleTexturePicker.View.CategoryWidth"),
+                EditorPrefSnapshot.Float("EagleTexturePicker.View.DetailWidth")
+            };
+        }
+
+        private static void DeletePreferenceSnapshots(EditorPrefSnapshot[] snapshots)
+        {
+            for (int i = 0; i < snapshots.Length; i++)
+                EditorPrefs.DeleteKey(snapshots[i].key);
+        }
+
         [Test]
         public void WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet()
         {
@@ -715,6 +800,126 @@ namespace Yedan.EagleTexturePicker.Tests
                     settings.SetImportFolder(previousImportFolder);
                 if (Directory.Exists(tempLibrary))
                     Directory.Delete(tempLibrary, true);
+            }
+        }
+
+        [Test]
+        public void PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys()
+        {
+            EditorPrefSnapshot[] snapshots = CaptureLegacyPreferenceAndImportKeys();
+            try
+            {
+                DeletePreferenceSnapshots(snapshots);
+                EditorPrefs.SetString(EagleGateway.LegacyEndpointPrefKey, "http://localhost:42000/");
+                EditorPrefs.SetBool("EagleTexturePicker.View.ShowColor", false);
+                EditorPrefs.SetBool("EagleTexturePicker.View.ShowTransparency", false);
+                EditorPrefs.SetInt("EagleTexturePicker.View.ThumbnailSize", 2);
+                EditorPrefs.SetFloat("EagleTexturePicker.View.CategoryWidth", 100f);
+                EditorPrefs.SetFloat("EagleTexturePicker.View.DetailWidth", 999f);
+
+                var store = new PickerPreferencesStore();
+                PickerPreferencesData data = store.Data;
+                Assert.IsTrue(data.migratedFromLegacy);
+                Assert.AreEqual(5, data.previewChannel, "ShowColor=false must map to Luminance channel.");
+                Assert.IsFalse(data.showTransparency);
+                Assert.AreEqual(2, data.density);
+                Assert.AreEqual(PickerPreferencesStore.MinLeftWidth, data.leftRailWidth);
+                Assert.AreEqual(PickerPreferencesStore.MaxRightWidth, data.rightRailWidth);
+                Assert.AreEqual(EagleGateway.NormalizeEndpoint("http://localhost:42000/"), data.endpoint);
+
+                Assert.IsTrue(EditorPrefs.HasKey(PickerPreferencesStore.PreferencesKey));
+                var persisted = JsonUtility.FromJson<PickerPreferencesData>(
+                    EditorPrefs.GetString(PickerPreferencesStore.PreferencesKey, string.Empty));
+                Assert.IsNotNull(persisted);
+                Assert.AreEqual(PickerPreferencesStore.CurrentSchemaVersion, persisted.schemaVersion);
+                Assert.AreEqual(5, persisted.previewChannel);
+                Assert.AreEqual(EagleGateway.NormalizeEndpoint("http://localhost:42000/"), persisted.endpoint);
+
+                Assert.IsTrue(EditorPrefs.HasKey(EagleGateway.LegacyEndpointPrefKey));
+                Assert.AreEqual("http://localhost:42000/", EditorPrefs.GetString(EagleGateway.LegacyEndpointPrefKey, string.Empty));
+                Assert.IsTrue(EditorPrefs.HasKey("EagleTexturePicker.View.ShowColor"));
+                Assert.IsFalse(EditorPrefs.GetBool("EagleTexturePicker.View.ShowColor", true));
+                Assert.AreEqual(2, EditorPrefs.GetInt("EagleTexturePicker.View.ThumbnailSize", 0));
+                Assert.AreEqual(100f, EditorPrefs.GetFloat("EagleTexturePicker.View.CategoryWidth", 0f));
+                Assert.AreEqual(999f, EditorPrefs.GetFloat("EagleTexturePicker.View.DetailWidth", 0f));
+
+                EditorPrefs.SetBool("EagleTexturePicker.View.ShowColor", true);
+                EditorPrefs.SetString(EagleGateway.LegacyEndpointPrefKey, "http://localhost:9999/");
+                var second = new PickerPreferencesStore();
+                Assert.AreEqual(5, second.Data.previewChannel,
+                    "Once v2 preferences exist, later legacy changes must not overwrite them.");
+                Assert.AreEqual(EagleGateway.NormalizeEndpoint("http://localhost:42000/"), second.Data.endpoint);
+                Assert.IsTrue(second.Data.migratedFromLegacy);
+            }
+            finally
+            {
+                for (int i = 0; i < snapshots.Length; i++)
+                    snapshots[i].Restore();
+            }
+        }
+
+        [Test]
+        public void ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref()
+        {
+            EditorPrefSnapshot[] snapshots = CaptureLegacyPreferenceAndImportKeys();
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string settingsPath = Path.Combine(projectRoot, "ProjectSettings", ProjectSettingsStore.FileName);
+            byte[] previousSettings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
+            string tempRoot = Path.Combine(
+                Path.GetTempPath(), "EaglePickerLegacyImportTest_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                DeletePreferenceSnapshots(snapshots);
+                if (File.Exists(settingsPath))
+                    File.Delete(settingsPath);
+                EditorPrefs.SetString(ProjectSettingsStore.LegacyImportFolderKey, "Assets/CustomImportsV5");
+
+                var migrated = new ProjectSettingsStore(projectRoot);
+                Assert.AreEqual("Assets/CustomImportsV5", migrated.ImportFolder);
+                Assert.IsTrue(migrated.Data.migratedFromLegacy);
+                Assert.IsTrue(EditorPrefs.HasKey(ProjectSettingsStore.LegacyImportFolderKey));
+                Assert.AreEqual("Assets/CustomImportsV5",
+                    EditorPrefs.GetString(ProjectSettingsStore.LegacyImportFolderKey, string.Empty));
+                Assert.IsTrue(File.Exists(settingsPath));
+                ProjectSettingsData saved = JsonUtility.FromJson<ProjectSettingsData>(
+                    File.ReadAllText(settingsPath));
+                Assert.IsNotNull(saved);
+                Assert.AreEqual(ProjectSettingsStore.CurrentSchemaVersion, saved.schemaVersion);
+                Assert.AreEqual("Assets/CustomImportsV5", saved.importFolder);
+                Assert.IsTrue(saved.migratedFromLegacy);
+
+                EditorPrefs.SetString(ProjectSettingsStore.LegacyImportFolderKey, "Assets/ChangedAfterMigration");
+                var second = new ProjectSettingsStore(projectRoot);
+                Assert.AreEqual("Assets/CustomImportsV5", second.ImportFolder,
+                    "An existing project-settings file must win over later legacy preference changes.");
+
+                Directory.CreateDirectory(Path.Combine(tempRoot, "ProjectSettings"));
+                EditorPrefs.SetString(ProjectSettingsStore.LegacyImportFolderKey, "NotUnderAssets/Invalid");
+                var invalid = new ProjectSettingsStore(tempRoot);
+                Assert.AreEqual(PickerPathRules.DefaultImportFolder, invalid.ImportFolder);
+                Assert.IsTrue(invalid.Data.migratedFromLegacy);
+                Assert.IsNotNull(invalid.LastNotice);
+                StringAssert.Contains("旧值保留", invalid.LastNotice);
+                Assert.AreEqual("NotUnderAssets/Invalid",
+                    EditorPrefs.GetString(ProjectSettingsStore.LegacyImportFolderKey, string.Empty));
+                Assert.IsTrue(File.Exists(Path.Combine(
+                    tempRoot, "ProjectSettings", ProjectSettingsStore.FileName)));
+            }
+            finally
+            {
+                if (previousSettings == null)
+                {
+                    if (File.Exists(settingsPath))
+                        File.Delete(settingsPath);
+                }
+                else
+                {
+                    File.WriteAllBytes(settingsPath, previousSettings);
+                }
+                for (int i = 0; i < snapshots.Length; i++)
+                    snapshots[i].Restore();
+                if (Directory.Exists(tempRoot))
+                    Directory.Delete(tempRoot, true);
             }
         }
 
