@@ -59,6 +59,7 @@ namespace Yedan.EagleTexturePicker
         private long _resultVersion = -1;
         private string _signature = string.Empty;
         private string _lastSignature = string.Empty;
+        private string _displaySignature = string.Empty;
         private bool _hasResult;
         private int _density = -1;
         private float _targetRowHeight = 126f;
@@ -173,9 +174,14 @@ namespace Yedan.EagleTexturePicker
             bool dataChanged = _initialized &&
                 (_resultVersion != _controller.ResultVersion ||
                  !string.Equals(_signature, _controller.QuerySignature, StringComparison.Ordinal));
-            if (!_initialized || layoutChanged || dataChanged)
+            PickerPreferencesData prefs = _controller.Preferences;
+            string displaySignature = (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
+                (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
+                (prefs.showAnnotationCount ? "1" : "0");
+            bool displayChanged = _initialized && !string.Equals(displaySignature, _displaySignature, StringComparison.Ordinal);
+            if (!_initialized || layoutChanged || dataChanged || displayChanged)
             {
-                RebuildLayout(desiredDensity, desiredTarget, available, layoutChanged || dataChanged);
+                RebuildLayout(desiredDensity, desiredTarget, available, layoutChanged || dataChanged || displayChanged);
             }
             else
             {
@@ -212,6 +218,10 @@ namespace Yedan.EagleTexturePicker
             _hasResult = _controller.Result != null;
             _density = density;
             _targetRowHeight = targetRowHeight;
+            PickerPreferencesData prefs = _controller.Preferences;
+            _displaySignature = (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
+                (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
+                (prefs.showAnnotationCount ? "1" : "0");
 
             int count = _items.Count;
             var widths = new int[count];
@@ -222,8 +232,9 @@ namespace Yedan.EagleTexturePicker
                 widths[i] = item != null ? item.width : 0;
                 heights[i] = item != null ? item.height : 0;
             }
+            float metaBand = prefs.showNames || prefs.showDimensions ? CardMetaBandHeight : 0f;
             _metrics = JustifiedGridLayout.Compute(widths, heights, available, targetRowHeight,
-                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint), CardMetaBandHeight);
+                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint), metaBand);
             _availableWidth = _metrics.AvailableWidth;
             _rowCount = _metrics.Rows.Count;
             _canvas.style.height = _metrics.TotalHeight;
@@ -555,12 +566,20 @@ namespace Yedan.EagleTexturePicker
             placeholder.AddToClassList("texture-card-placeholder");
             thumb.Add(image);
             thumb.Add(placeholder);
-            string badgeText = FormatCardBadge(item);
+            PickerPreferencesData prefs = _controller.Preferences;
+            string badgeText = prefs.showExtensionBadge ? FormatCardBadge(item) : string.Empty;
             var badge = new Label(badgeText) { name = "texture-card-format", pickingMode = PickingMode.Ignore };
             badge.AddToClassList("texture-card-format");
             if (string.IsNullOrEmpty(badgeText))
                 badge.style.display = DisplayStyle.None;
             thumb.Add(badge);
+            if (prefs.showAnnotationCount && !string.IsNullOrEmpty(item.annotation))
+            {
+                var annotationMark = new Label("✎") { pickingMode = PickingMode.Ignore };
+                annotationMark.AddToClassList("texture-card-annotation-mark");
+                annotationMark.tooltip = item.annotation;
+                thumb.Add(annotationMark);
+            }
             frame.Add(thumb);
             float pixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
             var boundary = new VisualElement
@@ -592,11 +611,17 @@ namespace Yedan.EagleTexturePicker
             var meta = new VisualElement { name = "texture-card-meta", pickingMode = PickingMode.Ignore };
             meta.AddToClassList("texture-card-meta");
             meta.style.height = metaBand;
-            var fileName = new Label(FormatCardFileName(item)) { name = "texture-card-filename" };
+            string displayName = prefs.showNames
+                ? FormatCardFileName(item, prefs.showExtensions) : string.Empty;
+            var fileName = new Label(displayName) { name = "texture-card-filename" };
             fileName.AddToClassList("texture-card-name");
             fileName.tooltip = fileName.text;
+            if (!prefs.showNames)
+                fileName.style.display = DisplayStyle.None;
             var dimensions = new Label(FormatCardDimensions(item)) { name = "texture-card-dimensions" };
             dimensions.AddToClassList("texture-card-dimensions");
+            if (!prefs.showDimensions)
+                dimensions.style.display = DisplayStyle.None;
             meta.Add(fileName);
             meta.Add(dimensions);
             root.Add(meta);
@@ -627,13 +652,13 @@ namespace Yedan.EagleTexturePicker
             return ext.Length == 0 ? string.Empty : ext.ToUpperInvariant();
         }
 
-        internal static string FormatCardFileName(EagleItem item)
+        internal static string FormatCardFileName(EagleItem item, bool includeExtension = true)
         {
             if (item == null)
                 return string.Empty;
             string name = string.IsNullOrWhiteSpace(item.name) ? "未命名素材" : item.name.Trim();
             string ext = (item.ext ?? string.Empty).Trim().TrimStart('.');
-            if (ext.Length == 0)
+            if (ext.Length == 0 || !includeExtension)
                 return name;
             string suffix = "." + ext;
             return name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ? name : name + suffix;

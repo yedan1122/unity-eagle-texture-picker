@@ -18,6 +18,17 @@ namespace Yedan.EagleTexturePicker
         public bool syncCompareZoom = true;
         public bool compareMode;
         public string endpoint = EagleGateway.DefaultEndpoint;
+        // Eagle canvas display options (native default: all metadata ON,
+        // subfolder contents OFF, both rails ON).
+        public bool displayDefaultsInitialized;
+        public bool showNames = true;
+        public bool showDimensions = true;
+        public bool showExtensions = true;
+        public bool showExtensionBadge = true;
+        public bool showAnnotationCount = true;
+        public bool showSubfolderContents;
+        public bool showLeftSidebar = true;
+        public bool showInspector = true;
     }
 
     /// <summary>
@@ -156,6 +167,18 @@ namespace Yedan.EagleTexturePicker
             data.previewChannel = Mathf.Clamp(data.previewChannel, 0, 5);
             data.previewBackground = Mathf.Clamp(data.previewBackground, 0, 3);
             data.endpoint = EagleGateway.NormalizeEndpoint(data.endpoint);
+            if (!data.displayDefaultsInitialized)
+            {
+                data.showNames = true;
+                data.showDimensions = true;
+                data.showExtensions = true;
+                data.showExtensionBadge = true;
+                data.showAnnotationCount = true;
+                data.showSubfolderContents = false;
+                data.showLeftSidebar = true;
+                data.showInspector = true;
+                data.displayDefaultsInitialized = true;
+            }
             return data;
         }
 

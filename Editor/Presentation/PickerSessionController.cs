@@ -946,6 +946,12 @@ namespace Yedan.EagleTexturePicker
             Changed?.Invoke();
         }
 
+        public void SaveDisplayPreferences()
+        {
+            _preferences.Save();
+            Changed?.Invoke();
+        }
+
         public void SetLeftRailWidth(float width)
         {
             float next = Mathf.Clamp(width, PickerPreferencesStore.MinLeftWidth, PickerPreferencesStore.MaxLeftWidth);

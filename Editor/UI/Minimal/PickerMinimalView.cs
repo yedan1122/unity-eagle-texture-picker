@@ -1022,7 +1022,83 @@ namespace Yedan.EagleTexturePicker
         {
             if (_disposed)
                 return;
-            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), position, _root);
+            ShowEagleCanvasLayoutMenu(position);
+        }
+
+        private void ShowEagleCanvasLayoutMenu(Vector2 position)
+        {
+            if (_disposed)
+                return;
+            CloseSidePanels();
+            RememberBackgroundFocus(_root);
+            _menuModel = null;
+            _menuInSubmenu = false;
+            _popupOpen = true;
+            _popupTitle.text = "布局与显示";
+            _searchRow.AddToClassList("is-hidden");
+            _popupItems.Clear();
+            _popupScroll.scrollOffset = Vector2.zero;
+            _popupLayer.RemoveFromClassList("is-hidden");
+            AddLayoutHeading("布局方式");
+            var layoutButton = new Button();
+            layoutButton.AddToClassList("v2-menu-item");
+            layoutButton.text = "自适应　　" + new[] { "紧凑", "标准", "大图" }[Mathf.Clamp(_controller.Density, 0, 2)] + "　点击切换";
+            layoutButton.tooltip = "切换现有三档自适应密度（等效于顶部密度滑轨）";
+            layoutButton.clicked += () =>
+            {
+                int next = (_controller.Density + 1) % 3;
+                _controller.SetDensity(next);
+                layoutButton.text = "自适应　　" + new[] { "紧凑", "标准", "大图" }[next] + "　点击切换";
+            };
+            _popupItems.Add(layoutButton);
+            AddLayoutHeading("显示选项");
+            AddLayoutToggle("显示名称", p => p.showNames, (p, v) => p.showNames = v);
+            AddLayoutToggle("显示简介 · 尺寸", p => p.showDimensions, (p, v) => p.showDimensions = v);
+            AddLayoutToggle("显示扩展名", p => p.showExtensions, (p, v) => p.showExtensions = v);
+            AddLayoutToggle("显示扩展名标签", p => p.showExtensionBadge, (p, v) => p.showExtensionBadge = v);
+            AddLayoutToggle("显示标注数", p => p.showAnnotationCount, (p, v) => p.showAnnotationCount = v);
+            AddLayoutToggle("显示子文件夹内容", p => p.showSubfolderContents, (p, v) => p.showSubfolderContents = v);
+            AddLayoutToggle("显示侧栏", p => p.showLeftSidebar, (p, v) => p.showLeftSidebar = v);
+            AddLayoutToggle("显示检查器", p => p.showInspector, (p, v) => p.showInspector = v);
+            var refreshButton = new Button();
+            refreshButton.AddToClassList("v2-menu-item");
+            refreshButton.AddToClassList("v2-layout-refresh");
+            refreshButton.text = "刷新";
+            refreshButton.clicked += () => { ClosePopup(); _ = _controller.RefreshCatalogAsync(); };
+            _popupItems.Add(refreshButton);
+            float rootWidth = _root.resolvedStyle.width;
+            float rootHeight = _root.resolvedStyle.height;
+            if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
+            if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
+            _popupPanel.style.left = Mathf.Clamp(position.x, 8f, Mathf.Max(8f, rootWidth - 250f));
+            _popupPanel.style.top = Mathf.Clamp(position.y, 8f, Mathf.Max(8f, rootHeight - 390f));
+            if (_popupItems.childCount > 1)
+                _popupItems[1].Focus();
+        }
+
+        private void AddLayoutHeading(string title)
+        {
+            var heading = new Label(title);
+            heading.AddToClassList("v2-popup-heading");
+            _popupItems.Add(heading);
+        }
+
+        private void AddLayoutToggle(string label,
+            Func<PickerPreferencesData, bool> read, Action<PickerPreferencesData, bool> write)
+        {
+            var button = new Button();
+            button.AddToClassList("v2-menu-item");
+            button.AddToClassList("v2-layout-toggle");
+            PickerPreferencesData prefs = _controller.Preferences;
+            button.text = (read(prefs) ? "●  " : "○  ") + label + (read(prefs) ? "    ON" : "    OFF");
+            button.clicked += () =>
+            {
+                bool value = !read(_controller.Preferences);
+                write(_controller.Preferences, value);
+                button.text = (value ? "●  " : "○  ") + label + (value ? "    ON" : "    OFF");
+                _controller.SaveDisplayPreferences();
+            };
+            _popupItems.Add(button);
         }
 
         private void OnFolderMenu(CatalogFolderNode node, Vector2 position)
@@ -1355,6 +1431,11 @@ namespace Yedan.EagleTexturePicker
         {
             CatalogSnapshot snapshot = _controller.Snapshot;
             EagleItem selected = _controller.SelectedItem;
+            PickerPreferencesData displayPrefs = _controller.Preferences;
+            _leftRail.style.display = displayPrefs.showLeftSidebar ? DisplayStyle.Flex : DisplayStyle.None;
+            _verticalDivider.style.display = displayPrefs.showLeftSidebar ? DisplayStyle.Flex : DisplayStyle.None;
+            _inspectorRail.style.display = displayPrefs.showInspector ? DisplayStyle.Flex : DisplayStyle.None;
+            _inspectorDivider.style.display = displayPrefs.showInspector ? DisplayStyle.Flex : DisplayStyle.None;
             _libraryLabel.text = snapshot == null
                 ? (_controller.IsCatalogLoading ? "正在连接素材库…" : "未连接素材库")
                 : (_controller.IsConnected ? snapshot.LibraryName : snapshot.LibraryName + " · 离线快照");
