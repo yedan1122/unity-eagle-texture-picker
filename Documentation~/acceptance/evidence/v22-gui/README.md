@@ -84,3 +84,11 @@
 - 目录树在“全部素材”后增加真实计数的 `文件夹 (N)` 分区标题，再显示现有分层目录。未新增无行为的 Eagle 专有导航项。
 - [11-v22-real-eagle-style-sidebar-header-folder-section.png](./11-v22-real-eagle-style-sidebar-header-folder-section.png) 为真实 TA_Work 重编译画面：蓝色库标记/我的图库、全部素材2707、文件夹(4)、特效纹理树及三子目录/计数、蓝色选中文档名和橙框已切换为蓝框、顶部范围工具条同时可见。
 - 自动回归：真实无图形71=62通过+9跳过，0失败；真实图形panel3/3；API桩0/0。
+
+## 2026-12-19 23:12 · 顶部导航与 Eagle 加宽搜索框
+
+- 顶部左侧加入真实文件夹历史返回/前进按钮：记录实际访问的目录（空字符串代表全部素材）；切换目录截断前进分支，回退后重查真实目录并刷新状态；初始/无效方向禁用并有 tooltip 原因，不画假箭头。
+- 右侧把单独放大镜升级为 190px 的 Eagle 风格深灰搜索框（透明图标按钮 + “搜索”占位），保留原搜索功能和 Ctrl+F；排序/密度按钮保留。
+- [12-v22-real-eagle-style-search-box-history.png](./12-v22-real-eagle-style-search-box-history.png) 为真实 TA_Work 重编译画面：前后箭头、目录范围标题/数量、密度、排序、搜索框、蓝色库标记、文件夹分区、格式徽标及蓝选中态同时可见；未选素材时底部显示“未选择图片 / 未选择”。
+- 新增真实 Unity 测试 `MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional`：实际切换 fluid→water→fluid，验证返回恢复 water、前进恢复 fluid，以及按钮 enabledSelf 状态；通过。
+- 最终回归：真实无图形全套 **72=63通过+9跳过，0失败**；真实图形 panel 3/3；API桩0/0。

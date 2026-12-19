@@ -38,6 +38,12 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _toolbarDensityButton;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarSearchButton;
+        private readonly Button _toolbarBackButton;
+        private readonly Button _toolbarForwardButton;
+        private readonly List<string> _folderHistory = new List<string>();
+        private int _folderHistoryIndex = -1;
+        private bool _historyNavigating;
+        private string _historyLibraryKey = string.Empty;
         private readonly VisualElement _categoryHost;
         private readonly ScrollView _categoryScroll;
         private readonly JustifiedGridWallView _grid;
@@ -141,6 +147,8 @@ namespace Yedan.EagleTexturePicker
             _toolbarDensityButton = Required<Button>(documentRoot, "v2-toolbar-density");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
+            _toolbarBackButton = Required<Button>(documentRoot, "v2-toolbar-back");
+            _toolbarForwardButton = Required<Button>(documentRoot, "v2-toolbar-forward");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
             _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
 
@@ -274,6 +282,8 @@ namespace Yedan.EagleTexturePicker
             _toolbarSortButton.clicked += ShowMoreMenu;
             _toolbarDensityButton.clicked += () =>
                 _controller.SetDensity((_controller.Density + 1) % 3);
+            _toolbarBackButton.clicked += () => NavigateFolderHistory(-1);
+            _toolbarForwardButton.clicked += () => NavigateFolderHistory(1);
             _metaLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); OpenInfoPanel(); });
             _noticeLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); _controller.DismissNotice(); RefreshAll(); });
 
@@ -1316,6 +1326,7 @@ namespace Yedan.EagleTexturePicker
                 ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
             _toolbarDensityButton.tooltip = "缩略图密度：" + new[] { "紧凑", "标准", "大图" }[
                 Mathf.Clamp(_controller.Density, 0, 2)] + "（点击切换）";
+            UpdateFolderHistory(snapshot);
             _selectedName.text = selected != null ? (string.IsNullOrEmpty(selected.name) ? "未命名" : selected.name) : "未选择图片";
             _selectedName.tooltip = selected != null ? selected.name ?? string.Empty : string.Empty;
             TargetSnapshot boundTarget = _controller.TargetSnapshot;
@@ -1367,6 +1378,54 @@ namespace Yedan.EagleTexturePicker
         }
 
         private string _lastControllerNotice = string.Empty;
+
+        private void UpdateFolderHistory(CatalogSnapshot snapshot)
+        {
+            string libraryKey = snapshot != null ? snapshot.LibraryKey ?? string.Empty : string.Empty;
+            string current = _controller.FolderId ?? string.Empty;
+            if (_folderHistory.Count == 0 || !string.Equals(_historyLibraryKey, libraryKey, StringComparison.Ordinal))
+            {
+                _historyLibraryKey = libraryKey;
+                _folderHistory.Clear();
+                _folderHistory.Add(current);
+                _folderHistoryIndex = 0;
+            }
+            else if (!string.Equals(_folderHistory[_folderHistoryIndex], current, StringComparison.Ordinal) &&
+                     !_historyNavigating)
+            {
+                if (_folderHistoryIndex < _folderHistory.Count - 1)
+                    _folderHistory.RemoveRange(_folderHistoryIndex + 1, _folderHistory.Count - _folderHistoryIndex - 1);
+                _folderHistory.Add(current);
+                _folderHistoryIndex = _folderHistory.Count - 1;
+            }
+            _toolbarBackButton.SetEnabled(_folderHistoryIndex > 0);
+            _toolbarForwardButton.SetEnabled(_folderHistoryIndex >= 0 &&
+                                               _folderHistoryIndex < _folderHistory.Count - 1);
+            _toolbarBackButton.tooltip = _folderHistoryIndex > 0
+                ? "返回上一个文件夹" : "没有更早的文件夹历史";
+            _toolbarForwardButton.tooltip = _folderHistoryIndex >= 0 &&
+                                             _folderHistoryIndex < _folderHistory.Count - 1
+                ? "前进到下一个文件夹" : "没有更晚的文件夹历史";
+        }
+
+        private void NavigateFolderHistory(int delta)
+        {
+            int target = _folderHistoryIndex + delta;
+            if (target < 0 || target >= _folderHistory.Count)
+                return;
+            string targetFolder = _folderHistory[target];
+            _historyNavigating = true;
+            try
+            {
+                _controller.SelectFolder(targetFolder);
+                _folderHistoryIndex = target;
+            }
+            finally
+            {
+                _historyNavigating = false;
+            }
+            RefreshHeader();
+        }
 
         internal bool RefreshApplyButtonState()
         {

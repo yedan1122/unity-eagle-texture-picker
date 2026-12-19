@@ -43,8 +43,13 @@
 .v2-toolbar-spacer { flex-grow: 1; flex-shrink: 1; min-width: 6px; }
 .v2-toolbar-button { height: 28px; min-width: 30px; padding-left: 8px; padding-right: 8px; margin-left: 4px; border-width: 0px; border-radius: 4px; background-color: transparent; color: #B8BBC0; font-size: 12px; -unity-text-align: middle-center; }
 .v2-toolbar-button:hover { background-color: #303237; color: #FFFFFF; }
-.v2-toolbar-icon-button { width: 30px; height: 28px; min-width: 30px; padding: 0px; margin-left: 4px; border-width: 0px; border-radius: 4px; background-color: #24262A; -unity-background-scale-mode: scale-to-fit; }
+.v2-toolbar-icon-button { width: 28px; height: 28px; min-width: 28px; padding: 0px; margin: 0px; border-width: 0px; border-radius: 4px; background-color: transparent; -unity-background-scale-mode: scale-to-fit; }
 .v2-toolbar-icon-button:hover { background-color: #303237; }
+.v2-toolbar-nav-button { width: 23px; height: 28px; min-width: 23px; padding: 0px; margin-right: 2px; border-width: 0px; border-radius: 4px; background-color: transparent; color: #B8BBC0; font-size: 20px; -unity-text-align: middle-center; }
+.v2-toolbar-nav-button:hover { background-color: #303237; color: #FFFFFF; }
+.v2-toolbar-nav-button:disabled { color: #565A61; background-color: transparent; }
+.v2-toolbar-search-box { width: 190px; height: 28px; flex-shrink: 0; flex-direction: row; align-items: center; margin-left: 10px; padding-left: 2px; background-color: #24262A; border-radius: 4px; }
+.v2-toolbar-search-hint { flex-grow: 1; color: #858A92; font-size: 12px; -unity-text-align: middle-left; }
 .v2-wall-region { flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; }
 .v2-grid-host { flex-grow: 1; min-height: 0px; }
 .v2-empty-label { position: absolute; left: 14px; right: 14px; top: 20px; color: #96999F; -unity-text-align: upper-left; white-space: normal; }

@@ -1630,6 +1630,37 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [UnityTest]
+        public IEnumerator MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional()
+        {
+            using (Fixture f = CreateFixture(false, true))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                f.Controller.SelectFolder("water");
+                yield return null;
+                yield return null;
+                f.Controller.SelectFolder("fluid");
+                yield return null;
+                yield return null;
+                Button back = f.Document.Q<Button>("v2-toolbar-back");
+                Button forward = f.Document.Q<Button>("v2-toolbar-forward");
+                Assert.IsNotNull(back); Assert.IsNotNull(forward);
+                Assert.IsTrue(back.enabledSelf, "Visited folders enable the back arrow.");
+                Assert.IsFalse(forward.enabledSelf, "At the newest history entry forward is disabled.");
+                System.Reflection.MethodInfo navigate = typeof(PickerMinimalView).GetMethod(
+                    "NavigateFolderHistory", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(navigate);
+                navigate.Invoke(f.View, new object[] { -1 });
+                yield return null;
+                Assert.AreEqual("water", f.Controller.FolderId, "Back restores the previous real folder.");
+                Assert.IsTrue(forward.enabledSelf, "Back makes forward available.");
+                navigate.Invoke(f.View, new object[] { 1 });
+                yield return null;
+                Assert.AreEqual("fluid", f.Controller.FolderId, "Forward restores the next folder.");
+                Assert.IsFalse(forward.enabledSelf);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues()
         {
             using (Fixture f = CreateFixture(false, true))
