@@ -11,7 +11,7 @@
 | 三栏骨架 | 左239 / 中约830 / 右239，右侧常驻 | [三栏重建](./evidence/eagle-live/02-plugin-rebuilt-three-column-1264x712.png)、[恢复默认](./evidence/eagle-live/09-plugin-restored-default-three-column.png) | 骨架/侧栏宽/主底色已对齐；精确内部间距未全测 |
 | 左侧栏状态 | 全部素材/未分类/未标签/文件夹计数 | [10](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png)，全部2707/未分类0/未标签2707/实际子目录 | 主要浏览项已实现；最近/随机/社区/标签管理/回收站/智能文件夹/筛选未完整复刻 |
 | 素材 Inspector | 大预览、名称、注释、URL、标签、文件夹、基本信息 | [12](./evidence/eagle-live/12-plugin-material-inspector-reselected.png) | 只读展示已实现；真实字段编辑未完成 |
-| 空白右键清选中→文件夹 Inspector | 清除选中，显示文件夹名/描述/文件数/占用空间 | [10](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png) | 真实通过；打开关闭标签编辑器后的无草稿清选中修复已回归、最新实屏待重载 |
+| 空白右键清选中→文件夹 Inspector | 清除选中，显示文件夹名/描述/文件数/占用空间 | [10](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png)、[17标签会话后真实通过](./evidence/eagle-live/17-plugin-rightclick-after-untouched-tag-session.png) | 真实通过；无草稿标签会话可正确退出并切文件夹Inspector，脏草稿等状态保留 |
 | 空白右键布局/显示面板 | 分组设置面板，非旧命令树 | [05](./evidence/eagle-live/05-plugin-layout-display-panel-default.png) | 真实通过入口与功能；外观仍是扁平按钮列表，不是原生像素控件 |
 | 显示扩展名标签 | 格式徽标开关 | [06](./evidence/eagle-live/06-plugin-layout-badge-off.png) | 真实通过：OFF后全部PNG徽标隐藏 |
 | 名称/尺寸/扩展名显示 | 元信息显示控制 | [07](./evidence/eagle-live/07-plugin-layout-metadata-off-compact.png) | 真实通过：OFF后46px元数据带折叠，图墙重排 |

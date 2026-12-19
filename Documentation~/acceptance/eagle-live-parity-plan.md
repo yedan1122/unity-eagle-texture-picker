@@ -201,3 +201,9 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 
 - `CanDismissTagSessionForCanvasMenu(draftIsDirty, busy, state)`：允许Idle/Editing且未修改、非忙碌；拒绝任何脏草稿、忙碌、Conflict、PendingConfirmation、NotApplied、Saved。`ClearSelectionForCanvasMenu` 只有该函数为true才取消`_tagSession`并进入清除选中，否则保留旧行为。
 - 新增回归 `CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions`；V22专项12/12，全套真实无图形 **77=68通过+9跳过，0失败**；桩0/0。TA_Work活动DLL仍为23:50:11，最新取消安全逻辑/清选中修复待实机重载复验；没有把纯函数通过当作实屏通过。
+
+## 20. 未修改标签会话后的原生空白右键实屏通过
+
+- 通过Unity主窗口Ctrl+R触发TA_Work刷新（真实主窗口底部显示Compiling Scripts，DLL更新至23:54:53），工作台保留旧标签草稿提示“已重新读取最新值并恢复标签草稿。”、右栏仍为素材Inspector。
+- 真实右键图墙padding后：选中被清除，右栏立即切到“全部素材”文件夹Inspector（描述、文件数2,707、占用空间306.94MB、类型文件夹），并弹出布局/显示面板：[eagle-live/17-plugin-rightclick-after-untouched-tag-session.png](./evidence/eagle-live/17-plugin-rightclick-after-untouched-tag-session.png)。随后点击面板外关闭，真实工作台保持文件夹Inspector/三栏可用状态。
+- 这补齐了上轮实机发现的边界：打开并关闭未修改标签编辑器后不再是持久阻塞；脏草稿/忙碌/冲突/待确认/未应用/已保存保护规则仍由纯回归锁定。自动回归保持77=68通过+9跳过、桩0/0。
