@@ -1374,6 +1374,127 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleTagConflictTestLibrary_" + token,
+                LibraryDisplayName = "Tag Conflict Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "tag_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                string libraryKey = first.LibraryKey;
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result);
+                Assert.AreEqual(TagEditState.PendingConfirmation, first.TagState);
+                first.Dispose();
+                first = null;
+
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.PendingConfirmation, second.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                gateway.CatalogItems[0].tags = TagRules.Normalize(
+                    new[] { "Original", "DraftTag", "External" });
+                gateway.CatalogItems[0].lastModified += 5;
+                yield return WaitForTask(second.ReconcileTagAsync());
+
+                Assert.AreEqual(TagEditState.Conflict, second.TagState);
+                Assert.IsTrue(second.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reconciliation must never write even when it discovers an external change.");
+                Assert.IsNull(second.LastTagUndo);
+                Assert.GreaterOrEqual(
+                    Array.IndexOf(gateway.CatalogItems[0].tags, "External"), 0,
+                    "The simulated external change must remain in EAGLE.");
+                Assert.GreaterOrEqual(
+                    Array.IndexOf(second.TagSession.DraftTags, "DraftTag"), 0,
+                    "Conflict must preserve the user's draft separately from remote state.");
+                Assert.IsTrue(Array.IndexOf(second.TagSession.DraftTags, "External") < 0,
+                    "Conflict must not silently merge the external tag into the user's pending draft.");
+                Assert.IsNotNull(second.TagSession.LatestRemoteItem);
+                Assert.GreaterOrEqual(
+                    Array.IndexOf(second.TagSession.LatestRemoteItem.tags, "External"), 0);
+                Assert.IsNotNull(second.SelectedItem);
+                Assert.GreaterOrEqual(
+                    Array.IndexOf(second.SelectedItem.tags, "External"), 0,
+                    "The catalog snapshot should surface the latest remote tags alongside the draft.");
+                WorkspaceStateData conflicted = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(conflicted.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Conflict, conflicted.pendingTagEdit.state);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, conflicted.pendingTagEdit.draftTags);
+
+                second.ReloadLatestTagConflict();
+                Assert.AreEqual(TagEditState.Editing, second.TagState);
+                Assert.IsTrue(second.IsEditingTags);
+                Assert.IsFalse(second.IsTagDraftDirty);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reloading the latest conflict state is read-only.");
+                Assert.IsNotNull(second.TagSession.DraftTags);
+                Assert.GreaterOrEqual(Array.IndexOf(second.TagSession.DraftTags, "External"), 0);
+                Assert.GreaterOrEqual(Array.IndexOf(second.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.AreEqual(
+                    TagRules.Normalize(new[] { "Original", "DraftTag", "External" }).Length,
+                    second.TagSession.DraftTags.Length);
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("没有执行写入", second.Notice);
+                WorkspaceStateData reloaded = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(reloaded.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, reloaded.pendingTagEdit.state);
+                Assert.GreaterOrEqual(
+                    Array.IndexOf(reloaded.pendingTagEdit.draftTags, "External"), 0);
+
+                second.CancelTagEditing();
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.GreaterOrEqual(Array.IndexOf(gateway.CatalogItems[0].tags, "External"), 0,
+                    "Resolving the conflict by reloading must not revert the external write.");
+                WorkspaceStateData cleared = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(cleared.pendingTagEdit);
+                Assert.IsNull(cleared.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

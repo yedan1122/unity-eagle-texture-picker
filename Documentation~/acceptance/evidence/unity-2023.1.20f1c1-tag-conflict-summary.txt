@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting
+scenario=pending save (write sent, readback failed), reopen restores PendingConfirmation; external writer changes gateway EAGLE tags to [Original, DraftTag, External] and bumps lastModified; Reconcile reads latest
+result=Passed: Reconcile -> TagState Conflict, no undo/write, remote External surfaced in SelectedItem; user draft stays [Original, DraftTag] without External in persisted pending snapshot; ReloadLatestTagConflict -> Editing clean draft [Original, DraftTag, External], notice says no write, update calls remain 1; CancelTagEditing -> Idle, pending/undo cleared, external tags not reverted
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway and simulated external modification; NOT real EAGLE concurrent writer or UI conflict dialog
+defaultSuite=23 total, 17 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
