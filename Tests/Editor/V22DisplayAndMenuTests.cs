@@ -107,39 +107,10 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
-        public void PickerIcons_AreDpiAwareAntialiasedOwnMarksAndEagleHasReadableSilhouette()
+        public void PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar()
         {
             const int size = 48; // 24 logical @2px sampling
-            byte[] eagle = PickerIcons.BuildRgba(PickerIconKind.Eagle, size, 2);
-            int opaque = 0, transparent = 0, partial = 0;
-            for (int i = 3; i < eagle.Length; i += 4)
-            {
-                byte a = eagle[i];
-                if (a == 255) opaque++;
-                else if (a == 0) transparent++;
-                else partial++;
-            }
             int total = size * size;
-            Assert.Greater(opaque + partial, total / 5, "Logo has a substantial readable silhouette.");
-            Assert.Less(opaque + partial, total * 3 / 4, "Logo is not a filled block.");
-            Assert.Greater(partial, 0, "Edges are antialiased.");
-            Assert.Greater(transparent, total / 4, "Transparent canvas corners/negative space preserved.");
-            Assert.AreEqual((byte)0, eagle[3], "top-left is transparent");
-            Assert.AreEqual((byte)0, eagle[(size * (size - 1) + size - 1) * 4 + 3], "bottom-right transparent");
-            // Design coordinates -> 2x pixels. Large eagle head/neck profile,
-            // right-facing hooked beak/jaw and a transparent eye hole; corners clear.
-            Func<int, int, byte> alpha = (dx, dy) => eagle[(dy * size + dx) * 4 + 3];
-            Assert.Greater(alpha(16, 20), 200, "large head mass");
-            Assert.Greater(alpha(40, 20), 180, "bold right-facing upper beak");
-            Assert.Greater(alpha(37, 28), 120, "lower jaw/hook notch");
-            Assert.Greater(alpha(22, 36), 200, "neck/chest mass");
-            Assert.Less(alpha(24, 18), 24, "transparent eye hole reads as a bird head");
-            Assert.Less(alpha(6, 6), 20, "upper-left background clear (not a starburst)");
-            Assert.Less(alpha(42, 6), 20, "upper-right background clear");
-            int headOffset = (20 * size + 16) * 4;
-            Assert.AreEqual((byte)0xFF, eagle[headOffset], "Eagle mark uses plugin accent orange R");
-            Assert.AreEqual((byte)0x82, eagle[headOffset + 1]);
-            Assert.AreEqual((byte)0x00, eagle[headOffset + 2]);
             foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Preview,
                          PickerIconKind.More, PickerIconKind.Import })
             {
@@ -150,8 +121,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.Less(painted, total / 2, kind + " must stay a lightweight line/dot icon");
                 Assert.AreEqual((byte)0, icon[3], kind + " transparent background");
             }
-            Texture2D one = PickerIcons.Get(PickerIconKind.Eagle, 1f);
-            Texture2D two = PickerIcons.Get(PickerIconKind.Eagle, 2f);
+            Texture2D one = PickerIcons.Get(PickerIconKind.Search, 1f);
+            Texture2D two = PickerIcons.Get(PickerIconKind.Search, 2f);
             Assert.IsNotNull(one); Assert.IsNotNull(two);
             Assert.AreEqual(48, one.width);
             Assert.AreEqual(96, two.width, "DPI 2x uses twice the physical icon texture pixels.");

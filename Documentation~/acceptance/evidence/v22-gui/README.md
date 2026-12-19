@@ -38,3 +38,10 @@
 - `06-v22-eagle-head-profile-offline-raster-preview.png` 是新几何的离线栅格预览（仅用于形状检查，**不是 TA_Work 实屏通过证据**）。
 - 真实 Unity `V22DisplayAndMenuTests` 5/5 通过（新增眼孔/钩喙/下颌/颈胸及透明负空间断言），默认全套 68=59通过+9跳过，0失败。
 - TA_Work 的 Editor DLL 仍停在 22:20:18 上一版展翼鸟构建，尚未自动重编译新版鹰头；因此尚无新版鹰头在真实 Inspector 的小尺寸截图。需在 TA_Work 重新编译后按 14–16px 实际画面确认，若仍不可辨则停止复杂轮廓方案并改用透明/对比更强的专用标志资源。
+
+## 2026-12-19 22:34 · 用户最终决定：材质入口恢复旧 E
+
+- 用户提供新版鹰头在真实 Inspector 的 66×15 小图，并明确要求“使用之前的 E 图标即可”。据此停止所有 Eagle 图形实验：材质标题共享槽位恢复橙色粗体 `E`（tooltip “EAGLE：为材质选择贴图槽位并打开纹理工作台。”），不再绘制鹰头/展翼/Logo 位图。
+- `PickerIcons` 仅保留底栏自有 Search/Preview/More/Import；删除 `PickerIconKind.Eagle`、EagleLogo 程序化多边形及对应断言，避免残留无用图形生成与误导性测试名。
+- 自动回归：真实 Unity 默认无图形 **68=59通过+9跳过，0失败**；桩编译 0 警告/0 错误。
+- TA_Work Editor DLL 22:32:20 为恢复 E 之前编译的鹰头版本；本轮 E 恢复尚待 TA_Work 重新编译后实屏确认。没有将旧 E 代码恢复冒充新的实屏通过证据。

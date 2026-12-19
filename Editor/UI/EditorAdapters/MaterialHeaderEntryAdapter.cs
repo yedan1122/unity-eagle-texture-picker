@@ -410,7 +410,7 @@ namespace Yedan.EagleTexturePicker
                 materials[i] = targets[i];
             GUIStyle style = EnsureStyle();
             GUIContent content = _headerContent ?? (_headerContent =
-                new GUIContent(string.Empty, "Eagle · 选择贴图"));
+                new GUIContent("E", "EAGLE：为材质选择贴图槽位并打开纹理工作台。"));
             bool clicked = GUI.Button(rect, content, style);
             if (clicked)
             {
@@ -420,12 +420,6 @@ namespace Yedan.EagleTexturePicker
                 catch { screenAnchor = rect; }
                 EditorApplication.delayCall += () =>
                     EagleTexturePickerInspectorEntry.OpenMaterialHeaderChooser(captured, screenAnchor);
-            }
-            if (Event.current != null && Event.current.type == EventType.Repaint)
-            {
-                Texture2D icon = PickerIcons.Get(PickerIconKind.Eagle, EditorGUIUtility.pixelsPerPoint);
-                if (icon != null)
-                    GUI.DrawTexture(rect, icon, ScaleMode.ScaleToFit, true);
             }
             // Always reserve this title-row slot while showing the icon.
             return true;
@@ -636,6 +630,11 @@ namespace Yedan.EagleTexturePicker
                 return _headerStyle;
             _headerStyle = new GUIStyle(EditorStyles.iconButton);
             _headerStyle.alignment = TextAnchor.MiddleCenter;
+            _headerStyle.fontStyle = FontStyle.Bold;
+            _headerStyle.fontSize = 11;
+            _headerStyle.normal.textColor = new Color(1f, 0.51f, 0f, 1f);
+            _headerStyle.hover.textColor = new Color(1f, 0.72f, 0.36f, 1f);
+            _headerStyle.active.textColor = new Color(1f, 1f, 1f, 1f);
             return _headerStyle;
         }
     }

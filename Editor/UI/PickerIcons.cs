@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Yedan.EagleTexturePicker
 {
-    internal enum PickerIconKind { Search, Preview, More, Import, Eagle }
+    internal enum PickerIconKind { Search, Preview, More, Import }
 
     /// <summary>
     /// Plugin-owned 24 logical unit icon canvases. Icons are generated at the
@@ -45,11 +45,9 @@ namespace Yedan.EagleTexturePicker
         internal static byte[] BuildRgba(PickerIconKind kind, int size, int sampling)
         {
             var bytes = new byte[size * size * 4];
-            Color32 primary = kind == PickerIconKind.Eagle
-                ? new Color32(0xFF, 0x82, 0x00, 0xFF)
-                : (kind == PickerIconKind.Import
-                    ? new Color32(0x18, 0x1A, 0x1C, 0xFF)
-                    : new Color32(0xE1, 0xE3, 0xE5, 0xFF));
+            Color32 primary = kind == PickerIconKind.Import
+                ? new Color32(0x18, 0x1A, 0x1C, 0xFF)
+                : new Color32(0xE1, 0xE3, 0xE5, 0xFF);
             int samples = sampling >= 4 ? 4 : 3;
             for (int y = 0; y < size; y++)
             {
@@ -105,41 +103,9 @@ namespace Yedan.EagleTexturePicker
                            Segment(x, y, 4f, 16f, 4f, 20.5f, 2.1f) ||
                            Segment(x, y, 4f, 20.5f, 20f, 20.5f, 2.1f) ||
                            Segment(x, y, 20f, 20.5f, 20f, 16f, 2.1f);
-                case PickerIconKind.Eagle:
-                    return EagleLogo(x, y);
                 default:
                     return false;
             }
-        }
-
-        // Single-color eagle HEAD profile optimized for 12-16 physical pixels:
-        // a large filled head/neck mass, bold right-facing hooked beak and a
-        // transparent eye hole. Fine feathers/wings are intentionally omitted:
-        // at header size they collapse into a star-like blot.
-        private static bool EagleLogo(float x, float y)
-        {
-            // Transparent eye hole is cut out of the head mass; this negative
-            // space is what reads as a bird even when the icon is only ~14px.
-            if (Dot(x, y, 12.0f, 9.5f, 1.55f))
-                return false;
-            bool head = Dot(x, y, 11.0f, 10.0f, 6.7f);
-            bool neck = Polygon(x, y, new[]
-            {
-                5.9f, 11.3f, 16.4f, 11.0f, 17.3f, 17.0f, 15.0f, 21.2f,
-                11.0f, 22.7f, 7.0f, 20.5f, 5.4f, 16.0f
-            });
-            // Bold upper beak slopes to a right tip, then hooks downward.
-            bool beak = Polygon(x, y, new[]
-            {
-                14.0f, 6.4f, 19.5f, 7.2f, 22.7f, 9.2f, 23.3f, 12.0f,
-                21.8f, 15.2f, 20.2f, 13.6f, 20.6f, 11.5f, 17.5f, 11.0f, 15.2f, 10.0f
-            });
-            // Lower mandible leaves a darker notch under the hook at larger DPI.
-            bool jaw = Polygon(x, y, new[]
-            {
-                15.2f, 12.0f, 19.2f, 13.3f, 21.0f, 12.8f, 19.6f, 15.0f, 16.1f, 14.6f
-            });
-            return head || neck || beak || jaw;
         }
 
         private static bool Ring(float x, float y, float cx, float cy, float radius, float thickness)
