@@ -238,8 +238,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(ReferenceEquals(apply.parent, inspectorContent),
                     "Import/apply primary action moves directly under the large Inspector preview.");
                 Assert.IsTrue(apply.ClassListContains("v2-inspector-apply-button"));
-                Assert.AreEqual(inspectorContent.IndexOf(doc.Q("v2-inspector-preview-empty")) + 1,
-                    inspectorContent.IndexOf(apply), "Apply sits immediately below the preview placeholder when loading.");
+                Assert.AreEqual(inspectorContent.IndexOf(doc.Q("v2-inspector-preview-frame")) + 1,
+                    inspectorContent.IndexOf(apply), "Apply sits immediately below the native-semantic preview frame.");
                 Assert.IsFalse(string.IsNullOrEmpty(apply.tooltip));
                 Label notice = doc.Q<Label>("v2-notice-label");
                 Assert.IsTrue(ReferenceEquals(notice.parent, inspectorContent),
@@ -304,6 +304,10 @@ namespace Yedan.EagleTexturePicker.Tests
                 StringAssert.Contains("128 × 64", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.AreEqual(DisplayStyle.Flex, doc.Q<Button>("apply-button").style.display.value,
                     "Import/apply CTA appears directly below the selected material preview.");
+                StringAssert.Contains("导入图片", doc.Q<Button>("apply-button").text,
+                    "Neutral native-style secondary action shows its semantic label, not a giant orange icon tile.");
+                Assert.AreEqual("PNG", doc.Q<Label>("v2-inspector-preview-badge").text,
+                    "Large Inspector preview carries the format badge at its top-left like native Eagle.");
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 f.View.RefreshAll();
@@ -321,8 +325,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 StringAssert.Contains("类型　文件夹", doc.Q<Label>("v2-inspector-basics").text,
                     "After selection disappears the single Inspector returns to folder scope.");
                 Assert.AreEqual("导入图片", f.View.ApplyActionLabelForTests);
-                Assert.IsFalse(doc.Q<Button>("apply-button").text.Contains("导入"),
-                    "Inspector import action uses the procedural arrow icon, not a text glyph.");
+                StringAssert.Contains("导入图片", doc.Q<Button>("apply-button").text,
+                    "Inspector action keeps its descriptive import label at native secondary button size.");
                 Assert.AreEqual(DisplayStyle.None, doc.Q<Button>("apply-button").style.display.value,
                     "Without a material preview the import CTA hides with the preview.");
                 Assert.IsFalse(doc.Q<Button>("apply-button").enabledSelf);
@@ -1160,7 +1164,8 @@ namespace Yedan.EagleTexturePicker.Tests
                     f.View.RefreshActionBarForTests();
                     Assert.IsTrue(applyButton.enabledSelf);
                     Assert.AreEqual("导入并应用", f.View.ApplyActionLabelForTests);
-                    Assert.IsFalse(applyButton.text.Contains("导入"));
+                    StringAssert.Contains("导入并应用", applyButton.text,
+                        "Native secondary action shows the bound target label alongside its arrow.");
                     Assert.IsFalse(f.View.RefreshActionBarForTests(),
                         "Unchanged target state must not rewrite the action bar.");
 

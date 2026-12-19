@@ -25,6 +25,8 @@
 | 筛选工具漏斗 | 原生打开颜色/标签/文件夹/形状/评分/格式内联筛选栏 | [21插件图标](./evidence/eagle-live/21-plugin-layout-funnel-toolbar-icons.png)、[22当前菜单](./evidence/eagle-live/22-plugin-funnel-opens-existing-more-menu.png)、[原生内联栏](./evidence/eagle-live/native-filter-tool-inline-bar.png) | 插件自绘漏斗/CtrlShiftF已接并真实打开；但内容仍是More菜单，非原生内联组合筛选栏，功能语义未完全对齐 |
 | 底部信息/动作栏 | 原生无底栏 | [23真实1487×712](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png) | 用户纠正后已整条删除；名称尺寸只在卡片/右Inspector，搜索在顶部；无重复底栏 |
 | 导入/应用主操作位置 | 用户要求放右侧大预览图下面 | [23真实](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png) | 全宽橙色按钮紧跟右预览图下方；选中显示并可用，未选中隐藏；真实窗口已验证存在/位置，不实际导入写业务 |
+| 右侧大预览语义 | 约204×200px圆角框、左上格式徽标、深色底、等比居中 | [24真实1487×763](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png) | 方框尺寸/徽标/单行素材名已实屏；原生预览下方色板圆点行尚未实现 |
+| Inspector 导入按钮风格 | 原版次级操作约204×28、#2B2C2F、图标+文字、非橙色 | [24真实](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png) | 已改为中性深灰28px按钮`↑ 导入图片/导入并应用`；精确原版托盘箭头图形与字体仍待继续对齐 |
 
 ## 自动化证据
 

@@ -243,3 +243,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 模块分割线一致性：只剩1物理px的 `v2-vdivider` 与 `v2-inspector-divider` 两条结构竖线，移除 `v2-hdivider`；底栏及其背景/图标CSS已删除，图墙延伸至窗口底部。
 - 自动化：结构断言底栏/旧名称/尺寸/底部动作节点不存在，CTA是Inspector preview后的直接兄弟、初始隐藏，选中Flex，未选中隐藏；真实EditorWindow在交互缩到760×650后断言无底栏、右Inspector239px、预览下CTA父节点正确，选中后可见且宽度>150px；全套 **77=68通过+9跳过，0失败**，真实图形panel **3/3通过**，桩0/0。
 - 实屏：TA_Work被用户交互调整到1487×712后，底栏已整条消失、图墙底部直达窗口底边、左/右239语义栏与分隔线保持、Inspector橙色导入按钮紧贴大预览下方：[eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png)。未点击导入，避免改业务素材。
+
+## 26. 用户反馈：右侧大预览语义与导入按钮尺寸/颜色/风格校准
+
+- 用原生01截图像素实测：右侧栏239px、内容宽约204px（左右约17.5px内边距）；素材大预览约204×200px，底色与侧栏同色`#1F2023`、仅1px深色圆角描边；左上角叠加深色圆角格式徽标（如TGA）。旧插件预览只有122px高、背景#24262A且无徽标，确实不一致。
+- 改为 `v2-inspector-preview-frame` 204×200px圆角描边容器，内含等比scale-to-fit的真实缩略图、左上格式徽标（PNG/TGA/DDS等真实扩展名）、加载占位。选中素材时显示；文件夹/未选中时随预览隐藏。点击预览图打开全屏预览的交互迁移到整个frame，保持原业务。
+- 原生右侧次级操作（导出按钮）实测约204×28px、背景`#2B2C2F`、圆角4px、`#F7F8F8`图标+文字，非橙色满宽pill。导入/应用按钮已改为同样的中性深灰次级按钮：高28px、#2B2C2F底/边、#F7F8F8 13px加粗，内容为`↑ 导入图片`/`↑ 导入并应用`/运行中标签（根据真实Controller label）；hover #34363B、禁用#25272B灰字。仍位于大预览正下方、未选中隐藏；橙色仅保留给真正的主导入CTA（若后续独立入口需要），不再把此右栏按钮做成亮橙大条。
+- 长素材名在204px字段内改为单行省略（原先换行）；真实TA_Work窗口1487×763现已显示方框大预览+PNG徽标、中性深灰`↑ 导入图片`按钮与单行文件名：[eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png)。
+- 自动化：全套 **77=68通过+9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。尚未完成：原生预览下方色板圆点行、原版SVG原封资源（授权待确认）、原生导出按钮的精确托盘箭头图形（当前用↑文字符号+语义标签）。

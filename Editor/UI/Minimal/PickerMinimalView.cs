@@ -90,6 +90,8 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _inspectorRail;
         private readonly Image _inspectorPreview;
         private readonly Label _inspectorPreviewEmpty;
+        private readonly VisualElement _inspectorPreviewFrame;
+        private readonly Label _inspectorPreviewBadge;
         private readonly Label _inspectorName;
         private readonly Label _inspectorAnnotation;
         private readonly Label _inspectorUrl;
@@ -206,6 +208,8 @@ namespace Yedan.EagleTexturePicker
             _inspectorPreview = Required<Image>(documentRoot, "v2-inspector-preview");
             _inspectorPreview.scaleMode = ScaleMode.ScaleToFit;
             _inspectorPreviewEmpty = Required<Label>(documentRoot, "v2-inspector-preview-empty");
+            _inspectorPreviewFrame = Required<VisualElement>(documentRoot, "v2-inspector-preview-frame");
+            _inspectorPreviewBadge = Required<Label>(documentRoot, "v2-inspector-preview-badge");
             _inspectorName = Required<Label>(documentRoot, "v2-inspector-name");
             _inspectorAnnotation = Required<Label>(documentRoot, "v2-inspector-annotation");
             _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
@@ -239,8 +243,8 @@ namespace Yedan.EagleTexturePicker
             // Old adjustable-rail preference is intentionally not preserved.
             _leftRail.style.width = 239f;
             _root.RemoveFromClassList("theme-light");
-            _inspectorPreview.tooltip = "点击打开大图预览（Space）";
-            _inspectorPreview.RegisterCallback<ClickEvent>(evt =>
+            _inspectorPreviewFrame.tooltip = "点击打开大图预览（Space）";
+            _inspectorPreviewFrame.RegisterCallback<ClickEvent>(evt =>
             {
                 if (_controller.SelectedItem != null)
                     OpenPreview(false);
@@ -284,7 +288,6 @@ namespace Yedan.EagleTexturePicker
         private void ApplyBottomBarIcons()
         {
             float pp = EditorGUIUtility.pixelsPerPoint;
-            SetActionIcon(_applyButton, PickerIcons.Get(PickerIconKind.Import, pp), "⇩");
             SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
             SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
             SetActionIcon(_toolbarFilterButton, PickerIcons.Get(PickerIconKind.Filter, pp), "▽");
@@ -1646,6 +1649,7 @@ namespace Yedan.EagleTexturePicker
             _lastApplyLabel = label;
             _lastApplyReason = reason;
             _applyButton.SetEnabled(enabled);
+            _applyButton.text = "↑  " + label;
             _applyButton.tooltip = enabled ? label + "（Enter）" : reason;
             return true;
         }
@@ -1861,6 +1865,8 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPreview.image = null;
                 _inspectorPreview.style.display = DisplayStyle.None;
                 _inspectorPreviewEmpty.style.display = DisplayStyle.None;
+                _inspectorPreviewFrame.style.display = DisplayStyle.None;
+                _inspectorPreviewBadge.style.display = DisplayStyle.None;
                 _applyButton.style.display = DisplayStyle.None;
                 _inspectorUrl.style.display = DisplayStyle.None;
                 _inspectorTags.style.display = DisplayStyle.None;
@@ -1873,6 +1879,10 @@ namespace Yedan.EagleTexturePicker
             }
             _inspectorUrl.style.display = DisplayStyle.Flex;
             _applyButton.style.display = DisplayStyle.Flex;
+            _inspectorPreviewFrame.style.display = DisplayStyle.Flex;
+            string previewFormat = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
+            _inspectorPreviewBadge.text = previewFormat;
+            _inspectorPreviewBadge.style.display = string.IsNullOrEmpty(previewFormat) ? DisplayStyle.None : DisplayStyle.Flex;
             _inspectorTags.style.display = DisplayStyle.Flex;
             _inspectorAddTagButton.style.display = DisplayStyle.Flex;
             _inspectorTagsTitle.style.display = DisplayStyle.Flex;
