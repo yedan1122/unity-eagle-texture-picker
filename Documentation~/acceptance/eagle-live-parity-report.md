@@ -20,6 +20,7 @@
 | 性能/质量缩略图 | 性能快解码 / 质量清晰解码 | [16性能模式真实通过](./evidence/eagle-live/16-plugin-performance-thumbnails-verified.png) | 真实通过：性能256px上限、质量512px；修复缓存键/卡片重建后实机不再灰图 |
 | 常驻预览点击 | 可放大预览 | [13](./evidence/eagle-live/13-plugin-inspector-preview-opened.png) | 真实通过：由右侧常驻预览打开全屏预览，关闭恢复 |
 | ＋添加标签 | 标签编辑器入口 | [14](./evidence/eagle-live/14-plugin-inspector-tag-editor.png)、[15关闭恢复](./evidence/eagle-live/15-plugin-after-tag-editor-close.png) | 真实通过：打开现有标签编辑器；未输入/未写入，关闭后恢复 |
+| 顶部工具栏搜索入口 | 搜索入口打开搜索浮层 | [18](./evidence/eagle-live/18-plugin-toolbar-search-popup.png) | 仅实屏确认入口打开；后台输入未证实提交/筛选，查询/清空/键盘真实行为仍未通过 |
 
 ## 自动化证据
 
@@ -48,3 +49,10 @@
 - [图形Panel XML](./evidence/unity-2023.1.20f1c1-v22-realpanel-results.xml)
 
 版本保持 `0.6.0` 候选；在以上未完成项有真实自动化、TA_Work 实屏和原生对照证据前，不应发布为“原生 1:1 完成版”。
+
+## 第30轮收尾状态
+
+- 自动 Goal：`goal-8015a51d-15b8-4f04-a4e4-c94c41227901`，phase=`active`，roundsStarted=30 / maxGoalRounds=30；**objective 未完成，未调用 complete**。
+- 最新真实验证：空标签会话由原生空白右键退出并切文件夹 Inspector（证据17）；搜索入口打开浮层（证据18，输入未通过）。
+- 最新自动回归：全套77=68通过+9跳过，0失败；API桩0/0；真实图形panel 3/3通过。
+- 最新提交以仓库分支 `feature/uitoolkit-workbench` 的 `HEAD` 为准；阶段性交付为验证证据与未完成清单，不是 1:1 复刻完成版。
