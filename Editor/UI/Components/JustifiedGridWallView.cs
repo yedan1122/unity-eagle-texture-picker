@@ -548,8 +548,31 @@ namespace Yedan.EagleTexturePicker
             thumb.Add(image);
             thumb.Add(placeholder);
             root.Add(thumb);
+            float pixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+            var boundary = new VisualElement
+            {
+                name = "texture-card-boundary",
+                pickingMode = PickingMode.Ignore
+            };
+            boundary.AddToClassList("texture-card-boundary");
+            boundary.style.borderLeftWidth = pixel;
+            boundary.style.borderRightWidth = pixel;
+            boundary.style.borderTopWidth = pixel;
+            boundary.style.borderBottomWidth = pixel;
+            // Right/bottom borders extend into the shared physical pixel column
+            // owned by the next card. Adjacent 1px boxes coincide instead of
+            // summing into a 2px grid line; layout geometry is unchanged.
+            boundary.style.right = -pixel;
+            boundary.style.bottom = -pixel;
+            root.Add(boundary);
             var selection = new VisualElement { name = "texture-card-selection", pickingMode = PickingMode.Ignore };
             selection.AddToClassList("texture-card-selection");
+            selection.style.borderLeftWidth = pixel;
+            selection.style.borderRightWidth = pixel;
+            selection.style.borderTopWidth = pixel;
+            selection.style.borderBottomWidth = pixel;
+            selection.style.right = -pixel;
+            selection.style.bottom = -pixel;
             root.Add(selection);
             card.image = image;
             card.placeholder = placeholder;

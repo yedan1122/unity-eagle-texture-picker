@@ -45,3 +45,11 @@
 - `PickerIcons` 仅保留底栏自有 Search/Preview/More/Import；删除 `PickerIconKind.Eagle`、EagleLogo 程序化多边形及对应断言，避免残留无用图形生成与误导性测试名。
 - 自动回归：真实 Unity 默认无图形 **68=59通过+9跳过，0失败**；桩编译 0 警告/0 错误。
 - TA_Work Editor DLL 22:32:20 为恢复 E 之前编译的鹰头版本；本轮 E 恢复尚待 TA_Work 重新编译后实屏确认。没有将旧 E 代码恢复冒充新的实屏通过证据。
+
+## 2026-12-19 22:42 · 缩略图 1 物理像素边界框
+
+- 用户要求缩略图添加 1 像素边界框。实现为每张卡独立的绝对定位 `.texture-card-boundary` 覆盖层，不参与布局、不改变图像几何；颜色 `#42464D`，边框四边各 `1 / pixelsPerPoint` 逻辑宽，即 1 物理像素。选中橙框使用同一物理宽度覆盖。
+- 初版 [07-v22-real-workbench-1px-thumbnail-boundaries.png](./07-v22-real-workbench-1px-thumbnail-boundaries.png) 实屏测量发现相邻卡各画内侧 1px 叠加成 2px 网格线；因此将每盒右边/下边延伸到共享物理列，相邻两盒的边线重合。最终版 [08-v22-real-workbench-shared-1px-boundaries.png](./08-v22-real-workbench-shared-1px-boundaries.png) 为 TA_Work 重编译后的真实窗口。
+- 对最终实屏逐像素测量：正常行 y=150/200 的竖线以及 y=400/500/580 多行竖线，`#42464D` 连续游程均为 **1 像素**；x=300/500/800/1000/1200 的行边界竖线游程也均为 **1 像素**。没有把 2px 初版截图充当最终通过图。
+- 自动回归：真实 Unity 无图形全套 **68=59通过+9跳过，0失败**；图形真实 EditorWindow panel **3/3 通过**；API 桩 **0 warning / 0 error**。新增真实 panel 断言覆盖边界覆盖层存在、不参与布局、每边 `1/pp`、选中覆盖层同物理宽度。
+- 恢复旧橙色 E 亦在同一轮真实主截图/编译中确认；本轮新增证据以边界框截图为准。

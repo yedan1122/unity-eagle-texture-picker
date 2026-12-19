@@ -1473,10 +1473,15 @@ namespace Yedan.EagleTexturePicker.Tests
                         Assert.IsNotNull(image);
                         Assert.AreEqual(ScaleMode.ScaleToFit, image.scaleMode, "No stretch/crop; ScaleToFit preserves pixels.");
                         Assert.IsFalse(card.ClassListContains("texture-card-name"));
-                        Assert.AreEqual(2, card.childCount,
-                            "Selected card contains thumbnail host plus independent selection overlay.");
+                        Assert.AreEqual(3, card.childCount,
+                            "Card contains thumbnail host, 1px boundary overlay and independent selection overlay.");
                         Assert.IsTrue(card[0].ClassListContains("texture-card-thumb"));
-                        Assert.IsTrue(card[1].ClassListContains("texture-card-selection"));
+                        Assert.IsTrue(card[1].ClassListContains("texture-card-boundary"));
+                        Assert.IsTrue(card[2].ClassListContains("texture-card-selection"));
+                        float physicalPixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+                        Assert.AreEqual(physicalPixel, card[1].style.borderLeftWidth.value, 0.0001f);
+                        Assert.AreEqual(physicalPixel, card[1].style.borderTopWidth.value, 0.0001f);
+                        Assert.AreEqual(physicalPixel, card[2].style.borderLeftWidth.value, 0.0001f);
                     }
                     // Ratios from real item dimensions: 1:4, 1:2, 1:1, 2:1, 4:1 in the first sequence.
                     for (int i = 0; i < 5; i++)

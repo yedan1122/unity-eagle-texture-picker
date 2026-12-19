@@ -58,6 +58,10 @@ namespace UnityEngine.UIElements
 
     public sealed class InlineStyle
     {
+        public StyleFloat borderLeftWidth;
+        public StyleFloat borderRightWidth;
+        public StyleFloat borderTopWidth;
+        public StyleFloat borderBottomWidth;
         public StyleBackground backgroundImage;
         public StyleEnum<DisplayStyle> display;
         public StyleEnum<Position> position;
