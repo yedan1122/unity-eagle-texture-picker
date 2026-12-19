@@ -1974,5 +1974,54 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(blank.roots.Count >= 2);
             }
         }
+
+        [UnityTest]
+        public IEnumerator FolderTree_UsesNativeIndentGuideAndInsetCurrentBackground()
+        {
+            using (Fixture f = CreateFixture(false, false))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                if (!f.Controller.IsFolderExpanded("fluid"))
+                    f.Controller.ToggleFolderExpanded("fluid");
+                f.Controller.SelectFolder("water");
+                VisualTreeAsset layout = PickerUiAssets.LoadMinimalWorkbenchLayout();
+                Assert.IsNotNull(layout);
+                var doc = new VisualElement();
+                layout.CloneTree(doc);
+                var view = new PickerMinimalView(f.Controller, doc, null);
+                try
+                {
+                    yield return null;
+                    var rows = new List<VisualElement>();
+                    foreach (VisualElement child in doc.Q("v2-category-host").Children())
+                        if (child.ClassListContains("is-folder-row"))
+                            rows.Add(child);
+                    Assert.AreEqual(2, rows.Count, "Expanded fake tree has root 流体 and child 水流.");
+                    Assert.AreEqual(1f, rows[0].style.paddingLeft.value.value, 0.01f,
+                        "Native root icon center is x29, so root folder padding starts at 1px.");
+                    Assert.AreEqual(20f, rows[1].style.paddingLeft.value.value, 0.01f,
+                        "Native child icon center is x48.5; depth adds 19px after the root alignment.");
+                    VisualElement guide = rows[1].Q("folder-tree-guide-0");
+                    Assert.IsNotNull(guide, "Expanded parent draws a hierarchy guide on its child row.");
+                    Assert.IsTrue(guide.ClassListContains("is-elbow"),
+                        "Only child 水流 receives the rounded closing elbow.");
+                    float pixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+                    Assert.AreEqual(24f, guide.style.left.value.value, 0.01f,
+                        "Guide column x29 = row origin 5 + local left 24.");
+                    Assert.AreEqual(pixel, guide.style.borderLeftWidth.value, 0.0001f);
+                    Assert.AreEqual(6f, guide.style.width.value.value, 0.01f);
+                    Assert.AreEqual(14f, guide.style.height.value.value, 0.01f);
+                    Assert.AreEqual(6f, guide.style.borderBottomLeftRadius.value.value, 0.01f);
+                    VisualElement background = rows[1].Q("folder-current-bg");
+                    Assert.IsNotNull(background, "Current folder uses an inset native rounded selection bar.");
+                    Assert.AreEqual(30f, background.style.left.value.value, 0.01f,
+                        "Child selection begins at global x35 = row origin 5 + local left 30.");
+                }
+                finally
+                {
+                    view.Dispose();
+                }
+            }
+        }
     }
 }

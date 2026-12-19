@@ -72,6 +72,8 @@ namespace UnityEngine.UIElements
         public StyleColor backgroundColor;
         public StyleColor borderTopColor;
         public StyleColor borderBottomColor;
+        public StyleColor borderLeftColor;
+        public StyleLength borderBottomLeftRadius;
         public StyleEnum<DisplayStyle> display;
         public StyleEnum<Position> position;
         public StyleEnum<FlexDirection> flexDirection;

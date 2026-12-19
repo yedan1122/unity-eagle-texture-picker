@@ -476,3 +476,13 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 缩放符号原为字体字符：插件减号6×2、加号8×8，原生9×1、9×9。提取原版`ic-toolbar-zoom-out/in.svg`23×23路径（分别9×1与9×9），新增ZoomOut/ZoomIn两图标及4档精确密度（直接矢量目标尺寸，d100 maxAlpha255），PickerIcons大小23；按钮23×23，tint #75777A实测两符号峰119对原生116。活动图标21×4=84密度PNG，manifest与provenance更新，全量像素暗内部0。
 - 自动化：逻辑图标尺寸表加入23×23两种，活动列表/暗像素/密度变体数>=84；密度knob上限改77、fill上限88。真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。真实重载1313×763、同原生文件夹截图：[eagle-live/54-plugin-toolbar-existing-icons-fonts-native-1313x763.png](./evidence/eagle-live/54-plugin-toolbar-existing-icons-fonts-native-1313x763.png)。
 - 未实现/未假造：原生工具栏的拼图、闪电与搜索右端相机找相似图图标对应插件尚无可执行功能，未添加假图标；搜索hint仍窄约2px；标题仍比原生宽9px/高2px；返回/前进图标的原生“可返回历史”状态在重载后为空，需真实导航后才启用，已实测启用外观但未改变历史业务。
+
+## 48. 用户反馈：文件夹树层级引导线的小细节差异
+
+- 原生全屏基线（非裁图坐标）实测：左栏分隔线x239；根文件夹“特效纹理”图标x21..37中心约29；子项图标x41..56中心48.5；引导线x29从首个子行顶部y393延伸到末子行，直线为1px实色(70,72,74)，末端向右弯至x34并带圆角抗锯齿；子树相对根行缩进约19–20px。旧插件根图标中心x36.5、子项48.5（根偏右约7.5、每级仅12px），且完全没有引导线。
+- 原生当前文件夹行背景不是全宽旧#2A2B30：实测#353639、x35..228宽194、y447..472高26、圆角约6；插件旧为全宽x0..229/#2A2B30/高25。该底色与缩进共同影响引导线视觉，故一并重建。
+- 实现：folder行padding改为root 1px、depth公式1+19*depth，使根图标中心回x29、depth1保持x48.5；folder行加`is-folder-row`，当前行用独立绝对背景`v2-category-current-bg`（内缩left=rowPadding+10、right7、bottom-1即高26、radius6、#353639），原row transparent，label保持白#F7F8F8。`AddCategoryBranch`携带每个祖先的last-child链；每个子行按祖先层级添加`v2-folder-tree-guide-p`：非末支实心1物理px竖线，最后可见叶子的链接收圆弧border-left/bottom、radius6、width6、height14。初始插入同步递归，任意深度可多线并存；展开/收起重建仍生效，点击/tooltip/排序业务未改。
+- 像素校准：首次用border直段因0.5px抗锯齿呈(51,52,54)，改背景条后呈(60,62,64)，再按UI Toolkit线性色空间补偿到最终实屏直线精确(70,72,74)。弯头保持源(70,72,74)抗锯齿；最终最后行相对顶部+8px开始弧线，与原生一致，端点x32..34。选中底实屏x35..228宽194高26色(53,54,57)，与原生完全一致。
+- 自动化：新增`FolderTree_UsesNativeIndentGuideAndInsetCurrentBackground`真实UnityTest（异步初始化、展开/选中、新行padding1/20、guide local left24、1physical px、width6、height14、radius6、is-elbow、current bg local left30；正确Dispose视图）。真实无图形全套 **82=73通过+9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。
+- 证据：[55最终实屏1313×763](./evidence/eagle-live/55-plugin-folder-tree-native-guide-line-inset-selection-1313x763.png)、[55b树区域2×](./evidence/eagle-live/55b-plugin-folder-tree-guide-2x.png)。
+- 诚实残余：插件文件夹行高仍25px，原生基线行距约27px，所以整棵子树引导线总长短约4px（每行内部线起点/末端关系正确）；根文件夹绘制包围盒宽约14对原生17（来自原版mask缩放/抗锯齿），中心位置已基本对齐（29.5对29）；根展开三角仍为文本字形，未以原版矢量箭头替换。

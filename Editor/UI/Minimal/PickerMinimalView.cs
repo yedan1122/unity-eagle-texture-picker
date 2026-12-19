@@ -1953,30 +1953,91 @@ namespace Yedan.EagleTexturePicker
                 AddCategoryBranch(snapshot.FolderRoots[i]);
         }
 
-        private void AddCategoryBranch(CatalogFolderNode node)
+        private void AddCategoryBranch(CatalogFolderNode node, List<bool> ancestorEndsHere = null)
         {
             if (node == null)
                 return;
-            AddCategoryRow(node, node.Name, node.Id, node.Depth, _controller.GetFolderCount(node.Id));
+            var endsHere = ancestorEndsHere ?? new List<bool>();
+            AddCategoryRow(node, node.Name, node.Id, node.Depth, _controller.GetFolderCount(node.Id), endsHere);
             if (!_controller.IsFolderExpanded(node.Id))
                 return;
             for (int i = 0; i < node.Children.Count; i++)
-                AddCategoryBranch(node.Children[i]);
+            {
+                bool lastChild = i == node.Children.Count - 1;
+                var childEnds = new List<bool>(endsHere.Count + 1);
+                for (int p = 0; p < endsHere.Count; p++)
+                    childEnds.Add(endsHere[p] && lastChild);
+                childEnds.Add(lastChild);
+                AddCategoryBranch(node.Children[i], childEnds);
+            }
         }
 
-        private void AddCategoryRow(CatalogFolderNode node, string label, string folderId, int depth, int count)
+        private void AddCategoryRow(CatalogFolderNode node, string label, string folderId, int depth, int count,
+            List<bool> ancestorEndsHere = null)
         {
             bool current = _controller.CollectionScope == CatalogCollectionScope.All &&
                 string.Equals(_controller.FolderId ?? string.Empty, folderId ?? string.Empty, StringComparison.Ordinal);
             var row = new VisualElement();
             row.AddToClassList("v2-category-row");
+            if (node != null)
+                row.AddToClassList("is-folder-row");
             if (current)
                 row.AddToClassList("is-current");
-            row.style.paddingLeft = 8f + depth * 12f;
+            // Native roots sit at icon center x29, children at x48.5, then +19 per depth.
+            float rowPadding = node == null ? 17f : 1f + depth * 19f;
+            row.style.paddingLeft = rowPadding;
             row.tooltip = node != null ? node.Path ?? label : "全部目录";
+            var guides = ancestorEndsHere ?? new List<bool>();
+            if (node != null && current)
+            {
+                var selectedBg = new VisualElement { name = "folder-current-bg", pickingMode = PickingMode.Ignore };
+                selectedBg.AddToClassList("v2-category-current-bg");
+                selectedBg.style.left = rowPadding + 10f;
+                row.Add(selectedBg);
+            }
+            if (node != null)
+            {
+                float physicalPixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+                bool expanded = node.HasChildren && _controller.IsFolderExpanded(node.Id);
+                StyleColor lineColor = new StyleColor(new Color32(70, 72, 74, 255));
+                for (int p = 0; p < guides.Count; p++)
+                {
+                    bool elbow = guides[p] && !expanded;
+                    var guide = new VisualElement
+                    {
+                        name = "folder-tree-guide-" + p,
+                        pickingMode = PickingMode.Ignore
+                    };
+                    guide.AddToClassList("v2-folder-tree-guide");
+                    if (elbow)
+                        guide.AddToClassList("is-elbow");
+                    guide.style.left = 24f + p * 19f;
+                    guide.style.borderLeftWidth = physicalPixel;
+                    guide.style.borderLeftColor = lineColor;
+                    if (elbow)
+                    {
+                        guide.style.width = 6f;
+                        guide.style.height = 14f;
+                        guide.style.borderBottomWidth = physicalPixel;
+                        guide.style.borderBottomColor = lineColor;
+                        guide.style.borderBottomLeftRadius = 6f;
+                    }
+                    else
+                    {
+                        guide.style.width = physicalPixel;
+                        guide.style.height = 25f;
+                        // A 1px background strip covers ~74.6% of the pixel at
+                        // this fractional layout origin; compensate its source
+                        // color so the composited straight run matches the
+                        // native solid (70,72,74), while the elbow border keeps
+                        // the un-compensated antialiased source color.
+                        guide.style.backgroundColor = new StyleColor(new Color32(110, 112, 114, 255));
+                    }
+                    row.Add(guide);
+                }
+            }
             if (node == null)
             {
-                row.style.paddingLeft = 17f;
                 row.Add(CreateCategoryIcon(PickerIconKind.SidebarAll));
                 _categoryHost.Add(row);
             }
