@@ -41,6 +41,7 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _popupLayer;
         private readonly VisualElement _popupPanel;
         private readonly VisualElement _popupItems;
+        private readonly ScrollView _popupScroll;
         private readonly Label _popupTitle;
         private readonly VisualElement _searchRow;
         private readonly TextField _searchField;
@@ -121,6 +122,7 @@ namespace Yedan.EagleTexturePicker
             _popupLayer = Required<VisualElement>(documentRoot, "v2-popup-layer");
             _popupPanel = Required<VisualElement>(documentRoot, "v2-popup-panel");
             _popupItems = Required<VisualElement>(documentRoot, "v2-popup-items");
+            _popupScroll = Required<ScrollView>(documentRoot, "v2-popup-scroll");
             _popupTitle = Required<Label>(documentRoot, "v2-popup-title");
             _searchRow = Required<VisualElement>(documentRoot, "v2-search-row");
             _searchField = Required<TextField>(documentRoot, "search-field");
@@ -459,6 +461,7 @@ namespace Yedan.EagleTexturePicker
             _popupTitle.text = "搜索素材";
             _searchRow.RemoveFromClassList("is-hidden");
             _popupItems.Clear();
+            _popupScroll.scrollOffset = Vector2.zero;
             _searchField.SetValueWithoutNotify(_controller.SearchText ?? string.Empty);
             _popupLayer.RemoveFromClassList("is-hidden");
             _searchField.Focus();
@@ -485,7 +488,9 @@ namespace Yedan.EagleTexturePicker
             _popupTitle.text = model.title;
             _searchRow.AddToClassList("is-hidden");
             _popupItems.Clear();
+            _popupScroll.scrollOffset = Vector2.zero;
             string lastGroup = string.Empty;
+            int headingCount = 0;
             for (int i = 0; i < model.items.Count; i++)
             {
                 PickerMenuItem item = model.items[i];
@@ -494,6 +499,7 @@ namespace Yedan.EagleTexturePicker
                     var heading = new Label(item.group);
                     heading.AddToClassList("v2-popup-heading");
                     _popupItems.Add(heading);
+                    headingCount++;
                 }
                 lastGroup = item.group;
                 var button = new Button();
@@ -511,19 +517,25 @@ namespace Yedan.EagleTexturePicker
                 _popupItems.Add(button);
             }
             _popupLayer.RemoveFromClassList("is-hidden");
+            // Estimate the popup height from rows/headings; the ScrollView
+            // caps the body at 390px. Always keep the whole panel inside the
+            // current root so its leading primary action stays visible even
+            // when opened near the bottom or right window edge.
+            float estimatedHeight = 26f + headingCount * 22f + model.items.Count * 28f + 12f;
+            estimatedHeight = Mathf.Clamp(estimatedHeight, 104f, 440f);
+            float rootWidth = _root.resolvedStyle.width;
+            float rootHeight = _root.resolvedStyle.height;
+            if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
+            if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
             if (position.x < 0f || float.IsNaN(position.x) || float.IsNaN(position.y))
             {
-                float rootWidth = _root.resolvedStyle.width;
-                float rootHeight = _root.resolvedStyle.height;
-                if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
-                if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
-                position = new Vector2(Mathf.Max(8f, rootWidth - 270f), Mathf.Max(44f, rootHeight - 330f));
+                position = new Vector2(Mathf.Max(8f, rootWidth - 348f), Mathf.Max(8f, rootHeight - estimatedHeight - 44f));
             }
             else
             {
-                float rootWidth = _root.resolvedStyle.width;
-                if (!(rootWidth > 0f)) rootWidth = 640f;
-                position.x = Mathf.Min(position.x, Mathf.Max(8f, rootWidth - 250f));
+                position.x = Mathf.Min(position.x, Mathf.Max(8f, rootWidth - 348f));
+                position.y = Mathf.Min(position.y, Mathf.Max(8f, rootHeight - estimatedHeight - 8f));
+                position.y = Mathf.Max(8f, position.y);
             }
             _popupPanel.style.left = Mathf.Max(8f, position.x);
             _popupPanel.style.top = Mathf.Max(8f, position.y);

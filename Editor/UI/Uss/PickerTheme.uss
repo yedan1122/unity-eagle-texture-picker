@@ -53,10 +53,10 @@
 
 .v2-overlay { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
 .v2-scrim { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; background-color: rgba(0, 0, 0, 0.35); }
-.v2-popup-panel { position: absolute; min-width: 240px; max-width: 380px; max-height: 440px; background-color: #1b1b1b; border-width: 1px; border-color: #303030; border-radius: 4px; padding: 6px 0px; }
+.v2-popup-panel { position: absolute; min-width: 220px; max-width: 340px; max-height: 440px; background-color: #1b1b1b; border-width: 1px; border-color: #303030; border-radius: 4px; padding: 6px 0px; flex-direction: column; }
 .v2-popup-title { height: 26px; padding-left: 12px; padding-right: 12px; color: #8e8e8e; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v2-popup-scroll { flex-grow: 1; max-height: 390px; }
-.v2-popup-items { flex-grow: 1; }
+.v2-popup-scroll { flex-grow: 0; flex-shrink: 1; max-height: 390px; }
+.v2-popup-items { flex-grow: 0; flex-shrink: 0; }
 .v2-menu-item { height: 28px; flex-direction: row; align-items: center; padding-left: 10px; padding-right: 10px; margin-left: 4px; margin-right: 4px; border-width: 0px; border-radius: 4px; background-color: transparent; color: #d7d7d7; }
 .v2-menu-item:hover { background-color: #2a2a2a; }
 .v2-menu-item.is-primary { background-color: #ff8200; color: #121212; -unity-font-style: bold; margin-bottom: 4px; }
@@ -79,6 +79,95 @@
 .v2-chip.v2-chip-active { border-color: #ff8200; color: #ff8200; }
 .v2-tag-remove { height: 22px; padding-left: 6px; padding-right: 6px; border-width: 0px; background-color: transparent; color: #8e8e8e; font-size: 11px; }
 .v2-tag-remove:hover { color: #ff8200; background-color: #303030; }
+
+/* Seamless image wall cards (must live in the shared v2 theme used by the
+ * minimal UXML). A constant 2px transparent border reserves selection space;
+ * selected/focus/compare only recolor it and never reflow the thumbnail. */
+.texture-card {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    padding: 0px;
+    margin: 0px;
+    border-width: 2px;
+    border-color: transparent;
+    border-radius: 0px;
+    background-color: transparent;
+    flex-direction: row;
+    align-items: stretch;
+    overflow: hidden;
+}
+.texture-card:focus {
+    border-width: 2px;
+    border-color: #8e8e8e;
+}
+.texture-card-thumb {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0px;
+    padding: 0px;
+    border-width: 0px;
+    border-radius: 0px;
+    position: relative;
+    overflow: hidden;
+}
+.texture-card-image {
+    width: 100%;
+    height: 100%;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+.texture-card-placeholder {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    bottom: 6px;
+    color: #8e8e8e;
+    font-size: 11px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+.theme-dark .texture-card,
+.theme-light .texture-card {
+    background-color: transparent;
+    border-color: transparent;
+    border-radius: 0px;
+}
+.theme-dark .texture-card:hover,
+.theme-light .texture-card:hover {
+    background-color: #1b1b1b;
+    border-color: transparent;
+}
+.theme-dark .texture-card.is-compare,
+.theme-light .texture-card.is-compare {
+    border-color: #d7d7d7;
+    background-color: transparent;
+}
+.theme-dark .texture-card.is-selected,
+.theme-dark .texture-card.is-selected:hover,
+.theme-light .texture-card.is-selected,
+.theme-light .texture-card.is-selected:hover {
+    border-color: #ff8200;
+    background-color: transparent;
+}
+.theme-dark .texture-card-thumb,
+.theme-light .texture-card-thumb {
+    background-color: #121212;
+    border-color: transparent;
+}
+.theme-dark .texture-card-placeholder,
+.theme-light .texture-card-placeholder {
+    color: #8e8e8e;
+}
+.theme-dark .texture-card.has-error .texture-card-placeholder,
+.theme-light .texture-card.has-error .texture-card-placeholder {
+    color: #ff8200;
+}
+.theme-dark .texture-card.has-error .texture-card-thumb,
+.theme-light .texture-card.has-error .texture-card-thumb {
+    border-color: transparent;
+}
 .v2-search-row { flex-direction: row; align-items: center; padding: 4px 8px; }
 .v2-search-field { flex-grow: 1; height: 26px; margin-right: 4px; background-color: #121212; color: #d7d7d7; border-width: 1px; border-color: #303030; border-radius: 4px; padding-left: 6px; padding-right: 6px; }
 

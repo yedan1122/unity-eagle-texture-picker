@@ -2,6 +2,14 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.0 真实桌面 GUI 验收与修复（2026-12-19 下午）
+
+- Unity 2023.1.20f1c1 的 `TA_Work` 真实窗口成功加载新极简界面并保存截图；CUA 授权已恢复（accessibility/screenRecording 可用、systemInput=false），实际右键/点击/拖动滚动条成功，`app.activate()` 仍 `FOREGROUND_DENIED`，滚轮受 `FOREGROUND_REQUIRED`，后台 `typeText` 未进入 Unity 文本控件。
+- 实屏修复：`PickerMinimalView` 打开菜单/搜索归零 `_popupScroll`，按内容估算高度并夹取左右/上下边界，避免主动作被滚走和菜单越出窗口；`PickerTheme.uss` 给弹层去掉纵向 `flex-grow`（目录菜单此前被拉成固定440px高），卡片加入 `flex-grow:0/flex-shrink:0` 与全套无缝/焦点/对比/选中橙边/占位样式（此前卡片规则只在旧USS，新视图选中无橙框且卡片被收缩出现间隙）。
+- 复测：目录紧凑右键菜单、右下边缘右键仍见首项橙色「导入图片」且完整位于窗口；图墙满格无缝、选中整格橙框、名称/尺寸格式同步；真实拖动滚动条到新区域并选中 `glow_particle`，预览显示源 Alpha 棋盘；真实打开标签草稿层（未输入/未保存）。
+- 真实副作用：TA_Work `Assets/EagleImports/calibretto_punch_impact_ring_a_sheet__MXTD0PVVHFLG5.png` 在验收期间被导入（通知「已导入并选中纹理。」）；未应用至材质，未删除。未做受控测试材质的 double-click/Enter/Undo/标签保存/原生关窗/OpenURL/DPI/2022.3；完整边界见 `Documentation~/acceptance/evidence/v2-gui/README.md`。
+- 修复后真实 Unity 隔离包全套 47=41默认通过+6跳过、0失败；证据 `...-v2-gui-fixes-results.xml`。修正 canonical v2 UXML `.meta` 的 ScriptedImporter script GUID 为通用 ScriptedImporter（`000...000`），保留资源主 GUID。
+
 > 这是 v0.6.0 的候选包。核心规则、桩集成与 **Unity 2023.1.20f1c1 + EAGLE 4.0.0** 的实机兼容验证通过；Unity 2022.3（主目标）、真实键鼠/GUI 截图、性能与 Player 等 M0–M5 验收尚未完成，不应当把本版本标记为已通过全面发行验收。
 
 ### 窗口与浏览
