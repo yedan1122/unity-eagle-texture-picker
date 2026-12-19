@@ -128,3 +128,10 @@
 - CatalogQuery 新增 Descending；查询引擎先执行现有排序，再在 Descending 时整体反转最终结果，保持分页/虚拟化读同一真实序列；查询签名包含方向，防止缓存/锚点串用旧顺序。
 - 新增纯测试：名称默认/降序完全相反，Size 模式降序是默认排序的精确反转，签名不同。真实无图形全套 **74=65通过+9跳过，0失败**；真实图形 panel 3/3；API桩0/0。
 - 尚未完成：原生“使用全局设置”下拉外观、升降序图标按钮、性能/质量缩略图质量分段、子文件夹过滤与右侧 Inspector 可编辑字段；新排序按钮/方向实屏待TA_Work重载确认。
+
+## 13. 双 Inspector、排序与方向真实TA_Work验证（最新程序集）
+
+- TA_Work程序集现包含 `ClearSelectionForCanvasMenu`/`RefreshFolderInspector`/`SetSortDirection`。真实右键图墙padding后，选中项被清除，右侧立即从素材 Inspector 切换为文件夹 Inspector：标题“全部素材”、描述占位、基本信息“文件数 2,707 / 占用空间 306.94 MB / 类型 文件夹”，素材预览/标签/文件夹归属隐藏；同时布局面板出现“排列方式”排序“名称”与“方向 升序↑”：[eagle-live/10-plugin-folder-inspector-layout-sort.png](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png)。
+- 真实点击“方向”按钮后文字变“降序 ↓”，图墙实际重排为逆序（顶部从 tongue_trail… 变为 yellow_light… / whip_trail… 等逆序内容），文件夹 Inspector 保持：[eagle-live/11-plugin-folder-inspector-direction-desc.png](./evidence/eagle-live/11-plugin-folder-inspector-direction-desc.png)。
+- 再次点击恢复“升序 ↑”，点击面板外关闭，再真实点击图墙第一张卡片：图墙恢复升序、蓝色选中框/蓝底文件名恢复，右栏切回素材 Inspector（`tongue_trail_a_sheet_purple`、预览、标签、文件夹`特效纹理 / Texture2D`、尺寸512×128、文件大小23KB、格式PNG、修改时间）：[eagle-live/12-plugin-material-inspector-reselected.png](./evidence/eagle-live/12-plugin-material-inspector-reselected.png)。
+- 至此，原生观察到的“素材 Inspector ↔ 空白右键清除选中→文件夹 Inspector”、排序方式切换与升降序真实操作在插件中完成了一轮真实双向验证。未完成项仍是布局面板视觉的开关/下拉/分段外观、性能质量模式、子文件夹显示语义、右侧字段编辑及1:1像素测量。
