@@ -91,6 +91,7 @@ namespace UnityEditor
         public static bool isProSkin { get { return true; } }
         public static float pixelsPerPoint { get { return 1f; } }
         public static void PingObject(UnityEngine.Object obj) { }
+        public static GUIContent IconContent(string name) { return new GUIContent(string.Empty); }
     }
 
     public static class EditorGUI
@@ -292,6 +293,7 @@ namespace UnityEditor
         public void Show() { }
         public void Focus() { }
         public void Close() { }
+        public void Repaint() { }
         public static T GetWindow<T>(bool utility, string title, bool focus) where T : EditorWindow, new()
         {
             return new T();

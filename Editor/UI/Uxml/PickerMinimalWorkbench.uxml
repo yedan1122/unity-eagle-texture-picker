@@ -9,10 +9,6 @@
                     <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-category-host" class="v2-category-host" />
                     </ui:ScrollView>
-                    <ui:VisualElement name="v2-left-divider" class="v2-left-divider" picking-mode="Ignore" />
-                    <ui:VisualElement name="v2-left-footer" class="v2-left-footer">
-                        <ui:Label name="v2-selected-name" class="v2-selected-name" text="未选择图片" />
-                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="v2-vdivider" class="v2-vdivider" picking-mode="Ignore" />
                 <ui:VisualElement name="v2-right-column" class="v2-right-column">
@@ -22,12 +18,13 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="v2-hdivider" class="v2-hdivider" picking-mode="Ignore" />
                     <ui:VisualElement name="v2-bottom-bar" class="v2-bottom-bar">
+                        <ui:Label name="v2-selected-name" class="v2-selected-name" text="未选择图片" />
                         <ui:Label name="v2-meta-label" class="v2-meta-label" text="" tooltip="点击查看详情与回执" />
                         <ui:VisualElement name="v2-bottom-spacer" class="v2-bottom-spacer" />
-                        <ui:Button name="v2-search-button" class="v2-icon-button" text="搜索" tooltip="搜索素材（Ctrl+F）" />
-                        <ui:Button name="v2-preview-button" class="v2-icon-button" text="预览" tooltip="大图预览（Space）" />
-                        <ui:Button name="v2-more-button" class="v2-icon-button" text="更多" tooltip="更多查看与操作" />
-                        <ui:Button name="apply-button" class="v2-apply-button" text="导入并选中" tooltip="导入并应用选中的纹理" />
+                        <ui:Button name="v2-search-button" class="v2-icon-button" text="" tooltip="搜索素材（Ctrl+F）" />
+                        <ui:Button name="v2-preview-button" class="v2-icon-button" text="" tooltip="大图预览（Space）" />
+                        <ui:Button name="v2-more-button" class="v2-icon-button" text="" tooltip="更多查看与操作" />
+                        <ui:Button name="apply-button" class="v2-apply-button" text="" tooltip="导入并选中（Enter）" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

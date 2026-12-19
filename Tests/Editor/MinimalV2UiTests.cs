@@ -225,6 +225,11 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(doc.Q("v2-left-rail"));
                 Assert.IsNotNull(doc.Q("v2-category-host"));
                 Assert.IsNotNull(doc.Q("v2-selected-name"));
+                Assert.IsNull(doc.Q("v2-left-divider"), "v2.1 removes the old left footer divider.");
+                Assert.IsNull(doc.Q("v2-left-footer"), "v2.1 removes the old left footer node entirely.");
+                Assert.IsNotNull(doc.Q("v2-bottom-bar").Q<Label>("v2-selected-name"),
+                    "Selected name lives in the right bottom bar.");
+                Assert.IsTrue(ReferenceEquals(doc.Q("v2-left-rail").parent, doc.Q("v2-main")));
                 Assert.IsNotNull(doc.Q("v2-wall-region"));
                 Assert.IsNotNull(doc.Q("v2-bottom-bar"));
                 Assert.IsNotNull(doc.Q("v2-meta-label"));
@@ -236,8 +241,17 @@ namespace Yedan.EagleTexturePicker.Tests
                 float hairline = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
                 Assert.AreEqual(hairline, doc.Q("v2-vdivider").style.width.value.value);
                 Assert.AreEqual(hairline, doc.Q("v2-hdivider").style.height.value.value);
-                Assert.AreEqual(hairline, doc.Q("v2-left-divider").style.height.value.value);
-                Assert.IsTrue(doc.Q("v2-left-footer").ClassListContains("v2-left-footer"));
+                Assert.IsNull(doc.Q("v2-left-rail").Q("v2-vdivider"));
+                Assert.IsNull(doc.Q("v2-left-rail").Q<Label>("v2-selected-name"));
+                foreach (string buttonName in new[] { "v2-search-button", "v2-preview-button", "v2-more-button", "apply-button" })
+                {
+                    Button action = doc.Q<Button>(buttonName);
+                    Assert.IsNotNull(action);
+                    Assert.IsTrue(action.ClassListContains("v2-icon-button") || action.ClassListContains("v2-apply-button"));
+                    Assert.IsFalse(string.IsNullOrEmpty(action.tooltip), "Icon action must keep a descriptive tooltip.");
+                }
+                StringAssert.Contains("Ctrl+F", doc.Q<Button>("v2-search-button").tooltip);
+                StringAssert.Contains("Space", doc.Q<Button>("v2-preview-button").tooltip);
                 float expectedRail = Mathf.Clamp(f.Controller.LeftRailWidth, 120f, 260f);
                 Assert.AreEqual(expectedRail, doc.Q("v2-left-rail").style.width.value.value);
                 VisualElement root = doc.Q("workbench-root");
@@ -271,7 +285,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNull(f.Controller.SelectedItem);
                 Assert.AreEqual("未选择图片", name.text);
                 Assert.AreEqual("未选择", meta.text);
-                Assert.AreEqual("导入图片", doc.Q<Button>("apply-button").text);
+                Assert.AreEqual("导入图片", f.View.ApplyActionLabelForTests);
+                Assert.IsFalse(doc.Q<Button>("apply-button").text.Contains("导入"),
+                    "Bottom-bar actions are icons/glyphs, not text labels.");
                 Assert.IsFalse(doc.Q<Button>("apply-button").enabledSelf);
             }
         }
@@ -1030,7 +1046,8 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.IsTrue(f.Controller.CanApply);
                     f.View.RefreshActionBarForTests();
                     Assert.IsTrue(applyButton.enabledSelf);
-                    Assert.AreEqual("导入并应用", applyButton.text);
+                    Assert.AreEqual("导入并应用", f.View.ApplyActionLabelForTests);
+                    Assert.IsFalse(applyButton.text.Contains("导入"));
                     Assert.IsFalse(f.View.RefreshActionBarForTests(),
                         "Unchanged target state must not rewrite the action bar.");
 
@@ -1055,8 +1072,8 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.IsTrue(f.View.RefreshActionBarForTests());
                     Assert.IsTrue(applyButton.enabledSelf,
                         "Actual action button must re-enable after target recovery.");
-                    Assert.AreEqual("导入并应用", applyButton.text);
-                    Assert.AreEqual("导入并应用", applyButton.tooltip);
+                    Assert.AreEqual("导入并应用", f.View.ApplyActionLabelForTests);
+                    Assert.AreEqual("导入并应用（Enter）", applyButton.tooltip);
                     Assert.IsFalse(f.View.RefreshActionBarForTests());
                 }
                 finally
@@ -1159,7 +1176,7 @@ namespace Yedan.EagleTexturePicker.Tests
                     VisualElement root = f.Document.Q("workbench-root");
                     Assert.IsNotNull(root);
                     Assert.IsNotNull(root.panel, "EditorWindow.Show in graphics batch mode must attach a real UI Toolkit panel.");
-                    GridWallView grid = f.View.GridForTests;
+                    JustifiedGridWallView grid = f.View.GridForTests;
                     VisualElement cardA = grid.GetCardElement("a");
                     Assert.IsNotNull(cardA, "Visible grid card should exist in the real panel.");
                     Assert.IsNotNull(cardA.panel);
@@ -1316,7 +1333,7 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.IsNotNull(f.View);
                     Assert.IsNotNull(standardShader);
                     Assert.IsNotNull(spriteShader);
-                    GridWallView grid = f.View.GridForTests;
+                    JustifiedGridWallView grid = f.View.GridForTests;
                     VisualElement cardBefore = grid.GetCardElement("b");
                     Assert.IsNotNull(cardBefore);
                     Assert.IsNotNull(cardBefore.panel);
@@ -1336,7 +1353,7 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return null;
                     f.View.RefreshActionBarForTests();
                     Assert.IsTrue(applyButton.enabledSelf);
-                    Assert.AreEqual("导入并应用", applyButton.text);
+                    Assert.AreEqual("导入并应用", f.View.ApplyActionLabelForTests);
                     Assert.IsFalse(f.View.RefreshActionBarForTests(),
                         "Repeated poll with unchanged apply state must not rewrite the button.");
 
@@ -1354,7 +1371,7 @@ namespace Yedan.EagleTexturePicker.Tests
                     standard.shader = standardShader;
                     Assert.IsTrue(f.View.RefreshActionBarForTests());
                     Assert.IsTrue(applyButton.enabledSelf);
-                    Assert.AreEqual("导入并应用", applyButton.tooltip);
+                    Assert.AreEqual("导入并应用（Enter）", applyButton.tooltip);
                     Assert.IsFalse(f.View.RefreshActionBarForTests());
 
                     // External drift without controller Changed must also be
@@ -1375,6 +1392,205 @@ namespace Yedan.EagleTexturePicker.Tests
                 finally
                 {
                     UnityEngine.Object.DestroyImmediate(standard);
+                    window.Close();
+                }
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize()
+        {
+            if (string.Equals(SystemInfo.graphicsDeviceType.ToString(), "Null", StringComparison.Ordinal))
+            {
+                Assert.Ignore("Requires a graphics-enabled EditorWindow panel.");
+                yield break;
+            }
+            using (Fixture f = CreateFixture(false, false))
+            {
+                int[,] ratios =
+                {
+                    { 50, 200 }, { 100, 200 }, { 200, 200 }, { 400, 200 }, { 800, 200 },
+                    { 1, 32 }, { 32, 1 }, { 0, 100 }
+                };
+                var ratioItems = new List<EagleItem>();
+                for (int i = 0; i < 88; i++)
+                {
+                    int r = i % 8;
+                    ratioItems.Add(Item("j" + i.ToString("00"), "Justified " + i, ratios[r, 0], ratios[r, 1]));
+                }
+                f.Gateway.Items = ratioItems.ToArray();
+                yield return WaitFor(f.Controller.InitializeAsync());
+                MinimalPanelHostWindow window = ScriptableObject.CreateInstance<MinimalPanelHostWindow>();
+                window.fixture = f;
+                window.position = new Rect(90f, 70f, 940f, 650f);
+                window.Show();
+                window.Focus();
+                window.position = new Rect(90f, 70f, 940f, 650f);
+                window.Repaint();
+                try
+                {
+                    for (int i = 0; i < 100 && (f.View == null || f.View.GridForTests.LayoutMetrics.Rows.Count == 0 ||
+                         f.View.GridForTests.GetCardElement("j00") == null ||
+                         f.View.GridForTests.GetCardElement("j00").panel == null); i++)
+                        yield return null;
+                    Assert.IsNotNull(f.View);
+                    JustifiedGridWallView grid = f.View.GridForTests;
+                    IReadOnlyList<EagleItem> ordered = f.Controller.Result.Items;
+                    Assert.AreEqual(ratioItems.Count, ordered.Count);
+                    float lastRowWidth = -1f;
+                    int stableFrames = 0;
+                    for (int i = 0; i < 80 && stableFrames < 4; i++)
+                    {
+                        yield return null;
+                        float currentWidth = grid.RowWidth;
+                        if (currentWidth > 0f && Mathf.Abs(currentWidth - lastRowWidth) < 0.01f &&
+                            grid.GetCardElement("j00") != null)
+                            stableFrames++;
+                        else
+                            stableFrames = 0;
+                        lastRowWidth = currentWidth;
+                    }
+                    JustifiedGridMetrics metrics = grid.LayoutMetrics;
+                    Assert.Greater(metrics.Rows.Count, 5);
+                    Assert.Greater(grid.ActiveRowCount, 0);
+                    Assert.Less(grid.ActiveRowCount, metrics.Rows.Count, "Only visible + prefetch rows are instantiated.");
+                    Assert.Less(grid.ActiveCardCount, ratioItems.Count, "Wall must be virtualized, not 88 cards.");
+                    Assert.IsTrue(ratioItems.Count > grid.ActiveCardCount);
+
+                    // Real UI elements use exact layout geometry from the pure module.
+                    JustifiedGridRow firstVisible = metrics.Rows[grid.LayoutMetrics.FindFirstVisibleRow(grid.ScrollView.scrollOffset.y)];
+                    for (int i = firstVisible.StartIndex; i <= firstVisible.EndIndex; i++)
+                    {
+                        VisualElement card = grid.GetCardElement(ordered[i].id);
+                        Assert.IsNotNull(card, "Visible item " + i + " must be bound.");
+                        Assert.AreEqual(metrics.ItemWidth(i), card.style.width.value.value, 0.05f,
+                            "i=" + i + " row=" + firstVisible.Index + " rowHeight=" + firstVisible.Height +
+                            " available=" + metrics.AvailableWidth + " density=" + f.Controller.Density +
+                            " resolved=" + card.resolvedStyle.width);
+                        Assert.AreEqual(firstVisible.Height, card.style.height.value.value, 0.05f);
+                        Image image = card.Q<Image>();
+                        Assert.IsNotNull(image);
+                        Assert.AreEqual(ScaleMode.ScaleToFit, image.scaleMode, "No stretch/crop; ScaleToFit preserves pixels.");
+                        Assert.IsFalse(card.ClassListContains("texture-card-name"));
+                        Assert.AreEqual(1, card.childCount);
+                    }
+                    // Ratios from real item dimensions: 1:4, 1:2, 1:1, 2:1, 4:1 in the first sequence.
+                    for (int i = 0; i < 5; i++)
+                    {
+                        int row = metrics.RowForItem(i);
+                        Assert.AreEqual((float)ordered[i].width / ordered[i].height,
+                            metrics.ItemWidth(i) / metrics.Rows[row].Height, 0.002f,
+                            "Cell aspect must follow source width/height for item " + i);
+                    }
+                    Assert.IsTrue(metrics.IsExtreme(5), "item " + ordered[5].id);
+                    Assert.IsTrue(metrics.IsExtreme(6), "item " + ordered[6].id);
+                    Assert.IsTrue(metrics.IsInvalid(7), "item " + ordered[7].id);
+
+                    // RGB/A switch does not rebuild layout geometry or cards.
+                    JustifiedGridMetrics beforeChannel = grid.LayoutMetrics;
+                    VisualElement cardBeforeChannel = grid.GetCardElement("j00");
+                    f.Controller.SetPreviewChannel(PreviewChannel.Alpha);
+                    yield return null;
+                    yield return null;
+                    Assert.AreSame(beforeChannel, grid.LayoutMetrics, "RGB/A channel switch must not recompute justified layout.");
+                    Assert.AreSame(cardBeforeChannel, grid.GetCardElement("j00"));
+                    f.Controller.SetPreviewChannel(PreviewChannel.Rgb);
+                    yield return null;
+                    Assert.AreSame(beforeChannel, grid.LayoutMetrics);
+
+                    // Scroll far down. Binary visible lookup keeps bound cards small
+                    // and scrolls the anchor to a row deep in the result.
+                    metrics = grid.LayoutMetrics;
+                    float scrollTarget = metrics.TotalHeight * 0.62f;
+                    grid.ScrollView.scrollOffset = new Vector2(0f, scrollTarget);
+                    for (int i = 0; i < 8; i++) yield return null;
+                    int firstRowBeforeResize = metrics.FindFirstVisibleRow(grid.ScrollView.scrollOffset.y);
+                    Assert.Greater(firstRowBeforeResize, 2);
+                    string anchorId = ordered[metrics.Rows[firstRowBeforeResize].StartIndex].id;
+                    float oldScrollY = grid.ScrollView.scrollOffset.y;
+                    float oldAnchorTop = metrics.Rows[firstRowBeforeResize].Top;
+                    float oldAnchorHeight = metrics.Rows[firstRowBeforeResize].Height;
+                    Assert.IsTrue(grid.ActiveCardCount < ratioItems.Count);
+                    Assert.IsNull(grid.GetCardElement("j00"), "Top rows should be released after deep scroll.");
+                    int cardsBefore = grid.ActiveCardCount;
+
+                    // Resize: coalesced Tick rebuild uses real width; the item ID
+                    // anchor remains the first visible item's row after reflow.
+                    window.position = new Rect(90f, 70f, 760f, 650f);
+                    window.Repaint();
+                    float oldAvailable = metrics.AvailableWidth;
+                    for (int i = 0; i < 120 && Mathf.Abs(grid.RowWidth - oldAvailable) < 1f; i++)
+                        yield return null;
+                    Assert.Less(grid.RowWidth, oldAvailable,
+                        "Window resize must recompute available width. old=" + oldAvailable +
+                        " new=" + grid.RowWidth + " windowWidth=" + window.position.width);
+                    float settledWidth = -1f;
+                    float settledScroll = -1f;
+                    int settledFrames = 0;
+                    for (int i = 0; i < 100 && settledFrames < 5; i++)
+                    {
+                        yield return null;
+                        float w = grid.RowWidth;
+                        float scrollNow = grid.ScrollView.scrollOffset.y;
+                        if (Mathf.Abs(w - settledWidth) < 0.01f && Mathf.Abs(scrollNow - settledScroll) < 0.01f)
+                            settledFrames++;
+                        else
+                            settledFrames = 0;
+                        settledWidth = w;
+                        settledScroll = scrollNow;
+                    }
+                    metrics = grid.LayoutMetrics;
+                    int firstAfter = metrics.FindFirstVisibleRow(grid.ScrollView.scrollOffset.y);
+                    int anchorIndex = grid.FindItemIndex(anchorId);
+                    int anchorRow = metrics.RowForItem(anchorIndex);
+                    Assert.GreaterOrEqual(anchorRow, 0);
+                    JustifiedGridRow anchorGeometry = metrics.Rows[anchorRow];
+                    float oldOffset = Mathf.Clamp(oldScrollY - oldAnchorTop, 0f, Mathf.Max(0f, oldAnchorHeight));
+                    float newViewport = grid.ScrollView.resolvedStyle.height;
+                    float maxScroll = Mathf.Max(0f, metrics.TotalHeight - newViewport);
+                    float desiredScroll = Mathf.Min(maxScroll,
+                        anchorGeometry.Top + Mathf.Clamp(oldOffset, 0f, Mathf.Max(0f, anchorGeometry.Height - 0.5f)));
+                    Assert.AreEqual(desiredScroll, grid.ScrollView.scrollOffset.y, 0.75f,
+                        "Resize must anchor the item's row in the reflowed layout (clamped at max scroll).");
+                    Assert.IsTrue(anchorGeometry.Bottom > grid.ScrollView.scrollOffset.y &&
+                                  anchorGeometry.Top < grid.ScrollView.scrollOffset.y + newViewport,
+                        "Anchored item row must remain visible after resize.");
+                    Assert.IsNotNull(grid.GetCardElement(anchorId),
+                        "Anchored item stays in the active/prefetch card window.");
+                    Assert.LessOrEqual(firstAfter, anchorRow);
+                    Assert.Less(grid.ActiveCardCount, ratioItems.Count);
+                    Assert.Less(grid.ActiveCardCount, ratioItems.Count - 8,
+                        "Virtualization must keep a bounded working set after resize.");
+
+                    // Real Up/Down row navigation chooses nearest horizontal center.
+                    grid.ScrollView.scrollOffset = Vector2.zero;
+                    EagleItem selectedStart = ordered[2];
+                    yield return WaitFor(f.Controller.RequestSelectItemAsync(selectedStart.id));
+                    for (int i = 0; i < 5; i++) yield return null;
+                    Assert.AreEqual(selectedStart.id, f.Controller.SelectedItemId);
+                    int currentIndex = grid.FindItemIndex(selectedStart.id);
+                    int currentRow = metrics.RowForItem(currentIndex);
+                    int targetRow = Mathf.Min(metrics.Rows.Count - 1, currentRow + 1);
+                    int expectedIndex = metrics.NearestIndexInRow(targetRow, metrics.ItemCenterX(currentIndex));
+                    VisualElement currentCard = grid.GetCardElement(selectedStart.id);
+                    Assert.IsNotNull(currentCard);
+                    Assert.IsNotNull(currentCard.panel);
+                    currentCard.Focus();
+                    VisualElement root = f.Document.Q("workbench-root");
+                    Assert.AreSame(currentCard, root.focusController.focusedElement);
+                    currentCard.SendEvent(Key(KeyCode.DownArrow));
+                    for (int i = 0; i < 40 && f.Controller.SelectedItemId != ordered[expectedIndex].id; i++)
+                        yield return null;
+                    Assert.AreEqual(ordered[expectedIndex].id, f.Controller.SelectedItemId,
+                        "DownArrow selects the nearest horizontal center in the adjacent row.");
+                    yield return null;
+                    Assert.AreSame(grid.GetCardElement(ordered[expectedIndex].id),
+                        root.focusController.focusedElement,
+                        "Keyboard row move keeps the new current card focused after async selection.");
+                }
+                finally
+                {
                     window.Close();
                 }
                 yield return null;

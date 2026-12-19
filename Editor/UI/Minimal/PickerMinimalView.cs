@@ -23,7 +23,6 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _wallRegion;
         private readonly VisualElement _verticalDivider;
         private readonly VisualElement _horizontalDivider;
-        private readonly VisualElement _leftDivider;
         private readonly Label _libraryLabel;
         private readonly Label _selectedName;
         private readonly Label _metaLabel;
@@ -35,7 +34,7 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _applyButton;
         private readonly VisualElement _categoryHost;
         private readonly ScrollView _categoryScroll;
-        private readonly GridWallView _grid;
+        private readonly JustifiedGridWallView _grid;
         private readonly PickerCommandMenu _commands;
         private readonly EagleLocator _locator;
 
@@ -119,7 +118,6 @@ namespace Yedan.EagleTexturePicker
             _wallRegion = Required<VisualElement>(documentRoot, "v2-wall-region");
             _verticalDivider = Required<VisualElement>(documentRoot, "v2-vdivider");
             _horizontalDivider = Required<VisualElement>(documentRoot, "v2-hdivider");
-            _leftDivider = Required<VisualElement>(documentRoot, "v2-left-divider");
             _libraryLabel = Required<Label>(documentRoot, "v2-library-label");
             _selectedName = Required<Label>(documentRoot, "v2-selected-name");
             _metaLabel = Required<Label>(documentRoot, "v2-meta-label");
@@ -186,7 +184,6 @@ namespace Yedan.EagleTexturePicker
             float hairline = 1f / pp;
             _verticalDivider.style.width = hairline;
             _horizontalDivider.style.height = hairline;
-            _leftDivider.style.height = hairline;
             _leftRail.style.width = Mathf.Clamp(_controller.LeftRailWidth, 120f, 260f);
             _root.RemoveFromClassList("theme-light");
             _root.AddToClassList("theme-dark");
@@ -199,7 +196,7 @@ namespace Yedan.EagleTexturePicker
                     if (!string.IsNullOrEmpty(message))
                         ShowNotice(message);
                 });
-            _grid = new GridWallView(_gridHost(documentRoot), _controller, () => OpenPreview(false));
+            _grid = new JustifiedGridWallView(_gridHost(documentRoot), _controller, () => OpenPreview(false));
             _grid.RightClickRequested = OnCardRightClick;
             _grid.BlankRightClicked = OnBlankRightClick;
             _grid.ActivateRequested = OnGridActivateAsync;
@@ -210,7 +207,41 @@ namespace Yedan.EagleTexturePicker
             EditorApplication.update += OnEditorUpdate;
 
             WireControls();
+            ApplyBottomBarIcons();
             RefreshAll();
+        }
+
+        private void ApplyBottomBarIcons()
+        {
+            SetActionIcon(_searchButton, new[] { "Search Icon", "Search" }, "⌕");
+            SetActionIcon(_previewButton, new[] { "ViewToolZoom", "SceneViewVisibility" }, "◉");
+            SetActionIcon(_moreButton, new[] { "_Popup", "MoreOptions" }, "⋯");
+            SetActionIcon(_applyButton, new[] { "Import", "DownloadIcon", "CloudDownload" }, "⇩");
+        }
+
+        private static void SetActionIcon(Button button, string[] iconNames, string fallbackGlyph)
+        {
+            Texture2D icon = null;
+            if (iconNames != null)
+            {
+                for (int i = 0; i < iconNames.Length && icon == null; i++)
+                {
+                    try
+                    {
+                        GUIContent content = EditorGUIUtility.IconContent(iconNames[i]);
+                        if (content != null && content.image != null)
+                            icon = content.image as Texture2D;
+                    }
+                    catch { }
+                }
+            }
+            if (icon != null)
+            {
+                button.text = string.Empty;
+                button.style.backgroundImage = new StyleBackground(icon);
+            }
+            else
+                button.text = fallbackGlyph;
         }
 
         private static VisualElement _gridHost(VisualElement documentRoot)
@@ -1245,9 +1276,8 @@ namespace Yedan.EagleTexturePicker
             _lastApplyEnabled = enabled;
             _lastApplyLabel = label;
             _lastApplyReason = reason;
-            _applyButton.text = label;
             _applyButton.SetEnabled(enabled);
-            _applyButton.tooltip = enabled ? label : reason;
+            _applyButton.tooltip = enabled ? label + "（Enter）" : reason;
             return true;
         }
 
@@ -1260,7 +1290,9 @@ namespace Yedan.EagleTexturePicker
         {
             RefreshApplyButtonState();
             _previewButton.SetEnabled(_controller.SelectedItem != null || _controller.ReferenceItem != null);
-            _previewButton.tooltip = _controller.SelectedItem != null ? "大图预览（Space）" : "请先选择纹理";
+            _previewButton.tooltip = _controller.SelectedItem != null
+                ? "大图预览（Space）"
+                : "大图预览（Space） · 请先选择纹理";
             _moreButton.SetEnabled(true);
             _searchButton.SetEnabled(true);
             _tagSave.SetEnabled(_controller.IsEditingTags && !_controller.IsTagBusy &&
@@ -1543,7 +1575,8 @@ namespace Yedan.EagleTexturePicker
         internal bool LastRestoreFellBack { get { return _lastRestoreFellBack; } }
         internal string LastRestoreDiagnostic { get { return _lastRestoreDiagnostic; } }
         internal bool HasPendingFocusRestore { get { return _pendingRestoreTarget != null; } }
-        internal GridWallView GridForTests { get { return _grid; } }
+        internal JustifiedGridWallView GridForTests { get { return _grid; } }
+        internal string ApplyActionLabelForTests { get { return _lastApplyLabel; } }
         internal bool HasModalOverlay
         {
             get { return _popupOpen || _previewOpen || _infoOpen || _tagOpen; }

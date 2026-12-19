@@ -24,12 +24,21 @@ namespace NUnit.Framework
         public static void IsNull(object value, string message = null) { }
         public static void IsNotNull(object value, string message = null) { }
         public static void AreEqual(object expected, object actual, string message = null) { }
+        public static void AreEqual(float expected, float actual, float delta, string message = null) { }
+        public static void AreEqual(double expected, double actual, double delta, string message = null) { }
+        public static void AreEqual(double expected, double actual, double delta) { }
         public static void AreNotEqual(object expected, object actual, string message = null) { }
         public static void AreSame(object expected, object actual, string message = null) { }
         public static void AreNotSame(object expected, object actual, string message = null) { }
         public static void Greater(int arg1, int arg2, string message = null) { }
+        public static void Greater(float arg1, float arg2, string message = null) { }
+        public static void Greater(double arg1, double arg2, string message = null) { }
         public static void GreaterOrEqual(int arg1, int arg2, string message = null) { }
+        public static void GreaterOrEqual(float arg1, float arg2, string message = null) { }
+        public static void Less(float arg1, float arg2, string message = null) { }
+        public static void Less(double arg1, double arg2, string message = null) { }
         public static void LessOrEqual(double arg1, double arg2, string message = null) { }
+        public static void LessOrEqual(float arg1, float arg2, string message = null) { }
         public static void NotNull(object value, string message = null) { }
         public static void Null(object value, string message = null) { }
         public static void False(bool condition, string message = null) { }

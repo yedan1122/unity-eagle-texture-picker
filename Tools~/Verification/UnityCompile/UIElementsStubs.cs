@@ -4,6 +4,11 @@ using UnityEngine;
 
 namespace UnityEngine.UIElements
 {
+    public struct StyleBackground
+    {
+        public StyleBackground(UnityEngine.Texture2D texture) { }
+    }
+
     public class StyleSheet : UnityEngine.Object { }
     public enum DisplayStyle { Flex = 0, None = 1 }
     public enum Position { Relative = 0, Absolute = 1 }
@@ -52,6 +57,7 @@ namespace UnityEngine.UIElements
 
     public sealed class InlineStyle
     {
+        public StyleBackground backgroundImage;
         public StyleEnum<DisplayStyle> display;
         public StyleEnum<Position> position;
         public StyleEnum<FlexDirection> flexDirection;

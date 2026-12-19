@@ -222,6 +222,7 @@ namespace UnityEngine
         public GUIContent(string text, string tooltip) { this.text = text; this.tooltip = tooltip; }
         public string text;
         public string tooltip;
+        public Texture image;
     }
 
     public enum FontStyle { Normal, Bold, Italic, BoldAndItalic }
