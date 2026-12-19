@@ -260,3 +260,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 新增布局测试 `NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale`：pp=1/1.25/1.5/2，逐行验证每张相邻卡片 left - prev.right==8px、像素累计、完整行占用=可用宽、短行不被拉伸、16:…比例保持；全套 **78=69通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真实TA_Work窗口1487×763实屏：卡片之间可见均匀深色间隙，不再紧贴；左右留白16px，图墙/Inspector窄栏/预览/深灰导入按钮同时保持：[eagle-live/25-plugin-native-8px-horizontal-gaps-1487x763.png](./evidence/eagle-live/25-plugin-native-8px-horizontal-gaps-1487x763.png)。
 - 本轮同时保留上一反馈的右预览原生尺寸/徽标与中性次级按钮修正；精确字体、原生SVG托盘箭头（授权待确认）与预览下方色板圆点仍为未完成项。
+
+## 28. 用户选择：按原版 SVG 路径精确重绘图标
+
+- 用户明确“按原版路径精确重绘”。从本机 Eagle `resources/app.asar` 只读定位深色SVG源，Inkscape按原路径光栅化为自包含透明PNG（原色#F7F8F8，居中到命中画布，4×分辨率），不提交Eagle原始SVG，不在运行时读取Eagle安装目录；文件来源、映射与SHA-256见 [eagle-icon-redraw-provenance.md](./eagle-icon-redraw-provenance.md)。
+- 已替换实际使用图标：顶部返回/前进(`ic-toolbar-prev/next`)、排列方式(`ic-toolbar-layout`)、筛选漏斗(`ic-toolbar-filter`)、搜索放大镜(`ic_search`)、搜索下拉箭头(`ic-toolbar-arrow-down`)；Inspector导入按钮改用原版托盘上箭头路径(`ic-inspector-export`几何)＋真实文案，不再用Unicode `↑`。
+- PickerIcons.Get 优先按 `EagleIcon_<Kind>` 加载重绘PNG资源；极端缺失时才回退旧程序化近似。导入按钮改为row包装：Image(16px path icon)+Caption(真实状态label)+全行透明Button(保留禁用/Enter/tooltip/真实业务)。长文件名继续单行省略，预览204×200与8px图墙间距保持。
+- 自动化：图标测试要求活动图标Get返回`EagleIcon_<Kind>`导入资产、方形≥56px且非旧近似；全套 **78=69通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真机TA_Work 1487×763：新原版路径图标全部真实显示，导入按钮深灰底上为原版托盘上箭头＋“导入图片”；证据 [eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)。未重绘的原版图标（顶部插件/动作/找相似、侧栏各导航、色板等）仍按缺口记录，不宣称已完成全部图标。

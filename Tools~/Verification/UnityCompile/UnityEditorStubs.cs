@@ -278,6 +278,7 @@ namespace UnityEditor
             return null;
         }
         public static string GUIDToAssetPath(string guid) { return string.Empty; }
+        public static string[] FindAssets(string filter) { return new string[0]; }
     }
 
     public sealed class GenericMenu

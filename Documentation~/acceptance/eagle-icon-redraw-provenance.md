@@ -1,0 +1,38 @@
+# Eagle 原版路径重绘图标来源与验证
+
+## 方案
+
+按用户选择“按原版路径精确重绘”：只从本机已安装 Eagle 的 `resources/app.asar` 读取深色主题 SVG 源文件作为几何参考，用 Inkscape 将原始 SVG 路径光栅化为自包含透明 PNG，放进插件的 `Editor/UI/Icons/`。运行时不读取 Eagle 安装目录，不复制原始 SVG 文件，也不使用第三方图标替代。
+
+- 颜色保留原版 `#F7F8F8`。
+- 为匹配现有命中区域，把原图标居中放入目标画布：24px→28px（偏移2）、14px→28px（偏移7）、10px→14px（偏移2）、16px→16px；输出为4×像素（工具栏112px、chevron56px、Import64px），渲染时由 UI Toolkit等比适配。
+- PickerIcons.Get 通过 AssetDatabase 找到 `EagleIcon_<Kind>.png` 并返回导入的 Texture2D；找不到时（极端裸安装/纯桩）才回退旧的程序化近似图形。当前实际工作台图标均走重绘资产。
+- 后续若对外分发，请按 Eagle 资产授权确认；本轮按用户明确要求在本地按原路径重绘并自包含着色。
+
+## 映射与身份
+
+| 插件资产 | 原版 asar 路径 | 原尺寸/目标画布 | SHA-256（派生 PNG） |
+|---|---|---|---|
+| `EagleIcon_Search.png` | `app/assets/images/dark/icons/ic_search.svg` | 14→28 | `41311a38b732a51b0216327640e2d9763231c93b26077684374fff9ce3899a2e` |
+| `EagleIcon_Layout.png` | `app/assets/images/dark/icons/ic-toolbar-layout.svg` | 24→28 | `4c095f812477a951afc31265305900a85b0649c46411d2819a4dd162429c2b9c` |
+| `EagleIcon_Filter.png` | `app/assets/images/dark/icons/ic-toolbar-filter.svg` | 24→28 | `7bc5a88f57aac13a4ee76ff2ccc93cae325369528ed7dd02aa14b0099d0577ae` |
+| `EagleIcon_ChevronDown.png` | `app/assets/images/dark/icons/ic-toolbar-arrow-down.svg` | 10→14 | `b007c105b54e718ef3cda21577bd5ff6084d2fa0f61a86227d1972df56d0fb26` |
+| `EagleIcon_Prev.png` | `app/assets/images/dark/icons/ic-toolbar-prev.svg` | 24→28 | `b437a1cb414b57bccb1ecfbb235e4ec7c27020134f01322a8dba8bebb1a6e4bc` |
+| `EagleIcon_Next.png` | `app/assets/images/dark/icons/ic-toolbar-next.svg` | 24→28 | `bd7aea0f4b53b48556d9fd905fe2749786f51989dfdbebe316d02587d75313cf` |
+| `EagleIcon_Import.png` | `app/assets/images/dark/icons/ic-inspector-export.svg`（托盘＋上箭头几何） | 16→16 | `0d3364373b761dd292c44d67f80f2e1a4188ce9e947321b5f48e24b238d7e53e` |
+
+原版 `ic-toolbar-layout.svg` 几何：rect x=5.5 y=5.5 width=13 height=13 rx=2.5 stroke；内部横栏 x=6..18 y=9..10、竖栏 x=9..10 y=9..19。原版 Filter 为 evenodd 填充路径；Search 为圆环＋斜柄；chevron为10×10 filled path。派生 PNG 的透明背景可在深色主题上保持真实线宽和抗锯齿。
+
+## 接入
+
+- 顶部返回/前进：原版24px chevron路径资产，按钮28×28。
+- 顶部排列方式：原版布局窗口路径资产。
+- 顶部筛选工具：原版漏斗路径资产。
+- 搜索框：原版14px放大镜资产；旁边为原版10px下拉箭头资产。
+- Inspector 次级导入按钮：包装行 `v2-inspector-apply-row` 内由 Image（原版托盘上箭头路径资产）＋ Caption（真实 `导入图片/导入并应用/正在应用` 状态）＋覆盖全行的透明 Button（保留启用/禁用、Enter、tooltip与业务）。背景/文案/尺寸沿用前一轮原生实测 `#2B2C2F`、28px、#F7F8F8。
+
+## 自动化与实屏
+
+- `V22DisplayAndMenuTests.PickerIcons...`：活动图标 Get 必须返回名为 `EagleIcon_<Kind>` 的导入资产、方形、≥56px，证明不是旧手绘近似。
+- 全套真实无图形：**78 = 69通过 + 9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。
+- 真机 TA_Work 1487×763：工具栏四个路径资产、返回/前进、下拉箭头与导入按钮托盘箭头全部真实显示：[eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)。

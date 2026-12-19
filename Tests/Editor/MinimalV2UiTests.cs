@@ -235,11 +235,15 @@ namespace Yedan.EagleTexturePicker.Tests
                 VisualElement inspectorContent = doc.Q("v2-inspector-content");
                 Button apply = doc.Q<Button>("apply-button");
                 Assert.IsNotNull(apply);
-                Assert.IsTrue(ReferenceEquals(apply.parent, inspectorContent),
+                VisualElement applyRow = doc.Q("v2-inspector-apply-row");
+                Assert.IsTrue(ReferenceEquals(apply.parent, applyRow));
+                Assert.IsTrue(ReferenceEquals(applyRow.parent, inspectorContent),
                     "Import/apply primary action moves directly under the large Inspector preview.");
-                Assert.IsTrue(apply.ClassListContains("v2-inspector-apply-button"));
+                Assert.IsTrue(apply.ClassListContains("v2-inspector-apply-hit"));
+                StringAssert.Contains("导入图片", doc.Q<Label>("v2-inspector-apply-caption").text);
+                Assert.IsNotNull(doc.Q("v2-inspector-apply-icon"));
                 Assert.AreEqual(inspectorContent.IndexOf(doc.Q("v2-inspector-preview-frame")) + 1,
-                    inspectorContent.IndexOf(apply), "Apply sits immediately below the native-semantic preview frame.");
+                    inspectorContent.IndexOf(applyRow), "Apply sits immediately below the native-semantic preview frame.");
                 Assert.IsFalse(string.IsNullOrEmpty(apply.tooltip));
                 Label notice = doc.Q<Label>("v2-notice-label");
                 Assert.IsTrue(ReferenceEquals(notice.parent, inspectorContent),
@@ -302,10 +306,10 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual("Alpha Texture", doc.Q<Label>("v2-inspector-name").text,
                     "Persistent right Inspector follows the selected item.");
                 StringAssert.Contains("128 × 64", doc.Q<Label>("v2-inspector-basics").text);
-                Assert.AreEqual(DisplayStyle.Flex, doc.Q<Button>("apply-button").style.display.value,
+                Assert.AreEqual(DisplayStyle.Flex, doc.Q("v2-inspector-apply-row").style.display.value,
                     "Import/apply CTA appears directly below the selected material preview.");
-                StringAssert.Contains("导入图片", doc.Q<Button>("apply-button").text,
-                    "Neutral native-style secondary action shows its semantic label, not a giant orange icon tile.");
+                StringAssert.Contains("导入图片", doc.Q<Label>("v2-inspector-apply-caption").text,
+                    "Neutral native-style secondary action shows its semantic label with the redrawn export-style icon.");
                 Assert.AreEqual("PNG", doc.Q<Label>("v2-inspector-preview-badge").text,
                     "Large Inspector preview carries the format badge at its top-left like native Eagle.");
 
@@ -325,9 +329,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 StringAssert.Contains("类型　文件夹", doc.Q<Label>("v2-inspector-basics").text,
                     "After selection disappears the single Inspector returns to folder scope.");
                 Assert.AreEqual("导入图片", f.View.ApplyActionLabelForTests);
-                StringAssert.Contains("导入图片", doc.Q<Button>("apply-button").text,
+                StringAssert.Contains("导入图片", doc.Q<Label>("v2-inspector-apply-caption").text,
                     "Inspector action keeps its descriptive import label at native secondary button size.");
-                Assert.AreEqual(DisplayStyle.None, doc.Q<Button>("apply-button").style.display.value,
+                Assert.AreEqual(DisplayStyle.None, doc.Q("v2-inspector-apply-row").style.display.value,
                     "Without a material preview the import CTA hides with the preview.");
                 Assert.IsFalse(doc.Q<Button>("apply-button").enabledSelf);
             }
@@ -1164,7 +1168,7 @@ namespace Yedan.EagleTexturePicker.Tests
                     f.View.RefreshActionBarForTests();
                     Assert.IsTrue(applyButton.enabledSelf);
                     Assert.AreEqual("导入并应用", f.View.ApplyActionLabelForTests);
-                    StringAssert.Contains("导入并应用", applyButton.text,
+                    StringAssert.Contains("导入并应用", f.Document.Q<Label>("v2-inspector-apply-caption").text,
                         "Native secondary action shows the bound target label alongside its arrow.");
                     Assert.IsFalse(f.View.RefreshActionBarForTests(),
                         "Unchanged target state must not rewrite the action bar.");
@@ -1738,9 +1742,11 @@ namespace Yedan.EagleTexturePicker.Tests
                         "No bottom bar may appear at a smaller interactive window size.");
                     VisualElement resizedInspector = resizedRoot.Q("v2-inspector-content");
                     Button resizedApply = resizedRoot.Q<Button>("apply-button");
-                    Assert.IsTrue(ReferenceEquals(resizedApply.parent, resizedInspector),
+                    VisualElement resizedApplyRow = resizedRoot.Q("v2-inspector-apply-row");
+                    Assert.IsTrue(ReferenceEquals(resizedApply.parent, resizedApplyRow));
+                    Assert.IsTrue(ReferenceEquals(resizedApplyRow.parent, resizedInspector),
                         "Import CTA stays under the right preview through interactive resize.");
-                    Assert.AreEqual(DisplayStyle.None, resizedApply.style.display.value,
+                    Assert.AreEqual(DisplayStyle.None, resizedApplyRow.style.display.value,
                         "Without a selected preview the import CTA stays hidden with that preview.");
                     Assert.IsTrue(ReferenceEquals(resizedRoot.Q("v2-notice-label").parent, resizedInspector));
 
@@ -1750,9 +1756,9 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return WaitFor(f.Controller.RequestSelectItemAsync(selectedStart.id));
                     for (int i = 0; i < 5; i++) yield return null;
                     Assert.AreEqual(selectedStart.id, f.Controller.SelectedItemId);
-                    Assert.AreEqual(DisplayStyle.Flex, resizedApply.style.display.value,
+                    Assert.AreEqual(DisplayStyle.Flex, resizedApplyRow.style.display.value,
                         "Selecting a material after resize reveals the import CTA under the Inspector preview.");
-                    Assert.Greater(resizedApply.resolvedStyle.width, 150f,
+                    Assert.Greater(resizedApplyRow.resolvedStyle.width, 150f,
                         "Inspector import CTA spans the persistent Inspector width after resize.");
                     int currentIndex = grid.FindItemIndex(selectedStart.id);
                     int currentRow = metrics.RowForItem(currentIndex);

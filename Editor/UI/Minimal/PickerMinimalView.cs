@@ -26,6 +26,9 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _emptyLabel;
         private readonly Label _noticeLabel;
         private readonly Button _applyButton;
+        private readonly VisualElement _applyButtonRow;
+        private readonly VisualElement _applyButtonIcon;
+        private readonly Label _applyButtonLabel;
         private readonly Label _toolbarTitle;
         private readonly Label _toolbarCount;
         private readonly Button _densityMinusButton;
@@ -150,6 +153,9 @@ namespace Yedan.EagleTexturePicker
             _emptyLabel = Required<Label>(documentRoot, "v2-empty-label");
             _noticeLabel = Required<Label>(documentRoot, "v2-notice-label");
             _applyButton = Required<Button>(documentRoot, "apply-button");
+            _applyButtonRow = Required<VisualElement>(documentRoot, "v2-inspector-apply-row");
+            _applyButtonIcon = Required<VisualElement>(documentRoot, "v2-inspector-apply-icon");
+            _applyButtonLabel = Required<Label>(documentRoot, "v2-inspector-apply-caption");
             _toolbarTitle = Required<Label>(documentRoot, "v2-toolbar-title");
             _toolbarCount = Required<Label>(documentRoot, "v2-toolbar-count");
             _densityMinusButton = Required<Button>(documentRoot, "v2-density-minus");
@@ -291,12 +297,17 @@ namespace Yedan.EagleTexturePicker
             SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
             SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
             SetActionIcon(_toolbarFilterButton, PickerIcons.Get(PickerIconKind.Filter, pp), "▽");
+            SetActionIcon(_toolbarBackButton, PickerIcons.Get(PickerIconKind.Prev, pp), "‹");
+            SetActionIcon(_toolbarForwardButton, PickerIcons.Get(PickerIconKind.Next, pp), "›");
             Texture2D caretIcon = PickerIcons.Get(PickerIconKind.ChevronDown, pp);
             if (caretIcon != null)
             {
                 _toolbarSearchCaret.text = string.Empty;
                 _toolbarSearchCaret.style.backgroundImage = new StyleBackground(caretIcon);
             }
+            Texture2D importIcon = PickerIcons.Get(PickerIconKind.Import, pp);
+            if (importIcon != null)
+                _applyButtonIcon.style.backgroundImage = new StyleBackground(importIcon);
         }
 
         private static void SetActionIcon(Button button, Texture2D icon, string fallbackGlyph)
@@ -1649,7 +1660,8 @@ namespace Yedan.EagleTexturePicker
             _lastApplyLabel = label;
             _lastApplyReason = reason;
             _applyButton.SetEnabled(enabled);
-            _applyButton.text = "↑  " + label;
+            _applyButtonLabel.text = label;
+            _applyButtonRow.EnableInClassList("is-disabled", !enabled);
             _applyButton.tooltip = enabled ? label + "（Enter）" : reason;
             return true;
         }
@@ -1867,7 +1879,7 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPreviewEmpty.style.display = DisplayStyle.None;
                 _inspectorPreviewFrame.style.display = DisplayStyle.None;
                 _inspectorPreviewBadge.style.display = DisplayStyle.None;
-                _applyButton.style.display = DisplayStyle.None;
+                _applyButtonRow.style.display = DisplayStyle.None;
                 _inspectorUrl.style.display = DisplayStyle.None;
                 _inspectorTags.style.display = DisplayStyle.None;
                 _inspectorAddTagButton.style.display = DisplayStyle.None;
@@ -1878,7 +1890,7 @@ namespace Yedan.EagleTexturePicker
                 return;
             }
             _inspectorUrl.style.display = DisplayStyle.Flex;
-            _applyButton.style.display = DisplayStyle.Flex;
+            _applyButtonRow.style.display = DisplayStyle.Flex;
             _inspectorPreviewFrame.style.display = DisplayStyle.Flex;
             string previewFormat = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
             _inspectorPreviewBadge.text = previewFormat;

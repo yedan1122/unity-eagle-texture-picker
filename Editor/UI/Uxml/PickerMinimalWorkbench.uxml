@@ -53,7 +53,11 @@
                                 <ui:Label name="v2-inspector-preview-badge" class="v2-inspector-preview-badge" text="" picking-mode="Ignore" />
                                 <ui:Label name="v2-inspector-preview-empty" class="v2-inspector-preview-empty" text="从图墙选择素材查看详情" picking-mode="Ignore" />
                             </ui:VisualElement>
-                            <ui:Button name="apply-button" class="v2-inspector-apply-button" text="↑  导入图片" tooltip="导入并选中（Enter）" />
+                            <ui:VisualElement name="v2-inspector-apply-row" class="v2-inspector-apply-row">
+                                <ui:Image name="v2-inspector-apply-icon" class="v2-inspector-apply-icon" picking-mode="Ignore" />
+                                <ui:Label name="v2-inspector-apply-caption" class="v2-inspector-apply-caption" text="导入图片" picking-mode="Ignore" />
+                                <ui:Button name="apply-button" class="v2-inspector-apply-hit" text="" tooltip="导入并选中（Enter）" />
+                            </ui:VisualElement>
                             <ui:Label name="v2-notice-label" class="v2-inspector-notice is-hidden" text="" tooltip="点击关闭提示" />
                             <ui:Label name="v2-inspector-name" class="v2-inspector-field v2-inspector-name" text="未选择素材" />
                             <ui:Label name="v2-inspector-annotation" class="v2-inspector-field v2-inspector-placeholder" text="添加注释" />

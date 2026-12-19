@@ -366,13 +366,17 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.Less(painted, total / 2, kind + " must stay a lightweight line/dot icon");
                 Assert.AreEqual((byte)0, icon[3], kind + " transparent background");
             }
-            Texture2D one = PickerIcons.Get(PickerIconKind.Search, 1f);
-            Texture2D two = PickerIcons.Get(PickerIconKind.Search, 2f);
-            Assert.IsNotNull(one); Assert.IsNotNull(two);
-            Assert.AreEqual(48, one.width);
-            Assert.AreEqual(96, two.width, "DPI 2x uses twice the physical icon texture pixels.");
-            Assert.AreEqual(one.width, one.height);
-            Assert.AreEqual(two.width, two.height);
+            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
+                         PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
+                         PickerIconKind.Next, PickerIconKind.Import })
+            {
+                Texture2D redrawn = PickerIcons.Get(kind, 1f);
+                Assert.IsNotNull(redrawn);
+                Assert.AreEqual("EagleIcon_" + kind, redrawn.name,
+                    "Active workbench icons load the self-contained SVG-path-derived PNG, not the old hand approximation.");
+                Assert.AreEqual(redrawn.width, redrawn.height);
+                Assert.GreaterOrEqual(redrawn.width, 56);
+            }
         }
     }
 }

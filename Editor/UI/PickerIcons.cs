@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
 using UnityEngine;
 
 namespace Yedan.EagleTexturePicker
 {
-    internal enum PickerIconKind { Search, Preview, More, Import, Layout, ChevronDown, Filter }
+    internal enum PickerIconKind { Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next }
 
     /// <summary>
     /// Plugin-owned 24 logical unit icon canvases. Icons are generated at the
@@ -16,9 +18,19 @@ namespace Yedan.EagleTexturePicker
     {
         private static readonly Dictionary<string, Texture2D> Cache =
             new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Texture2D> PathRedrawnCache =
+            new Dictionary<string, Texture2D>(StringComparer.Ordinal);
 
         public static Texture2D Get(PickerIconKind kind, float pixelsPerPoint)
         {
+            // Active workbench icons are rasterized from the original Eagle
+            // dark-theme SVG path geometry into self-contained transparent PNG
+            // textures (canvas/padding preserved). No installer file is read at
+            // runtime. Legacy kinds without a path redraw fall back to the
+            // original procedural marks below.
+            Texture2D redrawn = LoadPathRedrawn(kind);
+            if (redrawn != null)
+                return redrawn;
             int scale = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(1f, pixelsPerPoint) * 2f), 2, 8);
             // Two pixels per logical unit minimum gives 48px edge for 24px icons;
             // higher DPI requests proportionally more physical pixels.
@@ -30,6 +42,28 @@ namespace Yedan.EagleTexturePicker
             texture = Build(kind, size, scale);
             Cache[key] = texture;
             return texture;
+        }
+
+        private static Texture2D LoadPathRedrawn(PickerIconKind kind)
+        {
+            string assetName = "EagleIcon_" + kind;
+            Texture2D cached;
+            if (PathRedrawnCache.TryGetValue(assetName, out cached) && cached != null)
+                return cached;
+            string[] paths = AssetDatabase.FindAssets(assetName + " t:Texture2D");
+            for (int i = 0; i < paths.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(paths[i]);
+                if (string.IsNullOrEmpty(path) ||
+                    !string.Equals(Path.GetFileNameWithoutExtension(path), assetName, StringComparison.Ordinal))
+                    continue;
+                Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (texture == null)
+                    continue;
+                PathRedrawnCache[assetName] = texture;
+                return texture;
+            }
+            return null;
         }
 
         private static Texture2D Build(PickerIconKind kind, int size, int sampling)
