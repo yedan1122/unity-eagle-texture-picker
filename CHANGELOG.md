@@ -2,6 +2,16 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.1 · Unity 视觉融合与自适应 Justified 图墙（2026-12-19 后续）
+
+- **新布局契约覆盖旧 v2.0 左下名称区**：`PickerMinimalWorkbench.uxml` 删除 `v2-left-footer`、`v2-left-divider`；`PickerMinimalView` 删除旧节点字段/强依赖。左侧目录栏完整贯穿到底，`v2-selected-name` 移入右侧底栏，与尺寸/格式和操作统一一行。默认左栏 160（用户可调 120–260）、底栏 30。
+- **Unity 风格融合**：主背景 `#303030`，弹层/菜单/预览/详情/标签 `#383838`，橙色 `#FF8200` 仅作选中/导入强调；内部只有 `v2-vdivider`/`v2-hdivider` 两条留端、互不贯穿的 1 物理像素线（view 用 1/pixelsPerPoint）；压缩目录/菜单/标题/芯片/侧层尺寸，移除菜单分组和详情额外横向结构线。底栏搜索/预览/更多/导入改图标按钮（内置 icon 优先、glyph 回退），保留 tooltip 与 Ctrl+F/Space/Enter 提示；导入按钮文本状态迁到 tooltip/内部 label，不再渲染文字。使用标准 Unity 窗口，顶部 OS 标题栏+tab 为宿主限制，不改全局皮肤。
+- **新增纯 `JustifiedGridLayout`**：真实 width/height（无效尺寸方形占位，极端长条 layout aspect 限 [1:8,8:1] 并由 `ScaleToFit` letterbox），普通行同高并按可用宽度铺满；最后一行自然目标行高且不拉伸；维持排序后的原始素材顺序，输出行描述、累计 top/height、item→row 映射、每项 left/width/center；二分 `FindFirstVisibleRow/FindLastVisibleRow` 与邻行最近中心选择。密度 0/1/2 作为 96/126/168 目标行高。
+- **新增 `JustifiedGridWallView`（PickerMinimalView 使用）**：只实例化可见+2 预加载行，使用纯模块几何定位；行/图块重建保留；缩略图完成只更新该卡 Image，不参与布局签名、不整墙重排；窗口尺寸 GeometryChanged 只标脏，由 Tick 合并一次 Rebuild；按素材 ID 与行内 offsetY 记录锚点，尺寸变化重排后 clamp 到新行高并尽量保持锚点行为首可见行（底部 max-scroll 边界保持锚点可见）；旧聚焦卡重建映射到新卡；上下键选择相邻行最近水平中心，左右键留同行；RGB/A 只换缩略图缓存键，不重算几何；右键目标选择、弹层隔离与焦点恢复保持。
+- **性能实测（Unity Mono 纯算法，同条件混合宽高比/极端样本，avail1200 target126）**：10k old fixed arithmetic 0.005ms vs new justified 0.550ms/2001 rows；40k 0.019ms vs3.388ms/8001 rows；100k 0.046ms vs7.028ms/20001 rows。4000次可见行查询 old O(1) 0.040ms vs new binary0.566/0.816/1.005ms（~0.14–0.25µs/次）。新布局相对旧算术有预期成本但100k一次性约7ms、滚动查询微秒级；这是算法基准，不是10k–100k全GUI Profiler。
+- **自动化**：真实 Unity 2023.1.20f1c1 默认无图形 **62=53通过+9跳过，0失败**；新增纯布局4项全通过（比例/顺序/铺满/末行、极端+无效、二分+邻行最近中心、性能）；图形批处理真实 EditorWindow panel **3/3通过**（新增88混合比例项真实排版、虚拟化、RGB/A不重建、原生窗口resize重排+锚点、真实DownArrow最近中心并转移焦点；保留原键盘隔离和实际按钮漂移2项）；隔离工程 `EAGLE_ASSET_IMPORT_TESTS=1` 既有三项资产测试 **3/3通过**（非GUI/Eagle验收）；桩编译0/0。真实TA_Work程序集21:18:42已含v2.1成员，截图确认新主题/贯穿左栏/底栏统一名称与图标/混合比例Justified铺排（`acceptance/evidence/v21-gui/`）。
+- **未验**：真实键盘/IME、DPI150/200%、窄窗、浮层真实截图、真实P4点击绑定/多对象/锁定、真实GUI受控导入应用Undo/OpenURL、10k–100k真实GUI滚动帧时间、Unity2022.3。包保持0.6.0候选，不宣称完整v2/P4交付。
+
 ### v2.0 焦点回退、目标漂移操作栏与真实 panel / 隔离资产测试（2026-12-19 后续 2）
 
 - 焦点恢复改为优先按记录的 item id 取当前仍挂接的图卡；旧卡脱离/被行池重建后恢复新卡，条目已不存在时明确回退可聚焦根。关键事件内 Focus 暂被旧控件占用时通过 delayCall + EditorUpdate 延迟重试并再次校验挂接，Dispose 清理待恢复状态。

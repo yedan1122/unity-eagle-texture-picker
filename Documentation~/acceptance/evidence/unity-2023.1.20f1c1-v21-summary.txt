@@ -1,0 +1,32 @@
+Eagle v2.1 · Justified adaptive wall / Unity theme fusion acceptance summary
+Baseline: feature/uitoolkit-workbench @ 42b8e259433269c9366c36d4e6d0d52b4e870363 (package 0.6.0)
+Implementation commit: 6fe1e68772aad249b31d03150c514de2edaf7c77
+
+Automated real Unity 2023.1.20f1c1 (isolated TA_Work_EagleTest)
+- Headless default suite: 62 total = 53 passed + 9 skipped, 0 failed. XML unity-2023.1.20f1c1-v21-default-results.xml.
+  * 9 skipped = 3 asset-gated + 2 live Eagle + 1 perf probe + 3 graphics-panel-only tests.
+  * New pure JustifiedGridLayoutTests: 4 passed (ratios/order/fill/last-row; extreme strips+invalid; binary visible lookup+nearest center; performance).
+  * Legacy WorkbenchView/GridWallView integration regression still present; P4 adapter/state and real-panel regression from previous commits retained.
+- Graphics-enabled batch real EditorWindow panel tests: 3 total = 3 passed, 0 failed. XML unity-2023.1.20f1c1-v21-realpanel-results.xml.
+  * RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers (retained, new justified grid)
+  * RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall (retained, new justified grid)
+  * RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize (new): 88 real EagleItem-shaped ratio/extreme/invalid records; real UI cards style geometry matches pure metrics; ScaleToFit; only active+prefetch rows/cards (<88); RGB/A switch reuses same metrics/cards; deep scroll releases top; window native resize reflows width and anchors saved item row (max-scroll clamped), anchor visible and active; real DownArrow event invokes nearest horizontal center in next row and new selected card receives focus.
+- Assets-enabled isolated run: process env EAGLE_ASSET_IMPORT_TESTS=1, separate process, XML unity-2023.1.20f1c1-v21-assets-enabled-results.xml: 3 total = 3 passed, 0 failed, 0 skipped.
+  * Existing import/reuse, apply+Undo+receipt+reuse+Undo, and A-import-rebind-B import-only/no material writes. These are EditMode AssetDatabase tests, not GUI or real Eagle acceptance. No leftover EaglePicker*Test_* under isolated Assets; no temp library leftovers.
+- Stub compile: 0 warnings / 0 errors.
+
+Justified layout ratios covered in pure tests: 1:4, 1:2, 1:1, 2:1, 4:1 with real-order rows; 32:1 panorama, 1:32 and 1:10000 strips special flagged; zero/negative dimensions use square placeholder; last short row natural target height not stretched; no item overlap/horizontal gap in full rows/vertical row overlap. Regular cells keep actual aspect within float tolerance. Extreme strips use bounded layout aspect and Image ScaleToFit, hence letterboxed rather than stretched/cropped.
+
+Measured layout/scroll lookup (Unity Mono, same mixed ordered input, available1200, target126, median rounds):
+n=10000: old fixed arithmetic 0.005 ms; new justified compute+index map 0.550 ms; 2001 rows; totalHeight174251.9; 4000 scroll scans old O(1) 0.040 ms, new binary FindFirst+FindLast 0.566 ms.
+n=40000: old 0.019 ms; new 3.388 ms; 8001 rows; totalHeight696447.3; scroll4000 old0.040 ms, new0.816 ms.
+n=100000: old0.046 ms; new7.028 ms; 20001 rows; totalHeight1741071.0; scroll4000 old0.040 ms, new1.005 ms.
+Interpretation: justified geometry has expected extra cost vs old constant-time column arithmetic, but absolute one-off layout at100k is ~7ms here (<50ms assertion); binary scroll query ~0.25us each vs old ~0.01us, both negligible per query. This is a pure algorithm microbenchmark, NOT full 10k/40k/100k GUI rendering/Profiler/frame-time acceptance. Actual real-panel test used 88 items.
+
+Real TA_Work load confirmation
+- Project Q:\Unity3DWork\TA_Work, dependency local file UPM unity-eagle-texture-picker.
+- Editor DLL Library/ScriptAssemblies/Yedan.EagleTexturePicker.Editor.dll mtime 2026-12-19 21:18:42, size336896 bytes.
+- ASCII member markers confirm v2.1 worktree: JustifiedGridWallView=True, JustifiedGridMetrics=True, ApplyActionLabelForTests=True, LastRestoreDiagnostic=True (old pre-task baseline did not contain first three).
+- Screenshot v21-gui/01-v21-justified-unity-theme-real.png: #303030 Unity dark main, left rail full height with no left footer/name/divider, right bottom unified selected name+1024x576·PNG+icon actions, adaptive mixed aspect rows fill width. Recorded as actual real TA_Work GUI evidence.
+
+External TA_Work files note: this run only touched isolated TA_Work_EagleTest. At final check the prior session's path Assets/EagleImports/calibretto_punch_impact_ring_a_sheet__MXTD0PVVHFLG5.png was absent; directory instead contained user/external 'calibretto punch_flash_sheet 1__MXTD0PVV2PCOD.png' (+meta, 20:54:52). Our processes did not delete or modify TA_Work; prior evidence record remains intact. This is reported as an external state change, not claimed preserved.
