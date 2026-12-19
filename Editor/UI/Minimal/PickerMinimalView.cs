@@ -1430,6 +1430,9 @@ namespace Yedan.EagleTexturePicker
             if (snapshot == null)
                 return;
             AddCategoryRow(null, "全部素材", string.Empty, 0, _controller.GetFolderCount(null));
+            var section = new Label("文件夹 (" + snapshot.FolderCount + ")");
+            section.AddToClassList("v2-category-section");
+            _categoryHost.Add(section);
             for (int i = 0; i < snapshot.FolderRoots.Count; i++)
                 AddCategoryBranch(snapshot.FolderRoots[i]);
         }

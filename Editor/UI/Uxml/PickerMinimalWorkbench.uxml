@@ -5,7 +5,11 @@
         <ui:VisualElement name="v2-frame" class="v2-frame">
             <ui:VisualElement name="v2-main" class="v2-main">
                 <ui:VisualElement name="v2-left-rail" class="v2-left-rail">
-                    <ui:Label name="v2-library-label" class="v2-library-label" text="未连接素材库" />
+                    <ui:VisualElement name="v2-library-header" class="v2-library-header">
+                        <ui:Label name="v2-library-mark" class="v2-library-mark" text="▤" picking-mode="Ignore" />
+                        <ui:Label name="v2-library-label" class="v2-library-label" text="未连接素材库" />
+                        <ui:Label name="v2-library-caret" class="v2-library-caret" text="▾" picking-mode="Ignore" />
+                    </ui:VisualElement>
                     <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-category-host" class="v2-category-host" />
                     </ui:ScrollView>

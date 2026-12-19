@@ -14,7 +14,11 @@
 /* A · 左侧目录完整贯穿主内容到底；旧左下名称/分隔节点已移除。 */
 .v2-main { flex-grow: 1; flex-direction: row; min-height: 0px; }
 .v2-left-rail { width: 160px; flex-shrink: 0; flex-direction: column; min-height: 0px; background-color: #1F2023; }
-.v2-library-label { height: 24px; padding-left: 8px; padding-right: 8px; margin-top: 6px; color: #c9c9c9; -unity-font-style: bold; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; }
+.v2-library-header { height: 46px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 12px; padding-right: 10px; }
+.v2-library-mark { width: 22px; height: 22px; flex-shrink: 0; border-radius: 4px; background-color: #3297FF; color: #FFFFFF; font-size: 13px; -unity-text-align: middle-center; }
+.v2-library-label { flex-grow: 1; flex-shrink: 1; min-width: 0px; margin-left: 8px; color: #E1E3E5; font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-library-caret { flex-shrink: 0; margin-left: 4px; color: #96999F; font-size: 11px; -unity-text-align: middle-center; }
+.v2-category-section { height: 23px; padding-left: 12px; padding-right: 8px; margin-top: 8px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-category-scroll { flex-grow: 1; min-height: 0px; }
 .v2-category-host { flex-grow: 1; padding-top: 3px; padding-bottom: 6px; }
 .v2-category-row { height: 25px; flex-direction: row; align-items: center; padding-right: 6px; margin-left: 4px; margin-right: 4px; border-radius: 3px; }
