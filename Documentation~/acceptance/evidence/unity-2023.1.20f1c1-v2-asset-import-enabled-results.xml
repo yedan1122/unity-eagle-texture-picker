@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.5356735">
+  <test-suite type="TestSuite" id="1000" name="TA_Work" fullname="TA_Work" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.535674" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1067" name="Yedan.EagleTexturePicker.Tests.dll" fullname="Q:/Products/DeepSeedWorkStatesion/UnityFieldTest/TA_Work_EagleTest/Library/ScriptAssemblies/Yedan.EagleTexturePicker.Tests.dll" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.528437" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="66220" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestSuite" id="1068" name="Yedan" fullname="Yedan" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.527031" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties>
+          <property name="platform" value="EditMode" />
+        </properties>
+        <test-suite type="TestSuite" id="1069" name="EagleTexturePicker" fullname="Yedan.EagleTexturePicker" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.524083" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties>
+            <property name="platform" value="EditMode" />
+          </properties>
+          <test-suite type="TestSuite" id="1070" name="Tests" fullname="Yedan.EagleTexturePicker.Tests" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.521664" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties>
+              <property name="platform" value="EditMode" />
+            </properties>
+            <test-suite type="TestFixture" id="1030" name="UnityRuntimeIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.517441" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties>
+                <property name="platform" value="EditMode" />
+              </properties>
+              <test-case id="1040" name="EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" methodname="EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2044863249" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.183003" asserts="0">
+                <properties>
+                  <property name="platform" value="EditMode" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" methodname="PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2015499765" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.209521" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="platform" value="EditMode" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" methodname="PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1500082115" result="Passed" start-time="2026-12-19 09:56:35Z" end-time="2026-12-19 09:56:35Z" duration="0.106256" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="platform" value="EditMode" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: Q:\Products\DeepSeedWorkStatesion\UnityFieldTest\unity-v2-asset-import-enabled.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

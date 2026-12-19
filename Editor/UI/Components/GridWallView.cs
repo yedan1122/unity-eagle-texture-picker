@@ -870,6 +870,23 @@ namespace Yedan.EagleTexturePicker
             return null;
         }
 
+        public string GetCardItemId(VisualElement element)
+        {
+            if (element == null)
+                return string.Empty;
+            VisualElement current = element;
+            while (current != null)
+            {
+                foreach (KeyValuePair<string, CardView> pair in _cardsByItemId)
+                {
+                    if (ReferenceEquals(pair.Value.element, current))
+                        return pair.Key;
+                }
+                current = current.parent;
+            }
+            return string.Empty;
+        }
+
         public void Dispose()
         {
             if (_disposed)

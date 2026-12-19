@@ -741,6 +741,33 @@ namespace Yedan.EagleTexturePicker.Tests
             public HeaderProbeComponent() { }
         }
 
+        private sealed class MinimalPanelHostWindow : EditorWindow
+        {
+            public Fixture fixture;
+
+            public MinimalPanelHostWindow() { }
+
+            private void CreateGUI()
+            {
+                if (fixture == null)
+                    return;
+                VisualTreeAsset layout = PickerUiAssets.LoadMinimalWorkbenchLayout();
+                fixture.Document = new VisualElement();
+                layout.CloneTree(fixture.Document);
+                rootVisualElement.Add(fixture.Document);
+                fixture.View = new PickerMinimalView(fixture.Controller, fixture.Document);
+            }
+
+            private void OnDisable()
+            {
+                if (fixture != null && fixture.View != null)
+                {
+                    fixture.View.Dispose();
+                    fixture.View = null;
+                }
+            }
+        }
+
         private static KeyDownEvent Key(KeyCode code)
         {
             var evt = new KeyDownEvent();
@@ -976,10 +1003,13 @@ namespace Yedan.EagleTexturePicker.Tests
         [UnityTest]
         public IEnumerator Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting()
         {
-            using (Fixture f = CreateFixture(false, false))
+            using (Fixture f = CreateFixture(false, true))
             {
                 yield return WaitFor(f.Controller.InitializeAsync());
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
+                Button applyButton = f.Document.Q<Button>("apply-button");
+                Assert.IsNotNull(applyButton);
+                f.View.RefreshActionBarForTests();
                 Shader standardShader = Shader.Find("Standard");
                 Shader spriteShader = Shader.Find("Sprites/Default");
                 Assert.IsNotNull(standardShader);
@@ -998,12 +1028,23 @@ namespace Yedan.EagleTexturePicker.Tests
                     f.Controller.SetTarget(binding);
                     Assert.AreEqual(string.Empty, f.Controller.GetApplyBlockedReason());
                     Assert.IsTrue(f.Controller.CanApply);
+                    f.View.RefreshActionBarForTests();
+                    Assert.IsTrue(applyButton.enabledSelf);
+                    Assert.AreEqual("导入并应用", applyButton.text);
+                    Assert.IsFalse(f.View.RefreshActionBarForTests(),
+                        "Unchanged target state must not rewrite the action bar.");
 
                     standard.shader = spriteShader;
                     string blocked = f.Controller.GetApplyBlockedReason();
                     StringAssert.Contains("当前目标已失效", blocked);
                     StringAssert.Contains("_BumpMap", blocked);
                     Assert.IsFalse(f.Controller.CanApply);
+                    Assert.IsTrue(f.View.RefreshActionBarForTests());
+                    Assert.IsFalse(applyButton.enabledSelf,
+                        "Actual action button must disable when the bound target drifts.");
+                    StringAssert.Contains("当前目标已失效", applyButton.tooltip);
+                    Assert.IsFalse(f.View.RefreshActionBarForTests(),
+                        "Repeated polling with the same blocked reason is a no-op.");
                     yield return WaitFor(f.Controller.ApplySelectedAsync());
                     Assert.IsFalse(f.Controller.IsApplying);
                     Assert.IsNull(f.Controller.LastReceipt, "Invalid drifted target must not submit a write.");
@@ -1011,6 +1052,12 @@ namespace Yedan.EagleTexturePicker.Tests
                     standard.shader = standardShader;
                     Assert.AreEqual(string.Empty, f.Controller.GetApplyBlockedReason());
                     Assert.IsTrue(f.Controller.CanApply);
+                    Assert.IsTrue(f.View.RefreshActionBarForTests());
+                    Assert.IsTrue(applyButton.enabledSelf,
+                        "Actual action button must re-enable after target recovery.");
+                    Assert.AreEqual("导入并应用", applyButton.text);
+                    Assert.AreEqual("导入并应用", applyButton.tooltip);
+                    Assert.IsFalse(f.View.RefreshActionBarForTests());
                 }
                 finally
                 {
@@ -1077,6 +1124,260 @@ namespace Yedan.EagleTexturePicker.Tests
                 MaterialHeaderEntryAdapter.ResetForTests();
                 MaterialHeaderEntryAdapter.Disable();
                 field.SetValue(null, original);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers()
+        {
+            if (string.Equals(SystemInfo.graphicsDeviceType.ToString(), "Null", StringComparison.Ordinal))
+            {
+                Assert.Ignore("Requires a graphics-enabled Editor panel; real panel tests run without -nographics.");
+                yield break;
+            }
+            using (Fixture f = CreateFixture(false, false))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
+                MinimalPanelHostWindow window =
+                    ScriptableObject.CreateInstance<MinimalPanelHostWindow>();
+                window.fixture = f;
+                window.titleContent = new GUIContent("EAGLE Panel Focus Probe");
+                window.minSize = new Vector2(720f, 480f);
+                window.position = new Rect(80f, 80f, 920f, 620f);
+                window.Show();
+                window.Focus();
+                try
+                {
+                    for (int i = 0; i < 80 &&
+                         (f.View == null || f.Document == null ||
+                          f.Document.Q("workbench-root") == null ||
+                          f.Document.Q("workbench-root").panel == null ||
+                          f.View.GridForTests.GetCardElement("a") == null); i++)
+                        yield return null;
+                    Assert.IsNotNull(f.View);
+                    VisualElement root = f.Document.Q("workbench-root");
+                    Assert.IsNotNull(root);
+                    Assert.IsNotNull(root.panel, "EditorWindow.Show in graphics batch mode must attach a real UI Toolkit panel.");
+                    GridWallView grid = f.View.GridForTests;
+                    VisualElement cardA = grid.GetCardElement("a");
+                    Assert.IsNotNull(cardA, "Visible grid card should exist in the real panel.");
+                    Assert.IsNotNull(cardA.panel);
+                    cardA.Focus();
+                    Assert.AreSame(cardA, root.focusController.focusedElement,
+                        "Card focus in the real panel should become the focus controller target.");
+
+                    EagleItem itemB = f.Controller.Result.Items[1];
+                    Task<bool> opening = f.View.OpenCardMenuForItemAsync(itemB, new Vector2(24f, 24f));
+                    yield return WaitFor(opening);
+                    Assert.IsTrue(opening.GetAwaiter().GetResult());
+                    Assert.IsTrue(f.View.IsPopupOpen);
+                    VisualElement popupItems = f.Document.Q("v2-popup-items");
+                    Assert.IsNotNull(popupItems);
+                    Assert.IsTrue(popupItems.childCount > 0);
+                    Assert.AreSame(popupItems[0], root.focusController.focusedElement,
+                        "Opening the shared menu should move focus to its first usable item.");
+
+                    VisualElement cardB = grid.GetCardElement("b");
+                    Assert.IsNotNull(cardB);
+                    Assert.IsNotNull(cardB.panel);
+                    bool cardReceived = false;
+                    EventCallback<KeyDownEvent> cardProbe = evt => cardReceived = true;
+                    cardB.RegisterCallback(cardProbe);
+                    cardB.SendEvent(Key(KeyCode.Return));
+                    cardB.SendEvent(Key(KeyCode.RightArrow));
+                    yield return null;
+                    Assert.IsFalse(cardReceived,
+                        "Root TrickleDown isolation must stop background card key events before the card callback.");
+                    Assert.IsTrue(f.View.IsPopupOpen);
+                    Assert.AreEqual("b", f.Controller.SelectedItemId);
+                    Assert.IsFalse(f.Controller.IsApplying,
+                        "A real-background Enter event must not trigger apply while the menu is open.");
+                    cardB.UnregisterCallback(cardProbe);
+
+                    bool menuDelivered = false;
+                    EventCallback<KeyDownEvent> menuProbe = evt => menuDelivered = true;
+                    popupItems.RegisterCallback(menuProbe);
+                    popupItems.SendEvent(Key(KeyCode.DownArrow));
+                    yield return null;
+                    Assert.IsTrue(menuDelivered,
+                        "Events targeted inside the menu must continue to its controls.");
+                    Assert.IsTrue(f.View.IsPopupOpen);
+                    popupItems.UnregisterCallback(menuProbe);
+
+                    popupItems.SendEvent(Key(KeyCode.Escape));
+                    for (int i = 0; i < 30 && f.View.LastRestoredFocusTarget == null; i++)
+                        yield return null;
+                    Assert.IsFalse(f.View.IsPopupOpen);
+                    Assert.AreSame(cardB, f.View.LastRestoredFocusTarget,
+                        "Closing the menu should restore the attached current card. " +
+                        f.View.LastRestoreDiagnostic + ";returnedItem=" + f.View.FocusReturnItemId);
+                    Assert.IsFalse(f.View.LastRestoreFellBack);
+                    Assert.AreSame(cardB, root.focusController.focusedElement);
+
+                    // Search/layout rebuild replaces the row pool's card DOM.
+                    // Closing search must reacquire the current attached card.
+                    cardB.Focus();
+                    f.View.ShowSearch();
+                    Assert.IsTrue(f.View.IsPopupOpen);
+                    TextField searchField = f.Document.Q<TextField>("search-field");
+                    Assert.IsNotNull(searchField);
+                    Assert.AreSame(searchField, root.focusController.focusedElement);
+                    f.Controller.SetSearchText("Beta");
+                    f.Controller.CommitSearchNow();
+                    VisualElement newCard = null;
+                    for (int i = 0; i < 100; i++)
+                    {
+                        yield return null;
+                        VisualElement current = grid.GetCardElement("b");
+                        if (f.Controller.Result != null && f.Controller.Result.TotalCount == 1 &&
+                            current != null && !ReferenceEquals(current, cardB) && current.panel != null)
+                        {
+                            newCard = current;
+                            break;
+                        }
+                    }
+                    Assert.IsNotNull(newCard, "Search rebuild should create a fresh current card for the selected item.");
+                    Assert.IsNotNull(newCard.panel);
+                    Assert.AreNotSame(cardB, newCard);
+                    searchField.SendEvent(Key(KeyCode.Escape));
+                    for (int i = 0; i < 30 && f.View.LastRestoredFocusTarget == null; i++)
+                        yield return null;
+                    Assert.IsFalse(f.View.IsPopupOpen);
+                    Assert.AreSame(newCard, f.View.LastRestoredFocusTarget,
+                        "Detached remembered card must be replaced by the current attached card. " +
+                        f.View.LastRestoreDiagnostic + ";pending=" + f.View.HasPendingFocusRestore);
+                    Assert.IsFalse(f.View.LastRestoreFellBack);
+                    Assert.AreSame(newCard, root.focusController.focusedElement);
+
+                    // When search removes the selected item entirely there is
+                    // no valid card to restore; fall back explicitly to root.
+                    newCard.Focus();
+                    f.View.ShowSearch();
+                    f.Controller.SetSearchText("Alpha");
+                    f.Controller.CommitSearchNow();
+                    bool cleared = false;
+                    for (int i = 0; i < 100; i++)
+                    {
+                        yield return null;
+                        if (f.Controller.SelectedItem == null && grid.GetCardElement("b") == null &&
+                            grid.GetCardElement("a") != null)
+                        {
+                            cleared = true;
+                            break;
+                        }
+                    }
+                    Assert.IsTrue(cleared, "Search Alpha should drop selected b and rebuild the wall with a.");
+                    searchField.SendEvent(Key(KeyCode.Escape));
+                    for (int i = 0; i < 30 && f.View.LastRestoredFocusTarget == null; i++)
+                        yield return null;
+                    Assert.IsFalse(f.View.IsPopupOpen);
+                    Assert.AreSame(root, f.View.LastRestoredFocusTarget,
+                        "With no current card the restore must explicitly fall back to root.");
+                    Assert.IsTrue(f.View.LastRestoreFellBack);
+                    Assert.AreSame(root, root.focusController.focusedElement);
+                    Assert.IsTrue(root.focusable);
+                }
+                finally
+                {
+                    window.Close();
+                }
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall()
+        {
+            if (string.Equals(SystemInfo.graphicsDeviceType.ToString(), "Null", StringComparison.Ordinal))
+            {
+                Assert.Ignore("Requires a graphics-enabled Editor panel; real panel tests run without -nographics.");
+                yield break;
+            }
+            using (Fixture f = CreateFixture(false, false))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
+                MinimalPanelHostWindow window =
+                    ScriptableObject.CreateInstance<MinimalPanelHostWindow>();
+                window.fixture = f;
+                window.position = new Rect(100f, 100f, 920f, 620f);
+                window.Show();
+                window.Focus();
+                Shader standardShader = Shader.Find("Standard");
+                Shader spriteShader = Shader.Find("Sprites/Default");
+                Material standard = new Material(standardShader);
+                try
+                {
+                    for (int i = 0; i < 80 &&
+                         (f.View == null || f.View.GridForTests.GetCardElement("b") == null ||
+                          f.View.GridForTests.GetCardElement("b").panel == null); i++)
+                        yield return null;
+                    Assert.IsNotNull(f.View);
+                    Assert.IsNotNull(standardShader);
+                    Assert.IsNotNull(spriteShader);
+                    GridWallView grid = f.View.GridForTests;
+                    VisualElement cardBefore = grid.GetCardElement("b");
+                    Assert.IsNotNull(cardBefore);
+                    Assert.IsNotNull(cardBefore.panel);
+                    int rowsBefore = grid.ActiveRowCount;
+                    Button applyButton = f.Document.Q<Button>("apply-button");
+                    Assert.IsNotNull(applyButton);
+
+                    string failure;
+                    var candidate = new MaterialHeaderCandidate
+                    {
+                        propertyName = "_BumpMap", baseLabel = "Bump Map (_BumpMap)", label = "Bump Map (_BumpMap)"
+                    };
+                    UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                        new UnityEngine.Object[] { standard }, candidate, out failure);
+                    Assert.IsNotNull(binding, failure);
+                    f.Controller.SetTarget(binding);
+                    yield return null;
+                    f.View.RefreshActionBarForTests();
+                    Assert.IsTrue(applyButton.enabledSelf);
+                    Assert.AreEqual("导入并应用", applyButton.text);
+                    Assert.IsFalse(f.View.RefreshActionBarForTests(),
+                        "Repeated poll with unchanged apply state must not rewrite the button.");
+
+                    standard.shader = spriteShader;
+                    Assert.IsTrue(f.View.RefreshActionBarForTests());
+                    Assert.IsFalse(applyButton.enabledSelf,
+                        "Actual button must disable immediately after target validation drift.");
+                    StringAssert.Contains("当前目标已失效", applyButton.tooltip);
+                    Assert.IsFalse(f.View.RefreshActionBarForTests());
+                    yield return null;
+                    Assert.AreSame(cardBefore, grid.GetCardElement("b"),
+                        "Action-bar validation refresh must not rebuild the wall.");
+                    Assert.AreEqual(rowsBefore, grid.ActiveRowCount);
+
+                    standard.shader = standardShader;
+                    Assert.IsTrue(f.View.RefreshActionBarForTests());
+                    Assert.IsTrue(applyButton.enabledSelf);
+                    Assert.AreEqual("导入并应用", applyButton.tooltip);
+                    Assert.IsFalse(f.View.RefreshActionBarForTests());
+
+                    // External drift without controller Changed must also be
+                    // picked up by the editor update hook.
+                    standard.shader = spriteShader;
+                    yield return null;
+                    yield return null;
+                    Assert.IsFalse(applyButton.enabledSelf,
+                        "Per-editor update should refresh the action bar when external target state changes.");
+                    Assert.AreSame(cardBefore, grid.GetCardElement("b"));
+                    standard.shader = standardShader;
+                    yield return null;
+                    yield return null;
+                    Assert.IsTrue(applyButton.enabledSelf,
+                        "Restoring the external target should re-enable the actual button.");
+                    Assert.AreSame(cardBefore, grid.GetCardElement("b"));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(standard);
+                    window.Close();
+                }
+                yield return null;
             }
         }
     }

@@ -66,3 +66,11 @@
 ## 4. 自动化回归（修复后）
 
 Unity 2023.1.20f1c1 隔离包：47 个默认用例 = 41 通过 + 6 opt-in 跳过，0 失败；证据 `../unity-2023.1.20f1c1-v2-gui-fixes-results.xml`。本轮真实 GUI 修复均未修改业务控制器。
+
+## 5. 真实 TA_Work 加载 `8bf34fc` 后的 P4 标题候选观察（2026-12-19 17:57）
+
+- 实际工程：`Q:\Unity3DWork\TA_Work`；实际依赖为本地 `file:` UPM `unity-eagle-texture-picker`。
+- `TA_Work/Library/ScriptAssemblies/Yedan.EagleTexturePicker.Editor.dll` 修改时间 **17:28:37**、大小 317440。程序集 ASCII 标记包含 `IsWaitingForNativeList`、`HasPermanentFailure`、`VersionProbe`、`CreateMaterialHeaderBinding`、`BuildBindingLabel`（`8bf34fc` 新增）；不包含随后工作区的 `LastRestoredFocusTarget`、`RefreshApplyButtonState`、`GetCardItemId` 等。因此真实编辑器已加载 **`8bf34fc` P4 候选**，未加载本轮后续焦点/操作栏修复。
+- 真实主窗口截图 `24-p4-loaded-8bf34fc-inline-header.webp` 与 `25-p4-loaded-8bf34fc-inline-header-crop.png`：Material Inspector 标题第一行出现橙色 `E`，位于原生帮助/设置等图标左侧，旧额外 `EAGLE 贴图` 行已消失；视觉上仍为单行标题，未见头部增高。
+- CUA 后台坐标点击橙色 E 返回 `dispatched:true`、`foregroundChanged:null`，但主窗口/工作台截图中没有可确认的新属性菜单响应；不将点击、槽位绑定或多对象/锁定 Inspector 记为通过。
+- 本轮未发起真实 GUI 导入/应用/Undo 或键盘/IME 操作，不把已有隔离程序集资产测试算作 GUI 验收；TA_Work 之前产生的 import-only 文件保留。

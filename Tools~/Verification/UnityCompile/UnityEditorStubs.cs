@@ -283,6 +283,7 @@ namespace UnityEditor
     public class EditorWindow : ScriptableObject
     {
         public Vector2 minSize { get; set; }
+        public Rect position { get; set; }
         public GUIContent titleContent { get; set; }
         public bool hasUnsavedChanges { get; set; }
         public string saveChangesMessage { get; set; }
@@ -295,6 +296,7 @@ namespace UnityEditor
         {
             return new T();
         }
+        public static T GetWindow<T>() where T : EditorWindow, new() { return new T(); }
         public void CreateGUI() { }
         public virtual void SaveChanges() { }
         public virtual void DiscardChanges() { }

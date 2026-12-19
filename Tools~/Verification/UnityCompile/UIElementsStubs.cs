@@ -167,6 +167,11 @@ namespace UnityEngine.UIElements
         public IVisualElementScheduledItem Execute(Action action) { return new ScheduledItem(); }
     }
 
+    public class FocusController
+    {
+        public VisualElement focusedElement { get; set; }
+    }
+
     public class VisualElement
     {
         public string name { get; set; }
@@ -180,6 +185,9 @@ namespace UnityEngine.UIElements
         public VisualElement this[int index] { get { return _children[index]; } }
         public InlineStyle style { get; } = new InlineStyle();
         public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
+        public object panel { get; set; }
+        public FocusController focusController { get; } = new FocusController();
+        public void SendEvent(EventBase evt) { }
         public Scheduler schedule { get; } = new Scheduler();
         private readonly List<VisualElement> _children = new List<VisualElement>();
 

@@ -166,6 +166,17 @@ namespace UnityEngine
         public static string productName { get { return "EagleStubProject"; } }
     }
 
+    public enum GraphicsDeviceType
+    {
+        Null = 0,
+        Direct3D11 = 2
+    }
+
+    public static class SystemInfo
+    {
+        public static GraphicsDeviceType graphicsDeviceType { get; set; } = GraphicsDeviceType.Null;
+    }
+
     public static class Debug
     {
         public static void Log(object message) { }

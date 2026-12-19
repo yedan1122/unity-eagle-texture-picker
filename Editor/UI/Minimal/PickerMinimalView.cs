@@ -94,6 +94,17 @@ namespace Yedan.EagleTexturePicker
         private bool _tagOpen;
         private PreviewSlot _previewSlot = PreviewSlot.Candidate;
         private VisualElement _focusReturn;
+        private string _focusReturnItemId = string.Empty;
+        private VisualElement _lastRestoredFocusTarget;
+        private bool _lastRestoreFellBack;
+        private string _lastRestoreDiagnostic = string.Empty;
+        private VisualElement _pendingRestoreTarget;
+        private string _pendingRestoreItemId = string.Empty;
+        private bool _pendingRestoreFallback;
+        private bool _applyStateInitialized;
+        private bool _lastApplyEnabled;
+        private string _lastApplyLabel = string.Empty;
+        private string _lastApplyReason = string.Empty;
         private bool _refreshing;
         private bool _disposed;
 
@@ -355,8 +366,16 @@ namespace Yedan.EagleTexturePicker
 
         private void OnEditorUpdate()
         {
-            if (!_disposed)
-                _grid.Tick();
+            if (_disposed)
+                return;
+            _grid.Tick();
+            if (_pendingRestoreTarget != null)
+                CompleteDeferredFocusRestore();
+            // External Shader/property/target destruction does not fire a
+            // controller event. Poll only the lightweight apply state and
+            // touch the action button when its state/tooltip actually changes;
+            // never rebuild or refresh the grid from this per-editor tick.
+            RefreshApplyButtonState();
         }
 
         private void OnControllerChanged()
@@ -481,8 +500,17 @@ namespace Yedan.EagleTexturePicker
             return false;
         }
 
-        private void RememberBackgroundFocus(VisualElement fallback)
+        private void RememberBackgroundFocus(VisualElement fallback, string itemId = null)
         {
+            if (!string.IsNullOrEmpty(itemId) && fallback != null)
+            {
+                // Right-click selects its target before the menu opens. The
+                // previously focused card (possibly another item) must not
+                // override the newly selected context item.
+                _focusReturn = fallback;
+                _focusReturnItemId = itemId;
+                return;
+            }
             VisualElement focused = null;
             try
             {
@@ -502,19 +530,128 @@ namespace Yedan.EagleTexturePicker
                 focused = null;
             }
             if (focused != null && !IsInsideAnyOverlay(focused))
+            {
                 _focusReturn = focused;
+                _focusReturnItemId = _grid.GetCardItemId(focused);
+                if (string.IsNullOrEmpty(_focusReturnItemId) && !string.IsNullOrEmpty(itemId))
+                    _focusReturnItemId = itemId;
+            }
             else if (fallback != null)
+            {
                 _focusReturn = fallback;
+                _focusReturnItemId = !string.IsNullOrEmpty(itemId)
+                    ? itemId : _grid.GetCardItemId(fallback);
+            }
+        }
+
+        private bool TryFocusAttached(VisualElement element)
+        {
+            if (element == null || _root == null || element.panel == null ||
+                _root.panel == null || !ReferenceEquals(element.panel, _root.panel))
+                return false;
+            try
+            {
+                element.Focus();
+            }
+            catch
+            {
+                return false;
+            }
+            return _root.focusController != null &&
+                   ReferenceEquals(_root.focusController.focusedElement, element);
         }
 
         private void RestoreBackgroundFocus()
         {
             VisualElement target = _focusReturn;
+            string itemId = _focusReturnItemId;
             _focusReturn = null;
-            if (target != null)
-                target.Focus();
+            _focusReturnItemId = string.Empty;
+            _pendingRestoreTarget = null;
+            _pendingRestoreItemId = string.Empty;
+            EditorApplication.delayCall -= CompleteDeferredFocusRestore;
+            _lastRestoredFocusTarget = null;
+            _lastRestoreFellBack = false;
+            _lastRestoreDiagnostic = "item=" + (itemId ?? string.Empty) +
+                                     ";targetPanel=" + (target != null && target.panel != null);
+            VisualElement desired = null;
+            bool fallback = false;
+            if (!string.IsNullOrEmpty(itemId))
+            {
+                // Always prefer the current DOM for the remembered item. The
+                // old element may have been recycled, or the original fallback
+                // may have been root because the row had not been built yet.
+                VisualElement currentCard = _grid.GetCardElement(itemId);
+                desired = currentCard != null && currentCard.panel != null &&
+                          _root.panel != null && ReferenceEquals(currentCard.panel, _root.panel)
+                    ? currentCard : _root;
+                fallback = ReferenceEquals(desired, _root);
+            }
+            else if (target != null && target.panel != null &&
+                     _root.panel != null && ReferenceEquals(target.panel, _root.panel))
+                desired = target;
             else
-                _root.Focus();
+            {
+                // Search/layout rebuild can recycle the originally focused
+                // card. Reacquire the currently selected attached card.
+                VisualElement selectedCard = _grid.GetCardElement(_controller.SelectedItemId);
+                desired = selectedCard != null && selectedCard.panel != null &&
+                          _root.panel != null && ReferenceEquals(selectedCard.panel, _root.panel)
+                    ? selectedCard : _root;
+                fallback = ReferenceEquals(desired, _root);
+            }
+            if (desired != null && TryFocusAttached(desired))
+            {
+                _lastRestoredFocusTarget = desired;
+                _lastRestoreFellBack = fallback;
+                return;
+            }
+            // During the key event that hides an overlay the old menu control
+            // may still be registered as focused, so an immediate Focus() can
+            // be refused. Retry after event dispatch on Unity's next tick; if
+            // the row detached meanwhile, reacquire by item id then fall back.
+            _lastRestoreDiagnostic += ";deferredImmediateFocusRefused=" + (desired != null);
+            _pendingRestoreTarget = desired;
+            _pendingRestoreItemId = itemId ?? string.Empty;
+            _pendingRestoreFallback = fallback;
+            EditorApplication.delayCall -= CompleteDeferredFocusRestore;
+            EditorApplication.delayCall += CompleteDeferredFocusRestore;
+        }
+
+        private void CompleteDeferredFocusRestore()
+        {
+            EditorApplication.delayCall -= CompleteDeferredFocusRestore;
+            if (_disposed)
+                return;
+            VisualElement desired = _pendingRestoreTarget;
+            string itemId = _pendingRestoreItemId;
+            bool fallback = _pendingRestoreFallback;
+            _pendingRestoreTarget = null;
+            _pendingRestoreItemId = string.Empty;
+            _pendingRestoreFallback = false;
+            if (!string.IsNullOrEmpty(itemId))
+            {
+                VisualElement currentCard = _grid.GetCardElement(itemId);
+                if (currentCard != null && TryFocusAttached(currentCard))
+                {
+                    _lastRestoredFocusTarget = currentCard;
+                    _lastRestoreFellBack = false;
+                    return;
+                }
+                TryFocusAttached(_root);
+                _lastRestoredFocusTarget = _root;
+                _lastRestoreFellBack = true;
+                return;
+            }
+            if (desired != null && TryFocusAttached(desired))
+            {
+                _lastRestoredFocusTarget = desired;
+                _lastRestoreFellBack = fallback;
+                return;
+            }
+            TryFocusAttached(_root);
+            _lastRestoredFocusTarget = _root;
+            _lastRestoreFellBack = true;
         }
 
         private void ApplySearch()
@@ -616,12 +753,13 @@ namespace Yedan.EagleTexturePicker
                 ? "材质贴图槽位不可用，未修改目标。" : message);
         }
 
-        private void ShowMenuAt(PickerMenuModel model, Vector2 position, VisualElement focusFallback = null)
+        private void ShowMenuAt(
+            PickerMenuModel model, Vector2 position, VisualElement focusFallback = null, string focusItemId = null)
         {
             if (_disposed || model == null)
                 return;
             CloseSidePanels();
-            RememberBackgroundFocus(focusFallback);
+            RememberBackgroundFocus(focusFallback, focusItemId);
             _popupOpen = true;
             _menuModel = model;
             _popupTitle.text = model.title;
@@ -725,7 +863,7 @@ namespace Yedan.EagleTexturePicker
             PickerMenuModel model = _commands.Build(PickerMenuSurface.Image, current.id);
             if (!_commands.IsContextCurrent(model.context))
                 return false;
-            ShowMenuAt(model, position, _grid.GetCardElement(current.id) ?? _root);
+            ShowMenuAt(model, position, _grid.GetCardElement(current.id) ?? _root, current.id);
             return true;
         }
 
@@ -1088,19 +1226,39 @@ namespace Yedan.EagleTexturePicker
 
         private string _lastControllerNotice = string.Empty;
 
+        internal bool RefreshApplyButtonState()
+        {
+            string label;
+            if (_controller.IsApplying)
+                label = "正在应用 " + _controller.ActiveApplyItemName;
+            else if (_controller.HasTarget)
+                label = "导入并应用";
+            else
+                label = "导入图片";
+            string reason = _controller.GetApplyBlockedReason();
+            bool enabled = string.IsNullOrEmpty(reason);
+            if (_applyStateInitialized && enabled == _lastApplyEnabled &&
+                string.Equals(label, _lastApplyLabel, StringComparison.Ordinal) &&
+                string.Equals(reason, _lastApplyReason, StringComparison.Ordinal))
+                return false;
+            _applyStateInitialized = true;
+            _lastApplyEnabled = enabled;
+            _lastApplyLabel = label;
+            _lastApplyReason = reason;
+            _applyButton.text = label;
+            _applyButton.SetEnabled(enabled);
+            _applyButton.tooltip = enabled ? label : reason;
+            return true;
+        }
+
+        internal bool RefreshActionBarForTests()
+        {
+            return RefreshApplyButtonState();
+        }
+
         private void UpdateBusyAndButtons()
         {
-            string applyLabel;
-            if (_controller.IsApplying)
-                applyLabel = "正在应用 " + _controller.ActiveApplyItemName;
-            else if (_controller.HasTarget)
-                applyLabel = "导入并应用";
-            else
-                applyLabel = "导入图片";
-            _applyButton.text = applyLabel;
-            string reason = _controller.GetApplyBlockedReason();
-            _applyButton.SetEnabled(string.IsNullOrEmpty(reason));
-            _applyButton.tooltip = string.IsNullOrEmpty(reason) ? applyLabel : reason;
+            RefreshApplyButtonState();
             _previewButton.SetEnabled(_controller.SelectedItem != null || _controller.ReferenceItem != null);
             _previewButton.tooltip = _controller.SelectedItem != null ? "大图预览（Space）" : "请先选择纹理";
             _moreButton.SetEnabled(true);
@@ -1363,6 +1521,9 @@ namespace Yedan.EagleTexturePicker
             _controller.Thumbnails.ProgressChanged -= OnThumbnailProgress;
             _controller.Preview.Changed -= RefreshPreview;
             EditorApplication.update -= OnEditorUpdate;
+            _focusReturn = null;
+            _focusReturnItemId = string.Empty;
+            _lastRestoredFocusTarget = null;
             _root.UnregisterCallback<KeyDownEvent>(OnRootKeyDown, TrickleDown.TrickleDown);
             _root.UnregisterCallback<PointerDownEvent>(OnRootPointerDown);
             _wallRegion.UnregisterCallback<PointerDownEvent>(OnWallPointerDown);
@@ -1377,6 +1538,12 @@ namespace Yedan.EagleTexturePicker
         public bool IsInfoOpen { get { return _infoOpen; } }
         public bool IsTagPanelOpen { get { return _tagOpen; } }
         internal VisualElement FocusReturnTarget { get { return _focusReturn; } }
+        internal string FocusReturnItemId { get { return _focusReturnItemId; } }
+        internal VisualElement LastRestoredFocusTarget { get { return _lastRestoredFocusTarget; } }
+        internal bool LastRestoreFellBack { get { return _lastRestoreFellBack; } }
+        internal string LastRestoreDiagnostic { get { return _lastRestoreDiagnostic; } }
+        internal bool HasPendingFocusRestore { get { return _pendingRestoreTarget != null; } }
+        internal GridWallView GridForTests { get { return _grid; } }
         internal bool HasModalOverlay
         {
             get { return _popupOpen || _previewOpen || _infoOpen || _tagOpen; }

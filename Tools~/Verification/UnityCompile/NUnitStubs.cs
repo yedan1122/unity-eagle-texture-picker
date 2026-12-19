@@ -26,6 +26,7 @@ namespace NUnit.Framework
         public static void AreEqual(object expected, object actual, string message = null) { }
         public static void AreNotEqual(object expected, object actual, string message = null) { }
         public static void AreSame(object expected, object actual, string message = null) { }
+        public static void AreNotSame(object expected, object actual, string message = null) { }
         public static void Greater(int arg1, int arg2, string message = null) { }
         public static void GreaterOrEqual(int arg1, int arg2, string message = null) { }
         public static void LessOrEqual(double arg1, double arg2, string message = null) { }
