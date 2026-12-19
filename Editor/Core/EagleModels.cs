@@ -69,6 +69,14 @@ namespace Yedan.EagleTexturePicker
     }
 
     [Serializable]
+    internal sealed class EagleFolderListResponse
+    {
+        public string status;
+        public string message;
+        public EagleFolder[] data;
+    }
+
+    [Serializable]
     internal sealed class EagleStringResponse
     {
         public string status;

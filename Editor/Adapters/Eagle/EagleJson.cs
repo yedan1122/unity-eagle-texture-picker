@@ -379,6 +379,28 @@ namespace Yedan.EagleTexturePicker
             return response;
         }
 
+        /// <summary>
+        /// Parses /api/folder/list. Unlike library/info this endpoint is the
+        /// Eagle folder tree itself: data is an array of folder nodes, with
+        /// nested children. A successful empty array is authoritative too.
+        /// </summary>
+        public static EagleFolderListResponse ParseFolderListResponse(string json)
+        {
+            Dictionary<string, object> root = AsObject(MiniJson.Parse(json));
+            var response = new EagleFolderListResponse
+            {
+                status = GetString(root, "status"),
+                message = GetString(root, "message")
+            };
+            List<object> data = GetArray(root, "data");
+            if (data == null)
+                return response;
+            response.data = new EagleFolder[data.Count];
+            for (int i = 0; i < data.Count; i++)
+                response.data[i] = ParseFolder(data[i]);
+            return response;
+        }
+
         public static EagleStringResponse ParseStringResponse(string json)
         {
             Dictionary<string, object> root = AsObject(MiniJson.Parse(json));

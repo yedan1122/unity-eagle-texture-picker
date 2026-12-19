@@ -89,7 +89,32 @@ namespace Yedan.EagleTexturePicker
             {
                 throw new EagleApiException("EAGLE 没有返回当前素材库路径。请确认 Eagle 已打开一个素材库。");
             }
+            // Eagle 4.0 may return a stale/subset folders array from
+            // /api/library/info while /api/folder/list already contains every
+            // folder created in the app. Use the dedicated endpoint as the
+            // authoritative tree; fall back only when it is unavailable.
+            try
+            {
+                string folderBody = await GetStringAsync(
+                    "/api/folder/list", "读取 EAGLE 文件夹目录", cancellationToken).ConfigureAwait(false);
+                EagleFolderListResponse folderResponse = ParseBody(
+                    folderBody, EagleJson.ParseFolderListResponse, "读取 EAGLE 文件夹目录");
+                ApplyAuthoritativeFolders(response.data, folderResponse);
+            }
+            catch (EagleApiException)
+            {
+                // Compatibility fallback for older Eagle builds without folder/list.
+            }
             return response.data;
+        }
+
+        internal static void ApplyAuthoritativeFolders(
+            EagleLibraryData library, EagleFolderListResponse folderResponse)
+        {
+            if (library == null || folderResponse == null || folderResponse.data == null ||
+                !string.Equals(folderResponse.status, "success", StringComparison.OrdinalIgnoreCase))
+                return;
+            library.folders = folderResponse.data;
         }
 
         public async Task<EagleItemPage> GetItemsPageAsync(

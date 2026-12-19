@@ -95,6 +95,53 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders()
+        {
+            const string libraryJson =
+                "{\"status\":\"success\",\"data\":{\"library\":{\"path\":\"F:\\\\纹理库\\\\我的图库.library\",\"name\":\"我的图库\"}," +
+                "\"folders\":[{\"id\":\"tex\",\"name\":\"Texture2D\",\"children\":[]}]}}";
+            EagleLibraryData library = EagleJson.ParseLibraryResponse(libraryJson).data;
+            Assert.IsNotNull(library);
+            Assert.AreEqual(1, library.folders.Length, "Simulate stale library/info returning only first folder.");
+            const string folderListJson =
+                "{\"status\":\"success\",\"data\":[" +
+                "{\"id\":\"tex\",\"name\":\"Texture2D\",\"children\":[]}," +
+                "{\"id\":\"storm\",\"name\":\"风暴英雄全套特效贴图\",\"children\":[]}]}";
+            EagleFolderListResponse list = EagleJson.ParseFolderListResponse(folderListJson);
+            Assert.AreEqual("success", list.status);
+            Assert.AreEqual(2, list.data.Length);
+            Assert.AreEqual("风暴英雄全套特效贴图", list.data[1].name);
+            EagleGateway.ApplyAuthoritativeFolders(library, list);
+            Assert.AreEqual(2, library.folders.Length, "folder/list replaces the incomplete info folders.");
+            Assert.AreEqual("storm", library.folders[1].id);
+
+            var items = new[]
+            {
+                new EagleItem { id = "a", name = "a", ext = "png", width = 16, height = 16,
+                    folders = new[] { "tex" }, tags = new string[0] },
+                new EagleItem { id = "b", name = "b", ext = "png", width = 16, height = 16,
+                    folders = new[] { "storm" }, tags = new string[0] }
+            };
+            CatalogSnapshot snapshot = CatalogSnapshot.Create(library, items);
+            Assert.AreEqual(2, snapshot.FolderCount);
+            CatalogFolderNode storm;
+            Assert.IsTrue(snapshot.TryGetFolder("storm", out storm));
+            Assert.AreEqual("风暴英雄全套特效贴图", storm.Name);
+            Assert.AreEqual("tex", snapshot.FolderRoots[0].Id);
+            Assert.AreEqual("storm", snapshot.FolderRoots[1].Id);
+
+            // Failed/malformed endpoint keeps the library/info fallback;
+            // successful empty folder list is authoritative (empty tree).
+            EagleLibraryData fallback = EagleJson.ParseLibraryResponse(libraryJson).data;
+            EagleGateway.ApplyAuthoritativeFolders(fallback,
+                EagleJson.ParseFolderListResponse("{\"status\":\"error\",\"message\":\"unsupported\"}"));
+            Assert.AreEqual(1, fallback.folders.Length);
+            EagleGateway.ApplyAuthoritativeFolders(fallback,
+                EagleJson.ParseFolderListResponse("{\"status\":\"success\",\"data\":[]}"));
+            Assert.AreEqual(0, fallback.folders.Length);
+        }
+
+        [Test]
         public void MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath()
         {
             Assert.IsNull(typeof(PickerMinimalView).GetMethod("ShowMaterialHeaderChooser",

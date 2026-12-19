@@ -1,0 +1,27 @@
+Eagle v2.2 文件夹目录同步 · 2026-12-19 实时只读核对
+
+本机 Eagle API：http://127.0.0.1:41595 （仅 GET，无写入）
+
+1) GET /api/library/info
+   data.folders 只含：
+   - MXTD0PVLXATJR / Texture2D
+   data.library.path = F:\纹理库\我的图库.library
+
+2) GET /api/folder/list
+   data 含两个根文件夹：
+   - MXTD0PVLXATJR / Texture2D
+   - MXUIVX740EU0N / 风暴英雄全套特效贴图
+
+3) GET /api/item/list?limit=100000&offset=0
+   返回素材 2680，按 item.folders 统计（每个素材可属于多个目录）：
+   - Texture2D                1218
+   - 风暴英雄全套特效贴图    1462
+   删除标记 isDeleted=true：0
+
+结论：插件漏目录的直接原因是 Eagle 4.0 library/info 返回的 folders 子集过期；
+folder/list 才是完整树，且其 id 与 item.folders / 本机实际数量一致。
+
+修复：EagleGateway.GetLibraryAsync 读取 library/info 后，再读取
+/api/folder/list 并解析为 EagleFolderListResponse；成功后用该树替换
+library.folders。接口不可用/失败时为旧 Eagle 版本保留原 library/info 回退。
+自动测试覆盖过期子集替换、两个根节点/名称/id、数量归属快照与失败回退。
