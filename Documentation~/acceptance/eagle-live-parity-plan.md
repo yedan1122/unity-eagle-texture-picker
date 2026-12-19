@@ -135,3 +135,8 @@
 - 真实点击“方向”按钮后文字变“降序 ↓”，图墙实际重排为逆序（顶部从 tongue_trail… 变为 yellow_light… / whip_trail… 等逆序内容），文件夹 Inspector 保持：[eagle-live/11-plugin-folder-inspector-direction-desc.png](./evidence/eagle-live/11-plugin-folder-inspector-direction-desc.png)。
 - 再次点击恢复“升序 ↑”，点击面板外关闭，再真实点击图墙第一张卡片：图墙恢复升序、蓝色选中框/蓝底文件名恢复，右栏切回素材 Inspector（`tongue_trail_a_sheet_purple`、预览、标签、文件夹`特效纹理 / Texture2D`、尺寸512×128、文件大小23KB、格式PNG、修改时间）：[eagle-live/12-plugin-material-inspector-reselected.png](./evidence/eagle-live/12-plugin-material-inspector-reselected.png)。
 - 至此，原生观察到的“素材 Inspector ↔ 空白右键清除选中→文件夹 Inspector”、排序方式切换与升降序真实操作在插件中完成了一轮真实双向验证。未完成项仍是布局面板视觉的开关/下拉/分段外观、性能质量模式、子文件夹显示语义、右侧字段编辑及1:1像素测量。
+
+### 13.1 右侧 Inspector 的“＋ 添加标签”原生式按钮
+
+- 素材 Inspector 标签标题/标签文本下新增独立全宽按钮 `＋ 添加标签`（#2A2C31/#353639/圆角4），点击进入真实标签编辑器；文件夹 Inspector 模式下隐藏该按钮。保留标签文本点击入口与tooltip。
+- 自动化：真实无图形 **74=65通过+9跳过，0失败**；API桩0/0。真实TA_Work窗口仍为上一重载，尚无该按钮实屏帧；待重编译后点击验证进入标签编辑器（不自动写入）。

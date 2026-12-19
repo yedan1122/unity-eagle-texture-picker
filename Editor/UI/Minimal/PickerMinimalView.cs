@@ -98,6 +98,7 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorAnnotation;
         private readonly Label _inspectorUrl;
         private readonly Label _inspectorTags;
+        private readonly Button _inspectorAddTagButton;
         private readonly Label _inspectorFolders;
         private readonly Label _inspectorTagsTitle;
         private readonly Label _inspectorFoldersTitle;
@@ -217,6 +218,7 @@ namespace Yedan.EagleTexturePicker
             _inspectorAnnotation = Required<Label>(documentRoot, "v2-inspector-annotation");
             _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
             _inspectorTags = Required<Label>(documentRoot, "v2-inspector-tags");
+            _inspectorAddTagButton = Required<Button>(documentRoot, "v2-inspector-add-tag");
             _inspectorFolders = Required<Label>(documentRoot, "v2-inspector-folders");
             _inspectorTagsTitle = Required<Label>(documentRoot, "v2-inspector-tags-title");
             _inspectorFoldersTitle = Required<Label>(documentRoot, "v2-inspector-folders-title");
@@ -258,6 +260,11 @@ namespace Yedan.EagleTexturePicker
                 if (_controller.SelectedItem != null && !_controller.IsApplying)
                     _ = OpenTagEditorAsync();
             });
+            _inspectorAddTagButton.clicked += () =>
+            {
+                if (_controller.SelectedItem != null && !_controller.IsApplying)
+                    _ = OpenTagEditorAsync();
+            };
             _root.AddToClassList("theme-dark");
 
             _locator = locator ?? new EagleLocator(new EagleGateway(_controller.Preferences.endpoint));
@@ -1851,6 +1858,7 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPreviewEmpty.style.display = DisplayStyle.None;
                 _inspectorUrl.style.display = DisplayStyle.None;
                 _inspectorTags.style.display = DisplayStyle.None;
+                _inspectorAddTagButton.style.display = DisplayStyle.None;
                 _inspectorTagsTitle.style.display = DisplayStyle.None;
                 _inspectorFolders.style.display = DisplayStyle.None;
                 _inspectorFoldersTitle.style.display = DisplayStyle.None;
@@ -1859,6 +1867,7 @@ namespace Yedan.EagleTexturePicker
             }
             _inspectorUrl.style.display = DisplayStyle.Flex;
             _inspectorTags.style.display = DisplayStyle.Flex;
+            _inspectorAddTagButton.style.display = DisplayStyle.Flex;
             _inspectorTagsTitle.style.display = DisplayStyle.Flex;
             _inspectorFolders.style.display = DisplayStyle.Flex;
             _inspectorFoldersTitle.style.display = DisplayStyle.Flex;

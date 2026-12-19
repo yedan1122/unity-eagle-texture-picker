@@ -64,6 +64,7 @@
                             <ui:Label name="v2-inspector-url" class="v2-inspector-field v2-inspector-placeholder" text="http://" />
                             <ui:Label name="v2-inspector-tags-title" class="v2-inspector-section" text="标签" />
                             <ui:Label name="v2-inspector-tags" class="v2-inspector-field v2-inspector-placeholder" text="无标签" />
+                            <ui:Button name="v2-inspector-add-tag" class="v2-inspector-add-button" text="＋ 添加标签" tooltip="打开当前素材的标签编辑器" />
                             <ui:Label name="v2-inspector-folders-title" class="v2-inspector-section" text="文件夹" />
                             <ui:Label name="v2-inspector-folders" class="v2-inspector-field v2-inspector-placeholder" text="未分类" />
                             <ui:Label class="v2-inspector-section" text="基本信息" />

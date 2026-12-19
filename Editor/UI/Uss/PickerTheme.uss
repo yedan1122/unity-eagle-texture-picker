@@ -50,6 +50,8 @@
 .v2-inspector-field { min-height: 27px; margin-top: 7px; padding-left: 7px; padding-right: 7px; padding-top: 5px; padding-bottom: 5px; background-color: #18191C; border-width: 1px; border-color: #353639; border-radius: 4px; color: #E1E3E5; font-size: 12px; white-space: normal; overflow: hidden; }
 .v2-inspector-name { color: #F2F4F7; font-size: 13px; }
 .v2-inspector-placeholder { color: #96999F; }
+.v2-inspector-add-button { height: 28px; flex-shrink: 0; margin-top: 7px; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #2A2C31; color: #E1E3E5; font-size: 12px; -unity-text-align: middle-center; }
+.v2-inspector-add-button:hover { background-color: #303237; border-color: #4A4E55; color: #FFFFFF; }
 .v2-inspector-section { margin-top: 13px; margin-bottom: 1px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-inspector-basics { margin-top: 5px; color: #B8BBC0; font-size: 12px; white-space: normal; }
 .v2-top-toolbar { height: 46px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 14px; padding-right: 12px; background-color: #1F2023; }
