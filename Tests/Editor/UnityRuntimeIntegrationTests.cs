@@ -28,6 +28,7 @@ namespace Yedan.EagleTexturePicker.Tests
             public EagleItem[] CatalogItems { get; set; }
             public string SourceFilePath { get; set; }
             public TaskCompletionSource<string> DelayedSourcePath { get; set; }
+            public bool Offline { get; set; }
             public TaskCompletionSource<bool> FilePathRequested { get; } =
                 new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -47,6 +48,11 @@ namespace Yedan.EagleTexturePicker.Tests
 
             public Task<EagleLibraryData> GetLibraryAsync(CancellationToken cancellationToken)
             {
+                if (Offline)
+                {
+                    return Task.FromException<EagleLibraryData>(
+                        new EagleApiException("simulated EAGLE offline", EagleApiErrorKind.Unreachable));
+                }
                 return Task.FromResult(new EagleLibraryData
                 {
                     library = new EagleLibraryDescriptor
@@ -937,6 +943,150 @@ namespace Yedan.EagleTexturePicker.Tests
             oldTexture.Apply(false, false);
             material.SetTexture("_MainTex", oldTexture);
             return material;
+        }
+
+        [UnityTest]
+        public IEnumerator PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string tempLibrary = Path.Combine(Path.GetTempPath(), "EaglePickerPreviewCorrupt_" + token + ".library");
+            string corruptInfo = Path.Combine(tempLibrary, "images", "corrupt-1.info");
+            string validInfo = Path.Combine(tempLibrary, "images", "valid-1.info");
+            PreviewService preview = null;
+            try
+            {
+                Directory.CreateDirectory(corruptInfo);
+                Directory.CreateDirectory(validInfo);
+                File.WriteAllBytes(Path.Combine(corruptInfo, "broken.png"),
+                    new byte[] { 0x13, 0x37, 0x00, 0xFF, 0x42, 0x06, 0x19, 0x88, 0x01, 0x02, 0x03, 0x04 });
+                var source = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+                try
+                {
+                    var pixels = new Color32[16 * 16];
+                    for (int i = 0; i < pixels.Length; i++)
+                        pixels[i] = new Color32(40, 200, 120, 255);
+                    source.SetPixels32(pixels);
+                    source.Apply(false, false);
+                    File.WriteAllBytes(Path.Combine(validInfo, "valid.png"), ImageConversion.EncodeToPNG(source));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(source);
+                }
+
+                var corrupt = new EagleItem
+                {
+                    id = "corrupt-1", name = "broken", ext = "png", width = 16, height = 16,
+                    tags = new string[0], folders = new string[0]
+                };
+                var valid = new EagleItem
+                {
+                    id = "valid-1", name = "valid", ext = "png", width = 16, height = 16,
+                    tags = new string[0], folders = new string[0]
+                };
+                preview = new PreviewService(new FreeImageDecoder());
+                preview.ConfigureLibrary("preview-corrupt-test-key", tempLibrary);
+                preview.SetItems(corrupt, null);
+
+                PreviewSlotView view = null;
+                DateTime deadline = DateTime.UtcNow.AddSeconds(15);
+                while (DateTime.UtcNow < deadline)
+                {
+                    preview.Tick();
+                    view = preview.GetSlot(PreviewSlot.Candidate);
+                    if (!string.IsNullOrEmpty(view.error))
+                        break;
+                    yield return null;
+                }
+                Assert.IsNotNull(view);
+                Assert.IsFalse(string.IsNullOrEmpty(view.error), "A corrupt source must end in an explicit preview error.");
+                Assert.IsNull(view.resource, "A corrupt source must never publish a stale or bogus preview resource.");
+                Assert.IsFalse(view.loading);
+
+                preview.SetItems(valid, null);
+                deadline = DateTime.UtcNow.AddSeconds(15);
+                while (DateTime.UtcNow < deadline)
+                {
+                    preview.Tick();
+                    view = preview.GetSlot(PreviewSlot.Candidate);
+                    if (!string.IsNullOrEmpty(view.error))
+                        Assert.Fail("Valid source after corrupt one failed: " + view.error);
+                    if (view.resource != null && view.resource.texture != null)
+                        break;
+                    yield return null;
+                }
+                Assert.IsNotNull(view.resource);
+                Assert.IsNotNull(view.resource.texture);
+                Assert.AreEqual(16, view.resource.texture.width);
+                Assert.AreEqual(16, view.resource.texture.height);
+                Assert.IsNull(view.error);
+                Assert.IsFalse(view.loading);
+                Assert.Greater(view.resource.version, 0);
+
+                preview.SetItems(null, null);
+                Assert.IsNull(preview.GetSlot(PreviewSlot.Candidate).resource);
+                Assert.AreEqual(0L, preview.EstimatedBytes,
+                    "Clearing preview items must release fit/original resources.");
+            }
+            finally
+            {
+                if (preview != null)
+                    preview.Dispose();
+                if (Directory.Exists(tempLibrary))
+                    Directory.Delete(tempLibrary, true);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers()
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleOfflineGuardTestLibrary_" + Guid.NewGuid().ToString("N"),
+                LibraryDisplayName = "Offline Guard Test Library"
+            };
+            var controller = new PickerSessionController(
+                gateway,
+                new ProjectSettingsStore(projectRoot),
+                new PickerPreferencesStore(),
+                new WorkspaceStateStore(projectRoot));
+            try
+            {
+                yield return WaitForTask(controller.InitializeAsync());
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsNotNull(controller.Snapshot);
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                yield return WaitForTask(controller.RequestSelectItemAsync("runtime-1"));
+                Assert.AreEqual("runtime-1", controller.SelectedItemId);
+                Assert.IsTrue(controller.CanApply, controller.GetApplyBlockedReason());
+
+                gateway.Offline = true;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.IsFalse(controller.IsConnected);
+                Assert.IsTrue(controller.IsUsingStaleSnapshot);
+                Assert.AreEqual(PickerConnectionState.Offline, controller.ConnectionState);
+                Assert.IsNotNull(controller.Snapshot);
+                Assert.AreEqual(1, controller.Snapshot.TotalCount);
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                Assert.IsNotNull(controller.SelectedItem);
+                Assert.IsFalse(controller.CanApply);
+                StringAssert.Contains("离线", controller.GetApplyBlockedReason());
+                StringAssert.Contains("上次快照", controller.Notice ?? string.Empty);
+
+                gateway.Offline = false;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsFalse(controller.IsUsingStaleSnapshot);
+                Assert.AreEqual(PickerConnectionState.Connected, controller.ConnectionState);
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                Assert.AreEqual("runtime-1", controller.SelectedItemId);
+                Assert.IsTrue(controller.CanApply, controller.GetApplyBlockedReason());
+            }
+            finally
+            {
+                controller.Dispose();
+            }
         }
 
         private static IEnumerator WaitForTask(Task task)

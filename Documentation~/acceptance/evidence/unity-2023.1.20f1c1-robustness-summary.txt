@@ -1,0 +1,7 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test19=PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases -> Passed: corrupt 12-byte non-image ends with explicit error and no resource; next valid 16x16 PNG loads; clearing items releases resources (EstimatedBytes=0)
+test20=PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers -> Passed: simulated unreachable gateway keeps snapshot/result/selection, ConnectionState Offline, IsUsingStaleSnapshot true, CanApply false with offline reason and last-snapshot notice; gateway online refresh reconnects and restores CanApply
+scope=real Unity controller/PreviewService runtime with fake gateway/temp files; NOT real EAGLE network failure or corrupt real EAGLE thumbnail
+defaultSuite=20 total, 14 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
