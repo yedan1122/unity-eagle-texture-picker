@@ -30,6 +30,7 @@ namespace Yedan.EagleTexturePicker.Tests
             public TaskCompletionSource<string> DelayedSourcePath { get; set; }
             public bool Offline { get; set; }
             public bool FailReadAfterUpdate { get; set; }
+            public bool IgnoreNextUpdateTags { get; set; }
             public int UpdateTagsCalls { get; private set; }
             private bool _failNextRead;
             public TaskCompletionSource<bool> FilePathRequested { get; } =
@@ -138,8 +139,15 @@ namespace Yedan.EagleTexturePicker.Tests
                         EagleItem item = CatalogItems[i];
                         if (item == null || !string.Equals(item.id, itemId, StringComparison.Ordinal))
                             continue;
-                        item.tags = TagRules.Normalize(tags);
-                        item.lastModified += 1;
+                        if (IgnoreNextUpdateTags)
+                        {
+                            IgnoreNextUpdateTags = false;
+                        }
+                        else
+                        {
+                            item.tags = TagRules.Normalize(tags);
+                            item.lastModified += 1;
+                        }
                         UpdateTagsCalls++;
                         if (FailReadAfterUpdate)
                         {
@@ -1697,6 +1705,117 @@ namespace Yedan.EagleTexturePicker.Tests
                 WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
                 Assert.IsNull(reconciled.pendingTagEdit);
                 Assert.IsNull(reconciled.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleUndoNotAppliedTestLibrary_" + token,
+                LibraryDisplayName = "Undo Not Applied Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "undo_noop_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.IsNotNull(first.LastTagUndo);
+                string libraryKey = first.LibraryKey;
+
+                gateway.IgnoreNextUpdateTags = true;
+                gateway.FailReadAfterUpdate = true;
+                yield return WaitForTask(first.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Undo was dispatched even though the simulated gateway ignored its mutation.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags,
+                    "The simulated no-op undo must leave the saved tags in EAGLE.");
+                Assert.AreEqual(TagEditState.PendingConfirmation, first.TagState);
+                Assert.IsNotNull(first.LastTagUndo);
+                WorkspaceStateData pending = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(pending.pendingTagEdit);
+                Assert.IsTrue(pending.pendingTagEdit.pendingWriteIsUndo);
+                Assert.AreEqual(TagEditState.PendingConfirmation, pending.pendingTagEdit.state);
+                Assert.IsNotNull(pending.lastTagUndo);
+
+                first.Dispose();
+                first = null;
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.PendingConfirmation, second.TagState);
+                Assert.IsNotNull(second.LastTagUndo);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reopening PENDING UNDO must not auto-retry the write.");
+
+                yield return WaitForTask(second.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reconcile is read-only when it confirms the undo was not applied.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags,
+                    "Reconcile must not turn a no-op undo into a new write.");
+                Assert.IsNotNull(second.LastTagUndo,
+                    "The undo record must be retained for an explicit manual retry.");
+                Assert.AreEqual(new[] { "Original" }, second.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, second.LastTagUndo.afterTags);
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("撤销未生效", second.Notice);
+                StringAssert.Contains("撤销记录已保留", second.Notice);
+                Assert.IsFalse(second.Notice.Contains("草稿仍保留"),
+                    "An unapplied undo has no draft; the notice must describe the retained undo record: " + second.Notice);
+                WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(reconciled.pendingTagEdit);
+                Assert.IsNotNull(reconciled.lastTagUndo);
+                Assert.AreEqual("tag-1", reconciled.lastTagUndo.itemId);
+
+                yield return WaitForTask(second.UndoLastTagSaveAsync());
+                Assert.AreEqual(3, gateway.UpdateTagsCalls,
+                    "Explicit manual retry after confirmed non-application performs exactly one more write.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsNull(second.LastTagUndo);
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("已撤销上次标签保存", second.Notice);
+                WorkspaceStateData retried = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(retried.pendingTagEdit);
+                Assert.IsNull(retried.lastTagUndo);
             }
             finally
             {

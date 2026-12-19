@@ -1,0 +1,11 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds
+scenario=real save succeeds (Original -> Original,DraftTag); simulated undo POST is a no-op (dispatching write count 2 but tags remain afterTags) and readback fails -> PendingConfirmation pendingWriteIsUndo; Dispose/reopen restores Pending without replay; Reconcile GET returns afterTags -> TagReconcileOutcome.UndoNotApplied
+result=Passed: reconcile read-only (calls stay 2), state Idle, tags remain [Original,DraftTag], undo record retained with before [Original]/after [Original,DraftTag], workspace pending null + lastTagUndo present; user manual UndoLastTagSaveAsync retries once (calls 3), tags become [Original], Undo cleared, notice contains 已撤销上次标签保存
+bugFound=Controller ReconcileTagAsync grouped UndoNotApplied with NotApplied and displayed "写入未生效；草稿仍保留，可检查后手动再次保存" although an undo has no draft and its undo record was retained
+fix=Separate UndoNotApplied branch notice "重新核对完成：撤销未生效，标签仍为上次保存后的内容；撤销记录已保留，可稍后手动再次撤销。" in Editor/Presentation/PickerSessionController.cs; test checks accurate wording and excludes 草稿仍保留
+offline=179 tests passed (34+65+63+17); UnityCompile 0 warnings/0 errors
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway simulating no-op undo write and readback failure; NOT real EAGLE fault or GUI
+defaultSuite=26 total, 20 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
