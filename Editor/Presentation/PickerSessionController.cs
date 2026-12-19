@@ -31,6 +31,7 @@ namespace Yedan.EagleTexturePicker
         private readonly PreviewService _preview;
         private readonly EagleTextureImporter _importer;
         private readonly ImportAndApplyService _applyService;
+        private readonly TextureTrialSession _trial;
         private readonly ProjectSettingsStore _projectSettings;
         private readonly PickerPreferencesStore _preferences;
         private readonly WorkspaceStateStore _workspaceStore;
@@ -99,6 +100,8 @@ namespace Yedan.EagleTexturePicker
             _catalogService = new CatalogService(_gateway);
             _importer = new EagleTextureImporter(_gateway, _projectRoot);
             _applyService = new ImportAndApplyService(_importer);
+            _trial = new TextureTrialSession(decoder, _importer);
+            _trial.Changed += OnTrialChanged;
             _thumbnails = new ThumbnailService(decoder);
             _preview = new PreviewService(decoder);
             _tagSession = new TagEditSession(new TagGatewayAdapter(_gateway));
@@ -218,7 +221,16 @@ namespace Yedan.EagleTexturePicker
         public float LeftRailWidth { get { return _preferences.Data.leftRailWidth; } }
         public float RightRailWidth { get { return _preferences.Data.rightRailWidth; } }
         public UnityTargetBinding CurrentTarget { get { return _targetBinding; } }
+        public TextureTrialSession Trial { get { return _trial; } }
+        public TextureTrialStatus TrialStatus { get { return _trial.Status; } }
+        public bool IsTrialActive { get { return _trial.IsActive; } }
         public bool HasTarget { get { return _targetBinding != null && _targetBinding.snapshot != null; } }
+        public string GetExistingImportAssetPath(EagleItem item)
+        {
+            if (item == null || string.IsNullOrEmpty(item.id))
+                return string.Empty;
+            return _importer.FindExistingAssetPathReadOnly(_projectSettings.ImportFolder, item.id);
+        }
         public TargetSnapshot TargetSnapshot
         {
             get { return _targetBinding != null ? _targetBinding.snapshot : null; }
@@ -360,6 +372,7 @@ namespace Yedan.EagleTexturePicker
 
             if (libraryChanged)
             {
+                _trial.NotifyLibraryChanged(loaded.LibraryKey, loaded.LibraryPath);
                 bool previousSuspend = _suspendTagSync;
                 _suspendTagSync = true;
                 try
@@ -434,6 +447,12 @@ namespace Yedan.EagleTexturePicker
                 _searchDirty = true;
                 _searchDueAt = EditorApplication.timeSinceStartup + SearchDebounceSeconds;
             }
+        }
+
+        private void OnTrialChanged()
+        {
+            if (!_disposed)
+                Changed?.Invoke();
         }
 
         private string FindDefaultFolderId()
@@ -594,6 +613,7 @@ namespace Yedan.EagleTexturePicker
                 {
                     _selectedItemId = string.Empty;
                     _workspace.selectedItemId = string.Empty;
+                    _trial.RestoreOriginal(false);
                 }
                 if (!string.IsNullOrEmpty(_workspace.referenceItemId) &&
                     !snapshot.ContainsItem(_workspace.referenceItemId))
@@ -1101,6 +1121,7 @@ namespace Yedan.EagleTexturePicker
                 SyncTagDraftFromSession();
             }
             _selectedItemId = string.Empty;
+            _trial.RestoreOriginal(false);
             if (_workspace != null)
                 _workspace.selectedItemId = string.Empty;
             MarkWorkspaceDirty();
@@ -1170,6 +1191,8 @@ namespace Yedan.EagleTexturePicker
             if (_workspace != null)
                 _workspace.selectedItemId = itemId;
             SyncPreviewItems();
+            if (_targetBinding != null && _snapshot != null)
+                _trial.RequestTrial(SelectedItem, _snapshot.LibraryKey, _snapshot.LibraryPath);
             MarkWorkspaceDirty();
             Changed?.Invoke();
         }
@@ -1206,6 +1229,9 @@ namespace Yedan.EagleTexturePicker
         public void SetTarget(UnityTargetBinding binding)
         {
             _targetBinding = binding;
+            _trial.BindTarget(binding,
+                _snapshot != null ? _snapshot.LibraryKey : string.Empty,
+                _snapshot != null ? _snapshot.LibraryPath : string.Empty);
             Changed?.Invoke();
         }
 
@@ -1214,6 +1240,26 @@ namespace Yedan.EagleTexturePicker
             if (_targetBinding == null)
                 return;
             _targetBinding = null;
+            _trial.ClearBinding("目标已解除；已还原试贴并保留候选。");
+            Changed?.Invoke();
+        }
+
+        public void RestoreOriginalTrial()
+        {
+            TextureTrialStatus status = _trial.RestoreOriginal(true);
+            if (!string.IsNullOrEmpty(status.message))
+                SetNotice(status.message);
+            Changed?.Invoke();
+        }
+
+        public void RetryTrialForSelection()
+        {
+            if (_targetBinding == null || SelectedItem == null || _snapshot == null)
+            {
+                Changed?.Invoke();
+                return;
+            }
+            _trial.RequestTrial(SelectedItem, _snapshot.LibraryKey, _snapshot.LibraryPath);
             Changed?.Invoke();
         }
 
@@ -2062,6 +2108,11 @@ namespace Yedan.EagleTexturePicker
             if (item == null || _snapshot == null)
                 return;
             UnityTargetBinding binding = _targetBinding;
+            // The trial is only an uncommitted presentation overlay. Remove
+            // every temporary PropertyBlock/texture before the durable commit,
+            // so Undo restores the previously persisted Material texture and
+            // never points at a destroyed temporary texture.
+            _trial.StopForCommit();
             ApplyRequest request = new ApplyRequest
             {
                 requestId = Guid.NewGuid().ToString("N"),
@@ -2501,6 +2552,11 @@ namespace Yedan.EagleTexturePicker
             _lifetimeCts.Dispose();
             if (_tagSession != null)
                 _tagSession.Changed -= OnTagSessionChanged;
+            if (_trial != null)
+            {
+                _trial.Changed -= OnTrialChanged;
+                _trial.Dispose();
+            }
             if (_thumbnails != null)
                 _thumbnails.Dispose();
             if (_preview != null)

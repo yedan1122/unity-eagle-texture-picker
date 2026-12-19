@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
@@ -118,6 +119,18 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorTagsTitle;
         private readonly Label _inspectorFoldersTitle;
         private readonly Label _inspectorBasics;
+        private readonly VisualElement _trialPanel;
+        private readonly Label _trialState;
+        private readonly Label _trialTarget;
+        private readonly Label _trialSource;
+        private readonly Label _trialScope;
+        private readonly Button _trialRestore;
+        private readonly Button _trialPin;
+        private readonly Button _trialCompare;
+        private readonly Button _inspectorDetailsToggle;
+        private readonly VisualElement _inspectorDetails;
+        private bool _detailsOpen;
+        private string _detailsSelectionId = string.Empty;
 
         private readonly VisualElement _tagPanel;
         private readonly Label _tagTitle;
@@ -253,6 +266,16 @@ namespace Yedan.EagleTexturePicker
             _inspectorTagsTitle = Required<Label>(documentRoot, "v2-inspector-tags-title");
             _inspectorFoldersTitle = Required<Label>(documentRoot, "v2-inspector-folders-title");
             _inspectorBasics = Required<Label>(documentRoot, "v2-inspector-basics");
+            _trialPanel = Required<VisualElement>(documentRoot, "v2-trial-panel");
+            _trialState = Required<Label>(documentRoot, "v2-trial-state");
+            _trialTarget = Required<Label>(documentRoot, "v2-trial-target");
+            _trialSource = Required<Label>(documentRoot, "v2-trial-source");
+            _trialScope = Required<Label>(documentRoot, "v2-trial-scope");
+            _trialRestore = Required<Button>(documentRoot, "v2-trial-restore");
+            _trialPin = Required<Button>(documentRoot, "v2-trial-pin");
+            _trialCompare = Required<Button>(documentRoot, "v2-trial-compare");
+            _inspectorDetailsToggle = Required<Button>(documentRoot, "v2-inspector-details-toggle");
+            _inspectorDetails = Required<VisualElement>(documentRoot, "v2-inspector-details");
 
             _tagPanel = Required<VisualElement>(documentRoot, "v2-tag-panel");
             _tagTitle = Required<Label>(documentRoot, "v2-tag-title");
@@ -514,6 +537,20 @@ namespace Yedan.EagleTexturePicker
             _tagReload.clicked += () => { _controller.ReloadLatestTagConflict(); RefreshAll(); };
             _tagAccept.clicked += () => { _controller.AcceptLatestBaselineKeepDraft(); RefreshAll(); };
             _tagCancel.clicked += () => { _controller.CancelTagEditing(); RefreshAll(); };
+            _trialRestore.clicked += () =>
+            {
+                _controller.RestoreOriginalTrial();
+                RefreshAll();
+            };
+            _trialPin.clicked += () => { _ = ToggleTrialPinAsync(); };
+            _trialCompare.clicked += OpenTrialCompareAsync;
+            _inspectorDetailsToggle.clicked += () =>
+            {
+                if (_controller.SelectedItem == null)
+                    return;
+                _detailsOpen = !_detailsOpen;
+                ApplyInspectorDetailsVisibility(_controller.SelectedItem);
+            };
         }
 
         private static VisualElement RootOf(VisualElement element)
@@ -1286,15 +1323,11 @@ namespace Yedan.EagleTexturePicker
             _popupScroll.scrollOffset = Vector2.zero;
             _popupLayer.RemoveFromClassList("is-hidden");
             string[] densityLabels = { "紧凑", "标准", "大图" };
-            Button densityButton = null;
-            densityButton = CreateLayoutDropdown("自适应 · " + densityLabels[Mathf.Clamp(_controller.Density, 0, 2)],
-                "切换现有三档自适应密度（等效于顶部密度滑轨）", () =>
-                {
-                    int next = (_controller.Density + 1) % 3;
-                    _controller.SetDensity(next);
-                    densityButton.text = "自适应 · " + densityLabels[next];
-                });
-            AddLayoutControlRow("布局方式", densityButton);
+            // Explicit choices: a control that looks like a dropdown must not
+            // silently cycle values. Each choice is a direct density setting.
+            AddLayoutControlRow("布局方式", CreateLayoutChoiceGroup(
+                densityLabels, Mathf.Clamp(_controller.Density, 0, 2), index => _controller.SetDensity(index),
+                "选择自适应布局密度（等效于顶部密度滑轨）"));
             var qualityGroup = new VisualElement();
             qualityGroup.AddToClassList("v2-layout-segment");
             var performanceSegment = new Button();
@@ -1326,14 +1359,6 @@ namespace Yedan.EagleTexturePicker
             AddLayoutControlRow("缩略图", qualityGroup);
             AddLayoutSeparator();
             string[] sortLabels = { "相关度 / 最新", "名称", "最近修改", "分辨率", "文件大小" };
-            Button sortButton = null;
-            sortButton = CreateLayoutDropdown(sortLabels[Mathf.Clamp((int)_controller.SortMode, 0, 4)] + " ▾",
-                "切换排序依据", () =>
-                {
-                    int next = ((int)_controller.SortMode + 1) % sortLabels.Length;
-                    _controller.SetSortMode((CatalogSortMode)next);
-                    sortButton.text = sortLabels[next] + " ▾";
-                });
             var directionButton = new Button();
             directionButton.AddToClassList("v2-layout-sort-direction");
             directionButton.text = _controller.Preferences.sortDescending ? "↓" : "↑";
@@ -1346,7 +1371,9 @@ namespace Yedan.EagleTexturePicker
             };
             var sortGroup = new VisualElement();
             sortGroup.AddToClassList("v2-layout-control-group");
-            sortGroup.Add(sortButton);
+            sortGroup.Add(CreateLayoutChoiceGroup(
+                sortLabels, Mathf.Clamp((int)_controller.SortMode, 0, 4),
+                index => _controller.SetSortMode((CatalogSortMode)index), "直接选择排序依据"));
             sortGroup.Add(directionButton);
             AddLayoutControlRow("排列方式", sortGroup);
             AddLayoutSeparator();
@@ -1397,6 +1424,34 @@ namespace Yedan.EagleTexturePicker
             row.Add(labelElement);
             row.Add(control);
             _popupItems.Add(row);
+        }
+
+        private VisualElement CreateLayoutChoiceGroup(
+            string[] labels, int selectedIndex, Action<int> choose, string tooltip)
+        {
+            var group = new VisualElement();
+            group.AddToClassList("v2-layout-choice-group");
+            group.tooltip = tooltip;
+            var buttons = new List<Button>();
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int index = i;
+                var choice = new Button();
+                choice.AddToClassList("v2-layout-choice-button");
+                choice.text = labels[i];
+                choice.tooltip = tooltip + "：" + labels[i];
+                if (i == selectedIndex)
+                    choice.AddToClassList("is-active");
+                choice.clicked += () =>
+                {
+                    choose(index);
+                    for (int b = 0; b < buttons.Count; b++)
+                        buttons[b].EnableInClassList("is-active", b == index);
+                };
+                buttons.Add(choice);
+                group.Add(choice);
+            }
+            return group;
         }
 
         private void AddLayoutSeparator()
@@ -1640,6 +1695,16 @@ namespace Yedan.EagleTexturePicker
             Highlight(_previewAlpha, _controller.PreviewChannel == PreviewChannel.Alpha);
             _previewReference.text = _controller.ReferenceItem == null ? "固定为参考" :
                 (_previewSlot == PreviewSlot.Reference ? "切回候选" : "切到参考");
+            string backgroundName;
+            switch (_controller.PreviewBackground)
+            {
+                case PreviewBackground.Dark: backgroundName = "深色"; break;
+                case PreviewBackground.Mid: backgroundName = "中性灰"; break;
+                case PreviewBackground.Light: backgroundName = "浅色"; break;
+                default: backgroundName = "棋盘格"; break;
+            }
+            _previewBackground.text = "切换底色 · " + backgroundName + " → 下一档";
+            _previewBackground.tooltip = "依次切换：棋盘格 → 深色 → 中性灰 → 浅色（当前 " + backgroundName + "）";
         }
 
         private void RefreshPreviewBackdrop()
@@ -1765,6 +1830,7 @@ namespace Yedan.EagleTexturePicker
                 RefreshTagPanel();
                 if (_previewOpen)
                     RefreshPreview();
+                RefreshTrialPanel(_controller.SelectedItem);
                 UpdateBusyAndButtons();
             }
             finally
@@ -2211,6 +2277,7 @@ namespace Yedan.EagleTexturePicker
                     _inspectorPaletteSignature = string.Empty;
                 }
                 _inspectorPalette.AddToClassList("is-hidden");
+                _inspectorPalette.style.display = DisplayStyle.None;
                 return;
             }
             PreviewSlotView view = _controller.Preview.GetSlot(PreviewSlot.Candidate);
@@ -2234,6 +2301,7 @@ namespace Yedan.EagleTexturePicker
             if (colors.Count == 0)
             {
                 _inspectorPalette.AddToClassList("is-hidden");
+                _inspectorPalette.style.display = DisplayStyle.None;
                 return;
             }
             for (int i = 0; i < colors.Count; i++)
@@ -2246,6 +2314,8 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPalette.Add(dot);
             }
             _inspectorPalette.RemoveFromClassList("is-hidden");
+            _inspectorPalette.style.display = _detailsOpen && _detailsSelectionId.Length > 0
+                ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void RefreshInspectorRail(EagleItem selected)
@@ -2266,7 +2336,16 @@ namespace Yedan.EagleTexturePicker
                 _inspectorFolders.style.display = DisplayStyle.None;
                 _inspectorFoldersTitle.style.display = DisplayStyle.None;
                 RefreshFolderInspector();
+                _detailsSelectionId = string.Empty;
+                _detailsOpen = true;
+                ApplyInspectorDetailsVisibility(null);
                 return;
+            }
+            string selectionKey = selected.id ?? string.Empty;
+            if (!string.Equals(_detailsSelectionId, selectionKey, StringComparison.Ordinal))
+            {
+                _detailsSelectionId = selectionKey;
+                _detailsOpen = false;
             }
             _inspectorUrl.style.display = DisplayStyle.Flex;
             _applyButtonRow.style.display = DisplayStyle.Flex;
@@ -2330,6 +2409,172 @@ namespace Yedan.EagleTexturePicker
                 "文件大小　" + FormatBytes(selected.size) + "\n" +
                 "格式　" + (string.IsNullOrEmpty(ext) ? "未知" : ext) + "\n" +
                 "修改时间　" + modified;
+            ApplyInspectorDetailsVisibility(selected);
+        }
+
+        private void ApplyInspectorDetailsVisibility(EagleItem selected)
+        {
+            bool candidateSelected = selected != null;
+            _inspectorDetailsToggle.style.display = candidateSelected ? DisplayStyle.Flex : DisplayStyle.None;
+            _inspectorDetailsToggle.text = candidateSelected
+                ? (_detailsOpen ? "收起详细信息" : "详细信息")
+                : string.Empty;
+            _inspectorDetails.style.display = _detailsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            _inspectorDetails.EnableInClassList("is-hidden", !_detailsOpen);
+            if (_inspectorPalette != null)
+            {
+                bool paletteHasColors = !_inspectorPalette.ClassListContains("is-hidden");
+                _inspectorPalette.style.display = _detailsOpen && paletteHasColors
+                    ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
+        private async Task ToggleTrialPinAsync()
+        {
+            if (_disposed || _controller.SelectedItem == null)
+                return;
+            string selectedId = _controller.SelectedItemId;
+            if (string.Equals(_controller.ReferenceItemId, selectedId, StringComparison.Ordinal))
+            {
+                _controller.ClearReference();
+                ShowNotice("已取消固定候选 A。");
+            }
+            else
+            {
+                await _controller.PinSelectedAsReferenceAsync();
+                ShowNotice("固定候选 A：" + (_controller.SelectedItem != null ? _controller.SelectedItem.name : string.Empty));
+            }
+            RefreshAll();
+        }
+
+        private void OpenTrialCompareAsync()
+        {
+            if (_disposed || _controller.SelectedItem == null)
+                return;
+            if (_controller.ReferenceItem == null)
+            {
+                ShowNotice("A/B 对比：先“固定候选”保存 A，再选另一张纹理作为 B。");
+                return;
+            }
+            if (string.Equals(_controller.ReferenceItemId, _controller.SelectedItemId, StringComparison.Ordinal))
+            {
+                ShowNotice("A/B 对比：当前 A 与 B 相同；请选择另一张纹理作为 B。");
+                return;
+            }
+            OpenPreview(false);
+            ShowNotice("A/B 对比：当前预览 B（试贴候选）；点预览栏“参考”切到 A（固定候选）。");
+            RefreshAll();
+        }
+
+        private string TrialImportStatusText(EagleItem item)
+        {
+            if (item == null)
+                return string.Empty;
+            string assetPath = _controller.GetExistingImportAssetPath(item);
+            bool imported = !string.IsNullOrEmpty(assetPath) &&
+                            AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath) != null;
+            return imported ? "已正式导入" : "未正式导入（试贴不会生成项目资产）";
+        }
+
+        private void RefreshTrialPanel(EagleItem selected)
+        {
+            if (_trialPanel == null)
+                return;
+            _trialPanel.RemoveFromClassList("is-trying");
+            _trialPanel.RemoveFromClassList("is-warning");
+            bool hasTarget = _controller.HasTarget;
+            _trialPin.SetEnabled(selected != null);
+            bool pinned = selected != null &&
+                          string.Equals(_controller.ReferenceItemId, selected.id, StringComparison.Ordinal);
+            _trialPin.text = pinned ? "已固定候选" : "固定候选";
+            _trialCompare.SetEnabled(_controller.ReferenceItem != null && selected != null &&
+                                     !string.Equals(_controller.ReferenceItemId, selected.id, StringComparison.Ordinal));
+            _trialCompare.tooltip = _controller.ReferenceItem == null
+                ? "先固定一个候选 A，再选择纹理 B 后比较"
+                : "在预览中对照固定候选 A 与当前试贴 B";
+            if (!hasTarget)
+            {
+                _trialPanel.AddToClassList("is-browse");
+                _trialState.text = "仅浏览模式 · 未绑定材质目标";
+                _trialTarget.text = "实时试贴只用于材质贴图槽位；从材质标题栏 EAGLE 入口绑定目标，或从纹理字段入口打开。";
+                _trialSource.text = selected == null
+                    ? "选择纹理后可固定 A 候选并查看预览。"
+                    : "当前候选：" + (string.IsNullOrEmpty(selected.name) ? selected.id : selected.name) +
+                      (JustifiedGridWallView.FormatCardDimensions(selected) == "—"
+                          ? string.Empty : " · " + JustifiedGridWallView.FormatCardDimensions(selected)) +
+                      (string.IsNullOrEmpty(selected.ext) ? string.Empty : " · " + selected.ext.ToUpperInvariant()) +
+                      " · " + TrialImportStatusText(selected) + " · 试贴不可用，仅浏览。";
+                _trialScope.style.display = DisplayStyle.None;
+                _trialRestore.SetEnabled(false);
+                _trialRestore.tooltip = "当前未绑定材质目标，没有临时试贴覆盖需要还原。";
+                return;
+            }
+            _trialPanel.RemoveFromClassList("is-browse");
+            TextureTrialStatus status = _controller.TrialStatus;
+            string stateText;
+            switch (status.phase)
+            {
+                case TextureTrialPhase.Decoding:
+                    stateText = "正在解码原图并准备 PropertyBlock 临时覆盖（不写 Assets）…";
+                    _trialPanel.AddToClassList("is-trying");
+                    break;
+                case TextureTrialPhase.Active:
+                    stateText = "试贴中 · 仅内存临时纹理 / MaterialPropertyBlock，未写项目资产";
+                    _trialPanel.AddToClassList("is-trying");
+                    break;
+                case TextureTrialPhase.Restored:
+                    stateText = "已恢复原状态 · 候选保留可重新试贴，未写项目资产";
+                    break;
+                case TextureTrialPhase.Conflict:
+                    stateText = "试贴冲突 · 外部材质/PropertyBlock 状态已保留，未覆盖";
+                    _trialPanel.AddToClassList("is-warning");
+                    break;
+                case TextureTrialPhase.Unsupported:
+                    stateText = "实时试贴已降级 · 正式导入/应用仍可用";
+                    _trialPanel.AddToClassList("is-warning");
+                    break;
+                case TextureTrialPhase.Failed:
+                    stateText = "试贴未启动 · 原状态保留";
+                    _trialPanel.AddToClassList("is-warning");
+                    break;
+                default:
+                    stateText = "已绑定材质目标 · 选择纹理即开始实时试贴";
+                    break;
+            }
+            _trialState.text = stateText;
+            UnityTargetBinding target = _controller.CurrentTarget;
+            _trialTarget.text = "目标：" + (target != null && target.snapshot != null ? target.snapshot.label : "材质贴图槽位");
+            string phaseDetail = status.phase == TextureTrialPhase.Failed ||
+                                 status.phase == TextureTrialPhase.Unsupported ||
+                                 status.phase == TextureTrialPhase.Conflict
+                ? status.message
+                : string.Empty;
+            if (selected == null)
+            {
+                _trialSource.text = string.IsNullOrEmpty(phaseDetail)
+                    ? "尚未选择候选纹理。"
+                    : phaseDetail;
+            }
+            else
+            {
+                string format = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
+                string size = JustifiedGridWallView.FormatCardDimensions(selected);
+                _trialSource.text = "候选：" + (string.IsNullOrEmpty(selected.name) ? selected.id : selected.name) +
+                                    (string.IsNullOrEmpty(size) || size == "—" ? string.Empty : " · " + size) +
+                                    (string.IsNullOrEmpty(format) ? string.Empty : " · " + format) +
+                                    " · " + TrialImportStatusText(selected) +
+                                    (string.IsNullOrEmpty(phaseDetail) ? string.Empty : "\n" + phaseDetail);
+            }
+            string scopeText = status.previewScope ?? string.Empty;
+            if (!string.IsNullOrEmpty(status.skippedScope))
+                scopeText += (scopeText.Length > 0 ? "；" : string.Empty) + status.skippedScope;
+            _trialScope.text = scopeText;
+            _trialScope.style.display = string.IsNullOrEmpty(scopeText) ? DisplayStyle.None : DisplayStyle.Flex;
+            bool canRestore = status.canRestore || status.phase == TextureTrialPhase.Conflict;
+            _trialRestore.SetEnabled(canRestore);
+            _trialRestore.tooltip = canRestore
+                ? "清除 MaterialPropertyBlock 临时覆盖并释放临时纹理；保留当前候选"
+                : "当前没有需要还原的试贴覆盖。";
         }
 
         private void RefreshFolderInspector()

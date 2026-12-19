@@ -12,6 +12,13 @@ namespace Yedan.EagleTexturePicker
         public string label;
         public string baseLabel;
         public string propertyName;
+        public string friendlyName;
+        public string currentTextureName;
+        public string currentTextureDimensions;
+        public string usageSummary;
+        public Texture currentTexture;
+        public bool currentTextureUnsupported;
+        public bool trialSupported;
         public int applicableCount;
         public int totalCount;
     }
@@ -41,6 +48,7 @@ namespace Yedan.EagleTexturePicker
         private static Delegate _ownDelegate;
         private static GUIStyle _headerStyle;
         private static GUIContent _headerContent;
+        private static Texture2D _headerIcon;
         private static string _status = "尚未初始化。";
         private static string _sourceSignature = string.Empty;
         internal static Func<string> VersionProbe = () => Application.unityVersion;
@@ -410,7 +418,7 @@ namespace Yedan.EagleTexturePicker
                 materials[i] = targets[i];
             GUIStyle style = EnsureStyle();
             GUIContent content = _headerContent ?? (_headerContent =
-                new GUIContent("E", "EAGLE：为材质选择贴图槽位并打开纹理工作台。"));
+                new GUIContent(string.Empty, "EAGLE：为材质选择贴图槽位并打开纹理工作台。"));
             bool clicked = GUI.Button(rect, content, style);
             if (clicked)
             {
@@ -451,6 +459,8 @@ namespace Yedan.EagleTexturePicker
                 return result;
             }
             var byProperty = new Dictionary<string, MaterialHeaderCandidate>(StringComparer.Ordinal);
+            bool sawUnsupportedDimension = false;
+            bool sawTextureEnvironment = false;
             for (int t = 0; t < targets.Length; t++)
             {
                 Material material = targets[t] as Material;
@@ -462,6 +472,20 @@ namespace Yedan.EagleTexturePicker
                 {
                     if (ShaderUtil.GetPropertyType(shader, i) != ShaderUtil.ShaderPropertyType.TexEnv)
                         continue;
+                    sawTextureEnvironment = true;
+                    // Hidden editor/internal slots are not user-selectable
+                    // material choices. Do not expose them as friendly slots.
+                    if (IsHiddenShaderProperty(shader, i))
+                        continue;
+                    // Material trial imports Texture2D only. Slots that require
+                    // cube/3D/array dimensions are excluded explicitly rather
+                    // than silently accepting a mismatched texture.
+                    int requiredDimension = GetRequiredTextureDimension(shader, i);
+                    if (!SupportsTexture2D(requiredDimension))
+                    {
+                        sawUnsupportedDimension = true;
+                        continue;
+                    }
                     string propertyName = ShaderUtil.GetPropertyName(shader, i);
                     if (string.IsNullOrEmpty(propertyName) || byProperty.ContainsKey(propertyName))
                         continue;
@@ -473,13 +497,18 @@ namespace Yedan.EagleTexturePicker
                     {
                         propertyName = propertyName,
                         baseLabel = baseLabel,
+                        friendlyName = string.IsNullOrEmpty(description) || description == propertyName
+                            ? HumanizeShaderProperty(propertyName) : description,
+                        trialSupported = true,
                         totalCount = targets.Length
                     });
                 }
             }
             if (byProperty.Count == 0)
             {
-                failure = "当前 Shader 没有可选择的贴图槽位。";
+                failure = sawUnsupportedDimension || sawTextureEnvironment
+                    ? "当前 Shader 只有非 Texture2D 维度或隐藏的贴图槽位，不能作为实时试贴/导入目标。"
+                    : "当前 Shader 没有可选择的贴图槽位。";
                 return result;
             }
             foreach (MaterialHeaderCandidate candidate in byProperty.Values)
@@ -497,11 +526,135 @@ namespace Yedan.EagleTexturePicker
                 candidate.label = applicable < targets.Length
                     ? candidate.baseLabel + " · 适用 " + applicable + "/" + targets.Length + " 个材质"
                     : candidate.baseLabel;
+                FillCurrentSlotInfo(candidate, targets);
                 result.Add(candidate);
             }
             if (result.Count == 0)
                 failure = "所选材质的贴图槽位已失效（目标可能已销毁或 Shader 已变化）。";
             return result;
+        }
+
+        private static void FillCurrentSlotInfo(
+            MaterialHeaderCandidate candidate, UnityEngine.Object[] targets)
+        {
+            candidate.currentTextureName = "未设置贴图";
+            candidate.currentTextureDimensions = string.Empty;
+            candidate.usageSummary = "未用于场景 Renderer";
+            Texture current = null;
+            for (int i = 0; i < targets.Length; i++)
+            {
+                Material material = targets[i] as Material;
+                if (material == null || !material.HasProperty(candidate.propertyName))
+                    continue;
+                Texture value = material.GetTexture(candidate.propertyName);
+                if (value != null)
+                {
+                    current = value;
+                    break;
+                }
+            }
+            candidate.currentTexture = current;
+            if (current != null)
+            {
+                candidate.currentTextureName = string.IsNullOrEmpty(current.name)
+                    ? current.GetType().Name : current.name;
+                Texture2D tex2D = current as Texture2D;
+                if (tex2D != null)
+                    candidate.currentTextureDimensions = " · " + tex2D.width + "×" + tex2D.height;
+                else
+                {
+                    candidate.currentTextureUnsupported = true;
+                    candidate.currentTextureDimensions = " · " + current.GetType().Name;
+                }
+            }
+            int rendererCount = 0;
+            int slotCount = 0;
+            var rendererTypes = new HashSet<string>(StringComparer.Ordinal);
+            Renderer[] renderers;
+            try { renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true); }
+            catch { renderers = new Renderer[0]; }
+            for (int r = 0; r < renderers.Length; r++)
+            {
+                Renderer renderer = renderers[r];
+                if (renderer == null || EditorUtility.IsPersistent(renderer) ||
+                    !renderer.gameObject.scene.IsValid())
+                    continue;
+                Material[] shared = renderer.sharedMaterials;
+                bool uses = false;
+                for (int s = 0; s < shared.Length; s++)
+                {
+                    if (shared[s] == null)
+                        continue;
+                    for (int t = 0; t < targets.Length; t++)
+                    {
+                        if (!ReferenceEquals(shared[s], targets[t]))
+                            continue;
+                        uses = true;
+                        slotCount++;
+                    }
+                }
+                if (!uses)
+                    continue;
+                rendererCount++;
+                if (rendererTypes.Count < 3)
+                    rendererTypes.Add(renderer.GetType().Name);
+            }
+            if (rendererCount > 0)
+            {
+                candidate.usageSummary = "使用中：" + rendererCount + " 个渲染器 / " +
+                    slotCount + " 个材质槽" +
+                    (rendererTypes.Count > 0 ? "（" + string.Join("、", new List<string>(rendererTypes).ToArray()) + "）" : "");
+            }
+            candidate.trialSupported = rendererCount > 0 && !candidate.currentTextureUnsupported;
+        }
+
+        internal static string HumanizeShaderProperty(string propertyName)
+        {
+            string value = (propertyName ?? string.Empty).TrimStart('_');
+            if (value.Length == 0)
+                return "贴图";
+            var chars = value.ToCharArray();
+            var spaced = new List<char>(chars.Length + 4);
+            spaced.Add(chars[0]);
+            for (int i = 1; i < chars.Length; i++)
+            {
+                if (char.IsUpper(chars[i]) && !char.IsUpper(chars[i - 1]))
+                    spaced.Add(' ');
+                spaced.Add(chars[i]);
+            }
+            return new string(spaced.ToArray());
+        }
+
+        internal static bool IsHiddenShaderProperty(Shader shader, int propertyIndex)
+        {
+            if (shader == null)
+                return false;
+            try
+            {
+                // ShaderUtil.IsShaderPropertyHidden covers [HideInInspector]
+                // and editor-internal properties; non-modifiable texture
+                // slots are not user-editable targets either.
+                return ShaderUtil.IsShaderPropertyHidden(shader, propertyIndex) ||
+                       ShaderUtil.IsShaderPropertyNonModifiableTexureProperty(shader, propertyIndex);
+            }
+            catch { return false; }
+        }
+
+        internal static int GetRequiredTextureDimension(Shader shader, int propertyIndex)
+        {
+            if (shader == null)
+                return 1; // TextureDimension.Any fallback for custom/SRP shaders.
+            try
+            {
+                return (int)ShaderUtil.GetTexDim(shader, propertyIndex);
+            }
+            catch { return 1; }
+        }
+
+        internal static bool SupportsTexture2D(int dimension)
+        {
+            // TextureDimension.None=0, Any=1, Tex2D=2.
+            return dimension == 0 || dimension == 1 || dimension == 2;
         }
 
         internal static bool IsApplicableMaterial(
@@ -624,18 +777,33 @@ namespace Yedan.EagleTexturePicker
                 valid.ToArray(), candidate.propertyName, label);
         }
 
-        private static GUIStyle EnsureStyle()
+        internal static GUIStyle EnsureStyle()
         {
-            if (_headerStyle != null)
-                return _headerStyle;
-            _headerStyle = new GUIStyle(EditorStyles.iconButton);
-            _headerStyle.alignment = TextAnchor.MiddleCenter;
-            _headerStyle.fontStyle = FontStyle.Bold;
-            _headerStyle.fontSize = 11;
-            _headerStyle.normal.textColor = new Color(1f, 0.51f, 0f, 1f);
-            _headerStyle.hover.textColor = new Color(1f, 0.72f, 0.36f, 1f);
-            _headerStyle.active.textColor = new Color(1f, 1f, 1f, 1f);
+            Texture2D icon = PickerIcons.Get(PickerIconKind.BrandE, EditorGUIUtility.pixelsPerPoint);
+            if (_headerStyle == null)
+            {
+                GUIStyle sourceStyle = null;
+                try { sourceStyle = EditorStyles.miniButton; } catch { }
+                _headerStyle = sourceStyle != null ? new GUIStyle(sourceStyle) : new GUIStyle();
+                _headerStyle.alignment = TextAnchor.MiddleCenter;
+                _headerStyle.normal.textColor = Color.white;
+                _headerStyle.hover.textColor = Color.white;
+                _headerStyle.active.textColor = Color.white;
+            }
+            if (!ReferenceEquals(_headerIcon, icon) && icon != null)
+            {
+                _headerIcon = icon;
+                _headerStyle.normal.background = icon;
+                _headerStyle.hover.background = icon;
+                _headerStyle.active.background = icon;
+                _headerStyle.focused.background = icon;
+            }
             return _headerStyle;
+        }
+
+        internal static Texture2D HeaderIconForTests
+        {
+            get { EnsureStyle(); return _headerIcon; }
         }
     }
 }

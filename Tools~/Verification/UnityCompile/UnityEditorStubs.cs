@@ -127,6 +127,7 @@ namespace UnityEditor
 
     public static class EditorUtility
     {
+        public static bool IsPersistent(UnityEngine.Object target) { return false; }
         public static void SetDirty(UnityEngine.Object target) { }
         public static bool DisplayDialog(string title, string message, string ok) { return true; }
         public static bool DisplayDialog(string title, string message, string ok, string cancel) { return true; }
@@ -135,6 +136,11 @@ namespace UnityEditor
             return 1;
         }
         public static string OpenFolderPanel(string title, string folder, string defaultName) { return string.Empty; }
+    }
+
+    public static class AssetPreview
+    {
+        public static Texture2D GetAssetPreview(UnityEngine.Object asset) { return null; }
     }
 
     public static class Undo
@@ -196,8 +202,20 @@ namespace UnityEditor
     {
         public static Action update;
         public static Action delayCall;
+        public static Action<PlayModeStateChange> playModeStateChanged;
         public static string applicationContentsPath { get { return string.Empty; } }
         public static double timeSinceStartup { get { return Environment.TickCount64 / 1000.0; } }
+    }
+
+    public enum PlayModeStateChange
+    {
+        EnteredEditMode = 0, ExitingEditMode = 1, EnteredPlayMode = 2,
+        ExitingPlayMode = 3, EnteredPaused = 4, ExitingPaused = 5
+    }
+
+    public static class AssemblyReloadEvents
+    {
+        public static Action beforeAssemblyReload;
     }
 
     public static class EditorPrefs
@@ -278,6 +296,7 @@ namespace UnityEditor
             return null;
         }
         public static string GUIDToAssetPath(string guid) { return string.Empty; }
+        public static string GetAssetPath(UnityEngine.Object asset) { return string.Empty; }
         public static string[] FindAssets(string filter) { return new string[0]; }
     }
 
@@ -299,6 +318,9 @@ namespace UnityEditor
                 ? shader.PropertyNames[propertyIndex] : string.Empty;
         }
         public static string GetPropertyDescription(Shader shader, int propertyIndex) { return GetPropertyName(shader, propertyIndex); }
+        public static bool IsShaderPropertyHidden(Shader shader, int propertyIndex) { return false; }
+        public static bool IsShaderPropertyNonModifiableTexureProperty(Shader shader, int propertyIndex) { return false; }
+        public static UnityEngine.Rendering.TextureDimension GetTexDim(Shader shader, int propertyIndex) { return UnityEngine.Rendering.TextureDimension.Tex2D; }
     }
 
     public class EditorWindow : ScriptableObject
@@ -322,5 +344,13 @@ namespace UnityEditor
         public void CreateGUI() { }
         public virtual void SaveChanges() { }
         public virtual void DiscardChanges() { }
+    }
+}
+
+namespace UnityEditor.SceneManagement
+{
+    public static class EditorSceneManager
+    {
+        public static Action<UnityEngine.SceneManagement.Scene, string> sceneSaving;
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
@@ -13,6 +14,7 @@ namespace Yedan.EagleTexturePicker
         public Texture2D texture;
         public string assetPath;
         public bool wasAlreadyImported;
+        public string sourceSha256;
     }
 
     internal sealed class TextureImportException : Exception
@@ -69,8 +71,25 @@ namespace Yedan.EagleTexturePicker
 
             EnsureAssetFolder(normalizedFolder);
             string existingAssetPath = FindExistingAsset(normalizedFolder, SanitizeFileName(item.id));
+            string sourcePath = null;
+            string sourceHash = null;
             if (!string.IsNullOrEmpty(existingAssetPath))
             {
+                // An existing Unity asset may only be reused when its raw file
+                // still matches this request's source version. A different
+                // file with the same Eagle item id is reported, never silently
+                // reused as the trial candidate or overwritten.
+                sourcePath = await ResolveOriginalFilePathAsync(
+                    item, libraryPath, extension, cancellationToken).ConfigureAwait(true);
+                sourceHash = ComputeFileSha256(sourcePath);
+                string existingHash = ComputeFileSha256(ToFullPath(existingAssetPath));
+                if (!string.Equals(sourceHash, existingHash, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new TextureImportException(
+                        "导入目录已有同 ID 资产 “" + existingAssetPath +
+                        "”，但其内容与当前 EAGLE 原图版本不一致；未复用也未覆盖。",
+                        existingAssetPath, false);
+                }
                 Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(existingAssetPath);
                 if (existing != null)
                 {
@@ -78,13 +97,18 @@ namespace Yedan.EagleTexturePicker
                     {
                         texture = existing,
                         assetPath = existingAssetPath,
-                        wasAlreadyImported = true
+                        wasAlreadyImported = true,
+                        sourceSha256 = sourceHash
                     };
                 }
             }
 
-            string sourcePath = await ResolveOriginalFilePathAsync(
-                item, libraryPath, extension, cancellationToken).ConfigureAwait(true);
+            if (sourcePath == null)
+            {
+                sourcePath = await ResolveOriginalFilePathAsync(
+                    item, libraryPath, extension, cancellationToken).ConfigureAwait(true);
+                sourceHash = ComputeFileSha256(sourcePath);
+            }
             cancellationToken.ThrowIfCancellationRequested();
 
             string assetPath = normalizedFolder + "/" +
@@ -136,7 +160,8 @@ namespace Yedan.EagleTexturePicker
                 {
                     texture = texture,
                     assetPath = assetPath,
-                    wasAlreadyImported = false
+                    wasAlreadyImported = false,
+                    sourceSha256 = sourceHash
                 };
             }
             catch (TextureImportException)
@@ -151,7 +176,7 @@ namespace Yedan.EagleTexturePicker
             }
         }
 
-        private async Task<string> ResolveOriginalFilePathAsync(
+        internal async Task<string> ResolveOriginalFilePathAsync(
             EagleItem item, string libraryPath, string extension, CancellationToken cancellationToken)
         {
             string fromDisk = EagleTextureFiles.FindOriginalPath(libraryPath, item);
@@ -199,6 +224,26 @@ namespace Yedan.EagleTexturePicker
             catch (Exception)
             {
                 return false;
+            }
+        }
+
+        internal static string ComputeFileSha256(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
+                throw new TextureImportException("无法校验原图：文件不存在。", null, false);
+            try
+            {
+                using (FileStream stream = File.Open(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (SHA256 sha = SHA256.Create())
+                {
+                    return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", string.Empty).ToLowerInvariant();
+                }
+            }
+            catch (Exception exception) when (
+                exception is IOException || exception is UnauthorizedAccessException)
+            {
+                throw new TextureImportException(
+                    "无法读取并校验源文件或导入资产：" + exception.Message, null, false);
             }
         }
 
@@ -258,6 +303,19 @@ namespace Yedan.EagleTexturePicker
                 return null;
             }
             return null;
+        }
+
+        internal string FindExistingAssetPathReadOnly(string importFolder, string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId))
+                return string.Empty;
+            try
+            {
+                return FindExistingAsset(
+                    PickerPathRules.NormalizeImportFolder(importFolder),
+                    SanitizeFileName(itemId)) ?? string.Empty;
+            }
+            catch { return string.Empty; }
         }
 
         /// <summary>

@@ -2,7 +2,7 @@
   "name": "com.yedan.eagle-texture-picker",
   "version": "0.6.0",
   "displayName": "EAGLE Texture Picker",
-  "description": "基于 UI Toolkit 的 EAGLE 纹理工作台：虚拟图墙、分类与标签筛选、专业通道预览与固定参考对比、显式标签事务与回执，以及可撤销的纹理导入与字段应用。",
+  "description": "基于 UI Toolkit 的 EAGLE 纹理工作台：实时纹理试贴与恢复、固定候选 A/B 对比、显式标签事务，以及带来源版本校验和 Undo 的正式纹理导入与字段应用。",
   "unity": "2022.3",
   "keywords": [
     "eagle",

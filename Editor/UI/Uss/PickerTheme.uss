@@ -57,6 +57,21 @@
 .v2-inspector-rail { width: 239px; flex-shrink: 0; flex-direction: column; min-height: 0px; background-color: #1F2023; }
 .v2-inspector-scroll { flex-grow: 1; min-height: 0px; }
 .v2-inspector-content { flex-grow: 1; padding-left: 17.5px; padding-right: 17.5px; padding-bottom: 12px; }
+.v2-trial-panel { flex-shrink: 0; margin-top: 8px; margin-bottom: 2px; padding: 8px 8px 7px 8px; border-width: 1px; border-color: #2B2C2E; border-radius: 6px; background-color: #191A1D; }
+.v2-trial-heading { color: #F7F8F8; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-left; }
+.v2-trial-state { margin-top: 4px; color: #D7D9DC; font-size: 12px; -unity-text-align: upper-left; white-space: normal; }
+.v2-trial-panel.is-trying .v2-trial-state { color: #FFFFFF; }
+.v2-trial-panel.is-warning .v2-trial-state { color: #E8C48A; }
+.v2-trial-target { margin-top: 4px; color: #9EA2A8; font-size: 11px; -unity-text-align: upper-left; white-space: normal; overflow: hidden; text-overflow: ellipsis; }
+.v2-trial-source { margin-top: 3px; color: #B8BBC0; font-size: 11px; -unity-text-align: upper-left; white-space: normal; }
+.v2-trial-scope { margin-top: 3px; color: #858A92; font-size: 10px; -unity-text-align: upper-left; white-space: normal; }
+.v2-trial-actions { margin-top: 6px; flex-direction: row; flex-wrap: wrap; }
+.v2-trial-action { height: 24px; min-width: 54px; margin-right: 4px; margin-top: 2px; padding-left: 7px; padding-right: 7px; border-width: 1px; border-color: #35383E; border-radius: 4px; background-color: #24262B; color: #D7D9DC; font-size: 11px; -unity-text-align: middle-center; }
+.v2-trial-action:hover { background-color: #303237; border-color: #4A4E55; color: #FFFFFF; }
+.v2-trial-action:disabled { background-color: #1C1E21; border-color: #292B2F; color: #656970; }
+.v2-inspector-details-toggle { height: 26px; margin-top: 7px; margin-bottom: 1px; padding-left: 8px; padding-right: 8px; border-width: 1px; border-color: #2E3034; border-radius: 4px; background-color: #1D1E22; color: #B8BBC0; font-size: 11px; -unity-text-align: middle-left; }
+.v2-inspector-details-toggle:hover { background-color: #25272C; border-color: #3A3D42; color: #F7F8F8; }
+.v2-inspector-details { flex-shrink: 0; }
 .v2-inspector-preview-frame { width: 100%; height: 200px; flex-shrink: 0; margin-top: 8px; border-width: 1px; border-color: #1C1D1F; border-radius: 6px; background-color: #1F2023; position: relative; overflow: hidden; }
 .v2-inspector-preview { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; -unity-background-scale-mode: scale-to-fit; }
 .v2-inspector-preview-badge { position: absolute; left: 8px; top: 8px; height: 20px; padding-left: 7px; padding-right: 7px; border-radius: 4px; background-color: rgba(18, 19, 21, 0.92); color: #FFFFFF; font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center; }
@@ -149,6 +164,10 @@
 .v2-layout-label { color: #E1E3E5; font-size: 14px; -unity-text-align: middle-left; }
 .v2-layout-dropdown { height: 26px; min-width: 90px; padding-left: 8px; padding-right: 8px; border-width: 1px; border-radius: 4px; border-color: #35383E; background-color: #26282D; color: #E1E3E5; font-size: 12px; -unity-text-align: middle-center; }
 .v2-layout-dropdown:hover { border-color: #4A4E55; background-color: #30343A; }
+.v2-layout-choice-group { flex-grow: 1; flex-shrink: 1; flex-wrap: wrap; flex-direction: row; justify-content: flex-end; }
+.v2-layout-choice-button { height: 24px; min-width: 44px; margin-left: 4px; margin-bottom: 3px; padding-left: 7px; padding-right: 7px; border-width: 1px; border-color: #35383E; border-radius: 4px; background-color: #24262A; color: #B8BBC0; font-size: 11px; -unity-text-align: middle-center; }
+.v2-layout-choice-button:hover { border-color: #4A4E55; color: #FFFFFF; }
+.v2-layout-choice-button.is-active { background-color: #3A3D42; border-color: #565A61; color: #FFFFFF; }
 .v2-layout-control-group { flex-direction: row; align-items: center; }
 .v2-layout-segment { height: 26px; flex-direction: row; border-width: 1px; border-radius: 4px; border-color: #35383E; background-color: #26282D; overflow: hidden; }
 .v2-layout-segment-button { width: 48px; height: 24px; min-width: 48px; margin: 0px; padding: 0px; border-width: 0px; border-radius: 0px; background-color: transparent; color: #9EA2AA; font-size: 12px; -unity-text-align: middle-center; }

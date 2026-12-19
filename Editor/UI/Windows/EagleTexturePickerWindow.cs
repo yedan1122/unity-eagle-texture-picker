@@ -212,10 +212,17 @@ namespace Yedan.EagleTexturePicker
                 hasUnsavedChanges = false;
                 return;
             }
-            bool dirty = _controller.IsEditingTags && _controller.IsTagDraftDirty;
+            bool tagsDirty = _controller.IsEditingTags && _controller.IsTagDraftDirty;
+            bool trialActive = _controller.IsTrialActive;
+            bool dirty = tagsDirty || trialActive;
             if (hasUnsavedChanges != dirty)
                 hasUnsavedChanges = dirty;
-            if (dirty)
+            if (trialActive)
+            {
+                saveChangesMessage =
+                    "当前有未提交的实时试贴。选择“保存”将确认正式导入并应用到绑定目标；“丢弃”将还原原状态并保留当前候选；“取消”继续试贴。";
+            }
+            else if (tagsDirty)
             {
                 saveChangesMessage =
                     "当前素材的标签草稿尚未保存到 EAGLE。选择“保存”会先验证写回；选择“丢弃”会放弃草稿；选择“取消”留在窗口。";
@@ -224,6 +231,12 @@ namespace Yedan.EagleTexturePicker
 
         public override void SaveChanges()
         {
+            if (_controller != null && _controller.IsTrialActive && !_closeApproved)
+            {
+                if (!_closeSaveInProgress)
+                    _ = SaveTrialForCloseAsync();
+                return;
+            }
             if (_controller == null || !_controller.IsEditingTags || !_controller.IsTagDraftDirty)
             {
                 base.SaveChanges();
@@ -260,6 +273,50 @@ namespace Yedan.EagleTexturePicker
             }
         }
 
+        private async Task SaveTrialForCloseAsync()
+        {
+            if (_closeSaveInProgress || _controller == null)
+                return;
+            _closeSaveInProgress = true;
+            try
+            {
+                await _controller.ApplySelectedAsync();
+                if (_controller == null)
+                    return;
+                ApplyReceipt receipt = _controller.LastReceipt;
+                bool committed = receipt != null && receipt.status == ApplyStatus.Completed &&
+                                 !_controller.IsTrialActive;
+                if (!committed)
+                {
+                    // Keep the window open so the user can reconcile or
+                    // restore explicitly; never replay or silently close.
+                    _closeSaveInProgress = false;
+                    SyncUnsavedState();
+                    return;
+                }
+                if (_controller.IsEditingTags && _controller.IsTagDraftDirty)
+                {
+                    _closeSaveInProgress = false;
+                    await SaveForCloseAsync();
+                    return;
+                }
+                _closeApproved = true;
+                _closeSaveInProgress = false;
+                SyncUnsavedState();
+                base.SaveChanges();
+                Close();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[EAGLE 纹理工作台] 关闭前确认导入试贴失败：" + exception);
+                if (_controller != null)
+                {
+                    _closeSaveInProgress = false;
+                    SyncUnsavedState();
+                }
+            }
+        }
+
         private void OnSavedForClose()
         {
             _closeApproved = true;
@@ -272,7 +329,10 @@ namespace Yedan.EagleTexturePicker
         public override void DiscardChanges()
         {
             if (_controller != null)
+            {
+                _controller.RestoreOriginalTrial();
                 _controller.DiscardTagsForClose();
+            }
             _closeApproved = true;
             base.DiscardChanges();
             SyncUnsavedState();

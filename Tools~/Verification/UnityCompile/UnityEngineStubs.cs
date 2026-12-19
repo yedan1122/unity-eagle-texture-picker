@@ -9,6 +9,8 @@ namespace UnityEngine
         public string name { get; set; }
         public HideFlags hideFlags { get; set; }
         public static void DestroyImmediate(Object obj) { }
+        public static T[] FindObjectsOfType<T>(bool includeInactive) where T : Object { return new T[0]; }
+        public int GetInstanceID() { return 0; }
     }
 
     public class ScriptableObject : Object
@@ -18,17 +20,52 @@ namespace UnityEngine
     public class Component : Object { }
     public class Behaviour : Component { }
     public class MonoBehaviour : Behaviour { }
+    public class Renderer : Component
+    {
+        public GameObject gameObject { get; } = new GameObject();
+        public Material sharedMaterial { get; set; }
+        public Material[] sharedMaterials { get; set; } = new Material[0];
+        public void GetPropertyBlock(MaterialPropertyBlock block, int materialIndex) { }
+        public void SetPropertyBlock(MaterialPropertyBlock block, int materialIndex) { }
+    }
+    public class MeshRenderer : Renderer { }
+    public class SkinnedMeshRenderer : Renderer { }
+    public class ParticleSystemRenderer : Renderer
+    {
+        public ParticleSystemRenderMode renderMode { get; set; }
+    }
+    public sealed class MaterialPropertyBlock
+    {
+        public bool isEmpty { get { return true; } }
+        public void SetTexture(string name, Texture value) { }
+        public Texture GetTexture(string name) { return null; }
+        public void SetColor(string name, Color value) { }
+        public Color GetColor(string name) { return new Color(); }
+    }
     public class GameObject : Object
     {
+        public UnityEngine.SceneManagement.Scene scene { get; } = new UnityEngine.SceneManagement.Scene();
+        public Transform transform { get; } = new Transform();
         public GameObject() { }
         public GameObject(string objectName) { this.name = objectName; }
         public T AddComponent<T>() where T : Component, new() { return new T(); }
+        public T GetComponent<T>() where T : Component, new() { return new T(); }
+    }
+    public class Transform : Component
+    {
+        public Vector3 position { get; set; }
+        public Quaternion rotation { get; set; }
+    }
+    public struct Quaternion
+    {
+        public static Quaternion identity { get { return new Quaternion(); } }
     }
     public class PropertyAttribute : Attribute { }
 
     public enum HideFlags { None = 0, HideAndDontSave = 61 }
     public enum TextureFormat { RGBA32 = 4 }
     public enum ScaleMode { StretchToFill = 0, ScaleAndCrop = 1, ScaleToFit = 2 }
+    public enum TextClipping { Overflow = 0, Clip = 1 }
 
     public struct Vector2
     {
@@ -44,6 +81,7 @@ namespace UnityEngine
         public float y;
         public float z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
+        public static Vector3 zero { get { return new Vector3(0f, 0f, 0f); } }
     }
 
     public struct Rect
@@ -74,6 +112,7 @@ namespace UnityEngine
             this.r = r; this.g = g; this.b = b; this.a = a;
         }
         public static Color white { get { return new Color(1f, 1f, 1f, 1f); } }
+        public static Color black { get { return new Color(0f, 0f, 0f, 1f); } }
     }
 
     public struct Color32
@@ -86,6 +125,7 @@ namespace UnityEngine
     {
         public int width { get; set; }
         public int height { get; set; }
+        public UnityEngine.Rendering.TextureDimension dimension { get; set; }
     }
 
     public class Texture2D : Texture
@@ -98,6 +138,69 @@ namespace UnityEngine
         public void Apply(bool updateMipmaps, bool makeNoLongerReadable) { }
         public Color32[] GetPixels32() { return new Color32[width * height]; }
         public void SetPixels32(Color32[] colors) { }
+        public Color GetPixel(int x, int y) { return new Color(); }
+        public void ReadPixels(Rect source, int destX, int destY) { }
+    }
+    public class RenderTexture : Texture
+    {
+        public RenderTexture(int width, int height, int depth, RenderTextureFormat format) { }
+        public bool Create() { return true; }
+        public void Release() { }
+        public static RenderTexture active { get; set; }
+    }
+    public enum RenderTextureFormat { ARGB32 = 0 }
+    public enum CameraClearFlags { Skybox = 1, SolidColor = 2 }
+    public class Camera : Behaviour
+    {
+        public GameObject gameObject { get; } = new GameObject();
+        public bool orthographic { get; set; }
+        public float orthographicSize { get; set; }
+        public CameraClearFlags clearFlags { get; set; }
+        public Color backgroundColor { get; set; }
+        public float nearClipPlane { get; set; }
+        public float farClipPlane { get; set; }
+        public RenderTexture targetTexture { get; set; }
+        public Transform transform { get; } = new Transform();
+        public void Render() { }
+    }
+    public class Mesh : Object
+    {
+        public Vector3[] vertices { get; set; }
+        public Vector2[] uv { get; set; }
+        public int[] triangles { get; set; }
+        public void RecalculateBounds() { }
+    }
+    public class MeshFilter : Component
+    {
+        public Mesh sharedMesh { get; set; }
+    }
+    public enum ParticleSystemSimulationSpace { Local = 0, World = 1 }
+    public enum ParticleSystemRenderMode { Billboard = 0 }
+    public class ParticleSystem : Component
+    {
+        public sealed class MainModule
+        {
+            public bool loop, playOnAwake;
+            public float startLifetime, startSpeed, startSize, startRotation;
+            public int maxParticles;
+            public ParticleSystemSimulationSpace simulationSpace;
+        }
+        public sealed class EmissionModule
+        {
+            public bool enabled;
+            public float rateOverTime;
+            public void SetBursts(ParticleSystem.Burst[] bursts) { }
+        }
+        public sealed class ShapeModule { public bool enabled; }
+        public sealed class Burst { public Burst(float time, int count) { } }
+        public MainModule main { get; } = new MainModule();
+        public EmissionModule emission { get; } = new EmissionModule();
+        public ShapeModule shape { get; } = new ShapeModule();
+        public int particleCount { get; set; }
+        public float time { get; set; }
+        public uint randomSeed { get; set; }
+        public bool isPlaying { get; set; }
+        public void Simulate(float time, bool restart, bool fixedTimeStep) { }
     }
 
     public static class ImageConversion
@@ -240,6 +343,7 @@ namespace UnityEngine
     public class GUIStyleState
     {
         public Color textColor;
+        public Texture2D background;
     }
 
     public class GUIStyle
@@ -248,9 +352,11 @@ namespace UnityEngine
         public FontStyle fontStyle;
         public TextAnchor alignment;
         public bool wordWrap;
+        public TextClipping clipping;
         public GUIStyleState normal { get; } = new GUIStyleState();
         public GUIStyleState hover { get; } = new GUIStyleState();
         public GUIStyleState active { get; } = new GUIStyleState();
+        public GUIStyleState focused { get; } = new GUIStyleState();
         public GUIStyle() { }
         public GUIStyle(GUIStyle other) { }
     }
@@ -294,5 +400,31 @@ namespace UnityEngine
         public static void FlexibleSpace() { }
         public static bool Button(GUIContent content, GUIStyle style, params GUILayoutOption[] options) { return false; }
         public static GUILayoutOption Width(float width) { return new GUILayoutOption(); }
+    }
+}
+
+namespace UnityEngine.Rendering
+{
+    public enum TextureDimension
+    {
+        Unknown = -1, None = 0, Any = 1, Tex2D = 2, Tex3D = 3,
+        Cube = 4, Tex2DArray = 5, CubeArray = 6
+    }
+}
+
+namespace UnityEngine.Profiling
+{
+    public static class Profiler
+    {
+        public static long GetTotalAllocatedMemoryLong() { return 0L; }
+        public static long GetAllocatedMemoryForGraphicsDriver() { return 0L; }
+    }
+}
+
+namespace UnityEngine.SceneManagement
+{
+    public struct Scene
+    {
+        public bool IsValid() { return true; }
     }
 }
