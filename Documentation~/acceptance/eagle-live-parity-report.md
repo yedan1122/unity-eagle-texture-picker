@@ -31,6 +31,7 @@
 | 工具栏/导入按钮图标 | 原版深色SVG路径（24/14/10/16px，#F7F8F8） | [26真实1487×763](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)、[来源与哈希](./eagle-icon-redraw-provenance.md) | 已按原路径重绘并自包含：返回/前进、排列、漏斗、搜索、下拉箭头、导入托盘上箭头；其它未接入图标仍未覆盖 |
 | 侧栏图标/图库标识 | 原生线性图标16px、蓝渐变库图标、当前行高亮 | [27真实1487×763](./evidence/eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png) | 全部/未分类/未标签与我的图库Logo已按原路径重绘；最近/随机/社区/标签管理/回收站与文件夹图标仍缺 |
 | Inspector 次级按钮一致性 | 导入/添加标签同栏需同尺寸同底边同字级 | [28真实1487×763](./evidence/eagle-live/28-plugin-unified-inspector-secondary-buttons-1487x763.png) | 已统一为28px/#2A2C31/#353639/12px regular；导入保留原版路径图标与真实标签 |
+| 折叠侧栏图标/尺寸交互 | 原版侧栏折叠按钮、点击隐藏/恢复、网格回流 | [29真实1797×763](./evidence/eagle-live/29-plugin-original-toggle-sidebar-icon-1797x763.png)、[30隐藏后](./evidence/eagle-live/30-plugin-toggle-sidebar-hidden-grid-reflow.png)、[31恢复](./evidence/eagle-live/31-plugin-sidebar-restored-via-display-toggle.png) | 原版路径图标+真实隐藏/恢复已实屏验证；宽度1797时图墙等比重排，右栏保持 |
 
 ## 自动化证据
 

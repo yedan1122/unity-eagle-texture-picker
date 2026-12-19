@@ -9,6 +9,7 @@
                         <ui:Label name="v2-library-mark" class="v2-library-mark" text="▤" picking-mode="Ignore" />
                         <ui:Label name="v2-library-label" class="v2-library-label" text="未连接素材库" />
                         <ui:Label name="v2-library-caret" class="v2-library-caret" text="▾" picking-mode="Ignore" />
+                        <ui:Button name="v2-library-collapse" class="v2-library-collapse" text="" tooltip="隐藏侧栏（可在排列方式的显示侧栏中恢复）" />
                     </ui:VisualElement>
                     <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-category-host" class="v2-category-host" />

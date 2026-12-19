@@ -24,6 +24,7 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _verticalDivider;
         private readonly Label _libraryLabel;
         private readonly Label _libraryMark;
+        private readonly Button _libraryCollapseButton;
         private readonly Label _emptyLabel;
         private readonly Label _noticeLabel;
         private readonly Button _applyButton;
@@ -152,6 +153,7 @@ namespace Yedan.EagleTexturePicker
             _verticalDivider = Required<VisualElement>(documentRoot, "v2-vdivider");
             _libraryLabel = Required<Label>(documentRoot, "v2-library-label");
             _libraryMark = Required<Label>(documentRoot, "v2-library-mark");
+            _libraryCollapseButton = Required<Button>(documentRoot, "v2-library-collapse");
             _emptyLabel = Required<Label>(documentRoot, "v2-empty-label");
             _noticeLabel = Required<Label>(documentRoot, "v2-notice-label");
             _applyButton = Required<Button>(documentRoot, "apply-button");
@@ -316,6 +318,7 @@ namespace Yedan.EagleTexturePicker
                 _libraryMark.text = string.Empty;
                 _libraryMark.style.backgroundImage = new StyleBackground(libraryLogo);
             }
+            SetActionIcon(_libraryCollapseButton, PickerIcons.Get(PickerIconKind.ToggleSidebar, pp), string.Empty);
         }
 
         private static void SetActionIcon(Button button, Texture2D icon, string fallbackGlyph)
@@ -358,6 +361,13 @@ namespace Yedan.EagleTexturePicker
             });
             _toolbarSortButton.clicked += ShowToolbarArrangementPanel;
             _toolbarFilterButton.clicked += ShowToolbarFilterMenu;
+            _libraryCollapseButton.clicked += () =>
+            {
+                if (_disposed)
+                    return;
+                _controller.Preferences.showLeftSidebar = false;
+                _controller.SaveDisplayPreferences();
+            };
             _densityMinusButton.clicked += () =>
                 _controller.SetDensity(Mathf.Clamp(_controller.Density - 1, 0, 2));
             _densityPlusButton.clicked += () =>

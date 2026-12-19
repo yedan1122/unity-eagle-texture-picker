@@ -282,3 +282,10 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 已将 `.v2-inspector-apply-row` 统一到现有 `.v2-inspector-add-button` 同一组件规格：高28px、圆角4、底#2A2C31、1px可见边#353639、字12px regular #E1E3E5；hover统一为底#303237/边#4A4E55/字#FFFFFF；禁用底#25272B、边保持#353639、灰字/图标淡化。保留16px原版路径托盘上箭头与真实导入/应用文案、布局行与业务逻辑。
 - 真实TA_Work 1487×763中，“导入图片”和“添加标签”现在同宽、同高、同底/边/圆角/字号层级，导入仅多了原版语义图标：[eagle-live/28-plugin-unified-inspector-secondary-buttons-1487x763.png](./evidence/eagle-live/28-plugin-unified-inspector-secondary-buttons-1487x763.png)。
 - 回归基线保持：全套78=69通过+9跳过、0失败；图形panel3/3；桩0/0。本轮仅统一按钮CSS并实屏核对，未改导入/标签业务。
+
+## 30. 原版“折叠侧栏”路径图标接入真实交互（交互尺寸/语义）
+
+- 原版 `dark/icons/ic_toggle-sidebar.svg` 14×14 几何=圆角矩形+左侧竖栏；按原路径重绘居中到16×16画布、64px输出 `EagleIcon_ToggleSidebar.png`；来源/哈希见 provenance。
+- `v2-library-header`增加原版图标按钮`v2-library-collapse`（24×24命中区，tooltip说明可在排列方式中恢复）；真实点击把`Preferences.showLeftSidebar=false`保存并触发回流。未用装饰假按钮：这是真实可逆的显示偏好，等同原版顶层折叠/展开侧栏行为语义。在左侧隐藏后通过真实右键→排列方式→显示侧栏ON恢复；同时验证隐藏后仍可进入布局面板恢复，不会把用户困在无侧栏状态。
+- 真实TA_Work窗口被用户交互拉到1797×763：左栏显示时图墙7列等比排布+8px空隙、路径图标；点击原版折叠图标后左栏与左分隔线消失、图墙扩到全宽并重排、右Inspector239px保持；通过“显示侧栏 ON”恢复左栏/图标/三栏：[eagle-live/29-plugin-original-toggle-sidebar-icon-1797x763.png](./evidence/eagle-live/29-plugin-original-toggle-sidebar-icon-1797x763.png)、[eagle-live/30-plugin-toggle-sidebar-hidden-grid-reflow.png](./evidence/eagle-live/30-plugin-toggle-sidebar-hidden-grid-reflow.png)、[eagle-live/31-plugin-sidebar-restored-via-display-toggle.png](./evidence/eagle-live/31-plugin-sidebar-restored-via-display-toggle.png)。最终布局面板已关闭、左栏ON、未选中素材显示文件夹Inspector，工作台可用。
+- 自动回归保持 **78=69通过+9跳过，0失败**；桩0/0。未实现原生全局顶栏（汉堡/＋/切换图库）、文件夹行图标、最近/随机/社区/标签管理/回收站等，继续如实列缺口。

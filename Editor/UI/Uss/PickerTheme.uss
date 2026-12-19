@@ -19,6 +19,8 @@
 .v2-library-mark { width: 24px; height: 26px; flex-shrink: 0; background-color: transparent; color: #FFFFFF; font-size: 13px; -unity-text-align: middle-center; -unity-background-scale-mode: scale-to-fit; }
 .v2-library-label { flex-grow: 1; flex-shrink: 1; min-width: 0px; margin-left: 8px; color: #E1E3E5; font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-library-caret { flex-shrink: 0; margin-left: 4px; color: #96999F; font-size: 11px; -unity-text-align: middle-center; }
+.v2-library-collapse { width: 24px; height: 24px; min-width: 24px; flex-shrink: 0; margin-left: 8px; padding: 0px; border-width: 0px; border-radius: 4px; background-color: transparent; -unity-background-scale-mode: scale-to-fit; }
+.v2-library-collapse:hover { background-color: #303237; }
 .v2-category-section { height: 23px; padding-left: 12px; padding-right: 8px; margin-top: 8px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-category-scroll { flex-grow: 1; min-height: 0px; }
 .v2-category-host { flex-grow: 1; padding-top: 3px; padding-bottom: 6px; }

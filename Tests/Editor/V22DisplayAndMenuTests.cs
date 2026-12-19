@@ -370,7 +370,8 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
                          PickerIconKind.Next, PickerIconKind.Import,
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
-                         PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo })
+                         PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
+                         PickerIconKind.ToggleSidebar })
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);
