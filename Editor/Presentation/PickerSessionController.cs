@@ -386,7 +386,8 @@ namespace Yedan.EagleTexturePicker
             }
 
             _thumbnails.Configure(
-                loaded.LibraryKey, loaded.LibraryPath, IsGrayscaleGrid, ShowTransparency, IsAlphaGrid);
+                loaded.LibraryKey, loaded.LibraryPath, IsGrayscaleGrid, ShowTransparency, IsAlphaGrid,
+                _preferences.Data.thumbnailQuality);
             _preview.ConfigureLibrary(loaded.LibraryKey, loaded.LibraryPath);
             SyncPreviewItems();
 
@@ -1050,8 +1051,18 @@ namespace Yedan.EagleTexturePicker
             _thumbnails.Configure(
                 _snapshot != null ? _snapshot.LibraryKey : string.Empty,
                 _snapshot != null ? _snapshot.LibraryPath : string.Empty,
-                channel == PreviewChannel.Luminance, showTransparency, channel == PreviewChannel.Alpha);
+                channel == PreviewChannel.Luminance, showTransparency, channel == PreviewChannel.Alpha,
+                _preferences.Data.thumbnailQuality);
             Changed?.Invoke();
+        }
+
+        public void SetThumbnailQuality(bool quality)
+        {
+            if (_preferences.Data.thumbnailQuality == quality)
+                return;
+            _preferences.Data.thumbnailQuality = quality;
+            _preferences.Save();
+            ApplyDisplayPreferences();
         }
 
         public void ResetAllViewPreferences()

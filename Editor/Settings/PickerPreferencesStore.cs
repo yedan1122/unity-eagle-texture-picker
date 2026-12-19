@@ -30,6 +30,8 @@ namespace Yedan.EagleTexturePicker
         public bool showLeftSidebar = true;
         public bool showInspector = true;
         public bool sortDescending;
+        public bool qualityDefaultsInitialized;
+        public bool thumbnailQuality = true;
     }
 
     /// <summary>
@@ -179,6 +181,11 @@ namespace Yedan.EagleTexturePicker
                 data.showLeftSidebar = true;
                 data.showInspector = true;
                 data.displayDefaultsInitialized = true;
+            }
+            if (!data.qualityDefaultsInitialized)
+            {
+                data.thumbnailQuality = true;
+                data.qualityDefaultsInitialized = true;
             }
             return data;
         }

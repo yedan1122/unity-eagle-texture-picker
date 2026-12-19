@@ -177,7 +177,7 @@ namespace Yedan.EagleTexturePicker
             PickerPreferencesData prefs = _controller.Preferences;
             string displaySignature = (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
                 (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
-                (prefs.showAnnotationCount ? "1" : "0");
+                (prefs.showAnnotationCount ? "1" : "0") + (prefs.thumbnailQuality ? "1" : "0");
             bool displayChanged = _initialized && !string.Equals(displaySignature, _displaySignature, StringComparison.Ordinal);
             if (!_initialized || layoutChanged || dataChanged || displayChanged)
             {
@@ -221,7 +221,7 @@ namespace Yedan.EagleTexturePicker
             PickerPreferencesData prefs = _controller.Preferences;
             _displaySignature = (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
                 (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
-                (prefs.showAnnotationCount ? "1" : "0");
+                (prefs.showAnnotationCount ? "1" : "0") + (prefs.thumbnailQuality ? "1" : "0");
 
             int count = _items.Count;
             var widths = new int[count];

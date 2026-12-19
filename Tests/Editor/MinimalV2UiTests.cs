@@ -614,9 +614,14 @@ namespace Yedan.EagleTexturePicker.Tests
                 StringAssert.Contains("|channel-alpha|opaque", keyOpaque);
                 Assert.AreNotEqual(keyAlpha, keyOpaque,
                     "Alpha channel mode must have a distinct thumbnail cache/queue key.");
+                service.Configure("temp-alpha-lib", root, false, false, true, false);
+                string keyFast = service.GetKey(item);
+                StringAssert.Contains("quality-fast", keyFast);
+                Assert.AreNotEqual(keyOpaque, keyFast,
+                    "Performance and quality modes must not share thumbnails or pending work.");
                 // The Alpha channel transform ignores showTransparency, but its
                 // key still distinguishes cache epochs by all display options.
-                service.Configure("temp-alpha-lib", root, false, true, true);
+                service.Configure("temp-alpha-lib", root, false, true, true, true);
 
                 var demands = new List<ThumbnailDemand>
                 {

@@ -1073,6 +1073,20 @@ namespace Yedan.EagleTexturePicker
                 layoutButton.text = "自适应　　" + new[] { "紧凑", "标准", "大图" }[next] + "　点击切换";
             };
             _popupItems.Add(layoutButton);
+            AddLayoutHeading("缩略图");
+            var qualityButton = new Button();
+            qualityButton.AddToClassList("v2-menu-item");
+            qualityButton.tooltip = "性能：快速解码上限256px并清空旧缩略缓存；质量：原清晰度解码上限512px";
+            System.Action refreshQualityLabel = () =>
+                qualityButton.text = _controller.Preferences.thumbnailQuality
+                    ? "性能 ｜ ● 质量　点击切换" : "● 性能 ｜ 质量　点击切换";
+            refreshQualityLabel();
+            qualityButton.clicked += () =>
+            {
+                _controller.SetThumbnailQuality(!_controller.Preferences.thumbnailQuality);
+                refreshQualityLabel();
+            };
+            _popupItems.Add(qualityButton);
             AddLayoutHeading("排列方式");
             string[] sortLabels = { "相关度 / 最新", "名称", "最近修改", "分辨率", "文件大小" };
             var sortButton = new Button();

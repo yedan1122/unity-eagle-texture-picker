@@ -88,6 +88,7 @@ namespace Yedan.EagleTexturePicker
         private bool _grayscale;
         private bool _alphaChannel;
         private bool _showTransparency = true;
+        private bool _thumbnailQuality = true;
         private long _epoch;
         private int _runningDecodes;
         private long _sequence;
@@ -123,12 +124,13 @@ namespace Yedan.EagleTexturePicker
             return (item.id ?? string.Empty) + "|" +
                    SourceRevision.ForThumbnail(item) + "|" +
                    channelMode + "|" +
-                   (_showTransparency ? "alpha-rgba-v22" : "opaque");
+                   (_showTransparency ? "alpha-rgba-v22" : "opaque") +
+                   (_thumbnailQuality ? "|quality-high" : "|quality-fast");
         }
 
         public bool Configure(
             string libraryKey, string libraryPath, bool grayscale, bool showTransparency,
-            bool alphaChannel = false)
+            bool alphaChannel = false, bool thumbnailQuality = true)
         {
             if (grayscale && alphaChannel)
                 alphaChannel = false; // Luminance wins if a caller supplies both old flags.
@@ -141,11 +143,12 @@ namespace Yedan.EagleTexturePicker
                 changed = true;
             }
             if (_grayscale != grayscale || _showTransparency != showTransparency ||
-                _alphaChannel != alphaChannel)
+                _alphaChannel != alphaChannel || _thumbnailQuality != thumbnailQuality)
             {
                 _grayscale = grayscale;
                 _showTransparency = showTransparency;
                 _alphaChannel = alphaChannel;
+                _thumbnailQuality = thumbnailQuality;
                 changed = true;
             }
             if (changed)
@@ -503,7 +506,7 @@ namespace Yedan.EagleTexturePicker
                 byte[] bytes = File.ReadAllBytes(path);
                 DecodedImage decoded;
                 string decodeError;
-                if (!_decoder.TryDecode(bytes, MaximumDecodeDimension, out decoded, out decodeError))
+                if (!_decoder.TryDecode(bytes, _workerMaximumDecodeDimension, out decoded, out decodeError))
                 {
                     outcome.error = decodeError ?? "图像解码失败。";
                     return;
@@ -555,6 +558,7 @@ namespace Yedan.EagleTexturePicker
         private volatile bool _workerGrayscale;
         private volatile bool _workerAlphaChannel;
         private volatile bool _workerShowTransparency = true;
+        private volatile int _workerMaximumDecodeDimension = MaximumDecodeDimension;
 
         private bool _grayscaleAtEpoch(long epoch)
         {
@@ -577,6 +581,7 @@ namespace Yedan.EagleTexturePicker
             _workerGrayscale = _grayscale;
             _workerAlphaChannel = _alphaChannel;
             _workerShowTransparency = _showTransparency;
+            _workerMaximumDecodeDimension = _thumbnailQuality ? MaximumDecodeDimension : 256;
             lock (_demandLock)
             {
                 _demands.Clear();
