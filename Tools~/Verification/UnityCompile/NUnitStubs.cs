@@ -41,3 +41,9 @@ namespace NUnit.Framework
         public static void StartsWith(string expected, string actual, string message = null) { }
     }
 }
+
+namespace UnityEngine.TestTools
+{
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class UnityTestAttribute : Attribute { }
+}

@@ -1,11 +1,14 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Yedan.EagleTexturePicker.Tests
@@ -19,14 +22,33 @@ namespace Yedan.EagleTexturePicker.Tests
     {
         private sealed class UiFakeGateway : IEagleGateway
         {
+            public string LibraryRoot { get; set; } = "Z:/EagleRuntimeIntegrationTestLibrary";
+            public string LibraryDisplayName { get; set; } = "Runtime Test Library";
+            public EagleItem[] CatalogItems { get; set; }
+            public string SourceFilePath { get; set; }
+
+            public UiFakeGateway()
+            {
+                CatalogItems = new[]
+                {
+                    new EagleItem
+                    {
+                        id = "runtime-1", name = "Water Flow", ext = "png",
+                        size = 128, width = 64, height = 64,
+                        tags = new[] { "水", "flow" }, folders = new[] { "fluid" },
+                        modificationTime = 100, lastModified = 100
+                    }
+                };
+            }
+
             public Task<EagleLibraryData> GetLibraryAsync(CancellationToken cancellationToken)
             {
                 return Task.FromResult(new EagleLibraryData
                 {
                     library = new EagleLibraryDescriptor
                     {
-                        path = "Z:/EagleRuntimeIntegrationTestLibrary",
-                        name = "Runtime Test Library"
+                        path = LibraryRoot,
+                        name = LibraryDisplayName
                     },
                     folders = new[]
                     {
@@ -50,26 +72,25 @@ namespace Yedan.EagleTexturePicker.Tests
                 {
                     limit = limit,
                     offset = offset,
-                    items = new[]
-                    {
-                        new EagleItem
-                        {
-                            id = "runtime-1", name = "Water Flow", ext = "png",
-                            size = 128, width = 64, height = 64,
-                            tags = new[] { "水", "flow" }, folders = new[] { "fluid" },
-                            modificationTime = 100, lastModified = 100
-                        }
-                    }
+                    items = CatalogItems ?? new EagleItem[0]
                 });
             }
 
             public Task<string> GetItemFilePathAsync(string itemId, CancellationToken cancellationToken)
             {
-                return Task.FromResult<string>(null);
+                return Task.FromResult(SourceFilePath);
             }
 
             public Task<EagleItem> GetItemAsync(string itemId, CancellationToken cancellationToken)
             {
+                if (CatalogItems == null)
+                    return Task.FromResult<EagleItem>(null);
+                for (int i = 0; i < CatalogItems.Length; i++)
+                {
+                    if (CatalogItems[i] != null &&
+                        string.Equals(CatalogItems[i].id, itemId, StringComparison.Ordinal))
+                        return Task.FromResult(TagRules.CloneItem(CatalogItems[i]));
+                }
                 return Task.FromResult<EagleItem>(null);
             }
 
@@ -342,6 +363,160 @@ namespace Yedan.EagleTexturePicker.Tests
                 if (Directory.Exists(tempLibrary))
                     Directory.Delete(tempLibrary, true);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt()
+        {
+            if (Environment.GetEnvironmentVariable("EAGLE_ASSET_IMPORT_TESTS") != "1")
+                Assert.Ignore("Set EAGLE_ASSET_IMPORT_TESTS=1 to run the AssetDatabase controller flow test in its own Unity process.");
+
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string tempLibrary = Path.Combine(Path.GetTempPath(), "EaglePickerControllerLib_" + token + ".library");
+            string assetFolder = "Assets/EaglePickerControllerTest_" + token;
+            const string itemId = "controller-apply-1";
+            const string itemName = "apply_probe";
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            PickerSessionController controller = null;
+            Material material = null;
+            Texture2D oldTexture = null;
+            ProjectSettingsStore settings = null;
+            string previousImportFolder = null;
+            try
+            {
+                string infoDir = Path.Combine(tempLibrary, "images", itemId + ".info");
+                Directory.CreateDirectory(infoDir);
+                var source = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+                try
+                {
+                    var pixels = new Color32[16 * 16];
+                    for (int i = 0; i < pixels.Length; i++)
+                        pixels[i] = new Color32(30, 160, 90, 255);
+                    source.SetPixels32(pixels);
+                    source.Apply(false, false);
+                    File.WriteAllBytes(
+                        Path.Combine(infoDir, itemName + ".png"),
+                        ImageConversion.EncodeToPNG(source));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(source);
+                }
+
+                var gateway = new UiFakeGateway
+                {
+                    LibraryRoot = tempLibrary,
+                    LibraryDisplayName = "Controller Apply Test Library"
+                };
+                gateway.CatalogItems = new[]
+                {
+                    new EagleItem
+                    {
+                        id = itemId, name = itemName, ext = "png",
+                        size = 200, width = 16, height = 16,
+                        tags = new string[0], folders = new[] { "fluid" },
+                        modificationTime = 100, lastModified = 100
+                    }
+                };
+                settings = new ProjectSettingsStore(projectRoot);
+                previousImportFolder = settings.ImportFolder;
+                settings.SetImportFolder(assetFolder);
+
+                controller = new PickerSessionController(
+                    gateway,
+                    settings,
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                Task initialize = controller.InitializeAsync();
+                yield return WaitForTask(initialize);
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsNotNull(controller.Snapshot);
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                Task select = controller.RequestSelectItemAsync(itemId);
+                yield return WaitForTask(select);
+                Assert.AreEqual(itemId, controller.SelectedItemId);
+                Assert.IsNotNull(controller.SelectedItem);
+
+                Shader shader = Shader.Find("Standard");
+                if (shader == null)
+                    shader = Shader.Find("Sprites/Default");
+                if (shader == null)
+                    shader = Shader.Find("UI/Default");
+                Assert.IsNotNull(shader, "No usable built-in shader in this project.");
+                material = new Material(shader) { name = "EAGLE Controller Integration Material" };
+                Assert.IsTrue(material.HasProperty("_MainTex"));
+                oldTexture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "Old Controller Texture" };
+                oldTexture.Apply(false, false);
+                material.SetTexture("_MainTex", oldTexture);
+                UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { material }, "_MainTex", "Controller Integration · _MainTex");
+                controller.SetTarget(binding);
+                Assert.IsTrue(controller.HasTarget);
+                Assert.IsTrue(string.IsNullOrEmpty(controller.GetTargetValidationError()));
+                Assert.IsTrue(controller.CanApply, controller.GetApplyBlockedReason());
+
+                Task firstApply = controller.ApplySelectedAsync();
+                yield return WaitForTask(firstApply);
+                ApplyReceipt first = controller.LastReceipt;
+                Assert.IsNotNull(first);
+                Assert.AreEqual(ApplyStatus.Completed, first.status, first.message);
+                Assert.IsTrue(first.applied);
+                Assert.AreEqual(1, first.appliedTargetCount);
+                Assert.IsFalse(first.wasAlreadyImported);
+                Assert.IsFalse(string.IsNullOrEmpty(first.requestId));
+                StringAssert.StartsWith(assetFolder + "/", first.assetPath);
+                Texture2D imported = AssetDatabase.LoadAssetAtPath<Texture2D>(first.assetPath);
+                Assert.IsNotNull(imported);
+                Assert.AreEqual(16, imported.width);
+                Assert.AreEqual(16, imported.height);
+                Assert.AreSame(imported, material.GetTexture("_MainTex"));
+                Assert.IsTrue(File.Exists(Path.Combine(projectRoot, first.assetPath)));
+                WorkspaceStateData persisted = new WorkspaceStateStore(projectRoot).Load(controller.LibraryKey);
+                Assert.IsTrue(persisted.receipts.Exists(
+                    r => r != null && r.requestId == first.requestId && r.status == ApplyStatus.Completed));
+
+                Undo.PerformUndo();
+                Assert.AreSame(oldTexture, material.GetTexture("_MainTex"),
+                    "Unity Undo must restore the old material texture after the controller flow.");
+
+                Task secondApply = controller.ApplySelectedAsync();
+                yield return WaitForTask(secondApply);
+                ApplyReceipt second = controller.LastReceipt;
+                Assert.IsNotNull(second);
+                Assert.AreEqual(ApplyStatus.Completed, second.status, second.message);
+                Assert.IsTrue(second.applied);
+                Assert.IsTrue(second.wasAlreadyImported);
+                Assert.AreNotEqual(first.requestId, second.requestId);
+                Assert.AreEqual(first.assetPath, second.assetPath);
+                Assert.AreSame(imported, material.GetTexture("_MainTex"));
+                Undo.PerformUndo();
+                Assert.AreSame(oldTexture, material.GetTexture("_MainTex"));
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+                if (material != null)
+                    UnityEngine.Object.DestroyImmediate(material);
+                if (oldTexture != null)
+                    UnityEngine.Object.DestroyImmediate(oldTexture);
+                if (AssetDatabase.IsValidFolder(assetFolder))
+                    AssetDatabase.DeleteAsset(assetFolder);
+                if (settings != null && previousImportFolder != null)
+                    settings.SetImportFolder(previousImportFolder);
+                if (Directory.Exists(tempLibrary))
+                    Directory.Delete(tempLibrary, true);
+            }
+        }
+
+        private static IEnumerator WaitForTask(Task task)
+        {
+            while (!task.IsCompleted)
+                yield return null;
+            if (task.IsFaulted && task.Exception != null)
+                throw task.Exception;
+            if (task.IsCanceled)
+                Assert.Fail("Async task was canceled.");
         }
     }
 }

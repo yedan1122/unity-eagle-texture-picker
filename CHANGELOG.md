@@ -40,7 +40,7 @@
 ### 验证
 
 - 通过 .NET 8 离线规则/集成测试 **178** 个：CatalogRules 33、TagRules 65、ImagePixels 63、桩集成 GlueTests 17（全部用 Unity API 功能桩，不等同于 Unity 运行）。
-- 生产 Editor/Runtime 源码及 12 个 Unity EditMode 测试在自行编写的 Unity API 桩下 `dotnet build`：0 warning / 0 error。另在 **Unity 2023.1.20f1c1** 真实 Editor 中导入编译通过；12 个 EditMode 测试全部通过（11 个在含 EAGLE 实机读/写与窗口构造的主套件，AssetDatabase 写资产测试独立进程运行）。实机覆盖：UXML/USS 加载与工作台/EditorWindow 构造；真实 FreeImage PNG 解码（RGBA 与上下行序）；真实 AssetDatabase 导入与同 ID 复用；Material/SerializedProperty 写入与 Undo；JSON 工作区空占位归一化；真实 EAGLE 4.0.0 的 1218 项只读目录与真实原图 100% 解码；隔离 EAGLE 测试库专用条目标签保存→撤销→回读（原库 1218 项未改，原库与测试条目标签已核对恢复）。
+- 生产 Editor/Runtime 源码及 13 个 Unity EditMode 测试在自行编写的 Unity API 桩下 `dotnet build`：0 warning / 0 error。另在 **Unity 2023.1.20f1c1** 真实 Editor 中导入编译通过；13 个 EditMode 测试全部通过（默认全套 13 个中 9 个无条件通过、4 个 opt-in 跳过且 0 失败；2 个 live 用例在隔离库实测，2 个会改 Assets 的用例分别独立进程实测）。实机覆盖：UXML/USS 加载与工作台/EditorWindow 构造；真实 FreeImage PNG 解码（RGBA 与上下行序）；真实 AssetDatabase 导入与同 ID 复用；**真实控制器完整「选择→导入→Material 应用→Completed 回执持久化→Undo→复用再应用→Undo」流程**；Material/SerializedProperty 写入与 Undo；JSON 工作区空占位归一化；真实 EAGLE 4.0.0 的 1218 项只读目录与真实原图 100% 解码；隔离 EAGLE 测试库专用条目标签保存→撤销→回读（原库 1218 项未改，原库与测试条目标签已核对恢复）。
 - UXML/USS 静态核查：107 个唯一 name、无重复；92 个 C# 查询字面量全部匹配；553 个 USS 规则块无 2022.3 不支持属性。此为静态校验，不是实际布局截图。
 - 安装进展：用户明确选择后，已把本仓库作为本地 UPM `file:` 依赖安装到 `Q:\Unity3DWork\TA_Work`，Unity 2023.1.20f1c1 实际解析并编译 Editor/Annotations 程序集（CompileScripts 通过，`Library/ScriptAssemblies` 存在）；同时由真实导入补齐根文档/图片资产 `.meta`。
 - 仍未实测：Unity 2022.3、桌面三入口点击/真实键盘鼠标/布局截图与 DPI、完整 GUI 主闭环、真实故障注入、PlayMode/域名重载、Player 构建、Assets 整目录安装与旧版升级、Profiler/性能目标；真实 EAGLE 写入只在隔离库进行。详见 [验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
