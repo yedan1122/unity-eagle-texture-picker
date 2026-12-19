@@ -234,6 +234,37 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature()
+        {
+            var library = new EagleLibraryData
+            {
+                library = new EagleLibraryDescriptor { path = "F:\\lib.library", name = "lib" },
+                folders = new EagleFolder[0]
+            };
+            var items = new[]
+            {
+                new EagleItem { id = "b", name = "bravo", ext = "png", width = 8, height = 8, size = 20 },
+                new EagleItem { id = "a", name = "alpha", ext = "png", width = 8, height = 8, size = 10 },
+                new EagleItem { id = "c", name = "charlie", ext = "png", width = 8, height = 8, size = 30 }
+            };
+            var engine = new CatalogQueryEngine(CatalogSnapshot.Create(library, items));
+            CatalogQueryResult asc = engine.Execute(new CatalogQuery(null, null, null, CatalogSortMode.Name));
+            Assert.AreEqual("a", asc.Items[0].id);
+            Assert.AreEqual("c", asc.Items[2].id);
+            CatalogQueryResult desc = engine.Execute(new CatalogQuery(null, null, null, CatalogSortMode.Name) { Descending = true });
+            Assert.AreEqual("c", desc.Items[0].id, "Descending reverses the real sorted result, including paging order.");
+            Assert.AreEqual("a", desc.Items[2].id);
+            CatalogQueryResult sizeDesc = engine.Execute(new CatalogQuery(null, null, null, CatalogSortMode.Size) { Descending = true });
+            CatalogQueryResult sizeDefault = engine.Execute(new CatalogQuery(null, null, null, CatalogSortMode.Size));
+            Assert.AreEqual(sizeDefault.Items[2].id, sizeDesc.Items[0].id,
+                "Descending is the exact reverse of the mode's default ordering.");
+            Assert.AreEqual(sizeDefault.Items[0].id, sizeDesc.Items[2].id);
+            string ascSig = PickerSessionController.ComputeQuerySignature("L", new CatalogQuery { SortMode = CatalogSortMode.Name });
+            string descSig = PickerSessionController.ComputeQuerySignature("L", new CatalogQuery { SortMode = CatalogSortMode.Name, Descending = true });
+            Assert.AreNotEqual(ascSig, descSig, "Direction must invalidate cached query results/anchors.");
+        }
+
+        [Test]
         public void MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath()
         {
             Assert.IsNull(typeof(PickerMinimalView).GetMethod("ShowMaterialHeaderChooser",

@@ -29,6 +29,7 @@ namespace Yedan.EagleTexturePicker
         public bool showSubfolderContents;
         public bool showLeftSidebar = true;
         public bool showInspector = true;
+        public bool sortDescending;
     }
 
     /// <summary>

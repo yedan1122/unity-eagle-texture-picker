@@ -1066,6 +1066,29 @@ namespace Yedan.EagleTexturePicker
                 layoutButton.text = "自适应　　" + new[] { "紧凑", "标准", "大图" }[next] + "　点击切换";
             };
             _popupItems.Add(layoutButton);
+            AddLayoutHeading("排列方式");
+            string[] sortLabels = { "相关度 / 最新", "名称", "最近修改", "分辨率", "文件大小" };
+            var sortButton = new Button();
+            sortButton.AddToClassList("v2-menu-item");
+            sortButton.text = "排序　　" + sortLabels[Mathf.Clamp((int)_controller.SortMode, 0, 4)] + "　点击切换";
+            sortButton.clicked += () =>
+            {
+                int next = ((int)_controller.SortMode + 1) % sortLabels.Length;
+                _controller.SetSortMode((CatalogSortMode)next);
+                sortButton.text = "排序　　" + sortLabels[next] + "　点击切换";
+            };
+            _popupItems.Add(sortButton);
+            var directionButton = new Button();
+            directionButton.AddToClassList("v2-menu-item");
+            directionButton.text = _controller.Preferences.sortDescending ? "方向　　降序 ↓" : "方向　　升序 ↑";
+            directionButton.tooltip = "切换当前排序方向";
+            directionButton.clicked += () =>
+            {
+                bool next = !_controller.Preferences.sortDescending;
+                _controller.SetSortDirection(next);
+                directionButton.text = next ? "方向　　降序 ↓" : "方向　　升序 ↑";
+            };
+            _popupItems.Add(directionButton);
             AddLayoutHeading("显示选项");
             AddLayoutToggle("显示名称", p => p.showNames, (p, v) => p.showNames = v);
             AddLayoutToggle("显示简介 · 尺寸", p => p.showDimensions, (p, v) => p.showDimensions = v);

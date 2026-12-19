@@ -507,7 +507,8 @@ namespace Yedan.EagleTexturePicker
                 FolderId = string.IsNullOrEmpty(_folderId) ? null : _folderId,
                 Extension = string.IsNullOrEmpty(_extension) ? null : _extension,
                 SortMode = _sortMode,
-                Scope = _collectionScope
+                Scope = _collectionScope,
+                Descending = _preferences.Data.sortDescending
             };
         }
 
@@ -520,7 +521,8 @@ namespace Yedan.EagleTexturePicker
             string extension = CatalogFileFormats.NormalizeExtension(query.Extension);
             return (libraryKey ?? string.Empty) + "\n" + search + "\n" + folder + "\n" +
                    extension + "\n" + (int)query.SortMode +
-                   (query.Scope == CatalogCollectionScope.All ? string.Empty : "\nscope:" + (int)query.Scope);
+                   (query.Scope == CatalogCollectionScope.All ? string.Empty : "\nscope:" + (int)query.Scope) +
+                   (query.Descending ? "\ndesc:1" : string.Empty);
         }
 
         public static string ComputeQuerySignature(string libraryKey, string search, string folderId,
@@ -949,6 +951,16 @@ namespace Yedan.EagleTexturePicker
         public void SaveDisplayPreferences()
         {
             _preferences.Save();
+            Changed?.Invoke();
+        }
+
+        public void SetSortDirection(bool descending)
+        {
+            if (_preferences.Data.sortDescending == descending)
+                return;
+            _preferences.Data.sortDescending = descending;
+            _preferences.Save();
+            StartQuery();
             Changed?.Invoke();
         }
 

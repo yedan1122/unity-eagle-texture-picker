@@ -53,6 +53,8 @@ namespace Yedan.EagleTexturePicker
 
         public CatalogCollectionScope Scope { get; set; }
 
+        public bool Descending { get; set; }
+
         public CatalogQuery()
         {
         }
@@ -252,6 +254,8 @@ namespace Yedan.EagleTexturePicker
 
             bool usedRelevance = requestedSort == CatalogSortMode.RelevanceOrNewest && terms.Length > 0;
             SortEntries(filtered, requestedSort, usedRelevance, search);
+            if (query.Descending)
+                filtered.Reverse();
 
             var facetCounts = new Dictionary<string, int>(folderCount, StringComparer.Ordinal);
             IReadOnlyList<CatalogFolderNode> folderNodes = _snapshot.FolderNodesInOrder;
