@@ -154,6 +154,18 @@ namespace Yedan.EagleTexturePicker.Tests
             byte[] baked = ImagePixels.Transform(straight, 2, 2, PreviewChannel.Rgb, true, PreviewBackground.Checker);
             Assert.AreEqual((byte)255, baked[3]);
             Assert.AreNotEqual((byte)10, baked[0]);
+            // Native Eagle Dark preview backing is cool wall charcoal RGB(24,25,28),
+            // not Unity's neutral #202020 or the canvas #18191C red channel alone.
+            byte[] darkBackdrop = DisplayBackdrop.BuildSolidRgba(1, 1, PreviewBackground.Dark);
+            CollectionAssert.AreEqual(new byte[] { 24, 25, 28, 255 }, darkBackdrop);
+            byte[] darkBaked = ImagePixels.Transform(straight, 2, 2, PreviewChannel.Rgb, true, PreviewBackground.Dark);
+            CollectionAssert.AreEqual(new byte[] { 24, 25, 28 }, new[] { darkBaked[0], darkBaked[1], darkBaked[2] });
+            CollectionAssert.AreEqual(new byte[] { 0, 0, 0, 255 },
+                new[] { darkBaked[8], darkBaked[9], darkBaked[10], darkBaked[11] });
+            CollectionAssert.AreEqual(new byte[] { 128, 128, 128, 255 },
+                DisplayBackdrop.BuildSolidRgba(1, 1, PreviewBackground.Mid));
+            CollectionAssert.AreEqual(new byte[] { 216, 216, 216, 255 },
+                DisplayBackdrop.BuildSolidRgba(1, 1, PreviewBackground.Light));
         }
 
         [Test]

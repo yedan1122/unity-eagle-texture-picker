@@ -87,18 +87,21 @@ namespace Yedan.EagleTexturePicker
         {
             if (width <= 0 || height <= 0)
                 throw new ArgumentException("背景尺寸必须为正。");
-            byte value;
+            byte r, g, b;
             switch (mode)
             {
-                case PreviewBackground.Dark: value = 0x20; break;
-                case PreviewBackground.Mid: value = 0x80; break;
-                case PreviewBackground.Light: value = 0xD8; break;
-                default: value = 0x35; break;
+                // Native Eagle's central PreviewBackground.Dark samples as the
+                // same cool charcoal as the center wall (24,25,28), not Unity
+                // neutral editor grey #202020.
+                case PreviewBackground.Dark: r = 24; g = 25; b = 28; break;
+                case PreviewBackground.Mid: r = g = b = 0x80; break;
+                case PreviewBackground.Light: r = g = b = 0xD8; break;
+                default: r = g = b = 0x35; break;
             }
             byte[] data = new byte[width * height * 4];
             for (int i = 0; i < data.Length; i += 4)
             {
-                data[i] = value; data[i + 1] = value; data[i + 2] = value; data[i + 3] = 255;
+                data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
             }
             return data;
         }

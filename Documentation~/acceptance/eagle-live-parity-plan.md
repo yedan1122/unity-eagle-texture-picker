@@ -486,3 +486,12 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 自动化：新增`FolderTree_UsesNativeIndentGuideAndInsetCurrentBackground`真实UnityTest（异步初始化、展开/选中、新行padding1/20、guide local left24、1physical px、width6、height14、radius6、is-elbow、current bg local left30；正确Dispose视图）。真实无图形全套 **82=73通过+9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。
 - 证据：[55最终实屏1313×763](./evidence/eagle-live/55-plugin-folder-tree-native-guide-line-inset-selection-1313x763.png)、[55b树区域2×](./evidence/eagle-live/55b-plugin-folder-tree-guide-2x.png)。
 - 诚实残余：插件文件夹行高仍25px，原生基线行距约27px，所以整棵子树引导线总长短约4px（每行内部线起点/末端关系正确）；根文件夹绘制包围盒宽约14对原生17（来自原版mask缩放/抗锯齿），中心位置已基本对齐（29.5对29）；根展开三角仍为文本字形，未以原版矢量箭头替换。
+
+## 49. 用户反馈：中部预览图背景颜色差异
+
+- 用户合成图左侧为插件“风暴英雄全套特效贴图”文件夹，右侧原生透明PNG素材。对合成图精确采样：插件中央图墙大面积实际背景(32,32,32)#202020；原生中央图墙及透明纹理后方为(24,25,28)#18191C（原生基线中央主区同色）。不是素材内容本身：插件透明`gootrail4/gootrail6`区域整片被32铺底，原生对应透明区域露出24,25,28。
+- 根因：`DisplayBackdrop`为半透明直通alpha生成观察背景，`PreviewBackground.Dark`硬编码0x20(32)；当前TA保存的底色偏好为Dark，故整块backdrop盖在中央图墙后。`ImagePixels`的RGB合成旧常量DarkBackground同为0x20，也会影响烘焙预览背景。并非ScrollView默认主题。
+- 修复：`DisplayBackdrop.BuildSolidRgba(Dark)`使用原生RGB三元组(24,25,28,255)（Mid128/Light216/默认35不变）；`ImagePixels.TransformRgbOverBackground`的Dark分支同样分别合成R24/G25/B28；Luminance背景语义、Checker棋盘、alpha保留与不透明源像素业务不改。
+- 自动化：现有显示精度测试加入：Dark backdrop输出[24,25,28,255]；透明源RGB经ImagePixels RGB合成也得到24,25,28；不透明黑仍原样0,0,0,255；Mid128/Light216保持。真实无图形全套 **82=73通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真机TA_Work重载1313×763：中央区主色由旧(32,32,32)变为(24,25,28)，面积采样338656像素；切到与用户对比图相同的风暴英雄文件夹，透明gootrail4样本背景(24,25,28)4139像素、gootrail6背景(24,25,28)1473像素，行间空隙亦24,25,28；不透明素材黑/彩内容不变。证据：[eagle-live/56-plugin-central-wall-native-dark-backdrop-transparent-tiles-1313x763.png](./evidence/eagle-live/56-plugin-central-wall-native-dark-backdrop-transparent-tiles-1313x763.png)。
+- 未验证范围：本轮以当前持久化Dark预览背景作原生对照；Checker/Mid/Light三档背景RGB未取得同条件原生实屏，不宣称逐项一致；右侧Inspector预览框属于独立区域，未包含在本轮中央图墙修复。

@@ -191,7 +191,16 @@ namespace Yedan.EagleTexturePicker
             PreviewBackground background)
         {
             bool checker = background == PreviewBackground.Checker;
-            int solidBackground = checker ? 0 : ResolveSolidBackground(background);
+            int behindR, behindG, behindB;
+            if (checker)
+                behindR = behindG = behindB = 0;
+            else if (background == PreviewBackground.Dark)
+            {
+                // Native dark preview backing is the cool central-wall charcoal.
+                behindR = 24; behindG = 25; behindB = 28;
+            }
+            else
+                behindR = behindG = behindB = ResolveSolidBackground(background);
             int offset = 0;
 
             for (int y = 0; y < height; y++)
@@ -200,13 +209,14 @@ namespace Yedan.EagleTexturePicker
                 for (int x = 0; x < width; x++, offset += 4)
                 {
                     int alpha = source[offset + 3];
-                    int behind = checker
-                        ? ResolveCheckerLevel(x, checkerRowParity)
-                        : solidBackground;
+                    int grayBehind = checker ? ResolveCheckerLevel(x, checkerRowParity) : 0;
+                    int rBehind = checker ? grayBehind : behindR;
+                    int gBehind = checker ? grayBehind : behindG;
+                    int bBehind = checker ? grayBehind : behindB;
 
-                    output[offset] = CompositeOver(source[offset], alpha, behind);
-                    output[offset + 1] = CompositeOver(source[offset + 1], alpha, behind);
-                    output[offset + 2] = CompositeOver(source[offset + 2], alpha, behind);
+                    output[offset] = CompositeOver(source[offset], alpha, rBehind);
+                    output[offset + 1] = CompositeOver(source[offset + 1], alpha, gBehind);
+                    output[offset + 2] = CompositeOver(source[offset + 2], alpha, bBehind);
                     output[offset + 3] = byte.MaxValue;
                 }
             }
