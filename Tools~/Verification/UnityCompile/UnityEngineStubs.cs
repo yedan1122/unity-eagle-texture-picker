@@ -30,6 +30,7 @@ namespace UnityEngine
     }
     public class MeshRenderer : Renderer { }
     public class SkinnedMeshRenderer : Renderer { }
+    public class SpriteRenderer : Renderer { }
     public class ParticleSystemRenderer : Renderer
     {
         public ParticleSystemRenderMode renderMode { get; set; }
@@ -393,6 +394,10 @@ namespace UnityEngine
     {
         public static Resolution currentResolution { get; set; } =
             new Resolution { width = 1920, height = 1080 };
+    }
+    public static class Resources
+    {
+        public static T[] FindObjectsOfTypeAll<T>() where T : Object { return new T[0]; }
     }
 
     public static class GUILayout

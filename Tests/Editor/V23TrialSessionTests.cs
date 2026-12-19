@@ -610,6 +610,118 @@ namespace Yedan.EagleTexturePicker.Tests
             _session = null;
         }
 
+        private static int CountTrialTextureObjects()
+        {
+            int count = 0;
+            Texture2D[] textures = Resources.FindObjectsOfTypeAll<Texture2D>();
+            for (int i = 0; i < textures.Length; i++)
+                if (textures[i] != null && textures[i].name != null &&
+                    textures[i].name.StartsWith("EAGLE Trial ", StringComparison.Ordinal))
+                    count++;
+            return count;
+        }
+
+        [UnityTest]
+        public IEnumerator TrialSession_UnityTextureObjectsAndProjectAssetsAreReleasedAfterRestoreAndCommitStop()
+        {
+            string[] pathsBefore = AssetDatabase.GetAllAssetPaths();
+            var beforeSet = new HashSet<string>(pathsBefore, StringComparer.Ordinal);
+            int texturesBefore = CountTrialTextureObjects();
+            _session = new TextureTrialSession(new SolidColorDecoder(40, 160, 220), _importer);
+            UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
+            _session.BindTarget(binding, "lib-key", _library);
+            EagleItem item = MakeItem("owned", "OwnedObject", 7);
+            _session.RequestTrial(item, "lib-key", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            Assert.AreEqual(texturesBefore + 1, CountTrialTextureObjects(),
+                "Exactly one hidden temporary Unity Texture2D exists during active trial.");
+            foreach (string path in AssetDatabase.GetAllAssetPaths())
+                Assert.IsTrue(beforeSet.Contains(path),
+                    "Trial must not create or import any Project asset: " + path);
+            _session.RestoreOriginal(true);
+            Assert.AreEqual(texturesBefore, CountTrialTextureObjects(),
+                "Restore destroys the Unity temporary texture object, not just a counter.");
+            _session.RequestTrial(item, "lib-key", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            Assert.AreEqual(texturesBefore + 1, CountTrialTextureObjects());
+            _session.StopForCommit();
+            Assert.AreEqual(TextureTrialPhase.Restored, _session.Phase);
+            Assert.IsNull(_session.Candidate, "Commit stop clears the candidate before formal submission.");
+            Assert.AreEqual(texturesBefore, CountTrialTextureObjects());
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
+        }
+
+        [UnityTest]
+        public IEnumerator TrialSession_RestoresPreExistingTargetTextureOverrideAndOtherBlockValues()
+        {
+            Texture2D baselineOverride = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+            {
+                name = "BaselineOverride", hideFlags = HideFlags.HideAndDontSave
+            };
+            try
+            {
+                var baseline = new MaterialPropertyBlock();
+                baseline.SetTexture("_MainTex", baselineOverride);
+                baseline.SetColor("_Color", new Color(0.15f, 0.35f, 0.65f, 1f));
+                _renderer.SetPropertyBlock(baseline, 0);
+                _session = new TextureTrialSession(new SolidColorDecoder(90, 30, 180), _importer);
+                UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
+                _session.BindTarget(binding, "lib-key", _library);
+                _session.RequestTrial(MakeItem("bo", "BaselineOverrideProbe", 2), "lib-key", _library);
+                yield return WaitTrial(_session, TextureTrialPhase.Active);
+                MaterialPropertyBlock active = ReadBlock(_renderer);
+                Assert.AreNotSame(baselineOverride, active.GetTexture("_MainTex"));
+                Assert.AreEqual("EAGLE Trial BaselineOverrideProbe", active.GetTexture("_MainTex").name);
+                _session.RestoreOriginal(true);
+                MaterialPropertyBlock restored = ReadBlock(_renderer);
+                Assert.AreSame(baselineOverride, restored.GetTexture("_MainTex"),
+                    "A pre-existing target override is restored to the exact original texture.");
+                Color color = restored.GetColor("_Color");
+                Assert.AreEqual(0.15f, color.r, 0.0005f);
+                Assert.AreEqual(0.35f, color.g, 0.0005f);
+                Assert.AreEqual(0.65f, color.b, 0.0005f);
+                Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
+            }
+            finally
+            {
+                if (_session != null) { _session.Dispose(); _session = null; }
+                if (baselineOverride != null) UnityEngine.Object.DestroyImmediate(baselineOverride);
+            }
+        }
+
+        [Test]
+        public void TrialSession_UnsupportedRendererTypeDegradesExplicitlyWithoutFakeOverlay()
+        {
+            _renderer.sharedMaterial = null;
+            var spriteGo = new GameObject("V23UnsupportedSpriteRenderer");
+            try
+            {
+                var sprite = spriteGo.AddComponent<SpriteRenderer>();
+                sprite.sharedMaterial = _material;
+                _session = new TextureTrialSession(new SolidColorDecoder(10, 20, 30), _importer);
+                UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
+                _session.BindTarget(binding, "lib-key", _library);
+                TextureTrialStatus status = _session.RequestTrial(
+                    MakeItem("unsupported", "UnsupportedRenderer", 1), "lib-key", _library);
+                Assert.AreEqual(TextureTrialPhase.Unsupported, status.phase);
+                StringAssert.Contains("SpriteRenderer", status.message);
+                StringAssert.Contains("暂不支持", status.message);
+                StringAssert.Contains("SpriteRenderer", status.skippedScope);
+                Assert.IsFalse(status.hasTemporaryTexture);
+                Assert.IsNull(ReadBlock(sprite).GetTexture("_MainTex"));
+                Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
+            }
+            finally
+            {
+                if (_session != null) { _session.Dispose(); _session = null; }
+                if (spriteGo != null) UnityEngine.Object.DestroyImmediate(spriteGo);
+            }
+        }
+
         [Test]
         public void TrialSession_DegradesExplicitlyWhenNoSupportedRendererUsesMaterial()
         {
