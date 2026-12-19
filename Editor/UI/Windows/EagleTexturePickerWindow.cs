@@ -25,7 +25,7 @@ namespace Yedan.EagleTexturePicker
         private bool _closeSaveInProgress;
         private bool _closeApproved;
 
-        [MenuItem("Tools/EAGLE/纹理选择器")]
+        [MenuItem("Eagle/纹理选择器")]
         public static void OpenWindow()
         {
             EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(
@@ -39,7 +39,7 @@ namespace Yedan.EagleTexturePicker
                 window._pendingClearTarget = true;
         }
 
-        [MenuItem("Tools/EAGLE/设置导入目录…")]
+        [MenuItem("Eagle/设置导入目录…")]
         public static void ChooseImportFolder()
         {
             EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(

@@ -1,4 +1,6 @@
-# EAGLE 纹理工作台 v0.6.0 · UI 视觉系统与集成契约
+# EAGLE 纹理工作台 v0.6.0 · UI 视觉系统与集成契约（旧三栏基线）
+
+> **v2.0 重构目标见 [minimal-ui-v2-contract.md](minimal-ui-v2-contract.md)。** 本文件记录 v0.6.0 三栏候选的当前/历史实现；P1/P2 完成前代码仍按本文件运行。v2 已批准的石墨单框、左上目录/左下名称 + 右上无缝图墙/右下底栏、共享菜单及图 4 材质标题同行入口不在本旧契约内，不得把本文件当作 v2 验收依据。
 
 适用：Unity **2022.3** Editor / UI Toolkit（`feature/uitoolkit-workbench` 的 `m2-shell` 静态 UI 资产）。
 本契约只描述静态 UXML/USS 以及主代理 C# 需要配合的 class、显隐与动态子件约定；不涉及数据、导入或标签逻辑。

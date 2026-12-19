@@ -1,0 +1,8 @@
+v2 P0 menu migration verification
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths -> Passed
+assertions=OpenWindow MenuItem.menuItem == Eagle/纹理选择器; ChooseImportFolder == Eagle/设置导入目录…; no method in EagleTexturePickerWindow exposes Tools/EAGLE/*; EagleWindow_CreateGUI still Passed
+defaultSuite=40 total, 34 passed, 0 failed, 6 opt-in skipped
+scope=MenuItem attributes compiled/reflected in real Unity plus EditorWindow CreateGUI; NOT actual desktop top-menu click/visual verification
+evidenceXml=unity-2023.1.20f1c1-v2-p0-menus-results.xml

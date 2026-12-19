@@ -57,7 +57,8 @@ namespace UnityEditor
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class MenuItem : Attribute
     {
-        public MenuItem(string itemName) { }
+        public string menuItem;
+        public MenuItem(string itemName) { menuItem = itemName; }
     }
 
     [AttributeUsage(AttributeTargets.Class)]

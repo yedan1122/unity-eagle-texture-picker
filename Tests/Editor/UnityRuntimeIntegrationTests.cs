@@ -393,6 +393,38 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths()
+        {
+            MethodInfo open = typeof(EagleTexturePickerWindow).GetMethod(
+                nameof(EagleTexturePickerWindow.OpenWindow), BindingFlags.Public | BindingFlags.Static);
+            MethodInfo folder = typeof(EagleTexturePickerWindow).GetMethod(
+                nameof(EagleTexturePickerWindow.ChooseImportFolder), BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(open);
+            Assert.IsNotNull(folder);
+            var openMenu = (MenuItem)Attribute.GetCustomAttribute(open, typeof(MenuItem));
+            var folderMenu = (MenuItem)Attribute.GetCustomAttribute(folder, typeof(MenuItem));
+            Assert.IsNotNull(openMenu);
+            Assert.IsNotNull(folderMenu);
+            Assert.AreEqual("Eagle/纹理选择器", openMenu.menuItem);
+            Assert.AreEqual("Eagle/设置导入目录…", folderMenu.menuItem);
+            Assert.IsFalse(openMenu.menuItem.StartsWith("Tools/", StringComparison.Ordinal));
+            Assert.IsFalse(folderMenu.menuItem.StartsWith("Tools/", StringComparison.Ordinal));
+
+            MethodInfo[] methods = typeof(EagleTexturePickerWindow).GetMethods(
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance);
+            for (int i = 0; i < methods.Length; i++)
+            {
+                object[] attributes = methods[i].GetCustomAttributes(typeof(MenuItem), false);
+                for (int a = 0; a < attributes.Length; a++)
+                {
+                    string menuPath = ((MenuItem)attributes[a]).menuItem ?? string.Empty;
+                    Assert.IsFalse(menuPath.StartsWith("Tools/EAGLE/", StringComparison.Ordinal),
+                        "Legacy duplicate Tools/EAGLE menu path remains: " + methods[i].Name + " -> " + menuPath);
+                }
+            }
+        }
+
+        [Test]
         public void EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow()
         {
             EagleTexturePickerWindow window = ScriptableObject.CreateInstance<EagleTexturePickerWindow>();
