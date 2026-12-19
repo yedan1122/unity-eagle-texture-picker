@@ -2843,6 +2843,107 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleSaveForCloseTestLibrary_" + token,
+                LibraryDisplayName = "Save For Close Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "save_for_close_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                int closeSavedCount = 0;
+                controller.SavedForClose += () => closeSavedCount++;
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKey = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                Assert.AreEqual(0, gateway.UpdateTagsCalls);
+                Assert.AreEqual(0, closeSavedCount);
+
+                yield return WaitForTask(controller.RequestSaveForCloseAsync());
+                Assert.AreEqual(1, closeSavedCount,
+                    "A confirmed save-for-close should notify the caller exactly once.");
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+                WorkspaceStateData saved = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(saved.pendingTagEdit);
+                Assert.IsNotNull(saved.lastTagUndo);
+
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                controller.AddTagToDraft("SecondDraft");
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                gateway.FailReadAfterUpdate = true;
+                yield return WaitForTask(controller.RequestSaveForCloseAsync());
+                Assert.AreEqual(1, closeSavedCount,
+                    "An unconfirmed save-for-close must not invoke SavedForClose and proceed to close.");
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag", "SecondDraft" }, gateway.CatalogItems[0].tags,
+                    "The second write reached EAGLE even though readback failed.");
+                Assert.IsFalse(string.IsNullOrEmpty(controller.Notice));
+                WorkspaceStateData pending = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(pending.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, pending.pendingTagEdit.state);
+                Assert.AreEqual("tag-1", pending.pendingTagEdit.itemId);
+                Assert.IsTrue(pending.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(new[] { "Original", "DraftTag", "SecondDraft" },
+                    pending.pendingTagEdit.pendingDesiredTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" },
+                    pending.pendingTagEdit.pendingBeforeTags);
+                Assert.IsNotNull(pending.lastTagUndo,
+                    "The previous saved undo record remains stored while a newer save is pending.");
+                Assert.AreEqual(new[] { "Original" }, pending.lastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, pending.lastTagUndo.afterTags);
+
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reconciling the save-for-close failure is read-only.");
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag", "SecondDraft" }, controller.LastTagUndo.afterTags);
+                WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(reconciled.pendingTagEdit);
+                Assert.IsNotNull(reconciled.lastTagUndo);
+                Assert.AreEqual(1, closeSavedCount,
+                    "Reconciling later must not retroactively fire a saved-for-close callback.");
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
