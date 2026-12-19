@@ -46,6 +46,7 @@
 | 工具栏/Inspector字体与字段 | 原生顶端仅明亮标题；Inspector字段高34/34/32、#19191C/#2B2C2E、名称粗亮，占位宽52/35 | [47真实1148×763](./evidence/eagle-live/47-plugin-native-toolbar-inspector-typography-dilie-041-1148x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 工具栏14亮幅并隐藏重复计数；字段32/34/32、边底色与原生一致、名称13bold#F7F8F8，占位宽匹配但默认字体字高仍偏小1–3px |
 | 缩略图选中框/底部文字 | 原生2物理px蓝框位于普通边框外3px，圆角6；文件名/分辨率字高约11/8、亮251/162；选中标签底约15px | [48真实1148×763](./evidence/eagle-live/48-plugin-native-2px-outer-selection-ring-bottom-fonts-1148x763.png)、原生选中态截图 | 蓝框x638–639/暗隙640/普通边641与原生254–255/256/257同构，真实DOM断言2px/外扩3px；文件名13白、分辨率11灰、标签底16px，与原生仍有默认字体约1px差 |
 | 右键菜单命令图标 | 原生线性图标列：定位外开箭头、更多三点、标签书签、刷新双箭头 | [49a父菜单真实1148×763](./evidence/eagle-live/49a-plugin-item-context-menu-original-locate-and-more-icons-1148x763.png)、[49b更多子菜单](./evidence/eagle-live/49b-plugin-more-submenu-original-bookmark-tag-icon-1148x763.png)、原生选中态菜单截图 | 4原版路径图标接入16px+4密度、全量76变体无暗填充；定位/更多/标签已实屏，刷新仅由真实资产测试加载验证；二级仍面板内切换且部分动作图标仍缺 |
+| 全界面字体审计 | 原生菜单正文12–13/251、筛选12/248、预览徽标宽20/高7、Inspector分区亮165/基本信息251 | [50b干净实屏](./evidence/eagle-live/50b-plugin-all-font-audit-final-clean-1148x763.png)、[51菜单实屏](./evidence/eagle-live/51-plugin-all-font-audit-menu-final-1148x763.png)、[逐项审计表](./font-parity-audit.md) | 菜单13/亮248、筛选亮240、徽标宽20/高8/亮255、基本信息248、空标签灰框移除；布局/overlay/对话框等未取全量原生样张，明确标未验证 |
 
 ## 自动化证据
 

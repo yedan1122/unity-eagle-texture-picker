@@ -2226,6 +2226,13 @@ namespace Yedan.EagleTexturePicker
             _inspectorUrl.text = string.IsNullOrEmpty(selected.url) ? "http://" : selected.url;
             string[] tags = selected.tags ?? new string[0];
             _inspectorTags.text = tags.Length == 0 ? "无标签" : string.Join("  ", tags);
+            // Native Eagle does not draw an empty "无标签" input box under
+            // the Tags heading; it shows the heading and the add button.
+            // Keep the existing label for populated tag values, in native
+            // live-value brightness rather than placeholder grey.
+            _inspectorTags.style.display = tags.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            _inspectorTags.EnableInClassList("v2-inspector-placeholder", tags.Length == 0);
+            _inspectorTags.EnableInClassList("v2-inspector-live-value", tags.Length > 0);
             string folders = string.Empty;
             if (selected.folders != null && _controller.Snapshot != null)
             {
@@ -2236,6 +2243,9 @@ namespace Yedan.EagleTexturePicker
                 }
             }
             _inspectorFolders.text = string.IsNullOrEmpty(folders) ? "未分类" : folders;
+            bool hasFolders = !string.IsNullOrEmpty(folders);
+            _inspectorFolders.EnableInClassList("v2-inspector-placeholder", !hasFolders);
+            _inspectorFolders.EnableInClassList("v2-inspector-live-value", hasFolders);
             string ext = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
             string modified = "—";
             if (selected.modificationTime > 0)

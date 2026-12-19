@@ -442,3 +442,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 新图标由原SVG路径用`<g fill="none">`包装、居中16×16画布，Inkscape输出64px透明base（Refresh居中偏移2、MoreDots偏移3/7、OpenExternal偏移1），再用已建Lanczos+meta流程生成d100/125/150/200四档。现有图标数19、密度PNG76，自动逐像素近黑审计0；provenance与manifest已更新。
 - 自动化：活动图标Get尺寸/密度测试、base像素审计及76密度变体meta/解码测试加入四新图标；真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。中断后已用文件时间与Unity结果XML确认测试确实完成，无重复盲跑。
 - 真机TA_Work1148×763：右键选中DDS素材的素材菜单真实显示外部打开图标（在Eagle中定位）与原版三点图标（更多操作）[49a](./evidence/eagle-live/49a-plugin-item-context-menu-original-locate-and-more-icons-1148x763.png)；进入“更多操作”子面板后，“标签…”真实显示原版书签线性图标[49b](./evidence/eagle-live/49b-plugin-more-submenu-original-bookmark-tag-icon-1148x763.png)。菜单仍是当前面板内二级替换（非原生独立悬浮飞层），图标列仍未覆盖所有动作（如详情与回执、返回箭头等），未宣称菜单完全1:1。
+
+## 44. 用户要求：检查所有字体差异——全USS盘点与剩余可见区量测修正
+
+- 全量盘点 `PickerTheme.uss` 全部font-size/font-weight/color规则及UXML继承文本：约60条直接文字规则，覆盖侧栏、工具栏、卡片、Inspector、菜单、布局、overlay、tag/info弹窗、空态与notice。完整逐项表见 [font-parity-audit.md](./font-parity-audit.md)。
+- 本轮有原生同条件量测证据并修正：右键菜单正文（高14/亮229→高12–13/亮248；原生12–13/251）；底部筛选（亮195→240；原生248，改白）；预览徽标（宽22→20、亮255；原生宽20/255，高8对7差1）；Inspector基本信息（亮约192→248；原生251）；文件夹live值与添加标签caption提亮到248（原生251）；空标签不再画灰占位框，已有标签/文件夹走live白字。
+- 已是上一轮校准项复测：侧栏标题宽52/高13一致；导航宽26一致、高13对12差1；计数宽30对33、高11对10；卡片文件名13、分辨率11；Inspector名称13bold、占位宽52/37对52/35；工具栏标题高14对13。
+- 仍未逐字取得原生样张：布局面板全部文字、工具栏搜索hint、预览overlay、标签编辑/信息/详情弹窗、空态、chips/reason/notice等。清楚列为未验证尾项，不估计成已一致。默认Unity字体非Eagle字体是各区域残余1–3px差的主因。
+- 自动化：真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。最终干净实屏：[50b-plugin-all-font-audit-final-clean-1148x763.png](./evidence/eagle-live/50b-plugin-all-font-audit-final-clean-1148x763.png)。
