@@ -246,6 +246,18 @@ namespace Yedan.EagleTexturePicker
             // Old adjustable-rail preference is intentionally not preserved.
             _leftRail.style.width = 239f;
             _root.RemoveFromClassList("theme-light");
+            _inspectorPreview.tooltip = "点击打开大图预览（Space）";
+            _inspectorPreview.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (_controller.SelectedItem != null)
+                    OpenPreview(false);
+            });
+            _inspectorTags.tooltip = "点击编辑当前素材标签（T）";
+            _inspectorTags.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (_controller.SelectedItem != null && !_controller.IsApplying)
+                    _ = OpenTagEditorAsync();
+            });
             _root.AddToClassList("theme-dark");
 
             _locator = locator ?? new EagleLocator(new EagleGateway(_controller.Preferences.endpoint));
