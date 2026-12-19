@@ -20,6 +20,10 @@
 | `EagleIcon_Prev.png` | `app/assets/images/dark/icons/ic-toolbar-prev.svg` | 24→28 | `b437a1cb414b57bccb1ecfbb235e4ec7c27020134f01322a8dba8bebb1a6e4bc` |
 | `EagleIcon_Next.png` | `app/assets/images/dark/icons/ic-toolbar-next.svg` | 24→28 | `bd7aea0f4b53b48556d9fd905fe2749786f51989dfdbebe316d02587d75313cf` |
 | `EagleIcon_Import.png` | `app/assets/images/dark/icons/ic-inspector-export.svg`（托盘＋上箭头几何） | 16→16 | `0d3364373b761dd292c44d67f80f2e1a4188ce9e947321b5f48e24b238d7e53e` |
+| `EagleIcon_SidebarAll.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-all.svg` | 16→16 | `3d764e1dd523d520b928305ebb15c68e642129ebb47c9bf0e74daab352e140cb` |
+| `EagleIcon_SidebarUnfiled.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-unfiled.svg` | 16→16 | `1903df84f528abbd610afa1f52b09db778e83a9d1305f4dd563731876aae494c` |
+| `EagleIcon_SidebarUntagged.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-untagged.svg` | 16→16 | `ad6ee2b9b94a2211381203fd94972aa3d9996ee21e7130212741e7325745c202` |
+| `EagleIcon_LibraryLogo.png` | `app/assets/images/dark/icons/context-menu/ic-library-logo.svg`（原版蓝渐变图标） | 16×17→24×26 | `8e700312eaa0eabe7e3c7068aa2cdb5d16ae1be747da5ac243fdc0207dc76b78` |
 
 原版 `ic-toolbar-layout.svg` 几何：rect x=5.5 y=5.5 width=13 height=13 rx=2.5 stroke；内部横栏 x=6..18 y=9..10、竖栏 x=9..10 y=9..19。原版 Filter 为 evenodd 填充路径；Search 为圆环＋斜柄；chevron为10×10 filled path。派生 PNG 的透明背景可在深色主题上保持真实线宽和抗锯齿。
 
@@ -36,3 +40,4 @@
 - `V22DisplayAndMenuTests.PickerIcons...`：活动图标 Get 必须返回名为 `EagleIcon_<Kind>` 的导入资产、方形、≥56px，证明不是旧手绘近似。
 - 全套真实无图形：**78 = 69通过 + 9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。
 - 真机 TA_Work 1487×763：工具栏四个路径资产、返回/前进、下拉箭头与导入按钮托盘箭头全部真实显示：[eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)。
+- 第二批：左侧“全部/未分类/未标签”使用原版16×16路径资产（普通态opacity 0.68，当前行1.0）；图库标识使用原版蓝色渐变`ic-library-logo.svg`路径重绘。真实画面：[eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png](./evidence/eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png)。尚未实现的最近/随机/社区/标签管理/回收站未用假图标占位；原生文件夹行图标与顶部汉堡/加号等仍待定位或接入。

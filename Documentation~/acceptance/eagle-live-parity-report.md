@@ -29,6 +29,7 @@
 | Inspector 导入按钮风格 | 原版次级操作约204×28、#2B2C2F、图标+文字、非橙色 | [24真实](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png) | 已改为中性深灰28px按钮`↑ 导入图片/导入并应用`；精确原版托盘箭头图形与字体仍待继续对齐 |
 | 中间图墙水平间距 | 原生相邻卡片边框间8px，左右留白约16px | [25真实1487×763](./evidence/eagle-live/25-plugin-native-8px-horizontal-gaps-1487x763.png) | 已真实生效：gap=8、pad=16、物理像素累计snap，等比与缩放/短行不拉伸测试通过 |
 | 工具栏/导入按钮图标 | 原版深色SVG路径（24/14/10/16px，#F7F8F8） | [26真实1487×763](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)、[来源与哈希](./eagle-icon-redraw-provenance.md) | 已按原路径重绘并自包含：返回/前进、排列、漏斗、搜索、下拉箭头、导入托盘上箭头；其它未接入图标仍未覆盖 |
+| 侧栏图标/图库标识 | 原生线性图标16px、蓝渐变库图标、当前行高亮 | [27真实1487×763](./evidence/eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png) | 全部/未分类/未标签与我的图库Logo已按原路径重绘；最近/随机/社区/标签管理/回收站与文件夹图标仍缺 |
 
 ## 自动化证据
 

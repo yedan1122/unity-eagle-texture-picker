@@ -368,7 +368,9 @@ namespace Yedan.EagleTexturePicker.Tests
             }
             foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
-                         PickerIconKind.Next, PickerIconKind.Import })
+                         PickerIconKind.Next, PickerIconKind.Import,
+                         PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
+                         PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo })
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);

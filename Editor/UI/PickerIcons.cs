@@ -6,7 +6,11 @@ using UnityEngine;
 
 namespace Yedan.EagleTexturePicker
 {
-    internal enum PickerIconKind { Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next }
+    internal enum PickerIconKind
+    {
+        Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next,
+        SidebarAll, SidebarUnfiled, SidebarUntagged, LibraryLogo
+    }
 
     /// <summary>
     /// Plugin-owned 24 logical unit icon canvases. Icons are generated at the

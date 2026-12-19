@@ -23,6 +23,7 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _wallRegion;
         private readonly VisualElement _verticalDivider;
         private readonly Label _libraryLabel;
+        private readonly Label _libraryMark;
         private readonly Label _emptyLabel;
         private readonly Label _noticeLabel;
         private readonly Button _applyButton;
@@ -150,6 +151,7 @@ namespace Yedan.EagleTexturePicker
             _wallRegion = Required<VisualElement>(documentRoot, "v2-wall-region");
             _verticalDivider = Required<VisualElement>(documentRoot, "v2-vdivider");
             _libraryLabel = Required<Label>(documentRoot, "v2-library-label");
+            _libraryMark = Required<Label>(documentRoot, "v2-library-mark");
             _emptyLabel = Required<Label>(documentRoot, "v2-empty-label");
             _noticeLabel = Required<Label>(documentRoot, "v2-notice-label");
             _applyButton = Required<Button>(documentRoot, "apply-button");
@@ -308,6 +310,12 @@ namespace Yedan.EagleTexturePicker
             Texture2D importIcon = PickerIcons.Get(PickerIconKind.Import, pp);
             if (importIcon != null)
                 _applyButtonIcon.style.backgroundImage = new StyleBackground(importIcon);
+            Texture2D libraryLogo = PickerIcons.Get(PickerIconKind.LibraryLogo, pp);
+            if (libraryLogo != null)
+            {
+                _libraryMark.text = string.Empty;
+                _libraryMark.style.backgroundImage = new StyleBackground(libraryLogo);
+            }
         }
 
         private static void SetActionIcon(Button button, Texture2D icon, string fallbackGlyph)
@@ -1731,7 +1739,13 @@ namespace Yedan.EagleTexturePicker
                 row.AddToClassList("is-current");
             row.style.paddingLeft = 8f + depth * 12f;
             row.tooltip = node != null ? node.Path ?? label : "全部目录";
-            if (node != null && node.HasChildren)
+            if (node == null)
+            {
+                row.style.paddingLeft = 17f;
+                row.Add(CreateCategoryIcon(PickerIconKind.SidebarAll));
+                _categoryHost.Add(row);
+            }
+            else if (node.HasChildren)
             {
                 var arrow = new Button(() => { _controller.ToggleFolderExpanded(node.Id); });
                 arrow.text = _controller.IsFolderExpanded(node.Id) ? "▾" : "▸";
@@ -1774,12 +1788,11 @@ namespace Yedan.EagleTexturePicker
             row.AddToClassList("v2-category-row");
             if (current)
                 row.AddToClassList("is-current");
-            row.style.paddingLeft = 8f;
             row.tooltip = scope == CatalogCollectionScope.Uncategorized
                 ? "查看不属于任何文件夹的素材" : "查看尚未添加标签的素材";
-            var mark = new Label(scope == CatalogCollectionScope.Uncategorized ? "▢" : "◇");
-            mark.AddToClassList("v2-scope-mark");
-            row.Add(mark);
+            row.style.paddingLeft = 17f;
+            row.Add(CreateCategoryIcon(scope == CatalogCollectionScope.Uncategorized
+                ? PickerIconKind.SidebarUnfiled : PickerIconKind.SidebarUntagged));
             var text = new Label(label);
             text.AddToClassList("v2-category-label");
             row.Add(text);
@@ -1792,6 +1805,16 @@ namespace Yedan.EagleTexturePicker
                     _controller.SelectCollectionScope(scope);
             });
             _categoryHost.Add(row);
+        }
+
+        private static VisualElement CreateCategoryIcon(PickerIconKind kind)
+        {
+            var icon = new VisualElement();
+            icon.AddToClassList("v2-category-icon");
+            Texture2D texture = PickerIcons.Get(kind, EditorGUIUtility.pixelsPerPoint);
+            if (texture != null)
+                icon.style.backgroundImage = new StyleBackground(texture);
+            return icon;
         }
 
         private void RefreshInfoPanel()

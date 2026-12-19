@@ -268,3 +268,10 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - PickerIcons.Get 优先按 `EagleIcon_<Kind>` 加载重绘PNG资源；极端缺失时才回退旧程序化近似。导入按钮改为row包装：Image(16px path icon)+Caption(真实状态label)+全行透明Button(保留禁用/Enter/tooltip/真实业务)。长文件名继续单行省略，预览204×200与8px图墙间距保持。
 - 自动化：图标测试要求活动图标Get返回`EagleIcon_<Kind>`导入资产、方形≥56px且非旧近似；全套 **78=69通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真机TA_Work 1487×763：新原版路径图标全部真实显示，导入按钮深灰底上为原版托盘上箭头＋“导入图片”；证据 [eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)。未重绘的原版图标（顶部插件/动作/找相似、侧栏各导航、色板等）仍按缺口记录，不宣称已完成全部图标。
+
+### 28.1 第二批：侧栏原版路径图标与图库 Logo
+
+- 将已实现的侧栏行从文字占位符改为原版SVG路径重绘：全部素材=`ic-sidebar-all.svg`、未分类=`ic-sidebar-unfiled.svg`、未标签=`ic-sidebar-untagged.svg`，16×16原画布输出64px（4×）；资产名`EagleIcon_SidebarAll/Unfiled/Untagged`。图标左边距/间距按原生侧栏：行左内边距17、图标16＋右间距6。
+- “我的图库”标识替换原`▤`文字/纯蓝方块，用原版`ic-library-logo.svg`蓝渐变路径资产（16×17→24×26，96px输出）真实显示；未选中行的普通图标opacity0.68，当前行1.0。
+- 自动化：活动图标资源测试增加以上四个新资产；全套 **78=69通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。真实TA_Work 1487×763侧栏已显示原版蓝渐变图库标识和原生线性图标：[eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png](./evidence/eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png)。
+- 未用图标伪造未实现功能：最近使用/随机/资源社区/标签管理/回收站仍未实现，因此不添加对应视觉行；文件夹行图标、顶部汉堡/添加/切换图库等仍待对齐。
