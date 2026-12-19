@@ -1,0 +1,13 @@
+installation=Assets/EagleTexturePicker (complete package root copied under Assets; UPM manifest has no com.yedan.eagle-texture-picker dependency)
+project=UnityFieldTest/TA_Work_AssetsInstallTest
+unityVersion=2023.1.20f1c1
+importExitCode=0
+assemblies=Yedan.EagleTexturePicker.Annotations.dll, Yedan.EagleTexturePicker.Editor.dll, Yedan.EagleTexturePicker.Tests.dll
+defaultEditMode=16 total, 10 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-assets-install-default-results.xml
+--- import log cues ---
+Built from '2023.1/china_unity/20f1' branch; Version is '2023.1.20f1c1 (fa3cb5b92819) revision 16399541'; Using compiler version '192829333'; Build Type 'Release'
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 1
+Application.AssetDatabase Initial Refresh End
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0
