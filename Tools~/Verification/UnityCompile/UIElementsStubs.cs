@@ -193,6 +193,11 @@ namespace UnityEngine.UIElements
         public VisualElement focusedElement { get; set; }
     }
 
+    public class VisualElementPanel
+    {
+        public VisualElement visualTree { get; set; }
+    }
+
     public class VisualElement
     {
         public string name { get; set; }
@@ -206,7 +211,7 @@ namespace UnityEngine.UIElements
         public VisualElement this[int index] { get { return _children[index]; } }
         public InlineStyle style { get; } = new InlineStyle();
         public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
-        public object panel { get; set; }
+        public VisualElementPanel panel { get; set; }
         public PickingMode pickingMode { get; set; }
         public UnityEngine.Rect worldBound { get; set; }
         public FocusController focusController { get; } = new FocusController();

@@ -458,3 +458,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 两轮真实重载校准最终：侧栏标题/导航/计数bold12（标题宽52；导航宽26/39；计数宽33）；工具栏标题normal14宽73/覆盖0.95；Inspector分区标题bold12覆盖约1.04–1.08；注释/URL占位bold12覆盖1.05而真实nonempty值恢复normal13；添加标签/导入caption由normal12→bold12过重→最终bold11覆盖1.03、文字宽47高12对原生49/11；卡片文件名bold12宽75对76覆盖0.96；分辨率bold11覆盖0.92宽50对48；Inspector名称bold13与预览徽标bold10保留。CSS从8条bold变15条，但明确区分了真实值与占位、已证实与未证实弹层。
 - 真实全回归：**81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。实屏：[52-plugin-font-weight-calibrated-native-coverage-1148x763.png](./evidence/eagle-live/52-plugin-font-weight-calibrated-native-coverage-1148x763.png)；逐项墨水量/尺寸表在 [font-parity-audit.md](./font-parity-audit.md)字重专项。
 - 诚实残余：Unity默认字体只有normal/bold，无法精确得到原生medium：侧栏标题仍细约15%；部分粗体高1–2px或宽2–5px；overlay/info弹层bold未取原生同状态样张，不宣称已证实。
+
+## 46. 用户反馈：左下筛选的图标尺寸与框内布局匹配
+
+- 原生基线像素：按钮x10..229（宽220）、y762..789（高28）；底(25,26,28)#191A1C、1px边(43,44,46)#2B2C2E；漏斗可见x20..33(14px宽)、y770..781(12px高)，白峰值248；caption从x41开始，宽24、高11、峰值162，即按钮左内边距到图标10px、图标视觉右边到文字7px。
+- 插件旧值：按钮x13..227（215宽）、高29；底#24262A/边#353639偏亮；虽然`EagleIcon_Filter_d100.png`的绘制bBox本身已是14×13，但元素16px容器把28px纹理scale-to-fit为8px，实测漏斗仅8×8峰值175，文字起点x46偏右且过亮白。
+- 修复：按钮高28、margin-left9/right10（左栏物理外框1px相加落x10）、左右padding2、底#191A1C/边#2B2C2E、hover中性#202226/#35383E；漏斗槽改28×28以1:1显示精确密度纹理，去除0.9透明度，槽后margin-right:-1px补偿透明右padding与字形左bearing，用光学间距让caption可见起点落x41；caption改#A6A8AB normal12。透明全行命中Button与tooltip/点击菜单业务均不变。
+- 自动化：在真实图形panel测试增加滤波器DOM断言：frame220×28、相对左栏x9（绝对x10）、icon槽28×28、caption xMin-icon.xMax=-1px；真实图形panel **3/3通过**。真实无图形全套 **81=72通过+9跳过，0失败**；桩补`VisualElementPanel.visualTree`后0/0。
+- 真机重载曾捕捉到一次旧帧残色条（嵌入包未同步/局部重绘），已同步嵌入源码并再次完整重载确认干净。最终实屏与原生：frame x10..229/220×28完全一致；漏斗x20..33/14×12完全一致，峰值239对248差9级；caption x41..64/宽24完全一致，峰值161对162、字高12对11。证据：[eagle-live/53-plugin-filter-button-native-frame-icon-inset-1148x763.png](./evidence/eagle-live/53-plugin-filter-button-native-frame-icon-inset-1148x763.png)。

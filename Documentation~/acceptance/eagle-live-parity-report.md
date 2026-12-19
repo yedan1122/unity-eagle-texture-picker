@@ -48,6 +48,7 @@
 | 右键菜单命令图标 | 原生线性图标列：定位外开箭头、更多三点、标签书签、刷新双箭头 | [49a父菜单真实1148×763](./evidence/eagle-live/49a-plugin-item-context-menu-original-locate-and-more-icons-1148x763.png)、[49b更多子菜单](./evidence/eagle-live/49b-plugin-more-submenu-original-bookmark-tag-icon-1148x763.png)、原生选中态菜单截图 | 4原版路径图标接入16px+4密度、全量76变体无暗填充；定位/更多/标签已实屏，刷新仅由真实资产测试加载验证；二级仍面板内切换且部分动作图标仍缺 |
 | 全界面字体审计 | 原生菜单正文12–13/251、筛选12/248、预览徽标宽20/高7、Inspector分区亮165/基本信息251 | [50b干净实屏](./evidence/eagle-live/50b-plugin-all-font-audit-final-clean-1148x763.png)、[51菜单实屏](./evidence/eagle-live/51-plugin-all-font-audit-menu-final-1148x763.png)、[逐项审计表](./font-parity-audit.md) | 菜单13/亮248、筛选亮240、徽标宽20/高8/亮255、基本信息248、空标签灰框移除；布局/overlay/对话框等未取全量原生样张，明确标未验证 |
 | 字体粗细/字重 | 原生多区为medium/semibold；标题/导航/分区/卡片比旧normal厚约1.3–1.7倍，工具栏标题比旧bold轻约30% | [52实屏](./evidence/eagle-live/52-plugin-font-weight-calibrated-native-coverage-1148x763.png)、[字重专项表](./font-parity-audit.md) | 最终15条bold规则；导航/计数/分区/占位/添加标签/卡片文字改bold并配字号，覆盖比大多0.92–1.12；工具栏标题改normal0.95；标题仍细15%，真实nonempty字段保持normal |
+| 左下筛选框/图标/内边距 | 原生框x10..229 220×28，底#191A1C边#2B2C2E；漏斗14×12@x20..33；caption x41..64宽24 | [53最终实屏](./evidence/eagle-live/53-plugin-filter-button-native-frame-icon-inset-1148x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 框/图标/caption位置和尺寸完全一致，DOM断言真实panel通过；文字亮161对162、高12对11；图标亮239对248残余9级 |
 
 ## 自动化证据
 

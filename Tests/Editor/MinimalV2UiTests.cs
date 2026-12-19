@@ -1640,6 +1640,27 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.Less(grid.ActiveCardCount, ratioItems.Count, "Wall must be virtualized, not 88 cards.");
                     Assert.IsTrue(ratioItems.Count > grid.ActiveCardCount);
 
+                    // Native bottom-left filter: 220x28 frame at x10, with a
+                    // 28px icon slot painting its 14x12 funnel at 1:1, then
+                    // the caption beginning at x41 (one pixel optical overlap after slot).
+                    VisualElement filterTree = grid.GetCardElement("j00").panel.visualTree;
+                    VisualElement filterRow = filterTree.Q("v2-rail-filter-row");
+                    VisualElement filterIcon = filterTree.Q("v2-rail-filter-icon");
+                    Label filterCaption = filterTree.Q<Label>("v2-rail-filter-caption");
+                    Assert.IsNotNull(filterRow);
+                    Assert.IsNotNull(filterIcon);
+                    Assert.IsNotNull(filterCaption);
+                    Assert.AreEqual(220f, filterRow.worldBound.width, 0.75f,
+                        "Native filter frame is 220px wide inside the 239px rail (actual " + filterRow.worldBound.width + ").");
+                    Assert.AreEqual(28f, filterRow.worldBound.height, 0.75f);
+                    Assert.AreEqual(9f, filterRow.worldBound.xMin - filterRow.parent.worldBound.xMin, 0.75f,
+                        "The rail's one-pixel outer frame is added to 9px margin, placing the native filter at x10.");
+                    Assert.AreEqual(28f, filterIcon.worldBound.width, 0.5f,
+                        "The 28px density texture must occupy a 28px slot, not be shrunk to 16px.");
+                    Assert.AreEqual(28f, filterIcon.worldBound.height, 0.5f);
+                    Assert.AreEqual(-1f, filterCaption.worldBound.xMin - filterIcon.worldBound.xMax, 0.75f,
+                        "One pixel optical overlap places the caption glyph left edge at the native x41.");
+
                     // Real UI elements use exact layout geometry from the pure module.
                     JustifiedGridRow firstVisible = metrics.Rows[grid.LayoutMetrics.FindFirstVisibleRow(grid.ScrollView.scrollOffset.y)];
                     for (int i = firstVisible.StartIndex; i <= firstVisible.EndIndex; i++)
