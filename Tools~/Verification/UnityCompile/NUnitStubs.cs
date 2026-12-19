@@ -28,6 +28,7 @@ namespace NUnit.Framework
         public static void AreSame(object expected, object actual, string message = null) { }
         public static void Greater(int arg1, int arg2, string message = null) { }
         public static void GreaterOrEqual(int arg1, int arg2, string message = null) { }
+        public static void LessOrEqual(double arg1, double arg2, string message = null) { }
         public static void NotNull(object value, string message = null) { }
         public static void Null(object value, string message = null) { }
         public static void False(bool condition, string message = null) { }
@@ -39,6 +40,11 @@ namespace NUnit.Framework
     {
         public static void Contains(string expected, string actual, string message = null) { }
         public static void StartsWith(string expected, string actual, string message = null) { }
+    }
+
+    public static class TestContext
+    {
+        public static void WriteLine(string message) { }
     }
 }
 
