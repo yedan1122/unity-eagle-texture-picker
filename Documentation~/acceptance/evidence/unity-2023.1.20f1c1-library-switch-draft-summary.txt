@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites
+scenario=real controller on fake library A has unsaved dirty tag draft [Original,DraftTag] persisted in workspace A; gateway active library switches to B with separate item/workspace; RefreshCatalogAsync; select tag-b; gateway switches back to A; RefreshCatalogAsync
+result=Passed: after switch A->B TagState Detached, IsEditingTags false, no writes to either library (UpdateTagsCalls=0), lib B item untouched, workspace A keeps Editing snapshot bound to libraryKeyA/tag-a/draft; workspace B pending/undo null; selecting tag-b in B succeeds without editing; switch B->A restores controller TagState Editing/dirty on tag-a draft [Original,DraftTag] read-only (calls 0), Notice contains 恢复, both library items unchanged; explicit DiscardTagsForClose clears A pending without write
+scope=real Unity controller/TagEditSession/JsonUtility workspace with in-memory fake gateway supporting two library roots; NOT real EAGLE UI library switch or desktop dialog
+defaultSuite=30 total, 24 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

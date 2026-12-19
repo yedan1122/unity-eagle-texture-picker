@@ -25,6 +25,23 @@ namespace Yedan.EagleTexturePicker.Tests
         {
             public string LibraryRoot { get; set; } = "Z:/EagleRuntimeIntegrationTestLibrary";
             public string LibraryDisplayName { get; set; } = "Runtime Test Library";
+            public string SecondLibraryRoot { get; set; }
+            public string SecondLibraryDisplayName { get; set; } = "Second Test Library";
+            public EagleItem[] SecondCatalogItems { get; set; }
+            private bool _secondLibraryActive;
+            public void ActivateSecondLibrary(bool value) { _secondLibraryActive = value; }
+            private string ActiveLibraryRoot
+            {
+                get { return _secondLibraryActive && !string.IsNullOrEmpty(SecondLibraryRoot) ? SecondLibraryRoot : LibraryRoot; }
+            }
+            private string ActiveLibraryName
+            {
+                get { return _secondLibraryActive && !string.IsNullOrEmpty(SecondLibraryRoot) ? SecondLibraryDisplayName : LibraryDisplayName; }
+            }
+            private EagleItem[] ActiveCatalogItems
+            {
+                get { return _secondLibraryActive && SecondCatalogItems != null ? SecondCatalogItems : CatalogItems; }
+            }
             public EagleItem[] CatalogItems { get; set; }
             public string SourceFilePath { get; set; }
             public TaskCompletionSource<string> DelayedSourcePath { get; set; }
@@ -61,8 +78,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 {
                     library = new EagleLibraryDescriptor
                     {
-                        path = LibraryRoot,
-                        name = LibraryDisplayName
+                        path = ActiveLibraryRoot,
+                        name = ActiveLibraryName
                     },
                     folders = new[]
                     {
@@ -86,7 +103,7 @@ namespace Yedan.EagleTexturePicker.Tests
                 {
                     limit = limit,
                     offset = offset,
-                    items = CatalogItems ?? new EagleItem[0]
+                    items = ActiveCatalogItems ?? new EagleItem[0]
                 });
             }
 
@@ -113,13 +130,14 @@ namespace Yedan.EagleTexturePicker.Tests
                     return Task.FromException<EagleItem>(
                         new EagleApiException("simulated readback failure", EagleApiErrorKind.Unexpected));
                 }
-                if (CatalogItems == null)
+                EagleItem[] activeItems = ActiveCatalogItems;
+                if (activeItems == null)
                     return Task.FromResult<EagleItem>(null);
-                for (int i = 0; i < CatalogItems.Length; i++)
+                for (int i = 0; i < activeItems.Length; i++)
                 {
-                    if (CatalogItems[i] != null &&
-                        string.Equals(CatalogItems[i].id, itemId, StringComparison.Ordinal))
-                        return Task.FromResult(TagRules.CloneItem(CatalogItems[i]));
+                    if (activeItems[i] != null &&
+                        string.Equals(activeItems[i].id, itemId, StringComparison.Ordinal))
+                        return Task.FromResult(TagRules.CloneItem(activeItems[i]));
                 }
                 return Task.FromResult<EagleItem>(null);
             }
@@ -132,11 +150,12 @@ namespace Yedan.EagleTexturePicker.Tests
                     return Task.FromException<EagleItem>(
                         new EagleApiException("simulated EAGLE offline", EagleApiErrorKind.Unreachable));
                 }
-                if (CatalogItems != null)
+                EagleItem[] activeItems = ActiveCatalogItems;
+                if (activeItems != null)
                 {
-                    for (int i = 0; i < CatalogItems.Length; i++)
+                    for (int i = 0; i < activeItems.Length; i++)
                     {
-                        EagleItem item = CatalogItems[i];
+                        EagleItem item = activeItems[i];
                         if (item == null || !string.Equals(item.id, itemId, StringComparison.Ordinal))
                             continue;
                         if (IgnoreNextUpdateTags)
@@ -2145,6 +2164,132 @@ namespace Yedan.EagleTexturePicker.Tests
                     first.Dispose();
                 if (second != null)
                     second.Dispose();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleSwitchLibraryA_" + token,
+                LibraryDisplayName = "Switch A Library",
+                SecondLibraryRoot = "Z:/EagleSwitchLibraryB_" + token,
+                SecondLibraryDisplayName = "Switch B Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-a", name = "switch_library_a_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            gateway.SecondCatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-b", name = "switch_library_b_probe", ext = "png",
+                    size = 400, width = 16, height = 16,
+                    tags = new[] { "OtherLibrary" }, folders = new[] { "fluid" },
+                    modificationTime = 200, lastModified = 200
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                Assert.IsTrue(controller.IsConnected);
+                string libraryKeyA = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-a"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual("tag-a", controller.TagSession.ItemId);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls);
+                WorkspaceStateData beforeSwitch = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(beforeSwitch.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, beforeSwitch.pendingTagEdit.state);
+                Assert.AreEqual("tag-a", beforeSwitch.pendingTagEdit.itemId);
+
+                gateway.ActivateSecondLibrary(true);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                string libraryKeyB = controller.LibraryKey;
+                Assert.AreNotEqual(libraryKeyA, libraryKeyB);
+                Assert.AreEqual("Switch B Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState,
+                    "Switching libraries must detach the old library draft instead of editing in the new one.");
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls,
+                    "Switching libraries and detaching must not write to either library.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-b"));
+                Assert.AreEqual("tag-b", controller.SelectedItemId);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                WorkspaceStateData detachedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(detachedA.pendingTagEdit);
+                Assert.AreEqual(libraryKeyA, detachedA.pendingTagEdit.libraryKey);
+                Assert.AreEqual("tag-a", detachedA.pendingTagEdit.itemId);
+                Assert.AreEqual(TagEditState.Editing, detachedA.pendingTagEdit.state);
+                Assert.AreEqual(2, detachedA.pendingTagEdit.draftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(detachedA.pendingTagEdit.draftTags, "DraftTag"), 0);
+                Assert.IsNull(detachedA.lastTagUndo);
+                WorkspaceStateData untouchedB = new WorkspaceStateStore(projectRoot).Load(libraryKeyB);
+                Assert.IsNull(untouchedB.pendingTagEdit,
+                    "The old library draft must not be attached to the new library workspace.");
+                Assert.IsNull(untouchedB.lastTagUndo);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls);
+
+                gateway.ActivateSecondLibrary(false);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(libraryKeyA, controller.LibraryKey);
+                Assert.AreEqual("Switch A Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.Editing, controller.TagState,
+                    "Returning to the original library should restore its detached draft.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual("tag-a", controller.TagSession.ItemId);
+                Assert.IsNotNull(controller.TagSession.DraftTags);
+                Assert.AreEqual(2, controller.TagSession.DraftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls,
+                    "Restoring the detached draft during switch-back must be read-only.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                WorkspaceStateData restoredA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(restoredA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, restoredA.pendingTagEdit.state);
+                Assert.AreEqual("tag-a", restoredA.pendingTagEdit.itemId);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, restoredA.pendingTagEdit.draftTags);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("恢复", controller.Notice);
+
+                controller.DiscardTagsForClose();
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls);
+                Assert.IsNull(new WorkspaceStateStore(projectRoot).Load(libraryKeyA).pendingTagEdit);
+                Assert.IsNull(new WorkspaceStateStore(projectRoot).Load(libraryKeyB).pendingTagEdit);
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
             }
         }
 
