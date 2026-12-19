@@ -56,10 +56,10 @@
 .v2-wall-region { flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; }
 .v2-grid-host { flex-grow: 1; min-height: 0px; }
 .v2-empty-label { position: absolute; left: 14px; right: 14px; top: 20px; color: #96999F; -unity-text-align: upper-left; white-space: normal; }
-.v2-bottom-bar { height: 30px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 8px; padding-right: 5px; background-color: #1F2023; }
+.v2-bottom-bar { height: 32px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 12px; padding-right: 5px; background-color: #1F2023; }
 .v2-selected-name { flex-grow: 0; flex-shrink: 1; max-width: 40%; min-width: 0px; color: #E1E3E5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .v2-meta-label { flex-grow: 0; flex-shrink: 1; min-width: 0px; margin-left: 8px; color: #96999F; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
-.v2-target-hint { flex-grow: 0; flex-shrink: 1; max-width: 32%; min-width: 0px; margin-left: 10px; color: #E1E3E5; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
+.v2-target-hint { flex-grow: 0; flex-shrink: 1; max-width: 32%; min-width: 0px; margin-left: 10px; padding-left: 10px; border-left-width: 1px; border-left-color: #353639; color: #E1E3E5; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .v2-bottom-spacer { flex-grow: 1; flex-shrink: 1; min-width: 4px; }
 .v2-icon-button { width: 25px; height: 24px; min-width: 25px; padding: 0px; margin-left: 1px; border-width: 0px; border-radius: 3px; background-color: transparent; color: #d0d0d0; font-size: 12px; -unity-text-align: middle-center; -unity-background-scale-mode: scale-to-fit; }
 .v2-icon-button:hover { background-color: #303237; color: #ffffff; }

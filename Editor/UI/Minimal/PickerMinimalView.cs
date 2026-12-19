@@ -1338,8 +1338,8 @@ namespace Yedan.EagleTexturePicker
             _toolbarDensityButton.tooltip = "缩略图密度：" + new[] { "紧凑", "标准", "大图" }[
                 Mathf.Clamp(_controller.Density, 0, 2)] + "（点击切换）";
             UpdateFolderHistory(snapshot);
-            _selectedName.text = selected != null ? (string.IsNullOrEmpty(selected.name) ? "未命名" : selected.name) : "未选择图片";
-            _selectedName.tooltip = selected != null ? selected.name ?? string.Empty : string.Empty;
+            _selectedName.text = selected != null ? JustifiedGridWallView.FormatCardFileName(selected) : "未选择图片";
+            _selectedName.tooltip = selected != null ? _selectedName.text : string.Empty;
             TargetSnapshot boundTarget = _controller.TargetSnapshot;
             if (boundTarget == null)
             {
@@ -1368,7 +1368,7 @@ namespace Yedan.EagleTexturePicker
             else
             {
                 string ext = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
-                _metaLabel.text = selected.width + "×" + selected.height + " · " + (string.IsNullOrEmpty(ext) ? "未知格式" : ext);
+                _metaLabel.text = JustifiedGridWallView.FormatCardDimensions(selected) + " · " + (string.IsNullOrEmpty(ext) ? "未知格式" : ext);
             }
             _metaLabel.tooltip = _controller.Notice ?? string.Empty;
             string notice = _controller.Notice ?? string.Empty;

@@ -268,13 +268,14 @@ namespace Yedan.EagleTexturePicker.Tests
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
                 f.View.RefreshAll();
-                Assert.AreEqual("Alpha Texture", name.text);
-                Assert.AreEqual("128×64 · PNG", meta.text, "Selecting a new texture must replace stale info.");
+                Assert.AreEqual("Alpha Texture.png", name.text,
+                    "Bottom status uses the same filename-with-extension grammar as Eagle cards.");
+                Assert.AreEqual("128 × 64 · PNG", meta.text, "Selecting a new texture must replace stale info.");
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 f.View.RefreshAll();
-                Assert.AreEqual("Beta Texture", name.text);
-                Assert.AreEqual("256×256 · TGA", meta.text);
+                Assert.AreEqual("Beta Texture.tga", name.text);
+                Assert.AreEqual("256 × 256 · TGA", meta.text);
                 Assert.IsNotNull(f.Controller.SelectedItem);
 
                 // Remove the selected item from the library result and refresh:
