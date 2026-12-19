@@ -171,3 +171,9 @@
 
 - 在真实 Justified panel 测试中新增断言：记录当前 `j00` 卡片引用，调用 `SetThumbnailQuality(!originalQuality)`，强制经过多帧后必须得到新的卡片引用，证明质量切换会按新缓存键重建卡片，而不是保留旧纹理；随后恢复原质量并等待正常重建。
 - 真实图形 EditorWindow panel 复跑 **3/3通过**；桩0/0；完整无图形回归保持 **76=67通过+9跳过，0失败**。TA_Work活动程序集仍是23:41旧构建，性能档最终实屏仍待重载确认；自动化层已覆盖此前“卡片不重建→旧纹理灰图”的根因路径。
+
+## 17. 性能档缩略图真实恢复 + 标签会话后的空白右键修复
+
+- TA_Work程序集更新到23:50:11后，真实点击“性能”档：面板文字变“● 性能｜质量”，图墙所有缩略图正常加载（不再灰屏），画面与质量档可用性一致，右栏素材 Inspector 保持：[eagle-live/16-plugin-performance-thumbnails-verified.png](./evidence/eagle-live/16-plugin-performance-thumbnails-verified.png)。随后点击恢复“质量”档并关闭面板，真实图墙/缩略图正常。
+- 实机同时发现：从右侧打开并关闭标签编辑器后，即使未输入/未修改标签，右键空白仍无法切换到文件夹Inspector（右栏停留素材）；原`ClearSelectionForCanvasMenu`只要IsEditingTags就一律返回。这是上轮保护草稿策略过宽。
+- 已收紧：只有**未修改且非Busy、非Conflict/PendingConfirmation/NotApplied/Saved**的标签会话才允许由原生空白右键取消；任何有草稿/待确认/已保存未完成状态的会话仍隐式保留，不丢标签数据。完整真实无图形回归76=67通过+9跳过，0失败；桩0/0。该最新调整的实屏复验待TA_Work下一次重载。

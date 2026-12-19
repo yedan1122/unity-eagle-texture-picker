@@ -1088,8 +1088,22 @@ namespace Yedan.EagleTexturePicker
         /// </summary>
         public void ClearSelectionForCanvasMenu()
         {
-            if (_disposed || string.IsNullOrEmpty(_selectedItemId) || IsEditingTags)
+            if (_disposed || string.IsNullOrEmpty(_selectedItemId))
                 return;
+            if (IsEditingTags)
+            {
+                // Only an untouched editing session can be dismissed by the
+                // native blank-canvas gesture. Never discard a dirty draft,
+                // pending write or unresolved confirmation implicitly.
+                if (IsTagDraftDirty || IsTagBusy ||
+                    TagState == TagEditState.Conflict ||
+                    TagState == TagEditState.PendingConfirmation ||
+                    TagState == TagEditState.NotApplied ||
+                    TagState == TagEditState.Saved)
+                    return;
+                _tagSession.Cancel();
+                SyncTagDraftFromSession();
+            }
             _selectedItemId = string.Empty;
             if (_workspace != null)
                 _workspace.selectedItemId = string.Empty;
