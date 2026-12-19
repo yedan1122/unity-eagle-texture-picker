@@ -233,6 +233,10 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(doc.Q("v2-wall-region"));
                 Assert.IsNotNull(doc.Q("v2-bottom-bar"));
                 Assert.IsNotNull(doc.Q("v2-meta-label"));
+                Assert.IsTrue(ReferenceEquals(doc.Q("v2-bottom-bar").Q<Label>("v2-notice-label").parent,
+                    doc.Q("v2-bottom-bar")), "Notice text belongs inside the bottom information bar, never as a floating toast over the toolbar.");
+                Assert.IsFalse(doc.Q<Label>("v2-notice-label").ClassListContains("v2-notice-label"),
+                    "Legacy absolute-positioned toast class must be gone.");
                 Assert.IsNotNull(doc.Q("grid-list-host"));
                 Assert.IsTrue(doc.Q("v2-category-host").childCount > 0, "Category tree populates from the fake library.");
                 Assert.IsTrue(ContainsLabel(doc.Q("v2-category-host"), "流体"));
@@ -1694,6 +1698,17 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.Less(grid.ActiveCardCount, ratioItems.Count);
                     Assert.Less(grid.ActiveCardCount, ratioItems.Count - 8,
                         "Virtualization must keep a bounded working set after resize.");
+                    VisualElement resizedRoot = f.Document.Q("workbench-root");
+                    Assert.AreEqual(239f, resizedRoot.Q("v2-left-rail").resolvedStyle.width, 0.75f,
+                        "Resizing the workbench keeps native rail dimensions instead of crushing semantic navigation.");
+                    Assert.AreEqual(239f, resizedRoot.Q("v2-inspector-rail").resolvedStyle.width, 0.75f,
+                        "The persistent Inspector keeps its native semantic width through resize.");
+                    VisualElement resizedBottom = resizedRoot.Q("v2-bottom-bar");
+                    Assert.AreEqual(32f, resizedBottom.resolvedStyle.height, 0.75f,
+                        "Bottom information/actions bar keeps its native height across resize.");
+                    Assert.IsTrue(ReferenceEquals(resizedRoot.Q("v2-notice-label").parent, resizedBottom),
+                        "Status notices remain in the bottom information bar at every size.");
+                    Assert.GreaterOrEqual(resizedRoot.Q("v2-bottom-bar").resolvedStyle.width, 0f);
 
                     // Real Up/Down row navigation chooses nearest horizontal center.
                     grid.ScrollView.scrollOffset = Vector2.zero;

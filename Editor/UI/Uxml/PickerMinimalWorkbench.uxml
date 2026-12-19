@@ -46,6 +46,7 @@
                         <ui:Label name="v2-selected-name" class="v2-selected-name" text="未选择图片" />
                         <ui:Label name="v2-meta-label" class="v2-meta-label" text="" tooltip="点击查看详情与回执" />
                         <ui:Label name="v2-target-hint" class="v2-target-hint is-hidden" text="" />
+                        <ui:Label name="v2-notice-label" class="v2-bottom-notice is-hidden" text="" tooltip="点击关闭提示" />
                         <ui:VisualElement name="v2-bottom-spacer" class="v2-bottom-spacer" />
                         <ui:Button name="v2-search-button" class="v2-icon-button" text="" tooltip="搜索素材（Ctrl+F）" />
                         <ui:Button name="v2-preview-button" class="v2-icon-button" text="" tooltip="大图预览（Space）" />
@@ -75,8 +76,6 @@
             </ui:VisualElement>
             <ui:Label name="v2-status-label" class="v2-status-label" text="" />
         </ui:VisualElement>
-        <ui:Label name="v2-notice-label" class="v2-notice-label is-hidden" text="" picking-mode="Ignore" />
-
         <ui:VisualElement name="v2-popup-layer" class="v2-overlay is-hidden">
             <ui:VisualElement name="v2-popup-scrim" class="v2-scrim" />
             <ui:VisualElement name="v2-popup-panel" class="v2-popup-panel">

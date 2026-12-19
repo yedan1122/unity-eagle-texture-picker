@@ -89,7 +89,7 @@
 .v2-apply-button:hover { background-color: #ff9a33; }
 .v2-apply-button:disabled { background-color: #424242; color: #777777; }
 .v2-status-label { height: 0px; display: none; }
-.v2-notice-label { position: absolute; left: 10px; right: 10px; bottom: 36px; padding: 7px 9px; background-color: #1F2023; color: #ffb366; border-width: 1px; border-color: #353639; border-radius: 6px; white-space: normal; }
+.v2-bottom-notice { flex-grow: 4; flex-shrink: 1; min-width: 0px; max-width: 66%; margin-left: 10px; color: #ffb366; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .is-hidden { display: none; }
 
 /* 弹层 #25272B；主界面、菜单、预览、标签、详情与回执共用同主题。 */
