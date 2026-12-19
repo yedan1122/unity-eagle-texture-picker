@@ -2944,6 +2944,101 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleOfflineUndoTestLibrary_" + token,
+                LibraryDisplayName = "Offline Undo Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "offline_undo_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKey = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+                WorkspaceStateData saved = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(saved.lastTagUndo);
+                Assert.IsNull(saved.pendingTagEdit);
+
+                gateway.Offline = true;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(PickerConnectionState.Offline, controller.ConnectionState);
+                Assert.IsTrue(controller.IsUsingStaleSnapshot);
+                Assert.IsFalse(controller.IsConnected);
+                Assert.IsNotNull(controller.LastTagUndo,
+                    "Going offline must not discard the persisted tag undo record.");
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                yield return WaitForTask(controller.UndoLastTagSaveAsync());
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Offline undo must be rejected before any write or pending snapshot is sent.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.IsNotNull(controller.LastTagUndo,
+                    "The undo record must remain after offline rejection.");
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("离线", controller.Notice);
+                StringAssert.Contains("撤销记录已保留", controller.Notice);
+                WorkspaceStateData offlineRejected = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(offlineRejected.lastTagUndo);
+                Assert.IsNull(offlineRejected.pendingTagEdit);
+
+                gateway.Offline = false;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsFalse(controller.IsUsingStaleSnapshot);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                yield return WaitForTask(controller.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "After reconnect, the retained undo performs exactly one write.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNull(controller.LastTagUndo);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("已撤销上次标签保存", controller.Notice);
+                WorkspaceStateData undone = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(undone.pendingTagEdit);
+                Assert.IsNull(undone.lastTagUndo);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

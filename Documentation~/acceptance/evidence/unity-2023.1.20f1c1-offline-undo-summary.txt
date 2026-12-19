@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh
+scenario=real save Original->Original,DraftTag (calls1, Idle, LastTagUndo + workspace lastUndo persisted); simulated gateway offline then RefreshCatalogAsync -> Offline stale snapshot; call UndoLastTagSaveAsync while offline; restore online and RefreshCatalogAsync; call UndoLastTagSaveAsync again
+result=Passed: offline refresh sets ConnectionState Offline/IsUsingStaleSnapshot true/IsConnected false but retains LastTagUndo and persistency; offline undo makes no write (calls still1), state Idle, tags stay [Original,DraftTag], undo retained in controller and workspace pending remains null, Notice contains 离线 and 撤销记录已保留; online refresh Connected retention, then undo sends exactly one write (calls2), gateway tags Original, Idle, LastTagUndo/workspace cleared, Notice contains 已撤销上次标签保存
+scope=real Unity controller/TagEditSession/JsonUtility workspace with in-memory fake gateway simulated offline; NOT real EAGLE network failure or desktop UI
+defaultSuite=36 total, 30 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
