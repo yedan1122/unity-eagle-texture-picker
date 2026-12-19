@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial
+scenario=first controller ApplySelectedAsync suspended on delayed GetItemFilePathAsync; first.Dispose() marks receipt NeedsReconcile; second controller opens same library/workspace (sees NeedsReconcile and cannot apply), selects close-2, workspace debounce persists close-2; old gateway path released
+result=Passed: old task resumes with cancelled token after path resolves and stops before copy; merged receipt is NeedsReconcile/applied=false/assetPath empty; workspace selectedItemId remains close-2; Material unchanged; second controller still blocked by 待核对; no imported asset file
+scope=real Unity runtime/controller/workspace; simulated delayed gateway and controller Dispose, not OS window-close interaction
+defaultSuite=21 total, 15 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

@@ -1089,6 +1089,145 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string tempLibrary = Path.Combine(Path.GetTempPath(), "EaglePickerCloseGuard_" + token + ".library");
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = tempLibrary,
+                LibraryDisplayName = "Close Guard Test Library",
+                DelayedSourcePath = new TaskCompletionSource<string>(
+                    TaskCreationOptions.RunContinuationsAsynchronously)
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "close-1", name = "close_probe_one", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new string[0], folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                },
+                new EagleItem
+                {
+                    id = "close-2", name = "close_probe_two", ext = "png",
+                    size = 400, width = 16, height = 16,
+                    tags = new string[0], folders = new[] { "fluid" },
+                    modificationTime = 200, lastModified = 200
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            Material material = null;
+            Texture2D oldTexture = null;
+            Task applying = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                Assert.IsTrue(first.IsConnected);
+                yield return WaitForTask(first.RequestSelectItemAsync("close-1"));
+                Assert.AreEqual("close-1", first.SelectedItemId);
+                Assert.IsNotNull(first.SelectedItem);
+
+                material = CreateTestMaterialForController("EAGLE Close Guard Material", out oldTexture);
+                UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { material }, "_MainTex", "Close Guard · _MainTex");
+                first.SetTarget(binding);
+                Assert.IsTrue(first.CanApply, first.GetApplyBlockedReason());
+
+                applying = first.ApplySelectedAsync();
+                yield return WaitForTask(gateway.FilePathRequested.Task);
+                Assert.IsFalse(applying.IsCompleted, "Apply must be suspended on the delayed path.");
+                ApplyReceipt pendingReceipt = first.LastReceipt;
+                Assert.IsNotNull(pendingReceipt);
+                string oldRequestId = pendingReceipt.requestId;
+                string libraryKey = first.LibraryKey;
+
+                first.Dispose();
+                first = null;
+                WorkspaceStateData afterClose = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.AreEqual("close-1", afterClose.selectedItemId);
+                Assert.IsTrue(afterClose.receipts.Exists(
+                    r => r != null && r.requestId == oldRequestId && r.status == ApplyStatus.NeedsReconcile),
+                    "Disposing with an active apply must mark its receipt NeedsReconcile.");
+
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual("close-1", second.SelectedItemId);
+                Assert.IsNotNull(second.LastReceipt);
+                Assert.AreEqual(ApplyStatus.NeedsReconcile, second.LastReceipt.status);
+                Assert.IsFalse(second.CanApply);
+                StringAssert.Contains("待核对", second.GetApplyBlockedReason());
+                yield return WaitForTask(second.RequestSelectItemAsync("close-2"));
+                Assert.AreEqual("close-2", second.SelectedItemId);
+
+                DateTime deadline = DateTime.UtcNow.AddSeconds(4);
+                WorkspaceStateData savedSelection = null;
+                while (DateTime.UtcNow < deadline)
+                {
+                    savedSelection = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                    if (savedSelection != null &&
+                        string.Equals(savedSelection.selectedItemId, "close-2", StringComparison.Ordinal))
+                        break;
+                    yield return null;
+                }
+                Assert.AreEqual("close-2", savedSelection.selectedItemId,
+                    "The new controller selection must be persisted before the old apply resumes.");
+
+                string sourcePath = Path.Combine(tempLibrary, "images", "close-1.info", "close_probe_one.png");
+                Directory.CreateDirectory(Path.GetDirectoryName(sourcePath));
+                File.WriteAllBytes(sourcePath, new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+                gateway.DelayedSourcePath.TrySetResult(sourcePath);
+                yield return WaitForTask(applying);
+                applying = null;
+
+                WorkspaceStateData afterOldFinishes = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.AreEqual("close-2", afterOldFinishes.selectedItemId,
+                    "A late completion from the disposed controller must not overwrite the new selection.");
+                ApplyReceipt merged = afterOldFinishes.receipts.Find(r => r != null && r.requestId == oldRequestId);
+                Assert.IsNotNull(merged);
+                Assert.AreEqual(ApplyStatus.NeedsReconcile, merged.status);
+                Assert.IsFalse(merged.applied);
+                Assert.IsTrue(string.IsNullOrEmpty(merged.assetPath),
+                    "Cancellation after the delayed path must stop before copying/importing the asset.");
+                Assert.AreSame(oldTexture, material.GetTexture("_MainTex"));
+                Assert.IsFalse(second.CanApply);
+                StringAssert.Contains("待核对", second.GetApplyBlockedReason());
+                Assert.IsFalse(Directory.Exists(Path.Combine(projectRoot, "Assets", "EagleImports")) &&
+                               File.Exists(Path.Combine(projectRoot, "Assets", "EagleImports",
+                                   "close_probe_one__close-1.png")),
+                    "Cancelled import must not leave the target asset file.");
+            }
+            finally
+            {
+                if (gateway.DelayedSourcePath != null && !gateway.DelayedSourcePath.Task.IsCompleted)
+                    gateway.DelayedSourcePath.TrySetCanceled();
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+                if (material != null)
+                    UnityEngine.Object.DestroyImmediate(material);
+                if (oldTexture != null)
+                    UnityEngine.Object.DestroyImmediate(oldTexture);
+                if (Directory.Exists(tempLibrary))
+                    Directory.Delete(tempLibrary, true);
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
