@@ -1616,6 +1616,21 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return null;
                     Assert.AreSame(beforeChannel, grid.LayoutMetrics);
 
+                    // Quality/performance mode changes the thumbnail cache key.
+                    // Bound cards must be rebuilt so they subscribe to the new key
+                    // instead of holding destroyed textures from the old cache epoch.
+                    VisualElement cardBeforeQuality = grid.GetCardElement("j00");
+                    bool originalQuality = f.Controller.Preferences.thumbnailQuality;
+                    f.Controller.SetThumbnailQuality(!originalQuality);
+                    for (int i = 0; i < 12 && ReferenceEquals(cardBeforeQuality, grid.GetCardElement("j00")); i++)
+                        yield return null;
+                    Assert.IsNotNull(grid.GetCardElement("j00"));
+                    Assert.AreNotSame(cardBeforeQuality, grid.GetCardElement("j00"),
+                        "Thumbnail quality mode must rebuild cards on the new cache key before thumbnails arrive.");
+                    f.Controller.SetThumbnailQuality(originalQuality);
+                    for (int i = 0; i < 12; i++) yield return null;
+                    Assert.IsNotNull(grid.GetCardElement("j00"));
+
                     // Scroll far down. Binary visible lookup keeps bound cards small
                     // and scrolls the anchor to a row deep in the result.
                     metrics = grid.LayoutMetrics;

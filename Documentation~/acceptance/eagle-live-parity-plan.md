@@ -166,3 +166,8 @@
 - 点击预览右上“关闭”恢复三栏/素材 Inspector；再真实点击右侧“＋ 添加标签”按钮，成功打开真实标签编辑器侧栏（标题`标签 · tongue_trail_a_sheet_purple`，橙色提示“编辑草稿·关闭弹层不会丢弃未保存标签。”，无标签状态、输入框聚焦、添加/保存/重新核对/撤销/放弃等真实控件）：[eagle-live/14-plugin-inspector-tag-editor.png](./evidence/eagle-live/14-plugin-inspector-tag-editor.png)。
 - 点击标签面板“关闭”，没有输入或保存任何标签；右侧恢复素材 Inspector，图墙蓝框/蓝底文件名与三栏布局保持：[eagle-live/15-plugin-after-tag-editor-close.png](./evidence/eagle-live/15-plugin-after-tag-editor-close.png)。未向 Eagle 写入数据。
 - 仍待重载验证：性能档缩略图最终实屏、右侧其它字段（名称/注释/URL/文件夹/评分）的真实编辑。自动回归仍以上次完整76=67通过+9跳过、桩0/0为准，本轮仅实屏操作/证据归档。
+
+### 16.1 真实 EditorWindow panel 验证质量切换确实重建卡片
+
+- 在真实 Justified panel 测试中新增断言：记录当前 `j00` 卡片引用，调用 `SetThumbnailQuality(!originalQuality)`，强制经过多帧后必须得到新的卡片引用，证明质量切换会按新缓存键重建卡片，而不是保留旧纹理；随后恢复原质量并等待正常重建。
+- 真实图形 EditorWindow panel 复跑 **3/3通过**；桩0/0；完整无图形回归保持 **76=67通过+9跳过，0失败**。TA_Work活动程序集仍是23:41旧构建，性能档最终实屏仍待重载确认；自动化层已覆盖此前“卡片不重建→旧纹理灰图”的根因路径。
