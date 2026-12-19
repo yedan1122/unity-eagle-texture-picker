@@ -355,3 +355,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 自动化：结构测试断言两竖线hairline、上下margin0、frame顶/底宽hairline（并保留无旧v2-hdivider/底栏断言）；真实图形panel3/3含resize；真实无图形全套 **79=70通过+9跳过，0失败**；桩0/0。
 - 真实TA_Work1797×763重载取证：旧线缺口消失。以像素采样：x240与x1556两条竖线均连续708/708内容行(53..760)为(49,49,52)；顶部y52与底部y761横线为(47,47,47)并与两条竖线T形相交；截图为[eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png](./evidence/eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png)。同时保留真实8px预览间隙/64px信息带、选中fire_colors时的真实色板与全部现有交互。
 - 附带修复：View构造时调用一次`SyncPreviewItems()`，确保恢复持久化选中图时也发起候选大预览像素加载，不只在用户下一次点击后才可能得到色板；首次选择纯透明/低alpha效果图不显示假色属于预期数据语义，彩色不透明图已实屏有8色。
+
+## 35. 预览卡片元信息：窄卡原版两行换行、微卡保护
+
+- 原生基线逐像素/逐行量测：极窄预览卡（第一行约30px宽）文件名实际分两行显示（首行约6字符、次行截断），尺寸在其下；宽卡才单行。此前插件强制`nowrap+ellipsis`，全部压成一行，窄卡只剩`e...`，不是原版语义。
+- 尝试确认UI Toolkit行为：`white-space:normal`同时保留`text-overflow:ellipsis`仍输出单行省略；去掉单行ellipsis后才真实换行。最终 `.texture-card-name`允许换行、最大两行高度34px、水平padding由5降为2以留出窄卡可读宽度；`.texture-card-dimensions`允许换行、最大18px。普通/较窄卡片（如1148px窗口中约72px宽卡）真实完整显示两行文件名（`explosion_smok` / `e_1_sheet.png`等），尺寸仍可读；不再盖住行间64px原版信息带。
+- 极端微卡保护：当itemWidth<48px（1148px窗口的极窄竖条资源约18px宽）时root加`is-micro-meta`，文件名/尺寸回到单行ellipsis，避免单字竖排；真实截图显示此极端卡只显示省略号。它与原生30px裁图仍有两行截断略有差异，诚实列为剩余微卡差距。
+- 真实TA_Work被用户交互缩到1148×763并成为独立窗口：图像墙保持真实8px间隙、全高相交线、自适应换行与右Inspector真实色板8点同时显示：[eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png](./evidence/eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png)。
+- 自动化：真实无图形全套 **79=70通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。现有布局/选中/虚拟化/卡片DOM测试保持通过。

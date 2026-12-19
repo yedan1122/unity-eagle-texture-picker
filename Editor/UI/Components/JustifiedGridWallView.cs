@@ -556,6 +556,8 @@ namespace Yedan.EagleTexturePicker
             root.tabIndex = 0;
             root.style.width = itemWidth;
             root.style.height = rowHeight + metaBand;
+            if (itemWidth < 48f)
+                root.AddToClassList("is-micro-meta");
             card.element = root;
             var frame = new VisualElement { name = "texture-card-frame" };
             frame.AddToClassList("texture-card-frame");

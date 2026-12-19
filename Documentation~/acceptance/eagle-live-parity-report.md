@@ -37,6 +37,7 @@
 | 预览图间隔/预览模块语义 | 原生独立圆角#242528细框、水平空白8px、行间元信息带64px、名字14白/尺寸12灰、选中#3297FF | [38真实1797×763](./evidence/eagle-live/38-plugin-real-preview-gaps-8px-subtle-border-64px-band-1797x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 修正BindRow未用ItemLeft的真实漏洞；真实DOM断言8px/64px通过、实屏边框像素间距8px；细框#242528/圆角4/字体颜色已对齐。窄卡多行换行仍未实现 |
 | 右Inspector预览色板 | 原生156×28胶囊、8个14px真实主色点、中心排布 | [39真实1797×763](./evidence/eagle-live/39-plugin-native-inspector-palette-real-colors-1797x763.png) | 真实RGBA主色采样+选中更新，纯算法与真实图形panel通过；未做圆点点击复制等交互，算法非Eagle内部实现 |
 | 模块面板分割线 | 原生连续全高1px同色竖线，与顶/底横框相交，无旧margin缺口 | [40真实1797×763](./evidence/eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 两竖线统一#313134/margin0全高708内容像素；顶/底#2F2F2F横线相交；真实resize panel3/3与全套79通过 |
+| 窄卡元信息换行 | 原生窄卡文件名/尺寸两行显示，不压成单行 | [41真实1148×763](./evidence/eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png) | 普通窄卡真实两行显示；<48px微卡为防单字竖排保留单行ellipsis，与原生30px两行截断仍有微差 |
 
 ## 自动化证据
 
