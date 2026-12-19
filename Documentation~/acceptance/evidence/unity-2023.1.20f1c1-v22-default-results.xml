@@ -1,72 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="80" result="Skipped:Ignored" total="80" passed="71" failed="0" inconclusive="0" skipped="9" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:32Z" duration="8.6736425">
-  <test-suite type="TestSuite" id="1000" name="TA_Work" fullname="TA_Work" runstate="Runnable" testcasecount="80" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:32Z" duration="8.673643" total="80" passed="71" failed="0" inconclusive="0" skipped="9" asserts="0">
+<test-run id="2" testcasecount="81" result="Skipped:Ignored" total="81" passed="72" failed="0" inconclusive="0" skipped="9" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:56Z" duration="8.8677023">
+  <test-suite type="TestSuite" id="1000" name="TA_Work" fullname="TA_Work" runstate="Runnable" testcasecount="81" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:56Z" duration="8.867702" total="81" passed="72" failed="0" inconclusive="0" skipped="9" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
     <reason>
       <message><![CDATA[One or more child tests were ignored]]></message>
     </reason>
-    <test-suite type="Assembly" id="1092" name="Yedan.EagleTexturePicker.Tests.dll" fullname="Q:/Products/DeepSeedWorkStatesion/UnityFieldTest/TA_Work_EagleTest/Library/ScriptAssemblies/Yedan.EagleTexturePicker.Tests.dll" runstate="Runnable" testcasecount="80" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:32Z" duration="8.666516" total="80" passed="71" failed="0" inconclusive="0" skipped="9" asserts="0">
+    <test-suite type="Assembly" id="1093" name="Yedan.EagleTexturePicker.Tests.dll" fullname="Q:/Products/DeepSeedWorkStatesion/UnityFieldTest/TA_Work_EagleTest/Library/ScriptAssemblies/Yedan.EagleTexturePicker.Tests.dll" runstate="Runnable" testcasecount="81" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:56Z" duration="8.858914" total="81" passed="72" failed="0" inconclusive="0" skipped="9" asserts="0">
       <properties>
-        <property name="_PID" value="89284" />
+        <property name="_PID" value="87488" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
       </properties>
       <reason>
         <message><![CDATA[One or more child tests were ignored]]></message>
       </reason>
-      <test-suite type="TestSuite" id="1093" name="Yedan" fullname="Yedan" runstate="Runnable" testcasecount="80" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:32Z" duration="8.662880" total="80" passed="71" failed="0" inconclusive="0" skipped="9" asserts="0">
+      <test-suite type="TestSuite" id="1094" name="Yedan" fullname="Yedan" runstate="Runnable" testcasecount="81" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:56Z" duration="8.857285" total="81" passed="72" failed="0" inconclusive="0" skipped="9" asserts="0">
         <properties>
           <property name="platform" value="EditMode" />
         </properties>
         <reason>
           <message><![CDATA[One or more child tests were ignored]]></message>
         </reason>
-        <test-suite type="TestSuite" id="1094" name="EagleTexturePicker" fullname="Yedan.EagleTexturePicker" runstate="Runnable" testcasecount="80" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:32Z" duration="8.661603" total="80" passed="71" failed="0" inconclusive="0" skipped="9" asserts="0">
+        <test-suite type="TestSuite" id="1095" name="EagleTexturePicker" fullname="Yedan.EagleTexturePicker" runstate="Runnable" testcasecount="81" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:56Z" duration="8.852802" total="81" passed="72" failed="0" inconclusive="0" skipped="9" asserts="0">
           <properties>
             <property name="platform" value="EditMode" />
           </properties>
           <reason>
             <message><![CDATA[One or more child tests were ignored]]></message>
           </reason>
-          <test-suite type="TestSuite" id="1095" name="Tests" fullname="Yedan.EagleTexturePicker.Tests" runstate="Runnable" testcasecount="80" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:32Z" duration="8.658098" total="80" passed="71" failed="0" inconclusive="0" skipped="9" asserts="0">
+          <test-suite type="TestSuite" id="1096" name="Tests" fullname="Yedan.EagleTexturePicker.Tests" runstate="Runnable" testcasecount="81" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:56Z" duration="8.849739" total="81" passed="72" failed="0" inconclusive="0" skipped="9" asserts="0">
             <properties>
               <property name="platform" value="EditMode" />
             </properties>
             <reason>
               <message><![CDATA[One or more child tests were ignored]]></message>
             </reason>
-            <test-suite type="TestFixture" id="1005" name="JustifiedGridLayoutTests" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.144875" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1005" name="JustifiedGridLayoutTests" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:48Z" duration="0.139234" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
-              <test-case id="1008" name="JustifiedGrid_BinaryVisibleLookupMapsIndexesAndNearestHorizontalAdjacentItem" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_BinaryVisibleLookupMapsIndexesAndNearestHorizontalAdjacentItem" methodname="JustifiedGrid_BinaryVisibleLookupMapsIndexesAndNearestHorizontalAdjacentItem" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="1339127071" result="Passed" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.025717" asserts="0">
+              <test-case id="1008" name="JustifiedGrid_BinaryVisibleLookupMapsIndexesAndNearestHorizontalAdjacentItem" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_BinaryVisibleLookupMapsIndexesAndNearestHorizontalAdjacentItem" methodname="JustifiedGrid_BinaryVisibleLookupMapsIndexesAndNearestHorizontalAdjacentItem" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="1436058326" result="Passed" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:47Z" duration="0.029692" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1007" name="JustifiedGrid_HandlesExtremeStripsAndInvalidDimensionsWithoutOverflow" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_HandlesExtremeStripsAndInvalidDimensionsWithoutOverflow" methodname="JustifiedGrid_HandlesExtremeStripsAndInvalidDimensionsWithoutOverflow" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="937541025" result="Passed" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.003114" asserts="0">
+              <test-case id="1007" name="JustifiedGrid_HandlesExtremeStripsAndInvalidDimensionsWithoutOverflow" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_HandlesExtremeStripsAndInvalidDimensionsWithoutOverflow" methodname="JustifiedGrid_HandlesExtremeStripsAndInvalidDimensionsWithoutOverflow" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="657946310" result="Passed" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:47Z" duration="0.003130" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1009" name="JustifiedGrid_Performance_10k40k100k_ComparedWithFixedColumnBaseline" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_Performance_10k40k100k_ComparedWithFixedColumnBaseline" methodname="JustifiedGrid_Performance_10k40k100k_ComparedWithFixedColumnBaseline" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="12227438" result="Passed" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.098795" asserts="0">
+              <test-case id="1009" name="JustifiedGrid_Performance_10k40k100k_ComparedWithFixedColumnBaseline" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_Performance_10k40k100k_ComparedWithFixedColumnBaseline" methodname="JustifiedGrid_Performance_10k40k100k_ComparedWithFixedColumnBaseline" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="511293306" result="Passed" start-time="2026-12-19 17:43:47Z" end-time="2026-12-19 17:43:48Z" duration="0.090787" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
-                <output><![CDATA[EAGLE_JUSTIFIED_PERF n=10000 oldFixedLayoutMs=0.005 newJustifiedLayoutMs=0.913 oldScroll4000Ms=0.040 newBinaryScroll4000Ms=0.569 rows=2001 totalHeight=174251.9 medianOf=5
-EAGLE_JUSTIFIED_PERF n=40000 oldFixedLayoutMs=0.019 newJustifiedLayoutMs=5.682 oldScroll4000Ms=0.040 newBinaryScroll4000Ms=0.962 rows=8001 totalHeight=696447.3 medianOf=5
-EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950 oldScroll4000Ms=0.040 newBinaryScroll4000Ms=1.017 rows=20001 totalHeight=1741071.0 medianOf=3
+                <output><![CDATA[EAGLE_JUSTIFIED_PERF n=10000 oldFixedLayoutMs=0.005 newJustifiedLayoutMs=0.855 oldScroll4000Ms=0.040 newBinaryScroll4000Ms=0.552 rows=2001 totalHeight=174251.9 medianOf=5
+EAGLE_JUSTIFIED_PERF n=40000 oldFixedLayoutMs=0.019 newJustifiedLayoutMs=5.052 oldScroll4000Ms=0.040 newBinaryScroll4000Ms=0.803 rows=8001 totalHeight=696447.3 medianOf=5
+EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=13.579 oldScroll4000Ms=0.040 newBinaryScroll4000Ms=0.978 rows=20001 totalHeight=1741071.0 medianOf=3
 ]]></output>
               </test-case>
-              <test-case id="1006" name="JustifiedGrid_PreservesAspectRatiosFillsRowsAndKeepsOrderAndNaturalLastRow" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_PreservesAspectRatiosFillsRowsAndKeepsOrderAndNaturalLastRow" methodname="JustifiedGrid_PreservesAspectRatiosFillsRowsAndKeepsOrderAndNaturalLastRow" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="1960594187" result="Passed" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.001646" asserts="0">
+              <test-case id="1006" name="JustifiedGrid_PreservesAspectRatiosFillsRowsAndKeepsOrderAndNaturalLastRow" fullname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests.JustifiedGrid_PreservesAspectRatiosFillsRowsAndKeepsOrderAndNaturalLastRow" methodname="JustifiedGrid_PreservesAspectRatiosFillsRowsAndKeepsOrderAndNaturalLastRow" classname="Yedan.EagleTexturePicker.Tests.JustifiedGridLayoutTests" runstate="Runnable" seed="174333721" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.000897" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
@@ -74,14 +74,14 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1010" name="LiveEagleIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" runstate="Runnable" testcasecount="2" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.035550" total="2" passed="0" failed="0" inconclusive="0" skipped="2" asserts="0">
+            <test-suite type="TestFixture" id="1010" name="LiveEagleIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" runstate="Runnable" testcasecount="2" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.022828" total="2" passed="0" failed="0" inconclusive="0" skipped="2" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
               <reason>
                 <message><![CDATA[One or more child tests were ignored]]></message>
               </reason>
-              <test-case id="1012" name="LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip" fullname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests.LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip" methodname="LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip" classname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" runstate="Runnable" seed="1320632885" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.025277" asserts="0">
+              <test-case id="1012" name="LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip" fullname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests.LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip" methodname="LiveEagle_IsolatedTestItem_TagSaveAndUndoRoundTrip" classname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" runstate="Runnable" seed="242808298" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.015877" asserts="0">
                 <properties>
                   <property name="Category" value="LiveEagle" />
                   <property name="platform" value="EditMode" />
@@ -92,7 +92,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Set EAGLE_LIVE_TESTS=1 and start EAGLE to run live checks.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1011" name="LiveEagle_ReadOnlyCatalogWorkbenchAndPreview" fullname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests.LiveEagle_ReadOnlyCatalogWorkbenchAndPreview" methodname="LiveEagle_ReadOnlyCatalogWorkbenchAndPreview" classname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" runstate="Runnable" seed="1886361431" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:23Z" duration="0.007914" asserts="0">
+              <test-case id="1011" name="LiveEagle_ReadOnlyCatalogWorkbenchAndPreview" fullname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests.LiveEagle_ReadOnlyCatalogWorkbenchAndPreview" methodname="LiveEagle_ReadOnlyCatalogWorkbenchAndPreview" classname="Yedan.EagleTexturePicker.Tests.LiveEagleIntegrationTests" runstate="Runnable" seed="219015950" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.005527" asserts="0">
                 <properties>
                   <property name="Category" value="LiveEagle" />
                   <property name="platform" value="EditMode" />
@@ -104,14 +104,14 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 </reason>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1013" name="MinimalV2UiTests" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" testcasecount="18" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:24Z" duration="1.245519" total="18" passed="15" failed="0" inconclusive="0" skipped="3" asserts="0">
+            <test-suite type="TestFixture" id="1013" name="MinimalV2UiTests" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" testcasecount="18" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:49Z" duration="1.087704" total="18" passed="15" failed="0" inconclusive="0" skipped="3" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
               <reason>
                 <message><![CDATA[One or more child tests were ignored]]></message>
               </reason>
-              <test-case id="1025" name="Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting" methodname="Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1400850936" result="Passed" start-time="2026-12-19 17:40:23Z" end-time="2026-12-19 17:40:24Z" duration="0.480310" asserts="0">
+              <test-case id="1025" name="Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting" methodname="Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="365242528" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.365627" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -119,43 +119,35 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1023" name="LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets" methodname="LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1194324344" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.002230" asserts="0">
+              <test-case id="1023" name="LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets" methodname="LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1339269777" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.002037" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1021" name="MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt" methodname="MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1032730287" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.005309" asserts="0">
+              <test-case id="1021" name="MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt" methodname="MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1339345136" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.004651" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1026" name="MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure" methodname="MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="892982162" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.001519" asserts="0">
+              <test-case id="1026" name="MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure" methodname="MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1484052022" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.000994" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1024" name="MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift" methodname="MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1997804259" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.005568" asserts="0">
+              <test-case id="1024" name="MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift" methodname="MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="2007549894" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.007213" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1014" name="MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo" methodname="MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1195169780" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.091341" asserts="0">
-                <properties>
-                  <property name="_JOINTYPE" value="UnityCombinatorial" />
-                  <property name="platform" value="EditMode" />
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1017" name="MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState" methodname="MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="885478252" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.132090" asserts="0">
+              <test-case id="1014" name="MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo" methodname="MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="261166747" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.084266" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -163,7 +155,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1022" name="MinimalView_ModalKeyboardIsolationAndFocusReturn" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_ModalKeyboardIsolationAndFocusReturn" methodname="MinimalView_ModalKeyboardIsolationAndFocusReturn" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1968037435" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.095274" asserts="0">
+              <test-case id="1017" name="MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState" methodname="MinimalView_CloseReopenPreviewAndTagOverlayPreservesControllerState" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1980854027" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.123066" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -171,7 +163,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1018" name="MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction" methodname="MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="124243817" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.044595" asserts="0">
+              <test-case id="1022" name="MinimalView_ModalKeyboardIsolationAndFocusReturn" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_ModalKeyboardIsolationAndFocusReturn" methodname="MinimalView_ModalKeyboardIsolationAndFocusReturn" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1289174657" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.051536" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -179,7 +171,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1030" name="MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional" methodname="MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="177557938" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.049848" asserts="0">
+              <test-case id="1018" name="MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction" methodname="MinimalView_RightClickWaitsForActualSelectionAndRendersPrimaryAction" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="8868313" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.052759" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -187,7 +179,15 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1029" name="RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize" methodname="RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1960490430" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.010993" asserts="0">
+              <test-case id="1030" name="MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional" methodname="MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1029469410" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.043320" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="platform" value="EditMode" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize" methodname="RealPanel_JustifiedWallUsesRatiosVirtualizesNearestRowSelectionAndKeepsAnchorOnResize" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1815399435" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.012525" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -198,7 +198,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Requires a graphics-enabled EditorWindow panel.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1027" name="RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers" methodname="RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="597862502" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.006340" asserts="0">
+              <test-case id="1027" name="RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers" methodname="RealPanel_KeyboardEventsDoNotReachBackgroundCardAndFocusRecovers" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="655888718" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.005774" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -209,7 +209,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Requires a graphics-enabled Editor panel; real panel tests run without -nographics.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1028" name="RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall" methodname="RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="102902652" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.006234" asserts="0">
+              <test-case id="1028" name="RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall" methodname="RealPanel_TargetDriftRefreshesActualButtonWithoutRebuildingWall" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="2143264064" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.006983" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -220,7 +220,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Requires a graphics-enabled Editor panel; real panel tests run without -nographics.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1015" name="SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext" methodname="SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1454737095" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.057461" asserts="0">
+              <test-case id="1015" name="SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext" methodname="SharedCommandMenu_BuildsAllSurfacesAndRejectsStaleOrStoppedContext" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="386386151" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.065309" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -228,7 +228,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1031" name="SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues" methodname="SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="2124409638" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.046333" asserts="0">
+              <test-case id="1031" name="SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues" methodname="SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="2134435364" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:48Z" duration="0.053538" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -236,7 +236,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1016" name="SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent" methodname="SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1663437210" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.152740" asserts="0">
+              <test-case id="1016" name="SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent" methodname="SharedCommandMenu_SerializesDuplicateAsyncRefreshAndKeepsOtherStateConsistent" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1141544838" result="Passed" start-time="2026-12-19 17:43:48Z" end-time="2026-12-19 17:43:49Z" duration="0.150634" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -244,7 +244,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1019" name="ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale" methodname="ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1013391577" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.026487" asserts="0">
+              <test-case id="1019" name="ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale" methodname="ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="2060061679" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.021744" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -252,7 +252,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1020" name="ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads" methodname="ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="283372112" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.022240" asserts="0">
+              <test-case id="1020" name="ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads" fullname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests.ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads" methodname="ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads" classname="Yedan.EagleTexturePicker.Tests.MinimalV2UiTests" runstate="Runnable" seed="1737118813" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.030428" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -261,32 +261,32 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1032" name="PickerIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.038578" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1032" name="PickerIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.039100" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
-              <test-case id="1033" name="CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch" methodname="CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="1850613585" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.017602" asserts="0">
+              <test-case id="1033" name="CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch" methodname="CatalogService_PagesUntilEmpty_AndRejectsLibrarySwitch" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="1694862334" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.023233" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1034" name="UnityTargetAdapter_MaterialApply_Readback_AndUndo" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.UnityTargetAdapter_MaterialApply_Readback_AndUndo" methodname="UnityTargetAdapter_MaterialApply_Readback_AndUndo" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="1287118763" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.005186" asserts="0">
+              <test-case id="1034" name="UnityTargetAdapter_MaterialApply_Readback_AndUndo" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.UnityTargetAdapter_MaterialApply_Readback_AndUndo" methodname="UnityTargetAdapter_MaterialApply_Readback_AndUndo" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="2030401279" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.005449" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1035" name="UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets" methodname="UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="13432747" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.000643" asserts="0">
+              <test-case id="1035" name="UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets" methodname="UnityTargetAdapter_PreflightFailure_WritesNoPartialTargets" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="1398480771" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.000645" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1036" name="UnityTargetAdapter_SerializedProperty_ApplyAndUndo" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.UnityTargetAdapter_SerializedProperty_ApplyAndUndo" methodname="UnityTargetAdapter_SerializedProperty_ApplyAndUndo" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="1392852919" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.011862" asserts="0">
+              <test-case id="1036" name="UnityTargetAdapter_SerializedProperty_ApplyAndUndo" fullname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests.UnityTargetAdapter_SerializedProperty_ApplyAndUndo" methodname="UnityTargetAdapter_SerializedProperty_ApplyAndUndo" classname="Yedan.EagleTexturePicker.Tests.PickerIntegrationTests" runstate="Runnable" seed="469514380" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.004906" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
@@ -294,14 +294,14 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1037" name="UnityCatalogPerformanceTests" fullname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests" classname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests" runstate="Runnable" testcasecount="1" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.005631" total="1" passed="0" failed="0" inconclusive="0" skipped="1" asserts="0">
+            <test-suite type="TestFixture" id="1037" name="UnityCatalogPerformanceTests" fullname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests" classname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests" runstate="Runnable" testcasecount="1" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.007501" total="1" passed="0" failed="0" inconclusive="0" skipped="1" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
               <reason>
                 <message><![CDATA[One or more child tests were ignored]]></message>
               </reason>
-              <test-case id="1038" name="CatalogQueryEngine_PerformanceProbe_RecordsLatenciesFor10k40k100k" fullname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests.CatalogQueryEngine_PerformanceProbe_RecordsLatenciesFor10k40k100k" methodname="CatalogQueryEngine_PerformanceProbe_RecordsLatenciesFor10k40k100k" classname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests" runstate="Runnable" seed="547467681" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.001183" asserts="0">
+              <test-case id="1038" name="CatalogQueryEngine_PerformanceProbe_RecordsLatenciesFor10k40k100k" fullname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests.CatalogQueryEngine_PerformanceProbe_RecordsLatenciesFor10k40k100k" methodname="CatalogQueryEngine_PerformanceProbe_RecordsLatenciesFor10k40k100k" classname="Yedan.EagleTexturePicker.Tests.UnityCatalogPerformanceTests" runstate="Runnable" seed="2057718466" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.001133" asserts="0">
                 <properties>
                   <property name="Category" value="PerformanceProbe" />
                   <property name="platform" value="EditMode" />
@@ -313,35 +313,35 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 </reason>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1039" name="UnityRuntimeIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" testcasecount="36" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:31Z" duration="6.834444" total="36" passed="33" failed="0" inconclusive="0" skipped="3" asserts="0">
+            <test-suite type="TestFixture" id="1039" name="UnityRuntimeIntegrationTests" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" testcasecount="36" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:56Z" duration="6.856217" total="36" passed="33" failed="0" inconclusive="0" skipped="3" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
               <reason>
                 <message><![CDATA[One or more child tests were ignored]]></message>
               </reason>
-              <test-case id="1041" name="CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak" methodname="CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1133104729" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.005384" asserts="0">
+              <test-case id="1041" name="CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak" methodname="CatalogSizeSort_PreparedNameKeys_MatchCultureIgnoreCaseAndOrdinalIdTieBreak" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="167670217" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.003735" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1044" name="EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen" methodname="EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1472074505" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.005563" asserts="0">
+              <test-case id="1044" name="EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen" methodname="EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1683828977" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.006003" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1045" name="EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths" methodname="EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="123701177" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.000709" asserts="0">
+              <test-case id="1045" name="EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths" methodname="EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="713551781" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.001509" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1049" name="EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" methodname="EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2024263478" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:24Z" duration="0.000867" asserts="0">
+              <test-case id="1049" name="EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" methodname="EagleTextureImporter_RealAssetDatabase_ImportsAndReusesAssetById" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1120254559" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.001130" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
@@ -351,36 +351,28 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Set EAGLE_ASSET_IMPORT_TESTS=1 to run the AssetDatabase mutation test in its own Unity process.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1046" name="EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow" methodname="EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="743077105" result="Passed" start-time="2026-12-19 17:40:24Z" end-time="2026-12-19 17:40:25Z" duration="0.058773" asserts="0">
+              <test-case id="1046" name="EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow" methodname="EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1845224392" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.050511" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1047" name="FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes" methodname="FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2037030029" result="Passed" start-time="2026-12-19 17:40:25Z" end-time="2026-12-19 17:40:25Z" duration="0.000872" asserts="0">
+              <test-case id="1047" name="FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes" methodname="FreeImageDecoder_DecodesUnityGeneratedPng_WithExpectedRgbaBytes" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1252451048" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.000918" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1043" name="GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail" methodname="GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1438981323" result="Passed" start-time="2026-12-19 17:40:25Z" end-time="2026-12-19 17:40:25Z" duration="0.064307" asserts="0">
+              <test-case id="1043" name="GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail" methodname="GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1512865632" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.047138" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1063" name="PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal" methodname="PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="165723425" result="Passed" start-time="2026-12-19 17:40:25Z" end-time="2026-12-19 17:40:25Z" duration="0.421601" asserts="0">
-                <properties>
-                  <property name="_JOINTYPE" value="UnityCombinatorial" />
-                  <property name="platform" value="EditMode" />
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1057" name="PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial" methodname="PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="226542920" result="Passed" start-time="2026-12-19 17:40:25Z" end-time="2026-12-19 17:40:26Z" duration="0.470510" asserts="0">
+              <test-case id="1063" name="PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal" methodname="PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="456323691" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:49Z" duration="0.419550" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -388,7 +380,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1065" name="PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce" methodname="PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="248814568" result="Passed" start-time="2026-12-19 17:40:26Z" end-time="2026-12-19 17:40:26Z" duration="0.302497" asserts="0">
+              <test-case id="1057" name="PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial" methodname="PickerController_DisposedDuringPendingApply_CannotOverwriteNewSelectionOrMaterial" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="561823166" result="Passed" start-time="2026-12-19 17:43:49Z" end-time="2026-12-19 17:43:50Z" duration="0.480719" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -396,7 +388,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1070" name="PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly" methodname="PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1423275397" result="Passed" start-time="2026-12-19 17:40:26Z" end-time="2026-12-19 17:40:26Z" duration="0.413498" asserts="0">
+              <test-case id="1065" name="PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce" methodname="PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1221101383" result="Passed" start-time="2026-12-19 17:43:50Z" end-time="2026-12-19 17:43:50Z" duration="0.304119" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -404,7 +396,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1067" name="PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay" methodname="PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1625843629" result="Passed" start-time="2026-12-19 17:40:26Z" end-time="2026-12-19 17:40:27Z" duration="0.362014" asserts="0">
+              <test-case id="1070" name="PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly" methodname="PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1144964719" result="Passed" start-time="2026-12-19 17:43:50Z" end-time="2026-12-19 17:43:50Z" duration="0.417343" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -412,7 +404,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1068" name="PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay" methodname="PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2004357569" result="Passed" start-time="2026-12-19 17:40:27Z" end-time="2026-12-19 17:40:27Z" duration="0.403746" asserts="0">
+              <test-case id="1067" name="PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay" methodname="PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="259320378" result="Passed" start-time="2026-12-19 17:43:50Z" end-time="2026-12-19 17:43:51Z" duration="0.362468" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -420,7 +412,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1069" name="PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites" methodname="PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="425910754" result="Passed" start-time="2026-12-19 17:40:27Z" end-time="2026-12-19 17:40:27Z" duration="0.371446" asserts="0">
+              <test-case id="1068" name="PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay" methodname="PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2094378963" result="Passed" start-time="2026-12-19 17:43:51Z" end-time="2026-12-19 17:43:51Z" duration="0.407260" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -428,7 +420,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1066" name="PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites" methodname="PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="995347403" result="Passed" start-time="2026-12-19 17:40:27Z" end-time="2026-12-19 17:40:28Z" duration="0.250551" asserts="0">
+              <test-case id="1069" name="PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites" methodname="PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1442575774" result="Passed" start-time="2026-12-19 17:43:51Z" end-time="2026-12-19 17:43:52Z" duration="0.367928" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -436,17 +428,15 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1075" name="PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce" methodname="PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="389841554" result="Passed" start-time="2026-12-19 17:40:28Z" end-time="2026-12-19 17:40:28Z" duration="0.370596" asserts="0">
+              <test-case id="1066" name="PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites" methodname="PickerController_LibrarySwitchWithTagDraft_DetachesToOriginalWorkspaceAndRestoresOnReturnWithoutWrites" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="46323857" result="Passed" start-time="2026-12-19 17:43:52Z" end-time="2026-12-19 17:43:52Z" duration="0.258387" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
-                <output><![CDATA[[EAGLE 纹理工作台] simulated EAGLE offline
-]]></output>
               </test-case>
-              <test-case id="1074" name="PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh" methodname="PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1690064143" result="Passed" start-time="2026-12-19 17:40:28Z" end-time="2026-12-19 17:40:28Z" duration="0.314938" asserts="0">
+              <test-case id="1075" name="PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce" methodname="PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1891373682" result="Passed" start-time="2026-12-19 17:43:52Z" end-time="2026-12-19 17:43:52Z" duration="0.353157" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -456,7 +446,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 <output><![CDATA[[EAGLE 纹理工作台] simulated EAGLE offline
 ]]></output>
               </test-case>
-              <test-case id="1073" name="PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh" methodname="PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2057464999" result="Passed" start-time="2026-12-19 17:40:28Z" end-time="2026-12-19 17:40:29Z" duration="0.204842" asserts="0">
+              <test-case id="1074" name="PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh" methodname="PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1140255742" result="Passed" start-time="2026-12-19 17:43:52Z" end-time="2026-12-19 17:43:53Z" duration="0.313485" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -466,7 +456,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 <output><![CDATA[[EAGLE 纹理工作台] simulated EAGLE offline
 ]]></output>
               </test-case>
-              <test-case id="1072" name="PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh" methodname="PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1095351569" result="Passed" start-time="2026-12-19 17:40:29Z" end-time="2026-12-19 17:40:29Z" duration="0.310160" asserts="0">
+              <test-case id="1073" name="PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh" methodname="PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1208818222" result="Passed" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:53Z" duration="0.204256" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -476,7 +466,17 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 <output><![CDATA[[EAGLE 纹理工作台] simulated EAGLE offline
 ]]></output>
               </test-case>
-              <test-case id="1064" name="PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags" methodname="PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2047700420" result="Passed" start-time="2026-12-19 17:40:29Z" end-time="2026-12-19 17:40:29Z" duration="0.357491" asserts="0">
+              <test-case id="1072" name="PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh" methodname="PickerController_OfflineUndo_PreservesRecordWithoutWriting_ThenUndoesAfterRefresh" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1101101787" result="Passed" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:53Z" duration="0.309362" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="platform" value="EditMode" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[EAGLE 纹理工作台] simulated EAGLE offline
+]]></output>
+              </test-case>
+              <test-case id="1064" name="PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags" methodname="PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1669419826" result="Passed" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:53Z" duration="0.362589" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -484,7 +484,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1050" name="PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" methodname="PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1722840975" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:29Z" end-time="2026-12-19 17:40:29Z" duration="0.006391" asserts="0">
+              <test-case id="1050" name="PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" methodname="PickerController_RealImportApplyUndo_CompletesAndPersistsReceipt" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1352459494" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:53Z" duration="0.005523" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -495,7 +495,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Set EAGLE_ASSET_IMPORT_TESTS=1 to run the AssetDatabase controller flow test in its own Unity process.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1051" name="PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" methodname="PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1623175715" result="Skipped" label="Ignored" start-time="2026-12-19 17:40:29Z" end-time="2026-12-19 17:40:29Z" duration="0.007180" asserts="0">
+              <test-case id="1051" name="PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" methodname="PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1033521954" result="Skipped" label="Ignored" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:53Z" duration="0.006848" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -506,7 +506,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <message><![CDATA[Set EAGLE_ASSET_IMPORT_TESTS=1 to run the AssetDatabase controller flow test in its own Unity process.]]></message>
                 </reason>
               </test-case>
-              <test-case id="1056" name="PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers" methodname="PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1584488245" result="Passed" start-time="2026-12-19 17:40:29Z" end-time="2026-12-19 17:40:29Z" duration="0.086909" asserts="0">
+              <test-case id="1056" name="PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers" methodname="PickerController_RefreshOffline_RetainsSnapshotBlocksApply_AndRecovers" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1210174402" result="Passed" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:53Z" duration="0.088814" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -516,7 +516,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 <output><![CDATA[[EAGLE 纹理工作台] simulated EAGLE offline
 ]]></output>
               </test-case>
-              <test-case id="1071" name="PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure" methodname="PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1575095930" result="Passed" start-time="2026-12-19 17:40:29Z" end-time="2026-12-19 17:40:30Z" duration="0.314011" asserts="0">
+              <test-case id="1071" name="PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure" methodname="PickerController_RequestSaveForClose_InvokesOnlyWhenConfirmedAndPersistsPendingOnFailure" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1116863838" result="Passed" start-time="2026-12-19 17:43:53Z" end-time="2026-12-19 17:43:54Z" duration="0.308202" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -524,7 +524,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1058" name="PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo" methodname="PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="464764532" result="Passed" start-time="2026-12-19 17:40:30Z" end-time="2026-12-19 17:40:30Z" duration="0.362227" asserts="0">
+              <test-case id="1058" name="PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo" methodname="PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="792288421" result="Passed" start-time="2026-12-19 17:43:54Z" end-time="2026-12-19 17:43:54Z" duration="0.355276" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -532,7 +532,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1059" name="PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting" methodname="PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1429504023" result="Passed" start-time="2026-12-19 17:40:30Z" end-time="2026-12-19 17:40:30Z" duration="0.317798" asserts="0">
+              <test-case id="1059" name="PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting" methodname="PickerController_TagReconcileExternalChange_ConflictsThenReloadsLatestWithoutWriting" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2074180301" result="Passed" start-time="2026-12-19 17:43:54Z" end-time="2026-12-19 17:43:54Z" duration="0.325943" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -540,7 +540,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1062" name="PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds" methodname="PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="2013050143" result="Passed" start-time="2026-12-19 17:40:30Z" end-time="2026-12-19 17:40:31Z" duration="0.404031" asserts="0">
+              <test-case id="1062" name="PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds" methodname="PickerController_UndoNotAppliedReconcile_RetainsUndoWithAccurateNotice_ThenRetrySucceeds" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="969896015" result="Passed" start-time="2026-12-19 17:43:54Z" end-time="2026-12-19 17:43:55Z" duration="0.402221" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -548,7 +548,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1061" name="PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting" methodname="PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="997232232" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.359816" asserts="0">
+              <test-case id="1061" name="PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting" methodname="PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1901040736" result="Passed" start-time="2026-12-19 17:43:55Z" end-time="2026-12-19 17:43:55Z" duration="0.359855" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -556,7 +556,7 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1060" name="PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing" methodname="PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="531261191" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.213749" asserts="0">
+              <test-case id="1060" name="PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing" methodname="PickerController_UnsavedTagDraft_RestoresAcrossReopen_ExplicitDiscardWritesNothing" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="633383949" result="Passed" start-time="2026-12-19 17:43:55Z" end-time="2026-12-19 17:43:55Z" duration="0.210536" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -564,21 +564,21 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1052" name="PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys" methodname="PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1308482028" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.005195" asserts="0">
+              <test-case id="1052" name="PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys" methodname="PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="507150049" result="Passed" start-time="2026-12-19 17:43:55Z" end-time="2026-12-19 17:43:55Z" duration="0.006408" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1053" name="PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce" methodname="PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1095798538" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.002191" asserts="0">
+              <test-case id="1053" name="PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce" methodname="PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="8212604" result="Passed" start-time="2026-12-19 17:43:55Z" end-time="2026-12-19 17:43:55Z" duration="0.002449" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1055" name="PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases" methodname="PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="995316831" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.013438" asserts="0">
+              <test-case id="1055" name="PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases" methodname="PreviewService_CorruptSourceErrors_ThenValidSourceRecoversAndReleases" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1153424995" result="Passed" start-time="2026-12-19 17:43:55Z" end-time="2026-12-19 17:43:55Z" duration="0.017457" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="platform" value="EditMode" />
@@ -586,28 +586,28 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1054" name="ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref" methodname="ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1573564784" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.007030" asserts="0">
+              <test-case id="1054" name="ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref" methodname="ProjectSettingsStore_LegacyImportFolder_MigratesOnceAndKeepsLegacyPref" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1972457274" result="Passed" start-time="2026-12-19 17:43:55Z" end-time="2026-12-19 17:43:56Z" duration="0.013091" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1040" name="WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet" methodname="WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1232610108" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.003818" asserts="0">
+              <test-case id="1040" name="WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet" methodname="WorkbenchUxml_UsesStableGuid_AndLoadsRelativeStyleSheet" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="186588207" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.003772" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1042" name="WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly" methodname="WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="918110979" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.016218" asserts="0">
+              <test-case id="1042" name="WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly" methodname="WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="975685774" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.055490" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1048" name="WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts" methodname="WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="515941665" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.014055" asserts="0">
+              <test-case id="1048" name="WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts" fullname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests.WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts" methodname="WorkspaceStore_CleanOptionalRecords_DoNotReturnPhantomDrafts" classname="Yedan.EagleTexturePicker.Tests.UnityRuntimeIntegrationTests" runstate="Runnable" seed="1837819674" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.013370" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
@@ -615,109 +615,116 @@ EAGLE_JUSTIFIED_PERF n=100000 oldFixedLayoutMs=0.046 newJustifiedLayoutMs=10.950
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1076" name="V22DisplayAndMenuTests" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:32Z" duration="0.347602" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1076" name="V22DisplayAndMenuTests" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.691702" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties>
                 <property name="platform" value="EditMode" />
               </properties>
-              <test-case id="1087" name="CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions" methodname="CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1631302679" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000430" asserts="0">
+              <test-case id="1087" name="CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions" methodname="CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1590098115" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000419" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1081" name="DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack" methodname="DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1954061435" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.001320" asserts="0">
+              <test-case id="1090" name="DensityRasters_AreUncompressedTransparentAndSizedForNativeSharpness" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.DensityRasters_AreUncompressedTransparentAndSizedForNativeSharpness" methodname="DensityRasters_AreUncompressedTransparentAndSizedForNativeSharpness" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1351601075" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.055625" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1084" name="EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets" methodname="EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="239604534" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.001127" asserts="0">
+              <test-case id="1081" name="DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack" methodname="DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1993245533" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.001511" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1085" name="EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature" methodname="EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1483696972" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000552" asserts="0">
+              <test-case id="1084" name="EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets" methodname="EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="249445841" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.001103" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1083" name="FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders" methodname="FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="2120869661" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.002358" asserts="0">
+              <test-case id="1085" name="EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature" methodname="EagleSortDirection_ReversesRealQueryOrderAndSeparatesSignature" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1944854443" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000612" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1086" name="GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode" methodname="GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1428516052" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000376" asserts="0">
+              <test-case id="1083" name="FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders" methodname="FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="720558446" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.002473" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1090" name="InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels" methodname="InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="90763272" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.005278" asserts="0">
+              <test-case id="1086" name="GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode" methodname="GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1284308849" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000421" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1079" name="LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry" methodname="LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="267283298" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000464" asserts="0">
+              <test-case id="1091" name="InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels" methodname="InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1551933482" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.002984" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1088" name="MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath" methodname="MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1611481230" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000296" asserts="0">
+              <test-case id="1079" name="LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry" methodname="LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1464500047" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000426" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1082" name="MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen" methodname="MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="703384556" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000987" asserts="0">
+              <test-case id="1088" name="MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath" methodname="MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="378409963" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000245" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1078" name="NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale" methodname="NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1064353885" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000685" asserts="0">
+              <test-case id="1082" name="MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen" methodname="MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="437168743" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000617" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1091" name="NativeSidebarCounts_UseInvariantThousandsGrouping" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.NativeSidebarCounts_UseInvariantThousandsGrouping" methodname="NativeSidebarCounts_UseInvariantThousandsGrouping" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="778919873" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:31Z" duration="0.000370" asserts="0">
+              <test-case id="1078" name="NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale" methodname="NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1764151402" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000593" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1089" name="PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar" methodname="PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1826032422" result="Passed" start-time="2026-12-19 17:40:31Z" end-time="2026-12-19 17:40:32Z" duration="0.323249" asserts="0">
+              <test-case id="1092" name="NativeSidebarCounts_UseInvariantThousandsGrouping" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.NativeSidebarCounts_UseInvariantThousandsGrouping" methodname="NativeSidebarCounts_UseInvariantThousandsGrouping" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="119090720" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000310" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1077" name="PixelBoundaries_AreCumulativePhysicalSnaps_NoGapsOrOverlaps" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.PixelBoundaries_AreCumulativePhysicalSnaps_NoGapsOrOverlaps" methodname="PixelBoundaries_AreCumulativePhysicalSnaps_NoGapsOrOverlaps" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1327445318" result="Passed" start-time="2026-12-19 17:40:32Z" end-time="2026-12-19 17:40:32Z" duration="0.000985" asserts="0">
+              <test-case id="1089" name="PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar" methodname="PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="805144437" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.618631" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1080" name="ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions" methodname="ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1149212939" result="Passed" start-time="2026-12-19 17:40:32Z" end-time="2026-12-19 17:40:32Z" duration="0.000441" asserts="0">
+              <test-case id="1077" name="PixelBoundaries_AreCumulativePhysicalSnaps_NoGapsOrOverlaps" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.PixelBoundaries_AreCumulativePhysicalSnaps_NoGapsOrOverlaps" methodname="PixelBoundaries_AreCumulativePhysicalSnaps_NoGapsOrOverlaps" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="829450737" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.001446" asserts="0">
+                <properties>
+                  <property name="platform" value="EditMode" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions" fullname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests.ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions" methodname="ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions" classname="Yedan.EagleTexturePicker.Tests.V22DisplayAndMenuTests" runstate="Runnable" seed="1163230098" result="Passed" start-time="2026-12-19 17:43:56Z" end-time="2026-12-19 17:43:56Z" duration="0.000585" asserts="0">
                 <properties>
                   <property name="platform" value="EditMode" />
                   <property name="retryIteration" value="0" />

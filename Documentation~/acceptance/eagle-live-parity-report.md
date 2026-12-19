@@ -42,6 +42,7 @@
 | 全图标透明内部审计 | 原版深色图标内部透明/白线/蓝渐变，不得有黑填充 | [43真实1148×763](./evidence/eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png)、[43b接触表](./evidence/eagle-live/43b-all-14-repaired-icons-audit-sheet.png) | 修复4张根fill=none丢失的图标；14张PNG逐像素近黑像素=0，Unity解码自动断言通过 |
 | 左下筛选入口 | 原版漏斗路径图标＋“筛选”文字，窄圆角按钮 | [44真实1148×763](./evidence/eagle-live/44-plugin-rail-filter-original-funnel-icon-1148x763.png) | 原Button保留为全行透明命中层，原漏斗资产16px无黑填充接入；点击/菜单参数不变 |
 | 添加标签图标 | 原版15×15线性加号路径＋文字，同一Inspector次级按钮风格 | [45真实1148×763](./evidence/eagle-live/45-plugin-inspector-add-tag-original-plus-icon-1148x763.png) | 全角＋文本占位移除，Add路径PNG暗像素0并纳入自动审计；原标签点击业务保留 |
+| 图标清晰度/侧栏字体规格 | 原版细线锐利；标题13/导航12–13/计数10–11像素级，标题宽52高13 | [46真实1148×763](./evidence/eagle-live/46-plugin-exact-density-crisp-icons-native-fonts-1148x763.png)、[密度manifest](./evidence/eagle-icon-density-manifest.txt) | 60张精确密度无mip无压缩无NPOT纹理，新密度测试通过；标题宽52高13一致，导航宽一致但字形仍高约1px，计数略窄，默认字体非Eagle字体 |
 
 ## 自动化证据
 

@@ -378,11 +378,21 @@ namespace Yedan.EagleTexturePicker.Tests
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);
-                Assert.AreEqual("EagleIcon_" + kind, redrawn.name,
-                    "Active workbench icons load the self-contained SVG-path-derived PNG, not the old hand approximation.");
-                Assert.AreEqual(redrawn.width, redrawn.height);
-                Assert.GreaterOrEqual(redrawn.width, 32,
-                    "Toolbar assets are 4x; original Eagle folder mask PNGs are non-power-of-two and import at 32px.");
+                int logicalW, logicalH;
+                LogicalIconSize(kind, out logicalW, out logicalH);
+                Assert.AreEqual("EagleIcon_" + kind + "_d100", redrawn.name,
+                    "At 1x the icon loads the exact crisp native-size PNG, not the old 4x downscale.");
+                Assert.AreEqual(logicalW, redrawn.width, kind + " exact 1x width (no NPOT rescale)");
+                Assert.AreEqual(logicalH, redrawn.height, kind + " exact 1x height (no NPOT rescale)");
+                foreach (float density in new[] { 1.25f, 1.5f, 2f })
+                {
+                    int percent = PickerIcons.DensityPercentFor(density);
+                    Texture2D dense = PickerIcons.Get(kind, density);
+                    Assert.IsNotNull(dense);
+                    Assert.AreEqual("EagleIcon_" + kind + "_d" + percent, dense.name);
+                    Assert.AreEqual((int)Math.Floor(logicalW * percent / 100.0 + 0.5), dense.width, kind + " width@" + percent);
+                    Assert.AreEqual((int)Math.Floor(logicalH * percent / 100.0 + 0.5), dense.height, kind + " height@" + percent);
+                }
             }
             // Pixel-level regression for the SVG root fill="none" mistake:
             // an opaque black interior is never part of these dark-theme glyphs.
@@ -394,9 +404,8 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
                          PickerIconKind.FolderOpen, PickerIconKind.Add })
             {
-                string[] assets = AssetDatabase.FindAssets("EagleIcon_" + kind + " t:Texture2D");
-                Assert.GreaterOrEqual(assets.Length, 1);
-                string assetPath = AssetDatabase.GUIDToAssetPath(assets[0]);
+                string assetPath = IconAssetPath("EagleIcon_" + kind);
+                Assert.IsFalse(string.IsNullOrEmpty(assetPath));
                 string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", assetPath));
                 Assert.IsTrue(File.Exists(fullPath), "Missing redrawn icon source PNG: " + fullPath);
                 var decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -417,6 +426,61 @@ namespace Yedan.EagleTexturePicker.Tests
                     }
                 }
                 Assert.Greater(opaquePixels, 100, kind + " must contain its genuine painted glyph pixels.");
+                UnityEngine.Object.DestroyImmediate(decoded);
+            }
+        }
+
+        private static void LogicalIconSize(PickerIconKind kind, out int width, out int height)
+        {
+            switch (kind)
+            {
+                case PickerIconKind.ChevronDown: width = 14; height = 14; break;
+                case PickerIconKind.Import:
+                case PickerIconKind.SidebarAll:
+                case PickerIconKind.SidebarUnfiled:
+                case PickerIconKind.SidebarUntagged:
+                case PickerIconKind.FolderClose:
+                case PickerIconKind.FolderOpen: width = 16; height = 16; break;
+                case PickerIconKind.Add: width = 15; height = 15; break;
+                case PickerIconKind.LibraryLogo: width = 24; height = 26; break;
+                case PickerIconKind.ToggleSidebar: width = 24; height = 24; break;
+                default: width = 28; height = 28; break;
+            }
+        }
+
+        private static string IconAssetPath(string assetName)
+        {
+            foreach (string guid in AssetDatabase.FindAssets(assetName + " t:Texture2D"))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (string.Equals(Path.GetFileNameWithoutExtension(path), assetName, StringComparison.Ordinal))
+                    return path;
+            }
+            return string.Empty;
+        }
+
+        [Test]
+        public void DensityRasters_AreUncompressedTransparentAndSizedForNativeSharpness()
+        {
+            string basePath = IconAssetPath("EagleIcon_Search");
+            Assert.IsFalse(string.IsNullOrEmpty(basePath));
+            string baseFull = Path.GetFullPath(Path.Combine(Application.dataPath, "..", basePath));
+            string directory = Path.GetDirectoryName(baseFull);
+            string[] variants = Directory.GetFiles(directory, "EagleIcon_*_d*.png");
+            Assert.GreaterOrEqual(variants.Length, 60, "15 active icons x 4 physical-density rasters.");
+            foreach (string file in variants)
+            {
+                string meta = File.ReadAllText(file + ".meta");
+                StringAssert.Contains("enableMipMap: 0", meta, Path.GetFileName(file) + " must not blur with mipmaps.");
+                StringAssert.Contains("nPOTScale: 0", meta, Path.GetFileName(file) + " must keep exact display pixel dimensions.");
+                StringAssert.Contains("alphaIsTransparency: 1", meta);
+                StringAssert.Contains("textureCompression: 0", meta, Path.GetFileName(file) + " stays lossless RGBA.");
+                var decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                Assert.IsTrue(ImageConversion.LoadImage(decoded, File.ReadAllBytes(file)), Path.GetFileName(file));
+                foreach (Color32 pixel in decoded.GetPixels32())
+                    if (pixel.a >= 16)
+                        Assert.IsFalse(pixel.r < 70 && pixel.g < 70 && pixel.b < 70,
+                            Path.GetFileName(file) + " downscaled icon gained a dark interior pixel.");
                 UnityEngine.Object.DestroyImmediate(decoded);
             }
         }

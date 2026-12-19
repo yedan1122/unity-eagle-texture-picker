@@ -393,3 +393,22 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - UXML：原Button保留name/tooltip/点击，移到透明全行命中层`v2-inspector-add-tag`；外层`v2-inspector-add-tag-row`复用`.v2-inspector-add-button`（28px、#2A2C31/#353639、hover、radius4），内部15px原版加号图标＋caption“添加标签”。View在ApplyBottomBarIcons绑定额外纹理，无选中/文件夹时由原来隐藏Button改为隐藏整个row；选中时Flex，原标签编辑器业务、焦点记录/恢复不变。
 - 自动化：活动图标列表与全部PNG像素审计加入Add；结构测试断言图标与Button同父row且caption为“添加标签”。真实无图形全套 **80=71通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真机TA_Work1148×763：右Inspector“添加标签”真实显示原版细线加号路径＋12px中性文字，与同栏导入按钮底/边/高度一致：[eagle-live/45-plugin-inspector-add-tag-original-plus-icon-1148x763.png](./evidence/eagle-live/45-plugin-inspector-add-tag-original-plus-icon-1148x763.png)。同屏保留真实8色色板、两行元信息、相交线、分组计数和筛选漏斗图标。
+
+## 40. 美术指导返修：图标清晰度（精确密度纹理）与侧栏字体规格回归原生
+
+### 40.1 素材/显示条件
+
+- 用户给同区域插件/原生实机裁图，反馈“图标清晰度、文字字体尺寸有很大差异”。使用目的仍是桌面专业工具左导航的快速扫读：图标需细线清晰、文字需与原生同视觉分量，不靠加粗大字抢占注意力。
+- 像素测量：插件旧14px侧栏标签字形高约14px、原生12px；插件计数11px高、原生10px；插件标题14px bold宽56/字形高14，原生宽52/高13且明显较轻盈；旧标签/标题最大亮度208/229，原生约251，属于灰暗但更粗大。图标则相反：素材是4×大图（Search112px显示28、Add60显示15、Toggle base16 canvas却显示24），UI双线性缩4:1或拉伸导致线边发虚；旧meta还启用mipmap、NPOT Scale、压缩，之前导入设置不利于清晰。
+
+### 40.2 修改
+
+- 生成15个活动图标×4密度共60张 `EagleIcon_<Kind>_d100/d125/d150/d200.png`，每张按真实显示画布1×/1.25×/1.5×/2×尺寸从修正无黑内部的基础图Lanczos光栅化（例Search28/35/42/56，Import16/20/24/32，Add15/19/23/30，LibraryLogo24×26→48×52）。ToggleSidebar规范为原版14px图标居中在24×24按钮画布、base96px，不再把16px图硬拉到24。
+- 60张PNG配套TextureImporter meta：关闭mipmap、nPOTScale=0保持精确非二次幂尺寸、alphaIsTransparency=1、textureCompression=0；PickerIcons.Get按实际pixelsPerPoint选最近密度桶（≤1.12→100，≤1.37→125，≤1.75→150，其余200），活动图标走密度变体，旧legacy kinds仍回退程序化。
+- 侧栏字体：标题`v2-library-label`改13px normal #F7F8F8（最终实屏字形宽52/高13，与原生宽52/高13一致；此前粗体14观感过大）；导航标签13px #F7F8F8（实屏“全部”宽26与原生26一致，“未分类”宽约39对原生40；字形高13对原生12仍有1px字体栅格差）；计数恢复12px并提亮到#A3A5A8（实屏宽30/高11，原生约33/10，字体面宽窄仍略有差）。
+
+### 40.3 验证与证据
+
+- 自动化更新：活动图标Get断言1x精确尺寸（如Search28×28、LibraryLogo24×26、Add15×15）、1.25/1.5/2x名称与宽高精确；新增 `DensityRasters_AreUncompressedTransparentAndSizedForNativeSharpness` 检查60变体数量、meta无mip/NPOT/压缩、逐张解码无新增暗像素。真实无图形全套 **81=72通过+9跳过，0失败**；桩0/0。
+- 真机TA_Work1148×763最终实屏：[46-plugin-exact-density-crisp-icons-native-fonts-1148x763.png](./evidence/eagle-live/46-plugin-exact-density-crisp-icons-native-fonts-1148x763.png)。图标线边按实际像素1:1采样，标题/导航/计数回落到原生字级，颜色亮度到248/168接近原生251/163；保留全高相交线、两行元信息、真实色板等已认可修正。
+- 诚实差距：Unity默认字体的字面宽度/基线仍不等于Eagle所用字体，标签高约多1px、计数比原生窄约3px；没有嵌入Eagle字体文件；其它面板（工具栏/Inspector字段）字体尚未逐项同法量测，不能宣称全界面字体已像素一致。图标密度为100/125/150/200四档，非这些比例时会选邻近档再缩放，仍可能有轻微重采样。

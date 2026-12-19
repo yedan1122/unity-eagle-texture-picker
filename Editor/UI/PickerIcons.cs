@@ -33,7 +33,7 @@ namespace Yedan.EagleTexturePicker
             // textures (canvas/padding preserved). No installer file is read at
             // runtime. Legacy kinds without a path redraw fall back to the
             // original procedural marks below.
-            Texture2D redrawn = LoadPathRedrawn(kind);
+            Texture2D redrawn = LoadPathRedrawn(kind, pixelsPerPoint);
             if (redrawn != null)
                 return redrawn;
             int scale = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(1f, pixelsPerPoint) * 2f), 2, 8);
@@ -49,9 +49,24 @@ namespace Yedan.EagleTexturePicker
             return texture;
         }
 
-        private static Texture2D LoadPathRedrawn(PickerIconKind kind)
+        internal static int DensityPercentFor(float pixelsPerPoint)
         {
-            string assetName = "EagleIcon_" + kind;
+            float requested = Mathf.Max(1f, pixelsPerPoint) * 100f;
+            if (requested <= 112f)
+                return 100;
+            if (requested <= 137f)
+                return 125;
+            if (requested <= 175f)
+                return 150;
+            return 200;
+        }
+
+        private static Texture2D LoadPathRedrawn(PickerIconKind kind, float pixelsPerPoint)
+        {
+            // Pick the raster authored for the actual physical density. The old
+            // 4x source scaled down 4:1 by bilinear sampling lost the crisp
+            // native line edges (and some glyphs were even enlarged).
+            string assetName = "EagleIcon_" + kind + "_d" + DensityPercentFor(pixelsPerPoint);
             Texture2D cached;
             if (PathRedrawnCache.TryGetValue(assetName, out cached) && cached != null)
                 return cached;

@@ -24,7 +24,7 @@
 | `EagleIcon_SidebarUnfiled.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-unfiled.svg` | 16→16 | `1903df84f528abbd610afa1f52b09db778e83a9d1305f4dd563731876aae494c` |
 | `EagleIcon_SidebarUntagged.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-untagged.svg` | 16→16 | `ad6ee2b9b94a2211381203fd94972aa3d9996ee21e7130212741e7325745c202` |
 | `EagleIcon_LibraryLogo.png` | `app/assets/images/dark/icons/context-menu/ic-library-logo.svg`（原版蓝渐变图标） | 16×17→24×26 | `cfd790e68369fab4ddb2b0ea0c03d8d719f566880b18d45a1f0a4e9effe93cfa` |
-| `EagleIcon_ToggleSidebar.png` | `app/assets/images/dark/icons/ic_toggle-sidebar.svg` | 14→16（居中偏移1） | `c7f317e0d0d018f79ec60b7f4fb8650d8bc7de89a6c494a9d7b211f4b12c4a4d` |
+| `EagleIcon_ToggleSidebar.png` | `app/assets/images/dark/icons/ic_toggle-sidebar.svg` | 原14px图标居中到24×24（偏移5），96px base | `e825aadffc4138f2f6dad8e0e09a2b4e3e84740448ee4453ab66437ab07dd924` |
 | `EagleIcon_FolderClose.png` | `app/assets/images/base/mask-icons/ic_folder-close.png`（`icons.css`的`.icon-folder-close` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `d99012d9c6fd3218abbc149598bec0d26d40fb73ccc4e4dd560554e1c425ad92` |
 | `EagleIcon_FolderOpen.png` | `app/assets/images/base/mask-icons/ic_folder-open.png`（`.icon-folder-open` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `cad0735e4966840cbbb8ca9c437c25106add7cfbe576ba7b48172576928afd44` |
 | `EagleIcon_Add.png` | `app/assets/images/dark/icons/ic_add.svg`（15×15 evenodd 加号填充路径） | 15→15，60px输出，显示15px | `218776404201553d7232c212e2d6b5ac06ffa8152beb0c4327f97af0255a0739` |
@@ -49,3 +49,4 @@
 - 第四批：原版文件夹行不是SVG，而是 `icons.css` 对`ic_folder-close.png`/`ic_folder-open.png` 40×40透明mask着色；按其原始alpha生成白色自包含PNG（未改轮廓），Unity NPOT导入32px、界面显示16。展开的有子目录节点用Open，折叠/叶子用Close。见 [plan section31](./eagle-live-parity-plan.md)。
 - **重要修复（用户发现图标内部发黑）**：上述四个源SVG的根节点带`fill="none"`，首次转PNG时去掉了根节点却没有把`fill="none"`传给包装的`<g>`，未显式写fill的rect/path继承默认黑色→中心透明区域实际变成不透明黑。重新以`<g fill="none" ...>`生成Layout/LibraryLogo/SidebarAll/ToggleSidebar，保留各自显式fill/stroke；四张图新SHA-256已更新到上表。全量14个图标逐像素审计：opaque alpha>=16的近黑像素均为0，透明区也非黑RGB。
 - 第五批：`EagleIcon_Add.png`按原版15×15 `ic_add.svg` evenodd加号路径重绘（显式#F7F8F8 fill），60px输出显示15px；已通过同一逐像素近黑=0审计，用于右Inspector“添加标签”图标。
+- **清晰度密度套件**：每个活动图标提供独立物理密度PNG `EagleIcon_<Kind>_d100/d125/d150/d200.png`（15×4=60），由修正后的透明base经Lanczos缩至实际显示尺寸（如28×28、16×16、15×15、24×26；ToggleSidebar base改为24×24且14px原图标居中）。PickerIcons.Get按pixelsPerPoint选择100/125/150/200桶，不再把4×基础图交给UI缩4:1或把16px拉伸成24px。60张变体均已写TextureImporter meta：enableMipMap0、nPOTScale0（精确非二次幂尺寸）、alphaIsTransparency1、textureCompression0，避免mip和NPOT重采样发糊。全量manifest：[eagle-icon-density-manifest.txt](./evidence/eagle-icon-density-manifest.txt)。
