@@ -32,6 +32,8 @@
 | `EagleIcon_Tag.png` | `app/assets/images/dark/icons/ic-prop-tag.svg`（16×16书签轮廓） | 16×16，64px base | `b92776b92bbec759294fb1db906824151b72aedcbd29ca49d7ade5632def058f` |
 | `EagleIcon_MoreDots.png` | `app/assets/images/dark/icons/ic-more.svg`（10×2三点） | 规范16×16居中偏移(3,7)，64px base | `312bcb15dd51d7436cd9af2023cfda5d1eeeb6a4a67612174cfe8bcea91b488c` |
 | `EagleIcon_OpenExternal.png` | `app/assets/images/dark/icons/ic-toolbar-open-default.svg`（14×14外开方框箭头） | 规范16×16居中偏移1，64px base | `27711787003bad2961b47c7c5631c34a7c4587f215b5471a3ff5e553f2534b51` |
+| `EagleIcon_ZoomIn.png` | `app/assets/images/dark/icons/ic-toolbar-zoom-in.svg`（23×23画布内9×9加号） | 23×23，92px base；四密度直接矢量光栅 | `b51592e7ccfc416ab3e21098522e5ac918cfd28922659cbd2c1a5e5971ecf6b4` |
+| `EagleIcon_ZoomOut.png` | `app/assets/images/dark/icons/ic-toolbar-zoom-out.svg`（23×23画布内9×1减号） | 23×23，92px base；四密度直接矢量光栅 | `781eeb838230669f9ed5051b3af4586f861d114107df97453119e4c4354c73df` |
 
 原版 `ic-toolbar-layout.svg` 几何：rect x=5.5 y=5.5 width=13 height=13 rx=2.5 stroke；内部横栏 x=6..18 y=9..10、竖栏 x=9..10 y=9..19。原版 Filter 为 evenodd 填充路径；Search 为圆环＋斜柄；chevron为10×10 filled path。派生 PNG 的透明背景可在深色主题上保持真实线宽和抗锯齿。
 
@@ -55,3 +57,4 @@
 - 第五批：`EagleIcon_Add.png`按原版15×15 `ic_add.svg` evenodd加号路径重绘（显式#F7F8F8 fill），60px输出显示15px；已通过同一逐像素近黑=0审计，用于右Inspector“添加标签”图标。
 - **清晰度密度套件**：每个活动图标提供独立物理密度PNG `EagleIcon_<Kind>_d100/d125/d150/d200.png`（15×4=60），由修正后的透明base经Lanczos缩至实际显示尺寸（如28×28、16×16、15×15、24×26；ToggleSidebar base改为24×24且14px原图标居中）。PickerIcons.Get按pixelsPerPoint选择100/125/150/200桶，不再把4×基础图交给UI缩4:1或把16px拉伸成24px。60张变体均已写TextureImporter meta：enableMipMap0、nPOTScale0（精确非二次幂尺寸）、alphaIsTransparency1、textureCompression0，避免mip和NPOT重采样发糊。全量manifest：[eagle-icon-density-manifest.txt](./evidence/eagle-icon-density-manifest.txt)。
 - 第六批：新增4个原版菜单命令图标Refresh/Tag/MoreDots/OpenExternal，写入16×16规范画布并各生成4档精确密度；活动图标变为19×4=76张密度PNG。manifest已更新为76项；新图标近黑内部0。
+- 第七批：工具栏缩放减/加不再用字体符号，按原版`ic-toolbar-zoom-out/in.svg`23×23路径直接重绘；d100成品减号9×1、加号9×9、maxAlpha255，与原生可见尺寸完全一致。四密度直接由矢量光栅保持1px线芯。活动图标21×4=84张，manifest更新。

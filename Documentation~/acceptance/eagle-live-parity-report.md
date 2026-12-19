@@ -49,6 +49,7 @@
 | 全界面字体审计 | 原生菜单正文12–13/251、筛选12/248、预览徽标宽20/高7、Inspector分区亮165/基本信息251 | [50b干净实屏](./evidence/eagle-live/50b-plugin-all-font-audit-final-clean-1148x763.png)、[51菜单实屏](./evidence/eagle-live/51-plugin-all-font-audit-menu-final-1148x763.png)、[逐项审计表](./font-parity-audit.md) | 菜单13/亮248、筛选亮240、徽标宽20/高8/亮255、基本信息248、空标签灰框移除；布局/overlay/对话框等未取全量原生样张，明确标未验证 |
 | 字体粗细/字重 | 原生多区为medium/semibold；标题/导航/分区/卡片比旧normal厚约1.3–1.7倍，工具栏标题比旧bold轻约30% | [52实屏](./evidence/eagle-live/52-plugin-font-weight-calibrated-native-coverage-1148x763.png)、[字重专项表](./font-parity-audit.md) | 最终15条bold规则；导航/计数/分区/占位/添加标签/卡片文字改bold并配字号，覆盖比大多0.92–1.12；工具栏标题改normal0.95；标题仍细15%，真实nonempty字段保持normal |
 | 左下筛选框/图标/内边距 | 原生框x10..229 220×28，底#191A1C边#2B2C2E；漏斗14×12@x20..33；caption x41..64宽24 | [53最终实屏](./evidence/eagle-live/53-plugin-filter-button-native-frame-icon-inset-1148x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 框/图标/caption位置和尺寸完全一致，DOM断言真实panel通过；文字亮161对162、高12对11；图标亮239对248残余9级 |
+| 工具栏已有图标/文字 | 原生中心底#18191C；搜索框198×30底#131416；轨88×3、圆点11；返回204/禁用前进72；layout/filter204、search248、caret107、hint160；缩放减9×1加9×9亮116；标题normal权重0.915 | [54最终实屏1313×763](./evidence/eagle-live/54-plugin-toolbar-existing-icons-fonts-native-1313x763.png)、原生用户对照图 | 底色/搜索框/滑轨/圆点尺寸颜色完全对齐；返回201/前进66，layout203/filter210/search248/caret100/hint157–160，缩放119；标题权重接近但宽139对130/高14对12；缺拼图/闪电/相机未假造 |
 
 ## 自动化证据
 

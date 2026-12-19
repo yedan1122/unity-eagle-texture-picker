@@ -303,9 +303,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 float knobLeft = doc.Q("v2-density-knob").style.left.value.value;
                 float fillWidth = doc.Q("v2-density-fill").style.width.value.value;
                 Assert.GreaterOrEqual(knobLeft, 0f);
-                Assert.LessOrEqual(knobLeft, 40f,
-                    "Density knob must stay inside the 50px track, never overlap the plus button.");
-                Assert.LessOrEqual(fillWidth, 50f,
+                Assert.LessOrEqual(knobLeft, 77f,
+                    "Density knob must stay inside the native 88px track, never overlap the plus button.");
+                Assert.LessOrEqual(fillWidth, 88f,
                     "Density fill must stay inside its track at every density.");
                 Assert.AreEqual(239f, doc.Q("v2-left-rail").style.width.value.value,
                     "Rebuilt UI uses native Eagle 239px left rail instead of old adjustable preference.");

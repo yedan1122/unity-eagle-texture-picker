@@ -351,6 +351,8 @@ namespace Yedan.EagleTexturePicker
             Texture2D addIcon = PickerIcons.Get(PickerIconKind.Add, pp);
             if (addIcon != null)
                 _inspectorAddTagIcon.style.backgroundImage = new StyleBackground(addIcon);
+            SetActionIcon(_densityMinusButton, PickerIcons.Get(PickerIconKind.ZoomOut, pp), "−");
+            SetActionIcon(_densityPlusButton, PickerIcons.Get(PickerIconKind.ZoomIn, pp), "＋");
             SetActionIcon(_toolbarBackButton, PickerIcons.Get(PickerIconKind.Prev, pp), "‹");
             SetActionIcon(_toolbarForwardButton, PickerIcons.Get(PickerIconKind.Next, pp), "›");
             Texture2D caretIcon = PickerIcons.Get(PickerIconKind.ChevronDown, pp);
@@ -1799,8 +1801,9 @@ namespace Yedan.EagleTexturePicker
             _toolbarCount.text = _controller.HasResult && _controller.Result != null
                 ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
             int density = Mathf.Clamp(_controller.Density, 0, 2);
-            _densityKnob.style.left = Mathf.Round(density * 20f);
-            _densityFill.style.width = Mathf.Round(5f + density * 20f);
+            // Native 88px track with an 11px knob: travel = 77px across three density stops.
+            _densityKnob.style.left = Mathf.Round(density * 38.5f);
+            _densityFill.style.width = Mathf.Round(5.5f + density * 38.5f);
             _densityMinusButton.SetEnabled(density > 0);
             _densityPlusButton.SetEnabled(density < 2);
             _densityMinusButton.tooltip = density > 0 ? "减小缩略图（更紧凑）" : "已是紧凑密度";

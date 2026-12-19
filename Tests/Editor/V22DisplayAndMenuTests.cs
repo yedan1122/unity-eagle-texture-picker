@@ -376,7 +376,8 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
                          PickerIconKind.FolderOpen, PickerIconKind.Add,
                          PickerIconKind.Refresh, PickerIconKind.Tag,
-                         PickerIconKind.MoreDots, PickerIconKind.OpenExternal })
+                         PickerIconKind.MoreDots, PickerIconKind.OpenExternal,
+                         PickerIconKind.ZoomIn, PickerIconKind.ZoomOut })
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);
@@ -406,7 +407,8 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
                          PickerIconKind.FolderOpen, PickerIconKind.Add,
                          PickerIconKind.Refresh, PickerIconKind.Tag,
-                         PickerIconKind.MoreDots, PickerIconKind.OpenExternal })
+                         PickerIconKind.MoreDots, PickerIconKind.OpenExternal,
+                         PickerIconKind.ZoomIn, PickerIconKind.ZoomOut })
             {
                 string assetPath = IconAssetPath("EagleIcon_" + kind);
                 Assert.IsFalse(string.IsNullOrEmpty(assetPath));
@@ -449,6 +451,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 case PickerIconKind.Tag:
                 case PickerIconKind.MoreDots:
                 case PickerIconKind.OpenExternal: width = 16; height = 16; break;
+                case PickerIconKind.ZoomIn:
+                case PickerIconKind.ZoomOut: width = 23; height = 23; break;
                 case PickerIconKind.Add: width = 15; height = 15; break;
                 case PickerIconKind.LibraryLogo: width = 24; height = 26; break;
                 case PickerIconKind.ToggleSidebar: width = 24; height = 24; break;
@@ -475,7 +479,7 @@ namespace Yedan.EagleTexturePicker.Tests
             string baseFull = Path.GetFullPath(Path.Combine(Application.dataPath, "..", basePath));
             string directory = Path.GetDirectoryName(baseFull);
             string[] variants = Directory.GetFiles(directory, "EagleIcon_*_d*.png");
-            Assert.GreaterOrEqual(variants.Length, 76, "19 active icons x 4 physical-density rasters.");
+            Assert.GreaterOrEqual(variants.Length, 84, "21 active icons x 4 physical-density rasters.");
             foreach (string file in variants)
             {
                 string meta = File.ReadAllText(file + ".meta");

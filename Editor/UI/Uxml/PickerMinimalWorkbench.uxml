@@ -29,17 +29,17 @@
                         <ui:Label name="v2-toolbar-count" class="v2-toolbar-count" text="" />
                         <ui:VisualElement name="v2-toolbar-spacer" class="v2-toolbar-spacer" />
                         <ui:VisualElement name="v2-density-control" class="v2-density-control">
-                            <ui:Button name="v2-density-minus" class="v2-density-step" text="−" tooltip="减小缩略图（更紧凑）" />
+                            <ui:Button name="v2-density-minus" class="v2-density-step" text="" tooltip="减小缩略图（更紧凑）" />
                             <ui:VisualElement name="v2-density-track" class="v2-density-track">
                                 <ui:VisualElement name="v2-density-fill" class="v2-density-fill" picking-mode="Ignore" />
                                 <ui:VisualElement name="v2-density-knob" class="v2-density-knob" picking-mode="Ignore" />
                             </ui:VisualElement>
-                            <ui:Button name="v2-density-plus" class="v2-density-step" text="＋" tooltip="放大缩略图" />
+                            <ui:Button name="v2-density-plus" class="v2-density-step" text="" tooltip="放大缩略图" />
                         </ui:VisualElement>
                         <ui:Button name="v2-toolbar-sort" class="v2-toolbar-icon-button" text="" tooltip="排列方式：布局、排序方向与显示选项" />
                         <ui:Button name="v2-toolbar-filter" class="v2-toolbar-icon-button" text="" tooltip="筛选工具（Ctrl+Shift+F）" />
                         <ui:VisualElement name="v2-toolbar-search-box" class="v2-toolbar-search-box">
-                            <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button" text="" tooltip="搜索素材（Ctrl+F）" />
+                            <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button v2-toolbar-search-icon" text="" tooltip="搜索素材（Ctrl+F）" />
                             <ui:Label name="v2-toolbar-search-caret" class="v2-toolbar-search-caret" text="⌄" picking-mode="Ignore" />
                             <ui:Label name="v2-toolbar-search-hint" class="v2-toolbar-search-hint" text="搜索" picking-mode="Ignore" />
                         </ui:VisualElement>
