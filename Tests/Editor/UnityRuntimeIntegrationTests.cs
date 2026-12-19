@@ -2562,6 +2562,151 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleConflictSwitchA_" + token,
+                LibraryDisplayName = "Conflict Switch A Library",
+                SecondLibraryRoot = "Z:/EagleConflictSwitchB_" + token,
+                SecondLibraryDisplayName = "Conflict Switch B Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-a", name = "conflict_switch_a_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            gateway.SecondCatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-b", name = "conflict_switch_b_probe", ext = "png",
+                    size = 400, width = 16, height = 16,
+                    tags = new[] { "OtherLibrary" }, folders = new[] { "fluid" },
+                    modificationTime = 200, lastModified = 200
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKeyA = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-a"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                gateway.CatalogItems[0].tags = TagRules.Normalize(
+                    new[] { "Original", "DraftTag", "External" });
+                gateway.CatalogItems[0].lastModified += 7;
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Conflict, controller.TagState);
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.IsNull(controller.LastTagUndo);
+                Assert.IsNotNull(controller.SelectedItem);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.SelectedItem.tags, "External"), 0);
+                WorkspaceStateData conflictA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(conflictA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Conflict, conflictA.pendingTagEdit.state);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, conflictA.pendingTagEdit.draftTags);
+
+                gateway.ActivateSecondLibrary(true);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                string libraryKeyB = controller.LibraryKey;
+                Assert.AreNotEqual(libraryKeyA, libraryKeyB);
+                Assert.AreEqual("Conflict Switch B Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                Assert.GreaterOrEqual(Array.IndexOf(gateway.CatalogItems[0].tags, "External"), 0);
+                WorkspaceStateData detachedConflictA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(detachedConflictA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Conflict, detachedConflictA.pendingTagEdit.state);
+                Assert.AreEqual(libraryKeyA, detachedConflictA.pendingTagEdit.libraryKey);
+                Assert.AreEqual("tag-a", detachedConflictA.pendingTagEdit.itemId);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, detachedConflictA.pendingTagEdit.draftTags);
+                WorkspaceStateData untouchedB = new WorkspaceStateStore(projectRoot).Load(libraryKeyB);
+                Assert.IsNull(untouchedB.pendingTagEdit);
+                Assert.IsNull(untouchedB.lastTagUndo);
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-b"));
+                Assert.AreEqual("tag-b", controller.SelectedItemId);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                gateway.ActivateSecondLibrary(false);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(libraryKeyA, controller.LibraryKey);
+                Assert.AreEqual("Conflict Switch A Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.Conflict, controller.TagState,
+                    "Returning to A must restore its conflict state with user/remote separation intact.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual("tag-a", controller.TagSession.ItemId);
+                Assert.IsNotNull(controller.TagSession.DraftTags);
+                Assert.AreEqual(2, controller.TagSession.DraftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.IsTrue(Array.IndexOf(controller.TagSession.DraftTags, "External") < 0,
+                    "The kept user draft must not merge External during switch restore.");
+                Assert.IsNotNull(controller.TagSession.LatestRemoteItem);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.LatestRemoteItem.tags, "External"), 0);
+                Assert.IsNotNull(controller.SelectedItem);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.SelectedItem.tags, "External"), 0);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Restoring a conflict on switch-back must never write.");
+                Assert.IsNotNull(controller.Notice);
+                Assert.IsTrue(controller.Notice.Contains("恢复") || controller.Notice.Contains("变化"),
+                    "Restoring a conflict should explain the remote change: " + controller.Notice);
+                WorkspaceStateData restoredConflictA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(restoredConflictA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Conflict, restoredConflictA.pendingTagEdit.state);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, restoredConflictA.pendingTagEdit.draftTags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+
+                controller.ReloadLatestTagConflict();
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsFalse(controller.IsTagDraftDirty);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.IsNotNull(controller.TagSession.DraftTags);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "External"), 0);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("没有执行写入", controller.Notice);
+                Assert.GreaterOrEqual(Array.IndexOf(gateway.CatalogItems[0].tags, "External"), 0);
+                controller.DiscardTagsForClose();
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                WorkspaceStateData clearedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNull(clearedA.pendingTagEdit);
+                Assert.IsNull(clearedA.lastTagUndo);
+                Assert.IsNull(new WorkspaceStateStore(projectRoot).Load(libraryKeyB).pendingTagEdit);
+                Assert.GreaterOrEqual(Array.IndexOf(gateway.CatalogItems[0].tags, "External"), 0);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

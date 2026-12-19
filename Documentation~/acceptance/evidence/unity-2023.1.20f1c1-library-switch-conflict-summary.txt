@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_LibrarySwitchWithTagConflict_DetachesOriginalConflictAndRestoresWithoutWrites
+scenario=library A pending save readback fails, external writes External -> Reconcile Conflict with draft [Original,DraftTag] and remote [Original,DraftTag,External]; switch to B with tag-b OtherLibrary; select tag-b; switch back A; ReloadLatestTagConflict; discard
+result=Passed: A->B TagState Detached/IsEditingTags false, no writes (calls stays1), both library items unchanged, workspace A keeps Conflict snapshot bound libraryKeyA/tag-a with draft [Original,DraftTag], workspace B pending/undo null and tag-b selectable; B->A restores TagState Conflict/editing/dirty on tag-a with draft excluding External, LatestRemoteItem/SelectedItem include External, calls stays1, Notice mentions 恢复/变化; workspace A Conflict snapshot intact; ReloadLatestTagConflict -> Editing clean draft including External, no writes, notice says 没有执行写入; DiscardTagsForClose -> Idle, pending/undo cleared, calls still1, A keeps External and B keeps OtherLibrary
+scope=real Unity controller/TagEditSession/JsonUtility workspaces with in-memory fake gateway two libraries, external write and readback failure simulation; NOT real EAGLE networking/GUI
+defaultSuite=33 total, 27 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
