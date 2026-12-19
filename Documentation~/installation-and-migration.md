@@ -89,6 +89,8 @@ EagleTexturePicker.Window.cs
 
 按第 2 节完整安装 v0.6.0，回到 Unity 等待脚本编译与资源导入。确认 Inspector 中不再出现旧窗口入口或重复尾部按钮（如曾手动添加）；检查 Console 后按[验收矩阵](acceptance/v0.6.0-acceptance.md)先验证三入口与真实 Undo。
 
+> **升级实测提示（Unity 2023.1.20f1c1）**：在固定 v0.5.0 基线工程上按上述步骤删除旧 `Assets/Editor/EagleTexturePicker` 并换入 v0.6.0 后，首次批处理重导入的 Tundra 旧构建图曾对已删除的 10 个旧 `.cs` 报告短暂 `CS2001: Source file could not be found`，Unity 随后在同一次导入中自动追加重新编译并成功生成新程序集；再执行一次资源刷新/重导入后日志完全干净、旧 `Assembly-CSharp-Editor.dll` 不再存在。若你的编辑器 Console 首次重编译出现类似旧文件缺失，先等待编译结束并刷新/重新导入一次，确认旧文件清单已全部删除后再判断是否为真实安装问题。
+
 ### 3.4 自动迁移的数据
 
 - **视图偏好**：首次运行 `PickerPreferencesStore` 读取旧键
@@ -121,4 +123,6 @@ EagleTexturePicker.Window.cs
 
 ## 6. 当前安装验收限制
 
-本环境未找到可用的 Unity 2022.3 Editor，无法实际验证 UPM/Assets 两种安装、程序集编译、旧版清理或 Player 构建。以上步骤依据 Unity 2022.3 目录/程序集约定与本仓库文件结构编写，须在目标环境按 [M0–M5 矩阵](acceptance/v0.6.0-acceptance.md)确认后才能宣称升级通过。
+以下已在 **Unity 2023.1.20f1c1** 隔离工程实测：UPM 内嵌包、外部 `file:` 本地 UPM（安装到 `TA_Work`）与完整 `Assets/EagleTexturePicker` 整目录安装均编译成功；v0.5.0 基线的 10 个旧 `.cs` 清理后替换 v0.6.0，刷新后默认 EditMode 16 个用例中 10 通过、0 失败、6 个 opt-in 跳过；Windows 64 Mono Player 的运行时标注边界探针构建并运行通过。详见[验收矩阵与证据](acceptance/v0.6.0-acceptance.md)。
+
+**尚未实测**：主目标 Unity 2022.3；旧视图偏好/导入目录迁移在真实 EditorPrefs 与项目文件上的端到端（目前为 .NET 规则/桩与存储读写覆盖）；手工修改过 v0.5 源码的移植；UPM 缓存/只读包；IL2CPP/其他平台 Player。不要把 2023.1 的升级回归当作 2022.3 或所有工程形态均已通过。

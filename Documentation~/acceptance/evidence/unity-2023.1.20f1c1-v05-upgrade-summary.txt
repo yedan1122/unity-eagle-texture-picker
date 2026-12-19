@@ -1,0 +1,11 @@
+upgradeScenario=fixed v0.5.0 baseline (commit 7c678f64580a63ad27fbe8d6b7deb28bc1d2f845) copied under Assets/Editor/EagleTexturePicker then removed and replaced by complete v0.6.0 under Assets/EagleTexturePicker
+project=UnityFieldTest/TA_Work_UpgradeTest
+unityVersion=2023.1.20f1c1
+oldBaselineCsFiles=10
+oldImportExitCode=0 (36.7s; no error/warning CS cues)
+cleanup=10 old cs files and corresponding metas removed; emptied Assets/Editor removed; old-name files remaining under Assets=0
+firstV06ImportExitCode=0 (14.3s; Tundra first pass logged transient CS2001 for 10 stale removed old source paths, then automatic additional run rebuilt graph and emitted Annotations/Editor/Tests assemblies)
+secondImportExitCode=0 (11.5s; no error/warning CS; no Assembly-CSharp or Assembly-CSharp-Editor DLL remains)
+assemblies=Yedan.EagleTexturePicker.Annotations.dll, Yedan.EagleTexturePicker.Editor.dll, Yedan.EagleTexturePicker.Tests.dll
+defaultEditMode=16 total, 10 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-v05-upgrade-default-results.xml
