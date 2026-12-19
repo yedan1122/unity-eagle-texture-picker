@@ -18,7 +18,9 @@ namespace Yedan.EagleTexturePicker
         // constant while the interactive window / center column resizes.
         private const float HorizontalPadding = 16f;
         internal const float HorizontalCardGap = 8f;
-        private const float CardMetaBandHeight = 46f;
+        // Native Eagle reserves 64 logical px between a row's preview frame
+        // bottom and the next row's frame top (filename + dimensions strip).
+        private const float CardMetaBandHeight = 64f;
         private const int PrefetchRows = 2;
         private static readonly float[] TargetRowHeights = { 96f, 126f, 168f };
 
@@ -485,6 +487,13 @@ namespace Yedan.EagleTexturePicker
             {
                 CardView card = CreateCard(_items[i], _metrics.ItemWidth(i), geometry.Height,
                     i == geometry.EndIndex);
+                // The justified metrics already include the native 8px gap in
+                // each item's left edge. The row must position cards by those
+                // metrics: a plain flex row only concatenates widths and would
+                // silently discard the gaps (and leave the row short).
+                card.element.style.position = Position.Absolute;
+                card.element.style.left = _metrics.ItemLeft(i);
+                card.element.style.top = 0f;
                 state.cards.Add(card);
                 state.element.Add(card.element);
             }
@@ -592,11 +601,11 @@ namespace Yedan.EagleTexturePicker
             boundary.style.borderRightWidth = pixel;
             boundary.style.borderTopWidth = pixel;
             boundary.style.borderBottomWidth = pixel;
-            // Right/bottom borders extend into the shared physical pixel column
-            // owned by the next card. Adjacent 1px boxes coincide instead of
-            // summing into a 2px grid line; layout geometry is unchanged.
-            boundary.style.right = -pixel;
-            boundary.style.bottom = -pixel;
+            // Native cards are independent rounded preview modules. Their
+            // physical 1px border stays inside the frame on all four edges;
+            // extending it would consume one pixel from the measured 8px gap.
+            boundary.style.right = 0f;
+            boundary.style.bottom = 0f;
             frame.Add(boundary);
             var selection = new VisualElement { name = "texture-card-selection", pickingMode = PickingMode.Ignore };
             selection.AddToClassList("texture-card-selection");

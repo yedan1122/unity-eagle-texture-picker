@@ -157,19 +157,19 @@
  * 改色不改变内容尺寸，不产生布局回流。 */
 .texture-card { flex-grow: 0; flex-shrink: 0; flex-basis: auto; padding: 0px; margin: 0px; border-width: 0px; border-color: transparent; border-radius: 0px; background-color: transparent; flex-direction: column; align-items: stretch; overflow: visible; }
 .texture-card-frame { flex-grow: 0; flex-shrink: 0; margin: 0px; padding: 0px; border-width: 0px; position: relative; overflow: visible; background-color: transparent; }
-.texture-card-thumb { flex-grow: 0; flex-shrink: 0; width: 100%; height: 100%; margin: 0px; padding: 0px; border-width: 0px; border-radius: 3px; position: relative; overflow: hidden; background-color: transparent; }
+.texture-card-thumb { flex-grow: 0; flex-shrink: 0; width: 100%; height: 100%; margin: 0px; padding: 0px; border-width: 0px; border-radius: 4px; position: relative; overflow: hidden; background-color: transparent; }
 .texture-card-image { width: 100%; height: 100%; flex-grow: 1; flex-shrink: 1; }
-.texture-card-boundary { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: #353639; border-radius: 3px; background-color: transparent; }
-.texture-card-selection { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: transparent; border-radius: 3px; background-color: transparent; }
+.texture-card-boundary { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: #242528; border-radius: 4px; background-color: transparent; }
+.texture-card-selection { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: transparent; border-radius: 4px; background-color: transparent; }
 .texture-card:focus .texture-card-selection { border-color: #3297FF; }
 .texture-card.is-compare .texture-card-selection { border-color: #3297FF; }
 .texture-card.is-selected .texture-card-selection, .texture-card.is-selected:hover .texture-card-selection { border-color: #3297FF; }
 .texture-card-format { position: absolute; left: 6px; top: 6px; padding-left: 4px; padding-right: 4px; padding-top: 1px; padding-bottom: 1px; color: #FFFFFF; background-color: rgba(10, 11, 13, 0.72); border-radius: 2px; font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .texture-card-annotation-mark { position: absolute; right: 6px; top: 6px; width: 17px; height: 17px; border-radius: 3px; background-color: rgba(10, 11, 13, 0.72); color: #E1E3E5; font-size: 10px; -unity-text-align: middle-center; }
 .texture-card-meta { flex-grow: 0; flex-shrink: 0; width: 100%; margin: 0px; padding-top: 5px; padding-left: 2px; padding-right: 2px; flex-direction: column; align-items: center; overflow: hidden; }
-.texture-card-name { max-width: 100%; margin: 0px; padding-left: 5px; padding-right: 5px; padding-top: 1px; padding-bottom: 1px; color: #E1E3E5; font-size: 12px; border-radius: 2px; -unity-text-align: upper-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texture-card-name { max-width: 100%; margin: 0px; padding-left: 5px; padding-right: 5px; padding-top: 1px; padding-bottom: 1px; color: #F7F8F8; font-size: 14px; border-radius: 2px; -unity-text-align: upper-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .texture-card.is-selected .texture-card-name { background-color: #3297FF; color: #FFFFFF; }
-.texture-card-dimensions { max-width: 100%; margin-top: 1px; color: #96999F; font-size: 11px; -unity-text-align: upper-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texture-card-dimensions { max-width: 100%; margin-top: 1px; color: #9FA0A3; font-size: 12px; -unity-text-align: upper-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .texture-card-placeholder { position: absolute; left: 5px; right: 5px; top: 5px; bottom: 5px; color: #96999F; font-size: 11px; -unity-text-align: middle-center; white-space: normal; }
 .theme-dark .texture-card, .theme-light .texture-card { background-color: transparent; border-width: 0px; border-color: transparent; border-radius: 0px; }
 .theme-dark .texture-card:hover, .theme-light .texture-card:hover { background-color: transparent; border-color: transparent; }

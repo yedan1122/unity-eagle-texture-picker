@@ -34,6 +34,7 @@
 | 折叠侧栏图标/尺寸交互 | 原版侧栏折叠按钮、点击隐藏/恢复、网格回流 | [29真实1797×763](./evidence/eagle-live/29-plugin-original-toggle-sidebar-icon-1797x763.png)、[30隐藏后](./evidence/eagle-live/30-plugin-toggle-sidebar-hidden-grid-reflow.png)、[31恢复](./evidence/eagle-live/31-plugin-sidebar-restored-via-display-toggle.png) | 原版路径图标+真实隐藏/恢复已实屏验证；宽度1797时图墙等比重排，右栏保持 |
 | 文件夹行图标 | 原生40×40 mask：展开open/折叠close，当前行高亮 | [32真实1797×763](./evidence/eagle-live/32-plugin-native-folder-icons-1797x763.png) | 按原alpha重绘成自包含文件夹close/open，真实文件夹树各状态显示；其他未实现导航仍不做假行 |
 | 所有菜单/右键菜单形式 | 原生273px树菜单、314px布局面板、字体/列/分组/hover一致；功能参数保留 | [33原生基线](./evidence/eagle-live/33-native-item-context-menu-hover-1309x800.png)、[34素材右键](./evidence/eagle-live/34-plugin-native-style-item-menu-1797x763.png)、[35布局面板](./evidence/eagle-live/35-plugin-native-layout-panel-1797x763.png)、[36开关实切](./evidence/eagle-live/36-plugin-native-layout-switch-show-names-off-verified.png)、[37 More](./evidence/eagle-live/37-plugin-native-style-more-menu-1797x763.png) | 已统一公共菜单渲染：中性条目/搜索行/列对齐/分隔/开关/分段；真实开关与本地过滤自动化通过。未逐命令匹配原生图标与独立二级飞层，继续诚实列差距 |
+| 预览图间隔/预览模块语义 | 原生独立圆角#242528细框、水平空白8px、行间元信息带64px、名字14白/尺寸12灰、选中#3297FF | [38真实1797×763](./evidence/eagle-live/38-plugin-real-preview-gaps-8px-subtle-border-64px-band-1797x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 修正BindRow未用ItemLeft的真实漏洞；真实DOM断言8px/64px通过、实屏边框像素间距8px；细框#242528/圆角4/字体颜色已对齐。窄卡多行换行、右Inspector色板仍缺 |
 
 ## 自动化证据
 

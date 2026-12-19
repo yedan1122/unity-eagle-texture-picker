@@ -1625,6 +1625,9 @@ namespace Yedan.EagleTexturePicker.Tests
                             "i=" + i + " row=" + firstVisible.Index + " rowHeight=" + firstVisible.Height +
                             " available=" + metrics.AvailableWidth + " density=" + f.Controller.Density +
                             " resolved=" + card.resolvedStyle.width);
+                        Assert.AreEqual(Position.Absolute, card.style.position.value);
+                        Assert.AreEqual(metrics.ItemLeft(i), card.style.left.value.value, 0.05f,
+                            "The bound card must use the justified item's gap-inclusive left edge.");
                         Assert.AreEqual(firstVisible.Height + metrics.LabelBandHeight, card.style.height.value.value, 0.05f,
                             "Card height = justified image row + Eagle filename/dimensions strip.");
                         Image image = card.Q<Image>();
@@ -1660,9 +1663,29 @@ namespace Yedan.EagleTexturePicker.Tests
                             "Selection right stays on the image frame edge, not past it.");
                         Assert.AreEqual(frameWorld.yMax, selectionWorld.yMax, 0.05f,
                             "Selection bottom stays on the image frame edge and cannot be covered by the next row.");
-                        Assert.Greater(boundaryWorld.xMax, frameWorld.xMax, "Shared boundary extends into the next column.");
-                        Assert.Greater(boundaryWorld.yMax, frameWorld.yMax, "Shared boundary extends into the next row.");
+                        Assert.AreEqual(frameWorld.xMax, boundaryWorld.xMax, 0.05f,
+                            "Independent preview border stays inside the frame and never consumes the 8px gap.");
+                        Assert.AreEqual(frameWorld.yMax, boundaryWorld.yMax, 0.05f,
+                            "Independent preview border stays inside the frame bottom.");
                         Assert.Greater(cardWorld.yMax, frameWorld.yMax, "Metadata strip lies below the image frame.");
+                        if (i < firstVisible.EndIndex)
+                        {
+                            VisualElement nextCard = grid.GetCardElement(ordered[i + 1].id);
+                            Assert.IsNotNull(nextCard);
+                            Assert.AreEqual(8f, nextCard.worldBound.xMin - cardWorld.xMax, 0.75f,
+                                "Real bound card elements must leave the native 8px horizontal preview gap.");
+                        }
+                    }
+                    Assert.AreEqual(64f, metrics.LabelBandHeight,
+                        "Native Eagle uses a 64px filename/dimensions band between preview row frames.");
+                    if (firstVisible.Index + 1 < metrics.Rows.Count)
+                    {
+                        JustifiedGridRow nextVisible = metrics.Rows[firstVisible.Index + 1];
+                        VisualElement rowA = grid.GetCardElement(ordered[firstVisible.StartIndex].id);
+                        VisualElement rowB = grid.GetCardElement(ordered[nextVisible.StartIndex].id);
+                        Assert.IsNotNull(rowA); Assert.IsNotNull(rowB);
+                        Assert.AreEqual(64f, rowB[0].worldBound.yMin - rowA[0].worldBound.yMax, 0.75f,
+                            "Real frame-to-frame vertical gap matches the native metadata band.");
                     }
                     // Ratios from real item dimensions: 1:4, 1:2, 1:1, 2:1, 4:1 in the first sequence.
                     for (int i = 0; i < 5; i++)
