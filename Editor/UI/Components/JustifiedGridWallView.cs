@@ -611,13 +611,18 @@ namespace Yedan.EagleTexturePicker
             frame.Add(boundary);
             var selection = new VisualElement { name = "texture-card-selection", pickingMode = PickingMode.Ignore };
             selection.AddToClassList("texture-card-selection");
-            selection.style.borderLeftWidth = pixel;
-            selection.style.borderRightWidth = pixel;
-            selection.style.borderTopWidth = pixel;
-            selection.style.borderBottomWidth = pixel;
-            // Selection is an emphasis frame *inside* the cell on all four
-            // edges. It must never extend into the next row: later rows paint
-            // above earlier siblings and would cover the bottom orange line.
+            // Native selected previews use a 2 physical-px #3297FF ring
+            // outside the normal #242528 hairline, separated by a 1px gap.
+            float ringPixel = pixel * 2f;
+            selection.style.borderLeftWidth = ringPixel;
+            selection.style.borderRightWidth = ringPixel;
+            selection.style.borderTopWidth = ringPixel;
+            selection.style.borderBottomWidth = ringPixel;
+            float ringInset = -pixel * 3f;
+            selection.style.left = ringInset;
+            selection.style.right = ringInset;
+            selection.style.top = ringInset;
+            selection.style.bottom = ringInset;
             frame.Add(selection);
             var meta = new VisualElement { name = "texture-card-meta", pickingMode = PickingMode.Ignore };
             meta.AddToClassList("texture-card-meta");

@@ -44,6 +44,7 @@
 | 添加标签图标 | 原版15×15线性加号路径＋文字，同一Inspector次级按钮风格 | [45真实1148×763](./evidence/eagle-live/45-plugin-inspector-add-tag-original-plus-icon-1148x763.png) | 全角＋文本占位移除，Add路径PNG暗像素0并纳入自动审计；原标签点击业务保留 |
 | 图标清晰度/侧栏字体规格 | 原版细线锐利；标题13/导航12–13/计数10–11像素级，标题宽52高13 | [46真实1148×763](./evidence/eagle-live/46-plugin-exact-density-crisp-icons-native-fonts-1148x763.png)、[密度manifest](./evidence/eagle-icon-density-manifest.txt) | 60张精确密度无mip无压缩无NPOT纹理，新密度测试通过；标题宽52高13一致，导航宽一致但字形仍高约1px，计数略窄，默认字体非Eagle字体 |
 | 工具栏/Inspector字体与字段 | 原生顶端仅明亮标题；Inspector字段高34/34/32、#19191C/#2B2C2E、名称粗亮，占位宽52/35 | [47真实1148×763](./evidence/eagle-live/47-plugin-native-toolbar-inspector-typography-dilie-041-1148x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 工具栏14亮幅并隐藏重复计数；字段32/34/32、边底色与原生一致、名称13bold#F7F8F8，占位宽匹配但默认字体字高仍偏小1–3px |
+| 缩略图选中框/底部文字 | 原生2物理px蓝框位于普通边框外3px，圆角6；文件名/分辨率字高约11/8、亮251/162；选中标签底约15px | [48真实1148×763](./evidence/eagle-live/48-plugin-native-2px-outer-selection-ring-bottom-fonts-1148x763.png)、原生选中态截图 | 蓝框x638–639/暗隙640/普通边641与原生254–255/256/257同构，真实DOM断言2px/外扩3px；文件名13白、分辨率11灰、标签底16px，与原生仍有默认字体约1px差 |
 
 ## 自动化证据
 

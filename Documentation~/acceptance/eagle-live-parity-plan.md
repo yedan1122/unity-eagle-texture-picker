@@ -420,3 +420,18 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 真机以同内容文件夹“地裂贴图”和DDS素材dili_041重载：工具栏仅“地裂贴图”明亮标题；Inspector三字段实屏高度32/34/32与原生34/34/32对应，边色(43,44,46)、底(25,25,28)与原生相同；名称字形高12、亮度248，原生高11/亮度251；占位“添加注释”宽52与原生52一致（Unity字体字形高10对原生12，http://宽37对原生35，仍是默认字体差异）。证据：[eagle-live/47-plugin-native-toolbar-inspector-typography-dilie-041-1148x763.png](./evidence/eagle-live/47-plugin-native-toolbar-inspector-typography-dilie-041-1148x763.png)。
 - 自动化：该轮仅CSS与隐藏重复计数UI，不触碰业务；真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。精确密度图标、真实色板、卡片8/64px与分割线全部保持。
 - 诚实差距：默认Unity字体仍与Eagle字体不同（部分字形高约差1–2px/宽约差2px）；其余面板如菜单/布局面板/快照Toast未逐项量测，不宣称全界面字体1:1。
+
+## 42. 美术指导返修：缩略图选中框粗细差异化与底部文件名/分辨率字级
+
+### 42.1 原生选中框实测
+
+- 用原生已选中素材截图（dillie_138）：普通卡片边框为1px#242528；蓝框实际在普通边框**外侧**：左蓝线x254–255两像素(50,151,255)，x256为背景暗隙，普通边框x257；顶部蓝线y215–216两像素，y217暗隙，普通边框y218。蓝框圆角约6px，下方文件名高亮蓝底约15px高。
+- 插件旧实现把1物理px蓝线压在frame内部，替换/覆盖普通边线，因此只像“细边变蓝”，没有原生2px向外扩张的选中强调。且旧选中标签背景高18px、文件名14px，底部字略显大。
+
+### 42.2 修改与自动化
+
+- `.texture-card-selection`改为2物理px宽（`ringPixel=2/pixelScale`）、`left/right/top/bottom=-3px物理`，即蓝框外扩3px、线宽2px、与普通边框间保留1px暗隙，圆角6px。普通#242528边框仍保留在蓝框内。高DPI仍按physical px换算。蓝框位于frame外但根/行/画布overflow visible，卡片间8px间隙足够容纳不重叠。
+- 底部文件名：14px→13px，`max-height`32px，去掉上下1px padding（仍保留窄卡两行换行及微卡保护）；分辨率：12px→11px，max-height16px；颜色保持原生实测标题#F7F8F8/分辨率#9FA0A3。真实1148×763选中截图：蓝线x638–639两像素，x640背景暗隙，普通边框x641，与原生结构完全一致；选中标签背景高16px（原生约15px，原18px已缩）；文件名/分辨率亮度248/163接近原生251/162；未选中文件名主体字形高约10–12（含descender）、分辨率字形高9对原生8，差约1px仍属默认字体度量差。
+- 真实图形panel测试更新：选择overlay border width=2×physicalPixel，left/top=-3×physicalPixel，worldRect各边比frame外扩3px；替代旧“selection inside frame”断言。真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真机TA_Work1148×763、文件夹地裂贴图、选中dili_123.dds：外侧双像素亮蓝框、蓝标签、下方13/11文字与紧致分辨率行：[eagle-live/48-plugin-native-2px-outer-selection-ring-bottom-fonts-1148x763.png](./evidence/eagle-live/48-plugin-native-2px-outer-selection-ring-bottom-fonts-1148x763.png)。
+- 诚实差距：Unity默认字体仍使分辨率字形比原生约多1px高、选中蓝底比原生约高1px；蓝框圆角按量测视觉约6px，未宣称每个抗锯齿角像素完全一致。

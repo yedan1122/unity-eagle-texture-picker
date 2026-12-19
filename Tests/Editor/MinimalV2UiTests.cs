@@ -1677,17 +1677,20 @@ namespace Yedan.EagleTexturePicker.Tests
                         float physicalPixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
                         Assert.AreEqual(physicalPixel, frame[1].style.borderLeftWidth.value, 0.0001f);
                         Assert.AreEqual(physicalPixel, frame[1].style.borderTopWidth.value, 0.0001f);
-                        Assert.AreEqual(physicalPixel, frame[2].style.borderLeftWidth.value, 0.0001f);
+                        Assert.AreEqual(physicalPixel * 2f, frame[2].style.borderLeftWidth.value, 0.0001f,
+                            "Native selected ring is 2 physical pixels wide, not the old 1px inner line.");
+                        Assert.AreEqual(-physicalPixel * 3f, frame[2].style.left.value.value, 0.0001f);
+                        Assert.AreEqual(-physicalPixel * 3f, frame[2].style.top.value.value, 0.0001f);
                         Rect cardWorld = card.worldBound;
                         Rect frameWorld = frame.worldBound;
                         Rect boundaryWorld = frame[1].worldBound;
                         Rect selectionWorld = frame[2].worldBound;
-                        Assert.AreEqual(frameWorld.xMin, selectionWorld.xMin, 0.05f, "Selection left is inside image frame.");
-                        Assert.AreEqual(frameWorld.yMin, selectionWorld.yMin, 0.05f, "Selection top is inside image frame.");
-                        Assert.AreEqual(frameWorld.xMax, selectionWorld.xMax, 0.05f,
-                            "Selection right stays on the image frame edge, not past it.");
-                        Assert.AreEqual(frameWorld.yMax, selectionWorld.yMax, 0.05f,
-                            "Selection bottom stays on the image frame edge and cannot be covered by the next row.");
+                        Assert.AreEqual(frameWorld.xMin - physicalPixel * 3f, selectionWorld.xMin, 0.05f,
+                            "Selected ring starts outside the normal frame with a 1px dark separation.");
+                        Assert.AreEqual(frameWorld.yMin - physicalPixel * 3f, selectionWorld.yMin, 0.05f);
+                        Assert.AreEqual(frameWorld.xMax + physicalPixel * 3f, selectionWorld.xMax, 0.05f);
+                        Assert.AreEqual(frameWorld.yMax + physicalPixel * 3f, selectionWorld.yMax, 0.05f,
+                            "Native 2px blue ring is outside the frame, not over the existing hairline.");
                         Assert.AreEqual(frameWorld.xMax, boundaryWorld.xMax, 0.05f,
                             "Independent preview border stays inside the frame and never consumes the 8px gap.");
                         Assert.AreEqual(frameWorld.yMax, boundaryWorld.yMax, 0.05f,
