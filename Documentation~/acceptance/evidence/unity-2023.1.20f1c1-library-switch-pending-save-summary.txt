@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay
+scenario=library A tag-a save write applied Original,DraftTag but readback fails -> PendingConfirmation persisted in workspace A (desired [Original,DraftTag]); Refresh switches to B with tag-b OtherLibrary; select tag-b; Refresh switches back to A; Reconcile
+result=Passed: A->B TagState Detached/IsEditingTags false, UpdateTagsCalls stays1 and B tags unchanged; workspace A keeps PendingConfirmation snapshot bound libraryKeyA/tag-a/pendingDesiredTags [Original,DraftTag], workspace B pending/undo null; B item selectable without editing; B->A restores PendingConfirmation with Notice containing 恢复/重新核对 and no POST replay (calls still1); Reconcile is read-only (calls still1), state Idle, A gateway tags [Original,DraftTag], LastTagUndo item tag-a before [Original] after [Original,DraftTag], Notice contains 标签写入已生效; workspace A pending null + lastUndo set, B pending null, calls still1
+scope=real Unity controller/TagEditSession/JsonUtility workspaces with in-memory fake gateway two libraries and simulated readback failure; NOT real EAGLE UI switch/network/GUI
+defaultSuite=31 total, 25 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

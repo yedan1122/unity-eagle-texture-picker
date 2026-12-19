@@ -2293,6 +2293,137 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_LibrarySwitchWithPendingSave_DetachesToOriginalAndReconcilesWithoutReplay()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EaglePendingSwitchLibraryA_" + token,
+                LibraryDisplayName = "Pending Switch A Library",
+                SecondLibraryRoot = "Z:/EaglePendingSwitchLibraryB_" + token,
+                SecondLibraryDisplayName = "Pending Switch B Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-a", name = "pending_switch_a_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            gateway.SecondCatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-b", name = "pending_switch_b_probe", ext = "png",
+                    size = 400, width = 16, height = 16,
+                    tags = new[] { "OtherLibrary" }, folders = new[] { "fluid" },
+                    modificationTime = 200, lastModified = 200
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKeyA = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-a"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                WorkspaceStateData pendingA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(pendingA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, pendingA.pendingTagEdit.state);
+                Assert.AreEqual("tag-a", pendingA.pendingTagEdit.itemId);
+                Assert.IsTrue(pendingA.pendingTagEdit.hasPendingWrite);
+                Assert.IsFalse(pendingA.pendingTagEdit.pendingWriteIsUndo);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, pendingA.pendingTagEdit.pendingDesiredTags);
+
+                gateway.ActivateSecondLibrary(true);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                string libraryKeyB = controller.LibraryKey;
+                Assert.AreNotEqual(libraryKeyA, libraryKeyB);
+                Assert.AreEqual("Pending Switch B Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Switching libraries while a save is pending must not replay or write again.");
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                WorkspaceStateData detachedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(detachedA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, detachedA.pendingTagEdit.state);
+                Assert.AreEqual(libraryKeyA, detachedA.pendingTagEdit.libraryKey);
+                Assert.AreEqual("tag-a", detachedA.pendingTagEdit.itemId);
+                Assert.IsTrue(detachedA.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, detachedA.pendingTagEdit.pendingDesiredTags);
+                WorkspaceStateData untouchedB = new WorkspaceStateStore(projectRoot).Load(libraryKeyB);
+                Assert.IsNull(untouchedB.pendingTagEdit);
+                Assert.IsNull(untouchedB.lastTagUndo);
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-b"));
+                Assert.AreEqual("tag-b", controller.SelectedItemId);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                gateway.ActivateSecondLibrary(false);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(libraryKeyA, controller.LibraryKey);
+                Assert.AreEqual("Pending Switch A Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState,
+                    "Returning to A must restore its pending save, not silently drop or confirm it.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Restoring a pending snapshot must not replay the POST.");
+                Assert.AreEqual("tag-a", controller.TagSession.ItemId);
+                Assert.IsNotNull(controller.Notice);
+                Assert.IsTrue(controller.Notice.Contains("恢复") || controller.Notice.Contains("重新核对"),
+                    "Restore should tell the user to reconcile manually: " + controller.Notice);
+                WorkspaceStateData restoredA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(restoredA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, restoredA.pendingTagEdit.state);
+                Assert.IsTrue(restoredA.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reconcile confirms the original pending write and never adds another POST.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual("tag-a", controller.LastTagUndo.itemId);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("标签写入已生效", controller.Notice);
+                WorkspaceStateData reconciledA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNull(reconciledA.pendingTagEdit);
+                Assert.IsNotNull(reconciledA.lastTagUndo);
+                Assert.IsNull(new WorkspaceStateStore(projectRoot).Load(libraryKeyB).pendingTagEdit);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
