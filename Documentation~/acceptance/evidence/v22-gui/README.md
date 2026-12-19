@@ -92,3 +92,10 @@
 - [12-v22-real-eagle-style-search-box-history.png](./12-v22-real-eagle-style-search-box-history.png) 为真实 TA_Work 重编译画面：前后箭头、目录范围标题/数量、密度、排序、搜索框、蓝色库标记、文件夹分区、格式徽标及蓝选中态同时可见；未选素材时底部显示“未选择图片 / 未选择”。
 - 新增真实 Unity 测试 `MinimalView_ToolbarFolderHistoryBackAndForwardAreFunctional`：实际切换 fluid→water→fluid，验证返回恢复 water、前进恢复 fluid，以及按钮 enabledSelf 状态；通过。
 - 最终回归：真实无图形全套 **72=63通过+9跳过，0失败**；真实图形 panel 3/3；API桩0/0。
+
+## 2026-12-19 23:16 · 侧栏底部筛选入口与菜单表面
+
+- 左栏底部增加 Eagle 参考样式的描边“筛选”按钮（深灰圆角、1px #353639 边线、左对齐文字），点击打开现有 More 树形菜单（排序/格式/显示等真实命令），不是装饰。
+- 弹出面板/二级菜单表面改为 #1F2023 + #353639 1px 边框、圆角6px；菜单项高度28、hover #2F3237、当前勾选标记改 Eagle 蓝 #3297FF；危险/主操作橙色仅保留给导入等主要 CTA。
+- [13-v22-real-eagle-style-sidebar-filter-footer.png](./13-v22-real-eagle-style-sidebar-filter-footer.png) 为真实 TA_Work 重编译画面：左下“筛选”按钮、蓝色库标记/文件夹树、顶部历史/搜索工具条、真实蓝色选中卡片文件名与徽标同时可见；用户滚动到另一组素材后仍保持当前文件夹范围及计数1462。
+- 自动回归：真实无图形全套 **72=63通过+9跳过，0失败**；真实图形 EditorWindow panel 3/3；API桩0/0。新菜单样式已代码/自动化加载，但未额外捕捉打开菜单的最终实屏帧。

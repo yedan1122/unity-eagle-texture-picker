@@ -45,6 +45,7 @@ namespace Yedan.EagleTexturePicker
         private bool _historyNavigating;
         private string _historyLibraryKey = string.Empty;
         private readonly VisualElement _categoryHost;
+        private readonly Button _railFilterButton;
         private readonly ScrollView _categoryScroll;
         private readonly JustifiedGridWallView _grid;
         private readonly PickerCommandMenu _commands;
@@ -150,6 +151,7 @@ namespace Yedan.EagleTexturePicker
             _toolbarBackButton = Required<Button>(documentRoot, "v2-toolbar-back");
             _toolbarForwardButton = Required<Button>(documentRoot, "v2-toolbar-forward");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
+            _railFilterButton = Required<Button>(documentRoot, "v2-rail-filter-button");
             _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
 
             _popupLayer = Required<VisualElement>(documentRoot, "v2-popup-layer");
@@ -284,6 +286,7 @@ namespace Yedan.EagleTexturePicker
                 _controller.SetDensity((_controller.Density + 1) % 3);
             _toolbarBackButton.clicked += () => NavigateFolderHistory(-1);
             _toolbarForwardButton.clicked += () => NavigateFolderHistory(1);
+            _railFilterButton.clicked += ShowRailFilterMenu;
             _metaLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); OpenInfoPanel(); });
             _noticeLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); _controller.DismissNotice(); RefreshAll(); });
 
@@ -742,6 +745,14 @@ namespace Yedan.EagleTexturePicker
                 return;
             PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
             ShowMenuAt(model, new Vector2(-1f, -1f), _moreButton);
+        }
+
+        private void ShowRailFilterMenu()
+        {
+            if (_disposed)
+                return;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
+            ShowMenuAt(model, new Vector2(-1f, -1f), _railFilterButton);
         }
 
         private void ShowMenuAt(

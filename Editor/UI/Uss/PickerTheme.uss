@@ -21,6 +21,8 @@
 .v2-category-section { height: 23px; padding-left: 12px; padding-right: 8px; margin-top: 8px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-category-scroll { flex-grow: 1; min-height: 0px; }
 .v2-category-host { flex-grow: 1; padding-top: 3px; padding-bottom: 6px; }
+.v2-rail-filter-button { height: 29px; flex-shrink: 0; margin-left: 12px; margin-right: 12px; margin-top: 8px; margin-bottom: 12px; padding-left: 10px; padding-right: 10px; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #24262A; color: #B8BBC0; font-size: 12px; -unity-text-align: middle-left; }
+.v2-rail-filter-button:hover { background-color: #2A2C31; border-color: #444850; color: #FFFFFF; }
 .v2-category-row { height: 25px; flex-direction: row; align-items: center; padding-right: 6px; margin-left: 4px; margin-right: 4px; border-radius: 3px; }
 .v2-category-row:hover { background-color: #393C40; }
 .v2-category-row.is-current { background-color: #2A2B30; color: #E1E3E5; }
@@ -71,18 +73,18 @@
 /* 弹层 #25272B；主界面、菜单、预览、标签、详情与回执共用同主题。 */
 .v2-overlay { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
 .v2-scrim { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; background-color: rgba(0, 0, 0, 0.30); }
-.v2-popup-panel { position: absolute; min-width: 216px; max-width: 340px; max-height: 420px; background-color: #25272B; border-width: 0px; border-radius: 3px; padding: 4px 0px; flex-direction: column; }
-.v2-popup-title { height: 23px; padding-left: 10px; padding-right: 10px; color: #aaaaaa; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-popup-panel { position: absolute; min-width: 228px; max-width: 348px; max-height: 420px; background-color: #1F2023; border-width: 1px; border-color: #353639; border-radius: 6px; padding: 5px 0px; flex-direction: column; }
+.v2-popup-title { height: 27px; padding-left: 11px; padding-right: 11px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-popup-scroll { flex-grow: 0; flex-shrink: 1; max-height: 370px; }
 .v2-popup-items { flex-grow: 0; flex-shrink: 0; }
-.v2-menu-item { height: 25px; flex-direction: row; align-items: center; padding-left: 9px; padding-right: 9px; margin-left: 3px; margin-right: 3px; border-width: 0px; border-radius: 3px; background-color: transparent; color: #E1E3E5; }
-.v2-menu-item:hover { background-color: #393C40; }
+.v2-menu-item { height: 28px; flex-direction: row; align-items: center; padding-left: 9px; padding-right: 9px; margin-left: 4px; margin-right: 4px; border-width: 0px; border-radius: 4px; background-color: transparent; color: #E1E3E5; }
+.v2-menu-item:hover { background-color: #2F3237; }
 .v2-menu-item.is-primary { background-color: #ff8200; color: #242424; -unity-font-style: bold; margin-bottom: 3px; }
 .v2-menu-item.is-primary:hover { background-color: #ff9a33; }
 .v2-menu-item:disabled { color: #858585; background-color: transparent; }
 .v2-menu-item.is-primary:disabled { background-color: #5a4530; color: #b49b80; }
 .v2-menu-item.is-group-first { margin-top: 4px; padding-top: 2px; height: 29px; }
-.v2-menu-check { width: 16px; flex-shrink: 0; color: #ff8200; -unity-text-align: middle-left; }
+.v2-menu-check { width: 16px; flex-shrink: 0; color: #3297FF; -unity-text-align: middle-left; }
 .v2-menu-current { flex-shrink: 0; margin-left: 10px; font-size: 11px; color: #96999F; }
 .v2-menu-arrow { width: 14px; flex-shrink: 0; margin-left: 6px; color: #96999F; -unity-text-align: middle-right; }
 .v2-menu-back { color: #96999F; }
