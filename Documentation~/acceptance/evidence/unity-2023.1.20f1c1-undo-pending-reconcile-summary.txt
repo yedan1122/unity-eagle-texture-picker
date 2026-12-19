@@ -1,0 +1,11 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting
+scenario=real save succeeds (Original -> Original,DraftTag), undo write dispatched (Original) but next GET fails -> PendingConfirmation with pendingWriteIsUndo=true session/workspace snapshot; Dispose/reopen restores pending undo with no replay; Reconcile reads Original and confirms UNDONE without another write
+result=Passed: UpdateTagsCalls=1 after save, 2 after failed-read undo, still 2 after reopen/reconcile; workspace snapshot has hasPendingWrite=true/pendingWriteIsUndo=true/pendingDesiredTags=[Original]/pendingBeforeTags=[Original,DraftTag]/undoRecord; after reconcile TagState Idle, undo cleared, lastTagUndo null, tags Original
+bugFound=Controller ReconcileTagAsync had no branch for TagReconcileOutcome.Undone and fell through to generic "未确认写入；草稿仍保留" notice despite confirmed undo
+fix=Added Undone branch setting notice "重新核对完成：撤销已生效，标签已恢复为保存前内容。" in Editor/Presentation/PickerSessionController.cs; test asserts contains 撤销已生效 and excludes 未确认/草稿仍保留
+offline=179 tests passed (34+65+63+17); UnityCompile 0 warnings/0 errors
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway simulating readback failure; NOT real EAGLE network failure or GUI
+defaultSuite=25 total, 19 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

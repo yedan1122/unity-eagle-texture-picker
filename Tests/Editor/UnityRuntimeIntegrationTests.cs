@@ -1596,6 +1596,117 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_UndoReadbackFailure_PersistsPendingUndoAndReconcilesWithoutRewriting()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleUndoReadbackTestLibrary_" + token,
+                LibraryDisplayName = "Undo Readback Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "undo_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, first.TagState);
+                Assert.IsNotNull(first.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, first.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, first.LastTagUndo.afterTags);
+                string libraryKey = first.LibraryKey;
+
+                gateway.FailReadAfterUpdate = true;
+                yield return WaitForTask(first.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Undo dispatched its write before confirmation failed.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.PendingConfirmation, first.TagState);
+                Assert.IsTrue(first.IsEditingTags);
+                Assert.IsNotNull(first.LastTagUndo,
+                    "The undo record must remain while its outcome is unconfirmed.");
+                Assert.IsFalse(string.IsNullOrEmpty(first.Notice));
+                Assert.IsTrue(first.Notice.Contains("待") || first.Notice.Contains("核对") ||
+                            first.Notice.Contains("确认"), "Notice should explain the uncertain undo: " + first.Notice);
+                WorkspaceStateData pendingUndo = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(pendingUndo.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, pendingUndo.pendingTagEdit.state);
+                Assert.IsTrue(pendingUndo.pendingTagEdit.hasPendingWrite);
+                Assert.IsTrue(pendingUndo.pendingTagEdit.pendingWriteIsUndo);
+                Assert.AreEqual(new[] { "Original" }, pendingUndo.pendingTagEdit.pendingDesiredTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, pendingUndo.pendingTagEdit.pendingBeforeTags);
+                Assert.IsNotNull(pendingUndo.pendingTagEdit.undoRecord);
+                Assert.IsNotNull(pendingUndo.lastTagUndo);
+
+                first.Dispose();
+                first = null;
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.PendingConfirmation, second.TagState);
+                Assert.IsTrue(second.IsEditingTags);
+                Assert.IsNotNull(second.LastTagUndo);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reopening a pending undo must not send another write or re-run undo.");
+                WorkspaceStateData restored = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(restored.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, restored.pendingTagEdit.state);
+                Assert.IsTrue(restored.pendingTagEdit.pendingWriteIsUndo);
+                Assert.IsNotNull(restored.pendingTagEdit.undoRecord);
+                StringAssert.Contains("恢复", second.Notice ?? string.Empty);
+
+                yield return WaitForTask(second.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reconcile must be read-only when confirming that undo already succeeded.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.IsNull(second.LastTagUndo);
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("撤销已生效", second.Notice);
+                Assert.IsFalse(second.Notice.Contains("未确认"), "Confirmed undo must not report uncertainty: " + second.Notice);
+                Assert.IsFalse(second.Notice.Contains("草稿仍保留"), "Confirmed undo has no remaining draft: " + second.Notice);
+                WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(reconciled.pendingTagEdit);
+                Assert.IsNull(reconciled.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

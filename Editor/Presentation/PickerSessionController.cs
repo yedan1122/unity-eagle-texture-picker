@@ -1554,6 +1554,10 @@ namespace Yedan.EagleTexturePicker
                 }
                 SetNotice("重新核对完成：标签写入已生效。");
             }
+            else if (result.Outcome == TagReconcileOutcome.Undone)
+            {
+                SetNotice("重新核对完成：撤销已生效，标签已恢复为保存前内容。");
+            }
             else if (result.Outcome == TagReconcileOutcome.NotApplied ||
                      result.Outcome == TagReconcileOutcome.UndoNotApplied)
             {
