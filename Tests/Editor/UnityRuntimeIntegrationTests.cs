@@ -3141,6 +3141,109 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleOfflineReconcileTestLibrary_" + token,
+                LibraryDisplayName = "Offline Reconcile Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "offline_reconcile_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKey = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                WorkspaceStateData pending = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(pending.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, pending.pendingTagEdit.state);
+
+                gateway.Offline = true;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(PickerConnectionState.Offline, controller.ConnectionState);
+                Assert.IsTrue(controller.IsUsingStaleSnapshot);
+                Assert.IsFalse(controller.IsConnected);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState,
+                    "Going offline must preserve the pending write for later reconciliation.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState,
+                    "Failed offline reconcile must leave the write pending rather than assume failure or success.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reconcile must never send a tag write even when the read fails.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.IsNull(controller.LastTagUndo);
+                Assert.IsNotNull(controller.Notice);
+                Assert.IsTrue(controller.Notice.Contains("核对失败") || controller.Notice.Contains("仍未确认"),
+                    "Offline reconcile should explain that confirmation remains pending: " + controller.Notice);
+                WorkspaceStateData failedReconcile = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(failedReconcile.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, failedReconcile.pendingTagEdit.state);
+                Assert.IsTrue(failedReconcile.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, failedReconcile.pendingTagEdit.pendingDesiredTags);
+                Assert.IsNull(failedReconcile.lastTagUndo);
+
+                gateway.Offline = false;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.IsTrue(controller.IsConnected);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reconnect/refresh must not replay the pending save automatically.");
+
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Successful reconcile is read-only and confirms the original single write.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual("tag-1", controller.LastTagUndo.itemId);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("标签写入已生效", controller.Notice);
+                WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(reconciled.pendingTagEdit);
+                Assert.IsNotNull(reconciled.lastTagUndo);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

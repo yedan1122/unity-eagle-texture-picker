@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_OfflineReconcile_FailsSafelyWithoutWrite_ThenConfirmsAfterRefresh
+scenario=real pending save write Original->Original,DraftTag with readback failure (calls1, PendingConfirmation persisted); gateway offline + RefreshCatalogAsync; call ReconcileTagAsync offline; restore online + RefreshCatalogAsync; call ReconcileTagAsync again
+result=Passed: offline refresh Offline/stale/IsConnected false keeps TagState PendingConfirmation/IsEditingTags true and pending workspace; offline reconcile fails (GET unreachable) leaving PendingConfirmation/editing, no write (calls stays1), tags [Original,DraftTag], no undo, Notice 核对失败 or 仍未确认, workspace pending snapshot hasPendingWrite/desired [Original,DraftTag]; online refresh Connected preserves Pending and does not replay (calls1); second Reconcile read-only succeeds (calls1) -> Idle, LastTagUndo tag-1 before [Original]/after [Original,DraftTag], Notice 标签写入已生效, workspace pending null + lastUndo
+scope=real Unity controller/TagEditSession/JsonUtility workspace with in-memory fake gateway simulated offline; NOT real EAGLE network failure or desktop UI
+defaultSuite=38 total, 32 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
