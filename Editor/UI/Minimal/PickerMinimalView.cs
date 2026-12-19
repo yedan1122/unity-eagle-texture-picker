@@ -2224,6 +2224,8 @@ namespace Yedan.EagleTexturePicker
             _inspectorName.text = string.IsNullOrEmpty(selected.name) ? "未命名素材" : selected.name;
             _inspectorAnnotation.text = string.IsNullOrEmpty(selected.annotation) ? "添加注释" : selected.annotation;
             _inspectorUrl.text = string.IsNullOrEmpty(selected.url) ? "http://" : selected.url;
+            _inspectorAnnotation.EnableInClassList("v2-inspector-placeholder", string.IsNullOrEmpty(selected.annotation));
+            _inspectorUrl.EnableInClassList("v2-inspector-placeholder", string.IsNullOrEmpty(selected.url));
             string[] tags = selected.tags ?? new string[0];
             _inspectorTags.text = tags.Length == 0 ? "无标签" : string.Join("  ", tags);
             // Native Eagle does not draw an empty "无标签" input box under
@@ -2317,6 +2319,8 @@ namespace Yedan.EagleTexturePicker
             }
             _inspectorName.text = title;
             _inspectorAnnotation.text = "描述";
+            _inspectorAnnotation.EnableInClassList("v2-inspector-placeholder", true);
+            _inspectorUrl.EnableInClassList("v2-inspector-placeholder", true);
             _inspectorBasics.text =
                 "文件数　" + count.ToString("N0") + "\n" +
                 "占用空间　" + FormatBytes(totalBytes) + "\n" +

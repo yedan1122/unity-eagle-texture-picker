@@ -33,6 +33,36 @@
 | 搜索/标签编辑/信息/预览 overlay/dialog 标题与正文 | 原生对应独立界面本轮未取全量截图 | 继承12px或13px粗体等 | 保持，明确未验证；不宣称全界面字体1:1 |
 | 卡片 placeholder、空态、标签chips、reason、info muted等 | 无逐字原生测量 | 多为11px `#96999F`/继承12px | 保持为审计尾项，不用估计值冒充实测 |
 
+## 字重专项校准（用户反馈“当前粗细没有匹配”后实测，最终值）
+
+方法：同文案/同区域截图像素，扣除背景后按文字峰值归一化，计算覆盖率 `ink=Σ clamp((v-bg)/(peak-bg),0,1)`；再核对字形包围盒宽高。仅比较 normal/bold 不够，必须看实际笔画覆盖。Unity只有normal/bold两档，原生很多文字是介于两者间的medium/semibold，所以按区域选档并配合字号。
+
+| 文字 | native墨水量/尺寸 | 插件最终 bold/normal | 最终覆盖/原生 | 结论 |
+|---|---|---|---|---|
+| 侧栏标题“我的图库” | 411 / 宽52高13 | **bold12**，350 / 宽52高13 | 0.85 | 原 normal13 约0.60过细；bold12宽度完全对齐，仍比原生medium细约15% |
+| 导航“全部” | 146 / 宽26高12 | **bold12**，160 / 宽26高13 | 1.09 | 对齐，残余高1px |
+| 导航“未分类” | 194 / 宽40高12 | **bold12**，209 / 宽39高13 | 1.07 | 对齐，残余窄1px高1px |
+| 侧栏计数“2,707” | 113 / 宽33高11 | **bold12**，123 / 宽33高11 | 1.09 | 对齐 |
+| 工具栏标题“地裂贴图” | 341 / 宽73高13 | **normal14**，323 / 宽73高14 | 0.95 | 原bold14约1.43过粗；改normal后宽度一致、仅高1px |
+| Inspector“标签” | 169 / 宽25高11 | **bold12**，182 / 宽26高13 | 1.08 | 原normal约0.6；现在接近，略高2px |
+| Inspector“文件夹” | 217 / 宽36高11 | **bold12**，226 / 宽38高13 | 1.04 | 接近 |
+| Inspector“基本信息” | 原native同分区语义 | **bold12**（同一规则） | 未独立干净分离ROI | 权重与其它分区一致；未单报数值 |
+| Inspector名称 | 192 / 宽52高11 | **bold13**，214 / 宽57高12 | 1.12 | 保持bold，略粗/宽5px |
+| Inspector注释占位 | 310 / 宽52高12 | **bold12**，327 / 宽51高13 | 1.05 | 原normal13约0.77过细；placeholder用bold12，真实非空注释/URL恢复normal13 |
+| 添加标签文字（不含图标） | 275 / 宽49高11 | **bold11**，284 / 宽47高12 | 1.03 | 原normal12约0.77；bold12又约1.23过重，bold11刚好 |
+| 卡片文件名 | 291 / 宽76高11 | **bold12**，≈279 / 宽75 | ≈0.96 | 原normal13约0.68；bold13会宽到82且过重，bold12匹配宽度/覆盖 |
+| 卡片分辨率 | 157 / 宽48高8 | **bold11**，145 / 宽50高8 | 0.92 | 原normal11约0.68；现在接近，宽多2px |
+| 预览格式徽标 | 68 / 宽20 | **bold10**，62.5 / 宽20 | 0.92 | 保持bold，接近 |
+
+### 最终明确 bold 的15条USS规则
+
+`v2-library-label`、`v2-category-label`、`v2-category-count`、`v2-inspector-preview-badge`、`v2-inspector-name`、`v2-inspector-placeholder`（仅占位时）、`v2-inspector-add-tag-caption`、`v2-inspector-section`、`v2-inspector-apply-caption`、`texture-card-format`、`texture-card-name`、`texture-card-dimensions`、`v2-overlay-title`、`v2-chip-primary`、`v2-info-name`。
+
+- 真实值字段恢复normal：Inspector有真实annotation/url时移除placeholder类（normal13）；已有tags/folders用live白字normal；仅空占位是bold12。
+- 保持normal的主流程文字：菜单正文/快捷键、底部筛选、工具栏搜索hint、文件夹分组标题、Inspector基本信息正文、folder live值、卡片说明占位等。
+- 未取对应原生样张、仅保留设计选择而非已证实的bold：`v2-overlay-title`、`v2-chip-primary`、`v2-info-name`；这些弹层/旧主按钮本轮没有纳入已证实项。
+- 验证：真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。最终实屏：[52-plugin-font-weight-calibrated-native-coverage-1148x763.png](./evidence/eagle-live/52-plugin-font-weight-calibrated-native-coverage-1148x763.png)。
+
 ## 本轮代码改动
 
 - `.v2-menu-item/.v2-menu-label` 14px→13px，`#E1E3E5`→`#F7F8F8`（primary同样）。

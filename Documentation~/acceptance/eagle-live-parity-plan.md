@@ -450,3 +450,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 已是上一轮校准项复测：侧栏标题宽52/高13一致；导航宽26一致、高13对12差1；计数宽30对33、高11对10；卡片文件名13、分辨率11；Inspector名称13bold、占位宽52/37对52/35；工具栏标题高14对13。
 - 仍未逐字取得原生样张：布局面板全部文字、工具栏搜索hint、预览overlay、标签编辑/信息/详情弹窗、空态、chips/reason/notice等。清楚列为未验证尾项，不估计成已一致。默认Unity字体非Eagle字体是各区域残余1–3px差的主因。
 - 自动化：真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。最终干净实屏：[50b-plugin-all-font-audit-final-clean-1148x763.png](./evidence/eagle-live/50b-plugin-all-font-audit-final-clean-1148x763.png)。
+
+## 45. 用户反馈：检查哪些加粗，当前字重不匹配——按归一化墨水覆盖校准 normal/bold
+
+- 严格盘点USS显式bold：校准前8处（预览徽标、Inspector名称、工具栏标题、卡片格式徽标、overlay标题、橙色主chip、info name等），其余normal。原生截图同文案测量后发现：原生多为medium/semibold，纯normal过细而直接bold有时过粗；仅看是否有bold声明不能解决。
+- 实测墨水覆盖：侧栏标题/导航/计数normal仅原生约60–77%；Inspector分区标题约60%；卡片文件名/分辨率约68%；注释占位约77%；工具栏标题bold14反而约143%过粗。预览徽标bold接近原生。
+- 两轮真实重载校准最终：侧栏标题/导航/计数bold12（标题宽52；导航宽26/39；计数宽33）；工具栏标题normal14宽73/覆盖0.95；Inspector分区标题bold12覆盖约1.04–1.08；注释/URL占位bold12覆盖1.05而真实nonempty值恢复normal13；添加标签/导入caption由normal12→bold12过重→最终bold11覆盖1.03、文字宽47高12对原生49/11；卡片文件名bold12宽75对76覆盖0.96；分辨率bold11覆盖0.92宽50对48；Inspector名称bold13与预览徽标bold10保留。CSS从8条bold变15条，但明确区分了真实值与占位、已证实与未证实弹层。
+- 真实全回归：**81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。实屏：[52-plugin-font-weight-calibrated-native-coverage-1148x763.png](./evidence/eagle-live/52-plugin-font-weight-calibrated-native-coverage-1148x763.png)；逐项墨水量/尺寸表在 [font-parity-audit.md](./font-parity-audit.md)字重专项。
+- 诚实残余：Unity默认字体只有normal/bold，无法精确得到原生medium：侧栏标题仍细约15%；部分粗体高1–2px或宽2–5px；overlay/info弹层bold未取原生同状态样张，不宣称已证实。
