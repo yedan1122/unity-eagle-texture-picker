@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay
+scenario=library A save succeeds Original->Original,DraftTag (calls1); undo write applies Original calls2 but readback fails -> PendingConfirmation pending undo snapshot in workspace A (hasPendingWrite/pendingWriteIsUndo/desired [Original]/before [Original,DraftTag]/undoRecord); refresh to library B with tag-b OtherLibrary; select tag-b; refresh back to A; Reconcile
+result=Passed: A->B TagState Detached/IsEditingTags false, UpdateTagsCalls stays2, both library items unchanged, workspace A retains Pending pending-undo snapshot bound libraryKeyA/tag-a, workspace B pending/undo null and tag-b selectable; switch back A restores PendingConfirmation no replay (calls still2), Notice contains 恢复/重新核对, workspace A pending snapshot intact; Reconcile read-only (calls still2) confirms Undone, state Idle, undo/pending cleared in controller and workspace A, Notice contains 撤销已生效, A tags [Original], B tags [OtherLibrary], workspace B untouched
+scope=real Unity controller/TagEditSession/JsonUtility workspaces with in-memory fake gateway two libraries and simulated readback failure; NOT real EAGLE GUI/network/GUI
+defaultSuite=32 total, 26 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

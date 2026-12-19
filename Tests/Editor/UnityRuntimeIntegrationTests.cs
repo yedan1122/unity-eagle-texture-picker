@@ -2424,6 +2424,144 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_LibrarySwitchWithPendingUndo_DetachesToOriginalAndReconcilesWithoutReplay()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EaglePendingUndoSwitchA_" + token,
+                LibraryDisplayName = "Pending Undo Switch A Library",
+                SecondLibraryRoot = "Z:/EaglePendingUndoSwitchB_" + token,
+                SecondLibraryDisplayName = "Pending Undo Switch B Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-a", name = "pending_undo_switch_a_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            gateway.SecondCatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-b", name = "pending_undo_switch_b_probe", ext = "png",
+                    size = 400, width = 16, height = 16,
+                    tags = new[] { "OtherLibrary" }, folders = new[] { "fluid" },
+                    modificationTime = 200, lastModified = 200
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKeyA = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-a"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+
+                gateway.FailReadAfterUpdate = true;
+                yield return WaitForTask(controller.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                Assert.IsNotNull(controller.LastTagUndo);
+                WorkspaceStateData pendingUndoA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(pendingUndoA.pendingTagEdit);
+                Assert.IsTrue(pendingUndoA.pendingTagEdit.hasPendingWrite);
+                Assert.IsTrue(pendingUndoA.pendingTagEdit.pendingWriteIsUndo);
+                Assert.AreEqual(new[] { "Original" }, pendingUndoA.pendingTagEdit.pendingDesiredTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, pendingUndoA.pendingTagEdit.pendingBeforeTags);
+                Assert.IsNotNull(pendingUndoA.pendingTagEdit.undoRecord);
+
+                gateway.ActivateSecondLibrary(true);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                string libraryKeyB = controller.LibraryKey;
+                Assert.AreNotEqual(libraryKeyA, libraryKeyB);
+                Assert.AreEqual("Pending Undo Switch B Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Switching libraries with a pending undo must not replay the undo POST.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                WorkspaceStateData detachedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(detachedA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, detachedA.pendingTagEdit.state);
+                Assert.AreEqual(libraryKeyA, detachedA.pendingTagEdit.libraryKey);
+                Assert.AreEqual("tag-a", detachedA.pendingTagEdit.itemId);
+                Assert.IsTrue(detachedA.pendingTagEdit.pendingWriteIsUndo);
+                Assert.IsNotNull(detachedA.pendingTagEdit.undoRecord);
+                WorkspaceStateData untouchedB = new WorkspaceStateStore(projectRoot).Load(libraryKeyB);
+                Assert.IsNull(untouchedB.pendingTagEdit);
+                Assert.IsNull(untouchedB.lastTagUndo);
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-b"));
+                Assert.AreEqual("tag-b", controller.SelectedItemId);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+
+                gateway.ActivateSecondLibrary(false);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(libraryKeyA, controller.LibraryKey);
+                Assert.AreEqual("Pending Undo Switch A Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState,
+                    "Returning to A must restore its pending undo instead of dropping it or replaying.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.AreEqual("tag-a", controller.TagSession.ItemId);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Restoring the pending undo snapshot must be read-only.");
+                Assert.IsNotNull(controller.Notice);
+                Assert.IsTrue(controller.Notice.Contains("恢复") || controller.Notice.Contains("重新核对"),
+                    "Restore should prompt manual reconciliation: " + controller.Notice);
+                WorkspaceStateData restoredA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(restoredA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, restoredA.pendingTagEdit.state);
+                Assert.IsTrue(restoredA.pendingTagEdit.pendingWriteIsUndo);
+                Assert.IsNotNull(restoredA.pendingTagEdit.undoRecord);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reconcile only confirms the existing undo and adds no write.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                Assert.IsNull(controller.LastTagUndo);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("撤销已生效", controller.Notice);
+                WorkspaceStateData reconciledA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNull(reconciledA.pendingTagEdit);
+                Assert.IsNull(reconciledA.lastTagUndo);
+                WorkspaceStateData unchangedB = new WorkspaceStateStore(projectRoot).Load(libraryKeyB);
+                Assert.IsNull(unchangedB.pendingTagEdit);
+                Assert.IsNull(unchangedB.lastTagUndo);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
