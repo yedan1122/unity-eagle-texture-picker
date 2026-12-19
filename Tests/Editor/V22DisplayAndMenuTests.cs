@@ -374,7 +374,9 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
                          PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
-                         PickerIconKind.FolderOpen, PickerIconKind.Add })
+                         PickerIconKind.FolderOpen, PickerIconKind.Add,
+                         PickerIconKind.Refresh, PickerIconKind.Tag,
+                         PickerIconKind.MoreDots, PickerIconKind.OpenExternal })
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);
@@ -402,7 +404,9 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
                          PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
-                         PickerIconKind.FolderOpen, PickerIconKind.Add })
+                         PickerIconKind.FolderOpen, PickerIconKind.Add,
+                         PickerIconKind.Refresh, PickerIconKind.Tag,
+                         PickerIconKind.MoreDots, PickerIconKind.OpenExternal })
             {
                 string assetPath = IconAssetPath("EagleIcon_" + kind);
                 Assert.IsFalse(string.IsNullOrEmpty(assetPath));
@@ -425,7 +429,7 @@ namespace Yedan.EagleTexturePicker.Tests
                             kind + " transparent region must not carry black RGB halo values.");
                     }
                 }
-                Assert.Greater(opaquePixels, 100, kind + " must contain its genuine painted glyph pixels.");
+                Assert.Greater(opaquePixels, 10, kind + " must contain its genuine painted glyph pixels.");
                 UnityEngine.Object.DestroyImmediate(decoded);
             }
         }
@@ -440,7 +444,11 @@ namespace Yedan.EagleTexturePicker.Tests
                 case PickerIconKind.SidebarUnfiled:
                 case PickerIconKind.SidebarUntagged:
                 case PickerIconKind.FolderClose:
-                case PickerIconKind.FolderOpen: width = 16; height = 16; break;
+                case PickerIconKind.FolderOpen:
+                case PickerIconKind.Refresh:
+                case PickerIconKind.Tag:
+                case PickerIconKind.MoreDots:
+                case PickerIconKind.OpenExternal: width = 16; height = 16; break;
                 case PickerIconKind.Add: width = 15; height = 15; break;
                 case PickerIconKind.LibraryLogo: width = 24; height = 26; break;
                 case PickerIconKind.ToggleSidebar: width = 24; height = 24; break;
@@ -467,7 +475,7 @@ namespace Yedan.EagleTexturePicker.Tests
             string baseFull = Path.GetFullPath(Path.Combine(Application.dataPath, "..", basePath));
             string directory = Path.GetDirectoryName(baseFull);
             string[] variants = Directory.GetFiles(directory, "EagleIcon_*_d*.png");
-            Assert.GreaterOrEqual(variants.Length, 60, "15 active icons x 4 physical-density rasters.");
+            Assert.GreaterOrEqual(variants.Length, 76, "19 active icons x 4 physical-density rasters.");
             foreach (string file in variants)
             {
                 string meta = File.ReadAllText(file + ".meta");

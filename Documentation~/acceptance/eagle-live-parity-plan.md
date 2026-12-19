@@ -435,3 +435,10 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 真实图形panel测试更新：选择overlay border width=2×physicalPixel，left/top=-3×physicalPixel，worldRect各边比frame外扩3px；替代旧“selection inside frame”断言。真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真机TA_Work1148×763、文件夹地裂贴图、选中dili_123.dds：外侧双像素亮蓝框、蓝标签、下方13/11文字与紧致分辨率行：[eagle-live/48-plugin-native-2px-outer-selection-ring-bottom-fonts-1148x763.png](./evidence/eagle-live/48-plugin-native-2px-outer-selection-ring-bottom-fonts-1148x763.png)。
 - 诚实差距：Unity默认字体仍使分辨率字形比原生约多1px高、选中蓝底比原生约高1px；蓝框圆角按量测视觉约6px，未宣称每个抗锯齿角像素完全一致。
+
+## 43. 右键菜单命令补齐原版路径图标：定位/更多/标签/刷新
+
+- 对照已归档的原生右键菜单与插件旧菜单：旧树只有导入、预览等少数图标，定位/更多/标签/刷新多为空图标列或程序化近似。按原版资源清单选取：`ic-toolbar-open-default.svg`(14×14外开方框箭头)→LocateInEagle；`ic-more.svg`(10×2三点)→父级“更多操作/更多/清理与设置”；`ic-prop-tag.svg`(16×16书签)→OpenTagEditor；`ic_refresh.svg`(12×12双循环箭头)→RefreshCatalog/ResetViewPreferences/Reconcile。另将ClearSearch映射到已重绘Search，ClearFilters映射到已重绘Filter；其余已有映射（Apply/Import等）不变。
+- 新图标由原SVG路径用`<g fill="none">`包装、居中16×16画布，Inkscape输出64px透明base（Refresh居中偏移2、MoreDots偏移3/7、OpenExternal偏移1），再用已建Lanczos+meta流程生成d100/125/150/200四档。现有图标数19、密度PNG76，自动逐像素近黑审计0；provenance与manifest已更新。
+- 自动化：活动图标Get尺寸/密度测试、base像素审计及76密度变体meta/解码测试加入四新图标；真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。中断后已用文件时间与Unity结果XML确认测试确实完成，无重复盲跑。
+- 真机TA_Work1148×763：右键选中DDS素材的素材菜单真实显示外部打开图标（在Eagle中定位）与原版三点图标（更多操作）[49a](./evidence/eagle-live/49a-plugin-item-context-menu-original-locate-and-more-icons-1148x763.png)；进入“更多操作”子面板后，“标签…”真实显示原版书签线性图标[49b](./evidence/eagle-live/49b-plugin-more-submenu-original-bookmark-tag-icon-1148x763.png)。菜单仍是当前面板内二级替换（非原生独立悬浮飞层），图标列仍未覆盖所有动作（如详情与回执、返回箭头等），未宣称菜单完全1:1。

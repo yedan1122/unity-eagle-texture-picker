@@ -1083,7 +1083,12 @@ namespace Yedan.EagleTexturePicker
 
         private static PickerIconKind? MenuIconFor(PickerMenuNode node)
         {
-            if (node == null || node.item == null)
+            if (node == null)
+                return null;
+            if (node.HasChildren && (node.label == "更多操作" || node.label == "更多" ||
+                                     node.label == "清理与设置"))
+                return PickerIconKind.MoreDots;
+            if (node.item == null)
                 return null;
             switch (node.item.command)
             {
@@ -1091,7 +1096,19 @@ namespace Yedan.EagleTexturePicker
                 case PickerCommandKind.ChooseImportFolder:
                     return PickerIconKind.Import;
                 case PickerCommandKind.OpenSearch:
+                case PickerCommandKind.ClearSearch:
                     return PickerIconKind.Search;
+                case PickerCommandKind.ClearFilters:
+                    return PickerIconKind.Filter;
+                case PickerCommandKind.RefreshCatalog:
+                case PickerCommandKind.ResetViewPreferences:
+                    return PickerIconKind.Refresh;
+                case PickerCommandKind.OpenTagEditor:
+                    return PickerIconKind.Tag;
+                case PickerCommandKind.LocateInEagle:
+                    return PickerIconKind.OpenExternal;
+                case PickerCommandKind.ReconcileLastOperation:
+                    return PickerIconKind.Refresh;
                 case PickerCommandKind.OpenPreview:
                 case PickerCommandKind.SetChannel:
                 case PickerCommandKind.SetBackground:

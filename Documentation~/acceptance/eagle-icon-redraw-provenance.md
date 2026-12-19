@@ -28,6 +28,10 @@
 | `EagleIcon_FolderClose.png` | `app/assets/images/base/mask-icons/ic_folder-close.png`（`icons.css`的`.icon-folder-close` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `d99012d9c6fd3218abbc149598bec0d26d40fb73ccc4e4dd560554e1c425ad92` |
 | `EagleIcon_FolderOpen.png` | `app/assets/images/base/mask-icons/ic_folder-open.png`（`.icon-folder-open` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `cad0735e4966840cbbb8ca9c437c25106add7cfbe576ba7b48172576928afd44` |
 | `EagleIcon_Add.png` | `app/assets/images/dark/icons/ic_add.svg`（15×15 evenodd 加号填充路径） | 15→15，60px输出，显示15px | `218776404201553d7232c212e2d6b5ac06ffa8152beb0c4327f97af0255a0739` |
+| `EagleIcon_Refresh.png` | `app/assets/images/dark/icons/ic_refresh.svg`（12×12双循环箭头） | 规范16×16居中偏移2，64px base | `c50ab77b3bbfdb4d900bb0fea807acc65b4638c39815ecb8e8597505775e1722` |
+| `EagleIcon_Tag.png` | `app/assets/images/dark/icons/ic-prop-tag.svg`（16×16书签轮廓） | 16×16，64px base | `b92776b92bbec759294fb1db906824151b72aedcbd29ca49d7ade5632def058f` |
+| `EagleIcon_MoreDots.png` | `app/assets/images/dark/icons/ic-more.svg`（10×2三点） | 规范16×16居中偏移(3,7)，64px base | `312bcb15dd51d7436cd9af2023cfda5d1eeeb6a4a67612174cfe8bcea91b488c` |
+| `EagleIcon_OpenExternal.png` | `app/assets/images/dark/icons/ic-toolbar-open-default.svg`（14×14外开方框箭头） | 规范16×16居中偏移1，64px base | `27711787003bad2961b47c7c5631c34a7c4587f215b5471a3ff5e553f2534b51` |
 
 原版 `ic-toolbar-layout.svg` 几何：rect x=5.5 y=5.5 width=13 height=13 rx=2.5 stroke；内部横栏 x=6..18 y=9..10、竖栏 x=9..10 y=9..19。原版 Filter 为 evenodd 填充路径；Search 为圆环＋斜柄；chevron为10×10 filled path。派生 PNG 的透明背景可在深色主题上保持真实线宽和抗锯齿。
 
@@ -50,3 +54,4 @@
 - **重要修复（用户发现图标内部发黑）**：上述四个源SVG的根节点带`fill="none"`，首次转PNG时去掉了根节点却没有把`fill="none"`传给包装的`<g>`，未显式写fill的rect/path继承默认黑色→中心透明区域实际变成不透明黑。重新以`<g fill="none" ...>`生成Layout/LibraryLogo/SidebarAll/ToggleSidebar，保留各自显式fill/stroke；四张图新SHA-256已更新到上表。全量14个图标逐像素审计：opaque alpha>=16的近黑像素均为0，透明区也非黑RGB。
 - 第五批：`EagleIcon_Add.png`按原版15×15 `ic_add.svg` evenodd加号路径重绘（显式#F7F8F8 fill），60px输出显示15px；已通过同一逐像素近黑=0审计，用于右Inspector“添加标签”图标。
 - **清晰度密度套件**：每个活动图标提供独立物理密度PNG `EagleIcon_<Kind>_d100/d125/d150/d200.png`（15×4=60），由修正后的透明base经Lanczos缩至实际显示尺寸（如28×28、16×16、15×15、24×26；ToggleSidebar base改为24×24且14px原图标居中）。PickerIcons.Get按pixelsPerPoint选择100/125/150/200桶，不再把4×基础图交给UI缩4:1或把16px拉伸成24px。60张变体均已写TextureImporter meta：enableMipMap0、nPOTScale0（精确非二次幂尺寸）、alphaIsTransparency1、textureCompression0，避免mip和NPOT重采样发糊。全量manifest：[eagle-icon-density-manifest.txt](./evidence/eagle-icon-density-manifest.txt)。
+- 第六批：新增4个原版菜单命令图标Refresh/Tag/MoreDots/OpenExternal，写入16×16规范画布并各生成4档精确密度；活动图标变为19×4=76张密度PNG。manifest已更新为76项；新图标近黑内部0。
