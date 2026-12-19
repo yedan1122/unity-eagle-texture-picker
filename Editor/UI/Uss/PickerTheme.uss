@@ -1,5 +1,6 @@
 /* EAGLE v2.2 · Eagle 深冷灰视觉契约 + 共享菜单/图标。
- * 主背景 #181A1C，浮层 #25272B；橙色 #FF8200 只承担选中/导入强调。
+ * Eagle 当前深冷灰：主背景 #18191C、侧栏/浮层 #1F2023、边框 #353639、选中蓝 #3297FF。
+ * 橙色 #FF8200 只承担导入/应用等主操作。
  * 结构分隔线仅 v2-vdivider / v2-hdivider 两条 1 物理像素留端线。 */
 .v2-root {
     background-color: #18191C;
@@ -24,7 +25,7 @@
 .v2-rail-filter-button { height: 29px; flex-shrink: 0; margin-left: 12px; margin-right: 12px; margin-top: 8px; margin-bottom: 12px; padding-left: 10px; padding-right: 10px; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #24262A; color: #B8BBC0; font-size: 12px; -unity-text-align: middle-left; }
 .v2-rail-filter-button:hover { background-color: #2A2C31; border-color: #444850; color: #FFFFFF; }
 .v2-category-row { height: 25px; flex-direction: row; align-items: center; padding-right: 6px; margin-left: 4px; margin-right: 4px; border-radius: 3px; }
-.v2-category-row:hover { background-color: #393C40; }
+.v2-category-row:hover { background-color: #2A2C31; }
 .v2-category-row.is-current { background-color: #2A2B30; color: #E1E3E5; }
 .v2-category-label { flex-grow: 1; flex-shrink: 1; color: #d0d0d0; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-category-row.is-current .v2-category-label { color: #E1E3E5; }
@@ -32,7 +33,7 @@
 .v2-category-arrow { width: 16px; color: #96999F; -unity-text-align: middle-center; }
 .v2-category-arrow:hover { color: #ffffff; }
 .v2-category-arrow-button { width: 16px; height: 24px; padding: 0px; margin: 0px; border-width: 0px; background-color: transparent; color: #96999F; }
-.v2-category-arrow-button:hover { color: #ff8200; background-color: transparent; }
+.v2-category-arrow-button:hover { color: #3297FF; background-color: transparent; }
 
 /* 仅有的两条结构性分隔线；两端留空、互不贯穿。宽度/高度由 view 设为 1/pixelsPerPoint。 */
 .v2-vdivider { background-color: #303238; margin-top: 8px; margin-bottom: 8px; align-self: stretch; flex-shrink: 0; }
@@ -61,18 +62,18 @@
 .v2-target-hint { flex-grow: 0; flex-shrink: 1; max-width: 32%; min-width: 0px; margin-left: 10px; color: #E1E3E5; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .v2-bottom-spacer { flex-grow: 1; flex-shrink: 1; min-width: 4px; }
 .v2-icon-button { width: 25px; height: 24px; min-width: 25px; padding: 0px; margin-left: 1px; border-width: 0px; border-radius: 3px; background-color: transparent; color: #d0d0d0; font-size: 12px; -unity-text-align: middle-center; -unity-background-scale-mode: scale-to-fit; }
-.v2-icon-button:hover { background-color: #393C40; color: #ffffff; }
+.v2-icon-button:hover { background-color: #303237; color: #ffffff; }
 .v2-icon-button:disabled { color: #707070; background-color: transparent; }
 .v2-apply-button { width: 30px; height: 24px; min-width: 30px; padding: 0px; margin-left: 5px; border-width: 0px; border-radius: 3px; background-color: #ff8200; color: #242424; font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; -unity-background-scale-mode: scale-to-fit; }
 .v2-apply-button:hover { background-color: #ff9a33; }
 .v2-apply-button:disabled { background-color: #424242; color: #777777; }
 .v2-status-label { height: 0px; display: none; }
-.v2-notice-label { position: absolute; left: 10px; right: 10px; bottom: 36px; padding: 7px 9px; background-color: #25272B; color: #ffb366; border-width: 0px; border-radius: 3px; white-space: normal; }
+.v2-notice-label { position: absolute; left: 10px; right: 10px; bottom: 36px; padding: 7px 9px; background-color: #1F2023; color: #ffb366; border-width: 1px; border-color: #353639; border-radius: 6px; white-space: normal; }
 .is-hidden { display: none; }
 
 /* 弹层 #25272B；主界面、菜单、预览、标签、详情与回执共用同主题。 */
 .v2-overlay { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
-.v2-scrim { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; background-color: rgba(0, 0, 0, 0.30); }
+.v2-scrim { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; background-color: rgba(0, 0, 0, 0.48); }
 .v2-popup-panel { position: absolute; min-width: 228px; max-width: 348px; max-height: 420px; background-color: #1F2023; border-width: 1px; border-color: #353639; border-radius: 6px; padding: 5px 0px; flex-direction: column; }
 .v2-popup-title { height: 27px; padding-left: 11px; padding-right: 11px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-popup-scroll { flex-grow: 0; flex-shrink: 1; max-height: 370px; }
@@ -96,9 +97,9 @@
 .v2-menu-item.v2-primary-menu-item { background-color: #ff8200; color: #242424; -unity-font-style: bold; margin-bottom: 3px; }
 .v2-menu-item.v2-primary-menu-item:hover { background-color: #ff9a33; }
 .v2-menu-item.v2-primary-menu-item:disabled { background-color: #5a4530; color: #b49b80; }
-.v2-chip.v2-chip-active { border-color: #ff8200; color: #ff8200; }
+.v2-chip.v2-chip-active { border-color: #3297FF; color: #3297FF; }
 .v2-tag-remove { height: 20px; padding-left: 6px; padding-right: 6px; border-width: 0px; background-color: transparent; color: #96999F; font-size: 11px; }
-.v2-tag-remove:hover { color: #ff8200; background-color: #424242; }
+.v2-tag-remove:hover { color: #3297FF; background-color: #303237; }
 
 /* v2.2 无缝图墙：卡片本身不参与边框/圆角/padding/margin；真实 RGBA 中间层
  * 直接显示在屏幕尺度独立棋盘/底色层上；选中/焦点/比较由绝对覆盖层绘制，
@@ -125,8 +126,8 @@
 .theme-dark .texture-card.has-error .texture-card-placeholder, .theme-light .texture-card.has-error .texture-card-placeholder { color: #FF8200; }
 .theme-dark .texture-card.has-error .texture-card-thumb, .theme-light .texture-card.has-error .texture-card-thumb { border-color: transparent; }
 .v2-search-row { flex-direction: row; align-items: center; padding: 4px 7px; }
-.v2-search-field { flex-grow: 1; height: 23px; margin-right: 4px; background-color: #2b2b2b; color: #E1E3E5; border-width: 1px; border-color: #4b4b4b; border-radius: 3px; padding-left: 6px; padding-right: 6px; }
-.v2-preview-panel { position: absolute; left: 24px; right: 24px; top: 22px; bottom: 22px; background-color: #25272B; border-width: 0px; border-radius: 3px; padding: 8px; }
+.v2-search-field { flex-grow: 1; height: 25px; margin-right: 4px; background-color: #24262A; color: #E1E3E5; border-width: 1px; border-color: #353639; border-radius: 4px; padding-left: 7px; padding-right: 7px; }
+.v2-preview-panel { position: absolute; left: 24px; right: 24px; top: 22px; bottom: 22px; background-color: #1F2023; border-width: 1px; border-color: #353639; border-radius: 6px; padding: 10px; }
 .v2-overlay-head { height: 25px; flex-direction: row; align-items: center; flex-shrink: 0; }
 .v2-overlay-title { flex-grow: 1; flex-shrink: 1; color: #E1E3E5; -unity-font-style: bold; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-preview-stage { flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; background-color: #181A1C; border-width: 0px; }
@@ -134,14 +135,14 @@
 .v2-preview-placeholder { position: absolute; left: 12px; right: 12px; top: 12px; bottom: 12px; color: #96999F; -unity-text-align: middle-center; white-space: normal; }
 .v2-preview-caption { min-height: 20px; margin-top: 4px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-preview-actions { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
-.v2-chip { height: 23px; padding-left: 8px; padding-right: 8px; margin-right: 4px; margin-bottom: 3px; border-width: 1px; border-color: #4b4b4b; border-radius: 3px; background-color: #25272B; color: #E1E3E5; font-size: 11px; }
-.v2-chip:hover { background-color: #393C40; border-color: #5a5a5a; color: #ffffff; }
-.v2-chip.is-selected { border-color: #ff8200; color: #ff8200; }
-.v2-chip:disabled { color: #777777; border-color: #3e3e3e; background-color: #313131; }
+.v2-chip { height: 25px; padding-left: 9px; padding-right: 9px; margin-right: 4px; margin-bottom: 3px; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #24262A; color: #E1E3E5; font-size: 11px; }
+.v2-chip:hover { background-color: #2F3237; border-color: #4A4E55; color: #ffffff; }
+.v2-chip.is-selected { border-color: #3297FF; color: #3297FF; }
+.v2-chip:disabled { color: #6E727A; border-color: #2C2E33; background-color: #202226; }
 .v2-chip-primary { background-color: #ff8200; color: #242424; border-color: #ff8200; -unity-font-style: bold; }
 .v2-chip-primary:hover { background-color: #ff9a33; color: #242424; }
 
-.v2-side-panel { position: absolute; top: 8px; bottom: 8px; right: 8px; width: 296px; background-color: #25272B; border-width: 0px; border-radius: 3px; padding: 8px; }
+.v2-side-panel { position: absolute; top: 8px; bottom: 8px; right: 8px; width: 296px; background-color: #1F2023; border-width: 1px; border-color: #353639; border-radius: 6px; padding: 10px; }
 .v2-side-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0px; }
 .v2-side-content { flex-grow: 1; padding-right: 4px; }
 .v2-info-name { color: #E1E3E5; font-size: 13px; -unity-font-style: bold; margin-bottom: 5px; white-space: normal; }
