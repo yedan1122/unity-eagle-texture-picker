@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly
+scenario=library A simulated save POST is no-op (IgnoreNextUpdateTags) and readback fails -> PendingConfirmation; Reconcile finds tags still beforeTags -> NotApplied with draft [Original,DraftTag] kept, no new write (calls stays1); switch to B with tag-b OtherLibrary; switch back A; explicit manual SaveTagsAsync
+result=Passed: initial Reconcile NotApplied, IsEditingTags true/dirty, Notice contains 写入未生效, workspace A pending snapshot NotApplied draft [Original,DraftTag] hasPendingWrite false, calls1; A->B TagState Detached, calls1, B unaffected, workspace A keeps NotApplied snapshot bound A/tag-a, workspace B pending/undo null; B->A restores NotApplied/editing/dirty tag-a draft without automatic write (calls1), Notice nonempty; explicit retry Save sends exactly one more write (calls2), A tags [Original,DraftTag], Undo item tag-a before [Original] after [Original,DraftTag], state Idle, pending cleared + lastUndo persisted in A, workspace B unaffected, B tags [OtherLibrary], calls2
+scope=real Unity controller/TagEditSession/JsonUtility workspaces with in-memory fake gateway two libraries, simulated no-op write/readback failure; NOT real EAGLE network/GUI
+defaultSuite=34 total, 28 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

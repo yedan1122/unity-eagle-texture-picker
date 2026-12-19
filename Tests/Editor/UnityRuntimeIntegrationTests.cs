@@ -2707,6 +2707,142 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_LibrarySwitchWithNotAppliedDraft_DetachesToOriginalAndRetriesExplicitly()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleNotAppliedSwitchA_" + token,
+                LibraryDisplayName = "Not Applied Switch A Library",
+                SecondLibraryRoot = "Z:/EagleNotAppliedSwitchB_" + token,
+                SecondLibraryDisplayName = "Not Applied Switch B Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-a", name = "not_applied_switch_a_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            gateway.SecondCatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-b", name = "not_applied_switch_b_probe", ext = "png",
+                    size = 400, width = 16, height = 16,
+                    tags = new[] { "OtherLibrary" }, folders = new[] { "fluid" },
+                    modificationTime = 200, lastModified = 200
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKeyA = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-a"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                gateway.IgnoreNextUpdateTags = true;
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags,
+                    "The simulated save write was a no-op.");
+
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.NotApplied, controller.TagState);
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reconcile confirmed non-application without writing.");
+                Assert.IsNotNull(controller.TagSession.DraftTags);
+                Assert.AreEqual(2, controller.TagSession.DraftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("写入未生效", controller.Notice);
+                WorkspaceStateData notAppliedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(notAppliedA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.NotApplied, notAppliedA.pendingTagEdit.state);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, notAppliedA.pendingTagEdit.draftTags);
+                Assert.IsFalse(notAppliedA.pendingTagEdit.hasPendingWrite);
+
+                gateway.ActivateSecondLibrary(true);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                string libraryKeyB = controller.LibraryKey;
+                Assert.AreNotEqual(libraryKeyA, libraryKeyB);
+                Assert.AreEqual("Not Applied Switch B Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.Detached, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                WorkspaceStateData detachedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(detachedA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.NotApplied, detachedA.pendingTagEdit.state);
+                Assert.AreEqual(libraryKeyA, detachedA.pendingTagEdit.libraryKey);
+                Assert.AreEqual("tag-a", detachedA.pendingTagEdit.itemId);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, detachedA.pendingTagEdit.draftTags);
+                WorkspaceStateData untouchedB = new WorkspaceStateStore(projectRoot).Load(libraryKeyB);
+                Assert.IsNull(untouchedB.pendingTagEdit);
+                Assert.IsNull(untouchedB.lastTagUndo);
+
+                gateway.ActivateSecondLibrary(false);
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(libraryKeyA, controller.LibraryKey);
+                Assert.AreEqual("Not Applied Switch A Library", controller.Snapshot.LibraryName);
+                Assert.AreEqual(TagEditState.NotApplied, controller.TagState,
+                    "Returning to A must restore the not-applied draft for an explicit retry.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Restoring a NotApplied draft must not retry the write automatically.");
+                Assert.AreEqual("tag-a", controller.TagSession.ItemId);
+                Assert.IsNotNull(controller.TagSession.DraftTags);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.IsFalse(string.IsNullOrEmpty(controller.Notice));
+                WorkspaceStateData restoredA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNotNull(restoredA.pendingTagEdit);
+                Assert.AreEqual(TagEditState.NotApplied, restoredA.pendingTagEdit.state);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, restoredA.pendingTagEdit.draftTags);
+
+                Task<bool> retrySave = controller.SaveTagsAsync();
+                yield return WaitForTask(retrySave);
+                Assert.IsTrue(retrySave.Result,
+                    "The restored NotApplied draft should save when the user explicitly retries.");
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Only the explicit manual retry sends a second write.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(new[] { "OtherLibrary" }, gateway.SecondCatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual("tag-a", controller.LastTagUndo.itemId);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+                WorkspaceStateData savedA = new WorkspaceStateStore(projectRoot).Load(libraryKeyA);
+                Assert.IsNull(savedA.pendingTagEdit);
+                Assert.IsNotNull(savedA.lastTagUndo);
+                Assert.IsNull(new WorkspaceStateStore(projectRoot).Load(libraryKeyB).pendingTagEdit);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
