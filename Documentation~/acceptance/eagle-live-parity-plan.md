@@ -412,3 +412,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 自动化更新：活动图标Get断言1x精确尺寸（如Search28×28、LibraryLogo24×26、Add15×15）、1.25/1.5/2x名称与宽高精确；新增 `DensityRasters_AreUncompressedTransparentAndSizedForNativeSharpness` 检查60变体数量、meta无mip/NPOT/压缩、逐张解码无新增暗像素。真实无图形全套 **81=72通过+9跳过，0失败**；桩0/0。
 - 真机TA_Work1148×763最终实屏：[46-plugin-exact-density-crisp-icons-native-fonts-1148x763.png](./evidence/eagle-live/46-plugin-exact-density-crisp-icons-native-fonts-1148x763.png)。图标线边按实际像素1:1采样，标题/导航/计数回落到原生字级，颜色亮度到248/168接近原生251/163；保留全高相交线、两行元信息、真实色板等已认可修正。
 - 诚实差距：Unity默认字体的字面宽度/基线仍不等于Eagle所用字体，标签高约多1px、计数比原生窄约3px；没有嵌入Eagle字体文件；其它面板（工具栏/Inspector字段）字体尚未逐项同法量测，不能宣称全界面字体已像素一致。图标密度为100/125/150/200四档，非这些比例时会选邻近档再缩放，仍可能有轻微重采样。
+
+## 41. 美术指导后延续：工具栏与右 Inspector 字体/字段规格按原生同法校准
+
+- 原生基线量测：工具栏标题字形高13、最大亮度251，标题旁无重复计数（计数在侧栏行）；插件旧标题13px偏灰最大亮度229且旁边显示计数。右Inspector原生名称/注释/URL为浅底(25,25,28)#19191C、细边(43,44,46)#2B2C2E的输入框，高度约34/34/32px，名称明亮近白、注释/URL灰占位字形高12–13、宽分别约52/35；插件旧框仅28/28/27px、底#18191C、边#353639、字12px。
+- 修改：`.v2-inspector-field` min-height32、padding左右8上下7、底#19191C、边#2B2C2E、字号13px；`.v2-inspector-name` 13px bold #F7F8F8；placeholder #A2A4A7；section 12px #A2A4A7。工具栏标题14px bold #F7F8F8；构造时隐藏`v2-toolbar-count`（真实计数仍存于数据库/侧栏，原生工具栏不重复展示，不改统计业务）。
+- 真机以同内容文件夹“地裂贴图”和DDS素材dili_041重载：工具栏仅“地裂贴图”明亮标题；Inspector三字段实屏高度32/34/32与原生34/34/32对应，边色(43,44,46)、底(25,25,28)与原生相同；名称字形高12、亮度248，原生高11/亮度251；占位“添加注释”宽52与原生52一致（Unity字体字形高10对原生12，http://宽37对原生35，仍是默认字体差异）。证据：[eagle-live/47-plugin-native-toolbar-inspector-typography-dilie-041-1148x763.png](./evidence/eagle-live/47-plugin-native-toolbar-inspector-typography-dilie-041-1148x763.png)。
+- 自动化：该轮仅CSS与隐藏重复计数UI，不触碰业务；真实无图形全套 **81=72通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。精确密度图标、真实色板、卡片8/64px与分割线全部保持。
+- 诚实差距：默认Unity字体仍与Eagle字体不同（部分字形高约差1–2px/宽约差2px）；其余面板如菜单/布局面板/快照Toast未逐项量测，不宣称全界面字体1:1。

@@ -174,6 +174,9 @@ namespace Yedan.EagleTexturePicker
             _applyButtonLabel = Required<Label>(documentRoot, "v2-inspector-apply-caption");
             _toolbarTitle = Required<Label>(documentRoot, "v2-toolbar-title");
             _toolbarCount = Required<Label>(documentRoot, "v2-toolbar-count");
+            // Native Eagle's folder title sits alone; counts belong to the
+            // sidebar rows, not as duplicated metadata in the toolbar.
+            _toolbarCount.style.display = DisplayStyle.None;
             _densityMinusButton = Required<Button>(documentRoot, "v2-density-minus");
             _densityPlusButton = Required<Button>(documentRoot, "v2-density-plus");
             _densityFill = Required<VisualElement>(documentRoot, "v2-density-fill");
