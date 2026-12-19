@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Yedan.EagleTexturePicker
 {
-    internal enum PickerIconKind { Search, Preview, More, Import, Layout, ChevronDown }
+    internal enum PickerIconKind { Search, Preview, More, Import, Layout, ChevronDown, Filter }
 
     /// <summary>
     /// Plugin-owned 24 logical unit icon canvases. Icons are generated at the
@@ -110,6 +110,12 @@ namespace Yedan.EagleTexturePicker
                 case PickerIconKind.ChevronDown:
                     return Segment(x, y, 6f, 15f, 12f, 9f, 1.9f) ||
                            Segment(x, y, 18f, 15f, 12f, 9f, 1.9f);
+                case PickerIconKind.Filter:
+                    return Segment(x, y, 4.5f, 5.2f, 19.5f, 5.2f, 1.7f) ||
+                           Segment(x, y, 4.5f, 5.2f, 10.2f, 12.6f, 1.6f) ||
+                           Segment(x, y, 19.5f, 5.2f, 13.8f, 12.6f, 1.6f) ||
+                           Segment(x, y, 10.2f, 12.6f, 13.8f, 12.6f, 1.5f) ||
+                           Segment(x, y, 12f, 12.6f, 12f, 19.3f, 1.7f);
                 default:
                     return false;
             }

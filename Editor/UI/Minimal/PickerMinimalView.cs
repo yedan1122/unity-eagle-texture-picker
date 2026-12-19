@@ -40,6 +40,7 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _densityFill;
         private readonly VisualElement _densityKnob;
         private readonly Button _toolbarSortButton;
+        private readonly Button _toolbarFilterButton;
         private readonly Button _toolbarSearchButton;
         private readonly VisualElement _toolbarSearchBox;
         private readonly Label _toolbarSearchCaret;
@@ -168,6 +169,7 @@ namespace Yedan.EagleTexturePicker
             _densityFill = Required<VisualElement>(documentRoot, "v2-density-fill");
             _densityKnob = Required<VisualElement>(documentRoot, "v2-density-knob");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
+            _toolbarFilterButton = Required<Button>(documentRoot, "v2-toolbar-filter");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
             _toolbarSearchBox = Required<VisualElement>(documentRoot, "v2-toolbar-search-box");
             _toolbarSearchCaret = Required<Label>(documentRoot, "v2-toolbar-search-caret");
@@ -303,6 +305,7 @@ namespace Yedan.EagleTexturePicker
             SetActionIcon(_applyButton, PickerIcons.Get(PickerIconKind.Import, pp), "⇩");
             SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
             SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
+            SetActionIcon(_toolbarFilterButton, PickerIcons.Get(PickerIconKind.Filter, pp), "▽");
             Texture2D caretIcon = PickerIcons.Get(PickerIconKind.ChevronDown, pp);
             if (caretIcon != null)
             {
@@ -353,6 +356,7 @@ namespace Yedan.EagleTexturePicker
                     ShowSearch();
             });
             _toolbarSortButton.clicked += ShowToolbarArrangementPanel;
+            _toolbarFilterButton.clicked += ShowToolbarFilterMenu;
             _densityMinusButton.clicked += () =>
                 _controller.SetDensity(Mathf.Clamp(_controller.Density - 1, 0, 2));
             _densityPlusButton.clicked += () =>
@@ -569,6 +573,13 @@ namespace Yedan.EagleTexturePicker
                 // must never select/import while the menu or side panel is open.
                 evt.StopPropagation();
                 evt.PreventDefault();
+                return true;
+            }
+            if (control && evt.shiftKey && evt.keyCode == KeyCode.F)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                ShowToolbarFilterMenu();
                 return true;
             }
             if (control && evt.keyCode == KeyCode.F)
@@ -841,6 +852,15 @@ namespace Yedan.EagleTexturePicker
                 return;
             PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
             ShowMenuAt(model, new Vector2(-1f, -1f), _railFilterButton);
+        }
+
+        private void ShowToolbarFilterMenu()
+        {
+            if (_disposed)
+                return;
+            PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
+            model.title = "筛选工具";
+            ShowMenuAt(model, new Vector2(-1f, -1f), _toolbarFilterButton);
         }
 
         private void ShowMenuAt(

@@ -260,6 +260,10 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(arrangement);
                 StringAssert.Contains("排列方式", arrangement.tooltip,
                     "Native top toolbar third icon is Arrangement, not an old text Sort button.");
+                Button filterTool = doc.Q<Button>("v2-toolbar-filter");
+                Assert.IsNotNull(filterTool);
+                StringAssert.Contains("Ctrl+Shift+F", filterTool.tooltip,
+                    "Native funnel icon is the filter tool with its native shortcut.");
                 Assert.IsNotNull(doc.Q("v2-toolbar-search-caret"),
                     "Native search field shows a disclosure caret beside the magnifier.");
                 Assert.IsTrue(doc.Q("v2-toolbar-search-box").ClassListContains("v2-toolbar-search-box"));

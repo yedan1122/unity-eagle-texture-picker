@@ -228,3 +228,9 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 放大检查发现密度滑杆在最大密度时旋钮/填充按40px步长越出50px轨道，覆盖“＋”按钮。修正为20px步长、最大填充45px、旋钮40px，真实窗口现在清楚显示“− 轨道(旋钮在轨道内) ＋ 排列图标 搜索框”，互不重叠。新增结构回归锁定knob<=40/fill<=50。
 - 测试：全套 **77=68通过+9跳过，0失败**；真实图形panel复跑 **3/3通过**（含760×650缩放语义不变量）；桩0/0。图标测试覆盖新增Layout与ChevronDown。
 - 仍未对齐：原生“插件/动作/筛选工具”顶部图标与拖动找相似入口、右侧置顶/窗口Chrome属于宿主或尚未接入的功能，不可用假按钮声称一一对应。原生菜单“更多”等内部图标及右侧可编辑字段/色板等仍待继续。
+
+## 24. 筛选工具入口与原生内联筛选栏对照
+
+- 顶部新增自绘漏斗图标`v2-toolbar-filter`，位于排列方式与搜索框之间，tooltip=`筛选工具（Ctrl+Shift+F）`；接Ctrl+Shift+F（stub补shiftKey）和按钮点击，独立锚定在漏斗按钮下，不再错误锚到左下“筛选”。真实点击已打开标题“筛选工具”的弹出菜单：[eagle-live/21-plugin-layout-funnel-toolbar-icons.png](./evidence/eagle-live/21-plugin-layout-funnel-toolbar-icons.png)、[eagle-live/22-plugin-funnel-opens-existing-more-menu.png](./evidence/eagle-live/22-plugin-funnel-opens-existing-more-menu.png)。
+- **诚实差距**：只读点击原生漏斗后，原生在工具条下方展开内联筛选栏，包含`颜色 / 标签 / 文件夹 / 形状 / 评分 / 格式 / ＋`，而非弹出菜单；再点漏斗收起：[eagle-live/native-filter-tool-inline-bar.png](./evidence/eagle-live/native-filter-tool-inline-bar.png)。插件目前仅把漏斗接到现有More命令树的筛选相关操作并命名筛选工具，**不等同于原生内联筛选栏**；颜色/标签/文件夹/形状/评分等组合筛选尚未实现，继续列为未完成。
+- 自动回归：全套77=68通过+9跳过，0失败；真实图形panel复跑3/3通过（含760×650缩放）；桩0/0。已验证真实按钮打开、关闭并保留选中素材。

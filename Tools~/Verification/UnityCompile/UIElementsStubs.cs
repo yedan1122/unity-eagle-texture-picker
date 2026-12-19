@@ -125,6 +125,7 @@ namespace UnityEngine.UIElements
         public KeyCode keyCode { get; set; }
         public bool ctrlKey { get; set; }
         public bool commandKey { get; set; }
+        public bool shiftKey { get; set; }
     }
 
     public class ClickEvent : EventBase

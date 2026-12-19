@@ -319,7 +319,7 @@ namespace Yedan.EagleTexturePicker.Tests
             int total = size * size;
             foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Preview,
                 PickerIconKind.More, PickerIconKind.Import, PickerIconKind.Layout,
-                PickerIconKind.ChevronDown })
+                PickerIconKind.ChevronDown, PickerIconKind.Filter })
             {
                 byte[] icon = PickerIcons.BuildRgba(kind, size, 2);
                 int painted = 0;
