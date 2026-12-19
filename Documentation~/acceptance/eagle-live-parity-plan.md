@@ -99,3 +99,12 @@
 - 曾尝试把该开关直接接到 CatalogQueryEngine（默认 OFF），真实回归出现10项既有功能测试失败：标签编辑/冲突/Undo/离线恢复等用例依赖选择父目录时仍能解析子目录素材，属会破坏现有绑定/标签业务的行为变化，而不是纯视觉决策。
 - 已回退该查询语义接线，CatalogQueryEngine恢复原有父子目录包含行为；该开关目前仍仅保存显示偏好，**不算完成**。后续必须在保留现有业务正确性的前提下，先与用户可用性/业务范围确认原生默认 OFF 是否适用，或仅在目录浏览显示层过滤而不破坏素材编辑目标解析。
 - 回退后最终真实无图形全套恢复 **73=64通过+9跳过，0失败**；桩0/0。
+
+## 10. 真实TA_Work重编译后的布局/显示面板逐项验证（完成一项真实交互对照）
+
+- 程序集重载后真实工作台右键图墙 padding 成功弹出新面板，不再出现旧“图墙”菜单：[eagle-live/05-plugin-layout-display-panel-default.png](./evidence/eagle-live/05-plugin-layout-display-panel-default.png)。显示“布局与显示”、布局方式自适应状态、ON/OFF显示选项与刷新，默认与原生菜单语义一致（当前为分组按钮列表，视觉尚未做原生开关/下拉逐像素）。
+- 真实点击“显示扩展名标签”：文字变OFF，所有卡片左上PNG等格式徽标立即消失，图墙不重建为旧样式：[eagle-live/06-plugin-layout-badge-off.png](./evidence/eagle-live/06-plugin-layout-badge-off.png)。
+- 继续真实点击关闭“显示名称/显示简介·尺寸/显示扩展名”：文字全部变OFF，卡片只剩图像tile，自动去掉整条46px元数据带并按可用高度重新排成更紧凑行，图像比例保持：[eagle-live/07-plugin-layout-metadata-off-compact.png](./evidence/eagle-live/07-plugin-layout-metadata-off-compact.png)。
+- 继续关闭“显示侧栏”：整个左栏消失，图墙扩展到全宽；再关闭“显示检查器”：右栏与分隔线消失，图墙再次扩展，顶部工具条同步重新排布：[eagle-live/08-plugin-layout-both-rails-off-fullwall.png](./evidence/eagle-live/08-plugin-layout-both-rails-off-fullwall.png)。
+- 随后把上述六项逐一恢复ON并关闭面板，确认双侧栏、文件名/尺寸、扩展名、格式徽标与三栏布局全部恢复：[eagle-live/09-plugin-restored-default-three-column.png](./evidence/eagle-live/09-plugin-restored-default-three-column.png)。显示偏好已由真实点击写入并持久化。
+- 仍只算部分：原生性能/质量分段、排列方式下拉/升降序、下拉式简介选择、子文件夹内容真实查询语义、原生精确开关/下拉样式尚未完成；右侧素材/文件夹 Inspector 的编辑交互仍是下一大项。1:1总体仍未通过。
