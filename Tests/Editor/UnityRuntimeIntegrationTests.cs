@@ -1948,6 +1948,111 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EaglePendingUndoConflictTestLibrary_" + token,
+                LibraryDisplayName = "Pending Undo Conflict Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "pending_undo_conflict_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                string libraryKey = first.LibraryKey;
+
+                gateway.FailReadAfterUpdate = true;
+                yield return WaitForTask(first.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.PendingConfirmation, first.TagState);
+                Assert.IsNotNull(first.LastTagUndo);
+                WorkspaceStateData pending = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(pending.pendingTagEdit);
+                Assert.IsTrue(pending.pendingTagEdit.pendingWriteIsUndo);
+                Assert.IsNotNull(pending.pendingTagEdit.undoRecord);
+                Assert.IsNotNull(pending.lastTagUndo);
+
+                first.Dispose();
+                first = null;
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.PendingConfirmation, second.TagState);
+                Assert.IsNotNull(second.LastTagUndo);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+
+                gateway.CatalogItems[0].tags = TagRules.Normalize(
+                    new[] { "Original", "DraftTag", "External" });
+                gateway.CatalogItems[0].lastModified += 9;
+                yield return WaitForTask(second.ReconcileTagAsync());
+
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Reconcile must not write when neither undo target nor saved tags match EAGLE.");
+                Assert.IsTrue(TagRules.AreEquivalent(
+                    new[] { "Original", "DraftTag", "External" }, gateway.CatalogItems[0].tags),
+                    "External EAGLE tags must remain untouched.");
+                Assert.IsNull(second.LastTagUndo,
+                    "An undo record that no longer matches EAGLE must not remain offered as safe undo.");
+                Assert.IsNotNull(second.SelectedItem);
+                Assert.GreaterOrEqual(Array.IndexOf(second.SelectedItem.tags, "External"), 0,
+                    "The catalog snapshot should surface the external tags discovered by reconcile.");
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("既不是撤销目标也不是保存后的内容", second.Notice);
+                StringAssert.Contains("无法撤销", second.Notice);
+                WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(reconciled.pendingTagEdit);
+                Assert.IsNull(reconciled.lastTagUndo);
+
+                yield return WaitForTask(second.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "A cleared unsafe undo record must not trigger another write.");
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("没有可撤销", second.Notice);
+                Assert.IsTrue(TagRules.AreEquivalent(
+                    new[] { "Original", "DraftTag", "External" }, gateway.CatalogItems[0].tags));
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

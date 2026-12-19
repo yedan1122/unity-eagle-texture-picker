@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_PendingUndoExternalChange_ReconcileRefusesUndoAndPreservesExternalTags
+scenario=save succeeds Original -> Original,DraftTag; undo POST applies Original then readback fails -> PendingConfirmation pending-undo snapshot persisted; reopen restores Pending without replay; external writer changes gateway tags to Original,DraftTag,External and bumps lastModified; Reconcile reads third state
+result=Passed: Outcome Conflict with error explaining neither undo target nor saved tags match; no new write (UpdateTagsCalls stays 2); external tags remain; state Idle, pending cleared, undo record cleared from session/workspace; SelectedItem shows External from reconcile read; notice contains 既不是撤销目标也不是保存后的内容 / 无法撤销; subsequent UndoLastTagSaveAsync makes no write and notice contains 没有可撤销
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway simulating external write and undo readback failure; NOT real EAGLE concurrency/network failure or GUI
+defaultSuite=28 total, 22 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
