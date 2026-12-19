@@ -676,6 +676,75 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "EagleFastThumb_" + Guid.NewGuid().ToString("N"));
+            string infoDir = Path.Combine(root, "images", "fast-item.info");
+            Directory.CreateDirectory(infoDir);
+            string pngPath = Path.Combine(infoDir, "FastProbe.png");
+            Texture2D source = new Texture2D(512, 256, TextureFormat.RGBA32, false);
+            try
+            {
+                var pixels = new Color32[512 * 256];
+                for (int i = 0; i < pixels.Length; i++)
+                    pixels[i] = new Color32((byte)(i & 255), 130, 60, 255);
+                source.SetPixels32(pixels);
+                source.Apply(false, false);
+                byte[] png = ImageConversion.EncodeToPNG(source);
+                Assert.IsNotNull(png); Assert.Greater(png.Length, 16);
+                File.WriteAllBytes(pngPath, png);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(source); }
+            var item = new EagleItem
+            {
+                id = "fast-item", name = "FastProbe", ext = "png",
+                size = new FileInfo(pngPath).Length, width = 512, height = 256,
+                tags = new string[0], folders = new string[0], modificationTime = 10, lastModified = 10
+            };
+            var service = new ThumbnailService(new FreeImageDecoder());
+            try
+            {
+                service.Configure("temp-fast-lib", root, false, true, false, false);
+                string key = service.GetKey(item);
+                StringAssert.Contains("quality-fast", key);
+                service.SetDemands(new List<ThumbnailDemand>
+                {
+                    new ThumbnailDemand { item = item, priority = ThumbnailPriority.Current }
+                });
+                var completedField = typeof(ThumbnailService).GetField(
+                    "_workerCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
+                var completed = (System.Collections.ICollection)completedField.GetValue(service);
+                DateTime readyDeadline = DateTime.UtcNow.AddSeconds(15);
+                while (completed.Count == 0 && DateTime.UtcNow < readyDeadline)
+                {
+                    service.Tick(); System.Threading.Thread.Sleep(5); yield return null;
+                }
+                Assert.IsTrue(completed.Count > 0, "Performance worker should finish decoding.");
+                object outcome = null;
+                foreach (object itemOutcome in (System.Collections.IEnumerable)completed) { outcome = itemOutcome; break; }
+                Type outcomeType = outcome.GetType();
+                Assert.IsTrue(string.IsNullOrEmpty((string)outcomeType.GetField("error").GetValue(outcome)),
+                    "Performance mode must decode a real image, not return an error/blank texture.");
+                int decodedWidth = (int)outcomeType.GetField("width").GetValue(outcome);
+                int decodedHeight = (int)outcomeType.GetField("height").GetValue(outcome);
+                Assert.LessOrEqual(decodedWidth, 256, "Performance mode bounds max decode dimension to 256.");
+                Assert.AreEqual(256, decodedWidth);
+                Assert.AreEqual(128, decodedHeight);
+                byte[] rgba = (byte[])outcomeType.GetField("displayRgba").GetValue(outcome);
+                Assert.AreEqual(decodedWidth * decodedHeight * 4, rgba.Length);
+                service.Tick();
+                Texture2D cached = service.GetCachedTexture(item);
+                Assert.IsNotNull(cached, "Performance outcome must upload into the normal cache.");
+                Assert.AreEqual(256, cached.width);
+            }
+            finally
+            {
+                service.Dispose();
+                try { Directory.Delete(root, true); } catch { }
+            }
+        }
+
         private static bool NativeHeaderItemStub(Rect rect, UnityEngine.Object[] targets)
         {
             return false;

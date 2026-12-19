@@ -148,3 +148,8 @@
 - 期间实机自检发现：切到性能档时旧活动构建只出现灰色空缩略图。定位为缓存键已改变但 `JustifiedGridWallView` 的 displaySignature 未含 thumbnailQuality，重建未触发，卡片仍持旧键/旧已销毁纹理。已把 quality 位加入刷新与重建两处 displaySignature；全套回归74=65通过+9跳过。
 - TA_Work DLL 时间戳23:41:56早于 Grid 修复文件23:42:39，最后真实操作仍是修复前构建：性能档一度灰图，已点击恢复质量档并关闭面板，确认缩略图恢复且右栏回到全部素材文件夹 Inspector；不把恢复后的画面当作性能档通过。性能档最终实屏仍待重编译后复验。
 - 实机确认新“＋ 添加标签”按钮已显示在右 Inspector 标签区下方；点击进入标签编辑器尚未实屏操作。
+
+### 14.1 性能档解码真实自动化补证
+
+- 新增真实 Unity 测试 `ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads`：生成512×256真实PNG，配置 performance档，FreeImage真实解码输出必须256×128、RGBA长度正确、无解码错误、通过普通缓存上传并可取得256px纹理。测试通过，排除性能解码链路产生灰图的可能。
+- 完整回归：真实无图形 **75=66通过+9跳过，0失败**；API桩0/0。性能档在TA_Work中仍待重编译后复验；当前程序集时间戳23:41:56早于Grid修复，故未把灰图前态当通过。真实窗口已关闭面板并恢复质量档/文件夹Inspector。
