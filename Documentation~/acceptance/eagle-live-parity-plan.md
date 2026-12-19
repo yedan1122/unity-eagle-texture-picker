@@ -495,3 +495,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 自动化：现有显示精度测试加入：Dark backdrop输出[24,25,28,255]；透明源RGB经ImagePixels RGB合成也得到24,25,28；不透明黑仍原样0,0,0,255；Mid128/Light216保持。真实无图形全套 **82=73通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真机TA_Work重载1313×763：中央区主色由旧(32,32,32)变为(24,25,28)，面积采样338656像素；切到与用户对比图相同的风暴英雄文件夹，透明gootrail4样本背景(24,25,28)4139像素、gootrail6背景(24,25,28)1473像素，行间空隙亦24,25,28；不透明素材黑/彩内容不变。证据：[eagle-live/56-plugin-central-wall-native-dark-backdrop-transparent-tiles-1313x763.png](./evidence/eagle-live/56-plugin-central-wall-native-dark-backdrop-transparent-tiles-1313x763.png)。
 - 未验证范围：本轮以当前持久化Dark预览背景作原生对照；Checker/Mid/Light三档背景RGB未取得同条件原生实屏，不宣称逐项一致；右侧Inspector预览框属于独立区域，未包含在本轮中央图墙修复。
+
+## 50. 用户要求：把橙色E图标改为图2式圆角图标框＋白字E并确保清晰
+
+- 定位：活动工作台UXML/USS中已无橙色E文字控件；旧未启用的brand-mark是蓝底白E。橙色E是Unity给EditorWindow tab的通用Editor脚本/窗口默认图标。`EagleTexturePickerWindow.OnEnable`此前仅`new GUIContent(WindowTitle)`，image为空，所以沿用该默认图标。浮动窗口最上方灰色图案属于宿主OS/项目标题栏，不属于EditorWindow可控的tab内容；可控且用户要求的窗口tab图标由`titleContent.image`指定。
+- 新资产：原创16×16逻辑画布`EagleIcon_BrandE`，蓝色上亮下深渐变（#4AA9FF→#006AEB类冷蓝）圆角方框，内部像素对齐纯白块状E；参考图2的框/配色与白字E要求，不直接打包原始SVG。base64px及d100/d125/d150/d200(16/20/24/32px)五张；E笔画在目标尺寸用整数矩形绘制：16px时2px竖笔画、6×8px字面，36个纯白不透明核心像素，仅圆角蓝框有抗锯齿；透明外区RGB写亮蓝，避免黑晕。四密度meta继续无mip/NPOT/压缩，全部通过暗内部审计。
+- 接入：`PickerIconKind.BrandE`，`EagleTexturePickerWindow.OnEnable`按`pixelsPerPoint`取对应密度纹理设置`new GUIContent(WindowTitle, brandIcon)`；其余标题、菜单、业务、布局不变。没有用假图标替换原生Eagle原版库Logo；左侧图库Logo仍为原版蓝底层叠图标。
+- 验证：真实Unity窗口生命周期测试`EagleWindow_CreateGUI_BuildsWorkbenchInRealEditorWindow`新增断言：`titleContent.image`非空、名称`EagleIcon_BrandE_d<density>`、宽高与16×density一致；活动图标测试加入BrandE精确尺寸/四密度/透明区审计，变体数>=88。真实无图形全套 **82=73通过+9跳过，0失败**；真实图形panel **3/3通过**；API桩补GUIContent(text,Texture)后0/0。实屏宿主tab受Unity/OS缓存和浮动窗口chrome影响，本轮以真实EditorWindow对象titleContent与资源解码断言证实绑定；资产实际1×、2×、4×放大的清晰度接触表见 [57](./evidence/eagle-live/57-brand-e-frame-white-e-crisp-preview.png)。
+- 诚实限制：未能把用户已浮动的工作台重新停靠到主编辑器来截取Unity dock tab图标像素（不擅自改用户窗口布局）；若用户要换的橙色E不在EditorWindow tab而在其他Unity内置资产图标位置，需要再给带上下文的截图定位；当前已完成可编程的窗口标题图标替换。

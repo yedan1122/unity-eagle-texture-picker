@@ -116,7 +116,11 @@ namespace Yedan.EagleTexturePicker
 
         private void OnEnable()
         {
-            titleContent = new GUIContent(WindowTitle);
+            // Use the plugin-owned rounded blue frame with a pixel-crisp white E.
+            // Unity otherwise shows its generic orange editor-script icon on
+            // the window tab and taskbar.
+            Texture2D brandIcon = PickerIcons.Get(PickerIconKind.BrandE, EditorGUIUtility.pixelsPerPoint);
+            titleContent = new GUIContent(WindowTitle, brandIcon);
             minSize = new Vector2(WindowMinWidth, WindowMinHeight);
         }
 

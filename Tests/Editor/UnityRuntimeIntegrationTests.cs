@@ -571,6 +571,13 @@ namespace Yedan.EagleTexturePicker.Tests
             EagleTexturePickerWindow window = ScriptableObject.CreateInstance<EagleTexturePickerWindow>();
             try
             {
+                Texture2D brandIcon = window.titleContent.image as Texture2D;
+                Assert.IsNotNull(brandIcon, "EditorWindow uses the plugin-owned blue frame white E title icon.");
+                int expectedDensity = PickerIcons.DensityPercentFor(EditorGUIUtility.pixelsPerPoint);
+                Assert.AreEqual("EagleIcon_BrandE_d" + expectedDensity, brandIcon.name);
+                int expectedIconPixels = (int)Math.Floor(16 * expectedDensity / 100.0 + 0.5);
+                Assert.AreEqual(expectedIconPixels, brandIcon.width);
+                Assert.AreEqual(expectedIconPixels, brandIcon.height);
                 window.CreateGUI();
                 VisualElement workbench = window.rootVisualElement.Q("workbench-root");
                 Assert.IsNotNull(workbench, "The real EditorWindow must create the workbench tree.");

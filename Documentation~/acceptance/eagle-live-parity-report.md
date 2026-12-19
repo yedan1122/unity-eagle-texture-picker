@@ -52,6 +52,7 @@
 | 工具栏已有图标/文字 | 原生中心底#18191C；搜索框198×30底#131416；轨88×3、圆点11；返回204/禁用前进72；layout/filter204、search248、caret107、hint160；缩放减9×1加9×9亮116；标题normal权重0.915 | [54最终实屏1313×763](./evidence/eagle-live/54-plugin-toolbar-existing-icons-fonts-native-1313x763.png)、原生用户对照图 | 底色/搜索框/滑轨/圆点尺寸颜色完全对齐；返回201/前进66，layout203/filter210/search248/caret100/hint157–160，缩放119；标题权重接近但宽139对130/高14对12；缺拼图/闪电/相机未假造 |
 | 文件夹树引导线/缩进/选中底 | 原生根图标中心29、子项48.5；1px线(70,72,74)@x29从首子行至末子行，圆角半径约6结束x34；当前行#353639 x35..228 194×26 | [55最终实屏1313×763](./evidence/eagle-live/55-plugin-folder-tree-native-guide-line-inset-selection-1313x763.png)、[55b 2×](./evidence/eagle-live/55b-plugin-folder-tree-guide-2x.png)、原生01基线 | 递归引导线、实色(70,72,74)、圆角弧线/端点、根/子缩进、内缩选中底全部实屏+DOM测试；行距仍25对原生约27，整线短约4px；箭头仍文本字形 |
 | 中部预览图背景（Dark） | 原生中央墙与透明PNG后方(24,25,28)#18191C；不透明黑保持0,0,0 | [56最终透明文件夹实屏](./evidence/eagle-live/56-plugin-central-wall-native-dark-backdrop-transparent-tiles-1313x763.png)、用户合成原生图 | DisplayBackdrop/ImagePixels Dark从#202020改RGB(24,25,28)，实屏主色/透明gootrail区域/空隙均变为原生色；Checker/Mid/Light未同条件验证 |
+| 窗口tab品牌图标 | 用户要求图2式蓝渐变圆角框＋白字E，确保清晰 | [57 1×/2×/4×清晰度接触表](./evidence/eagle-live/57-brand-e-frame-white-e-crisp-preview.png)、[图标manifest](./evidence/eagle-icon-density-manifest.txt) | 原创BrandE 16px逻辑画布，四密度无mip/NPOT/压缩，E为整数像素纯白核心；真实EditorWindow titleContent.image断言通过；需停靠主编辑器才能实拍dock tab图标，未擅改窗口布局 |
 
 ## 自动化证据
 

@@ -228,6 +228,7 @@ namespace UnityEngine
         public static readonly GUIContent none = new GUIContent(string.Empty);
         public GUIContent(string text) { this.text = text; }
         public GUIContent(string text, string tooltip) { this.text = text; this.tooltip = tooltip; }
+        public GUIContent(string text, Texture image) { this.text = text; this.image = image; }
         public string text;
         public string tooltip;
         public Texture image;
