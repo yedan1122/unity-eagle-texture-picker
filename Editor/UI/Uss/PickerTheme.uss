@@ -2,26 +2,26 @@
  * 主背景 #181A1C，浮层 #25272B；橙色 #FF8200 只承担选中/导入强调。
  * 结构分隔线仅 v2-vdivider / v2-hdivider 两条 1 物理像素留端线。 */
 .v2-root {
-    background-color: #181A1C;
+    background-color: #18191C;
     color: #E1E3E5;
     font-size: 12px;
     flex-grow: 1;
     position: relative;
 }
-.v2-root.theme-light { background-color: #181A1C; color: #E1E3E5; }
-.v2-frame { flex-grow: 1; position: relative; border-width: 0px; background-color: #181A1C; overflow: hidden; }
+.v2-root.theme-light { background-color: #18191C; color: #E1E3E5; }
+.v2-frame { flex-grow: 1; position: relative; border-width: 0px; background-color: #18191C; overflow: hidden; }
 
 /* A · 左侧目录完整贯穿主内容到底；旧左下名称/分隔节点已移除。 */
 .v2-main { flex-grow: 1; flex-direction: row; min-height: 0px; }
-.v2-left-rail { width: 160px; flex-shrink: 0; flex-direction: column; min-height: 0px; background-color: #1F2125; }
+.v2-left-rail { width: 160px; flex-shrink: 0; flex-direction: column; min-height: 0px; background-color: #1F2023; }
 .v2-library-label { height: 24px; padding-left: 8px; padding-right: 8px; margin-top: 6px; color: #c9c9c9; -unity-font-style: bold; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; }
 .v2-category-scroll { flex-grow: 1; min-height: 0px; }
 .v2-category-host { flex-grow: 1; padding-top: 3px; padding-bottom: 6px; }
 .v2-category-row { height: 25px; flex-direction: row; align-items: center; padding-right: 6px; margin-left: 4px; margin-right: 4px; border-radius: 3px; }
 .v2-category-row:hover { background-color: #393C40; }
-.v2-category-row.is-current { background-color: #393C40; color: #ff8200; }
+.v2-category-row.is-current { background-color: #2A2B30; color: #E1E3E5; }
 .v2-category-label { flex-grow: 1; flex-shrink: 1; color: #d0d0d0; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v2-category-row.is-current .v2-category-label { color: #ff8200; }
+.v2-category-row.is-current .v2-category-label { color: #E1E3E5; }
 .v2-category-count { color: #96999F; font-size: 11px; margin-left: 6px; }
 .v2-category-arrow { width: 16px; color: #96999F; -unity-text-align: middle-center; }
 .v2-category-arrow:hover { color: #ffffff; }
@@ -32,11 +32,11 @@
 .v2-vdivider { background-color: #303238; margin-top: 8px; margin-bottom: 8px; align-self: stretch; flex-shrink: 0; }
 .v2-hdivider { background-color: #303238; margin-left: 8px; margin-right: 8px; flex-shrink: 0; }
 
-.v2-right-column { flex-grow: 1; flex-shrink: 1; min-width: 0px; flex-direction: column; min-height: 0px; background-color: #181A1C; }
+.v2-right-column { flex-grow: 1; flex-shrink: 1; min-width: 0px; flex-direction: column; min-height: 0px; background-color: #18191C; }
 .v2-wall-region { flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; }
 .v2-grid-host { flex-grow: 1; min-height: 0px; }
 .v2-empty-label { position: absolute; left: 14px; right: 14px; top: 20px; color: #96999F; -unity-text-align: upper-left; white-space: normal; }
-.v2-bottom-bar { height: 30px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 8px; padding-right: 5px; background-color: #1F2125; }
+.v2-bottom-bar { height: 30px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 8px; padding-right: 5px; background-color: #1F2023; }
 .v2-selected-name { flex-grow: 0; flex-shrink: 1; max-width: 40%; min-width: 0px; color: #E1E3E5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .v2-meta-label { flex-grow: 0; flex-shrink: 1; min-width: 0px; margin-left: 8px; color: #96999F; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .v2-target-hint { flex-grow: 0; flex-shrink: 1; max-width: 32%; min-width: 0px; margin-left: 10px; color: #E1E3E5; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
@@ -84,14 +84,20 @@
 /* v2.2 无缝图墙：卡片本身不参与边框/圆角/padding/margin；真实 RGBA 中间层
  * 直接显示在屏幕尺度独立棋盘/底色层上；选中/焦点/比较由绝对覆盖层绘制，
  * 改色不改变内容尺寸，不产生布局回流。 */
-.texture-card { flex-grow: 0; flex-shrink: 0; flex-basis: auto; padding: 0px; margin: 0px; border-width: 0px; border-color: transparent; border-radius: 0px; background-color: transparent; flex-direction: row; align-items: stretch; overflow: visible; }
-.texture-card-thumb { flex-grow: 1; flex-shrink: 1; margin: 0px; padding: 0px; border-width: 0px; border-radius: 0px; position: relative; overflow: hidden; background-color: transparent; }
+.texture-card { flex-grow: 0; flex-shrink: 0; flex-basis: auto; padding: 0px; margin: 0px; border-width: 0px; border-color: transparent; border-radius: 0px; background-color: transparent; flex-direction: column; align-items: stretch; overflow: visible; }
+.texture-card-frame { flex-grow: 0; flex-shrink: 0; margin: 0px; padding: 0px; border-width: 0px; position: relative; overflow: visible; background-color: transparent; }
+.texture-card-thumb { flex-grow: 0; flex-shrink: 0; width: 100%; height: 100%; margin: 0px; padding: 0px; border-width: 0px; border-radius: 3px; position: relative; overflow: hidden; background-color: transparent; }
 .texture-card-image { width: 100%; height: 100%; flex-grow: 1; flex-shrink: 1; }
-.texture-card-boundary { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: #42464D; border-radius: 0px; background-color: transparent; }
-.texture-card-selection { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: transparent; border-radius: 0px; background-color: transparent; }
-.texture-card:focus .texture-card-selection { border-color: #E1E3E5; }
-.texture-card.is-compare .texture-card-selection { border-color: #E1E3E5; }
-.texture-card.is-selected .texture-card-selection, .texture-card.is-selected:hover .texture-card-selection { border-color: #FF8200; }
+.texture-card-boundary { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: #353639; border-radius: 3px; background-color: transparent; }
+.texture-card-selection { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-width: 0px; border-color: transparent; border-radius: 3px; background-color: transparent; }
+.texture-card:focus .texture-card-selection { border-color: #3297FF; }
+.texture-card.is-compare .texture-card-selection { border-color: #3297FF; }
+.texture-card.is-selected .texture-card-selection, .texture-card.is-selected:hover .texture-card-selection { border-color: #3297FF; }
+.texture-card-format { position: absolute; left: 6px; top: 6px; padding-left: 4px; padding-right: 4px; padding-top: 1px; padding-bottom: 1px; color: #FFFFFF; background-color: rgba(10, 11, 13, 0.72); border-radius: 2px; font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.texture-card-meta { flex-grow: 0; flex-shrink: 0; width: 100%; margin: 0px; padding-top: 5px; padding-left: 2px; padding-right: 2px; flex-direction: column; align-items: center; overflow: hidden; }
+.texture-card-name { max-width: 100%; margin: 0px; padding-left: 5px; padding-right: 5px; padding-top: 1px; padding-bottom: 1px; color: #E1E3E5; font-size: 12px; border-radius: 2px; -unity-text-align: upper-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texture-card.is-selected .texture-card-name { background-color: #3297FF; color: #FFFFFF; }
+.texture-card-dimensions { max-width: 100%; margin-top: 1px; color: #96999F; font-size: 11px; -unity-text-align: upper-center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .texture-card-placeholder { position: absolute; left: 5px; right: 5px; top: 5px; bottom: 5px; color: #96999F; font-size: 11px; -unity-text-align: middle-center; white-space: normal; }
 .theme-dark .texture-card, .theme-light .texture-card { background-color: transparent; border-width: 0px; border-color: transparent; border-radius: 0px; }
 .theme-dark .texture-card:hover, .theme-light .texture-card:hover { background-color: transparent; border-color: transparent; }

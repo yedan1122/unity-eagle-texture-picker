@@ -1468,31 +1468,44 @@ namespace Yedan.EagleTexturePicker.Tests
                             "i=" + i + " row=" + firstVisible.Index + " rowHeight=" + firstVisible.Height +
                             " available=" + metrics.AvailableWidth + " density=" + f.Controller.Density +
                             " resolved=" + card.resolvedStyle.width);
-                        Assert.AreEqual(firstVisible.Height, card.style.height.value.value, 0.05f);
+                        Assert.AreEqual(firstVisible.Height + metrics.LabelBandHeight, card.style.height.value.value, 0.05f,
+                            "Card height = justified image row + Eagle filename/dimensions strip.");
                         Image image = card.Q<Image>();
                         Assert.IsNotNull(image);
                         Assert.AreEqual(ScaleMode.ScaleToFit, image.scaleMode, "No stretch/crop; ScaleToFit preserves pixels.");
-                        Assert.IsFalse(card.ClassListContains("texture-card-name"));
-                        Assert.AreEqual(3, card.childCount,
-                            "Card contains thumbnail host, 1px boundary overlay and independent selection overlay.");
-                        Assert.IsTrue(card[0].ClassListContains("texture-card-thumb"));
-                        Assert.IsTrue(card[1].ClassListContains("texture-card-boundary"));
-                        Assert.IsTrue(card[2].ClassListContains("texture-card-selection"));
+                        Assert.AreEqual(2, card.childCount, "Card contains image frame plus metadata strip.");
+                        VisualElement frame = card[0];
+                        Assert.IsTrue(frame.ClassListContains("texture-card-frame"));
+                        Assert.AreEqual(3, frame.childCount,
+                            "Image frame contains thumbnail host, 1px boundary overlay and independent selection overlay.");
+                        Assert.IsTrue(frame[0].ClassListContains("texture-card-thumb"));
+                        Assert.IsTrue(frame[1].ClassListContains("texture-card-boundary"));
+                        Assert.IsTrue(frame[2].ClassListContains("texture-card-selection"));
+                        Assert.IsTrue(card[1].ClassListContains("texture-card-meta"));
+                        Label badge = frame.Q<Label>("texture-card-format");
+                        Label fileName = card.Q<Label>("texture-card-filename");
+                        Label dimensions = card.Q<Label>("texture-card-dimensions");
+                        Assert.IsNotNull(badge); Assert.IsNotNull(fileName); Assert.IsNotNull(dimensions);
+                        Assert.AreEqual(JustifiedGridWallView.FormatCardBadge(ordered[i]), badge.text);
+                        Assert.AreEqual(JustifiedGridWallView.FormatCardFileName(ordered[i]), fileName.text);
+                        Assert.AreEqual(JustifiedGridWallView.FormatCardDimensions(ordered[i]), dimensions.text);
                         float physicalPixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
-                        Assert.AreEqual(physicalPixel, card[1].style.borderLeftWidth.value, 0.0001f);
-                        Assert.AreEqual(physicalPixel, card[1].style.borderTopWidth.value, 0.0001f);
-                        Assert.AreEqual(physicalPixel, card[2].style.borderLeftWidth.value, 0.0001f);
+                        Assert.AreEqual(physicalPixel, frame[1].style.borderLeftWidth.value, 0.0001f);
+                        Assert.AreEqual(physicalPixel, frame[1].style.borderTopWidth.value, 0.0001f);
+                        Assert.AreEqual(physicalPixel, frame[2].style.borderLeftWidth.value, 0.0001f);
                         Rect cardWorld = card.worldBound;
-                        Rect boundaryWorld = card[1].worldBound;
-                        Rect selectionWorld = card[2].worldBound;
-                        Assert.AreEqual(cardWorld.xMin, selectionWorld.xMin, 0.05f, "Selection left is inside card.");
-                        Assert.AreEqual(cardWorld.yMin, selectionWorld.yMin, 0.05f, "Selection top is inside card.");
-                        Assert.AreEqual(cardWorld.xMax, selectionWorld.xMax, 0.05f,
-                            "Selection right stays on the card edge, not past it.");
-                        Assert.AreEqual(cardWorld.yMax, selectionWorld.yMax, 0.05f,
-                            "Selection bottom stays on the card edge and cannot be covered by the next row.");
-                        Assert.Greater(boundaryWorld.xMax, cardWorld.xMax, "Shared boundary extends into the next column.");
-                        Assert.Greater(boundaryWorld.yMax, cardWorld.yMax, "Shared boundary extends into the next row.");
+                        Rect frameWorld = frame.worldBound;
+                        Rect boundaryWorld = frame[1].worldBound;
+                        Rect selectionWorld = frame[2].worldBound;
+                        Assert.AreEqual(frameWorld.xMin, selectionWorld.xMin, 0.05f, "Selection left is inside image frame.");
+                        Assert.AreEqual(frameWorld.yMin, selectionWorld.yMin, 0.05f, "Selection top is inside image frame.");
+                        Assert.AreEqual(frameWorld.xMax, selectionWorld.xMax, 0.05f,
+                            "Selection right stays on the image frame edge, not past it.");
+                        Assert.AreEqual(frameWorld.yMax, selectionWorld.yMax, 0.05f,
+                            "Selection bottom stays on the image frame edge and cannot be covered by the next row.");
+                        Assert.Greater(boundaryWorld.xMax, frameWorld.xMax, "Shared boundary extends into the next column.");
+                        Assert.Greater(boundaryWorld.yMax, frameWorld.yMax, "Shared boundary extends into the next row.");
+                        Assert.Greater(cardWorld.yMax, frameWorld.yMax, "Metadata strip lies below the image frame.");
                     }
                     // Ratios from real item dimensions: 1:4, 1:2, 1:1, 2:1, 4:1 in the first sequence.
                     for (int i = 0; i < 5; i++)

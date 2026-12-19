@@ -40,6 +40,45 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry()
+        {
+            int[] widths = { 100, 200, 400, 50, 800 };
+            int[] heights = { 100, 200, 200, 200, 200 };
+            JustifiedGridMetrics noBand = JustifiedGridLayout.Compute(widths, heights, 801.3f, 126f, 1.5f, 0f);
+            JustifiedGridMetrics band = JustifiedGridLayout.Compute(widths, heights, 801.3f, 126f, 1.5f, 46f);
+            Assert.AreEqual(46f, band.LabelBandHeight);
+            Assert.AreEqual(noBand.Rows.Count, band.Rows.Count);
+            for (int i = 0; i < noBand.Rows.Count; i++)
+            {
+                JustifiedGridRow a = noBand.Rows[i], b = band.Rows[i];
+                Assert.AreEqual(a.Height, b.Height, 0.0001f, "Image row height unchanged.");
+                Assert.AreEqual(a.Width, b.Width, 0.0001f);
+                Assert.AreEqual(a.Top + i * 46f, b.Top, 0.0001f, "Rows advance by metadata strip.");
+            }
+            for (int i = 0; i < widths.Length; i++)
+            {
+                Assert.AreEqual(noBand.ItemWidth(i), band.ItemWidth(i), 0.0001f);
+                Assert.AreEqual(noBand.ItemLeft(i), band.ItemLeft(i), 0.0001f);
+            }
+            Assert.AreEqual(band.Rows[band.Rows.Count - 1].Bottom + 46f, band.TotalHeight, 0.0001f);
+        }
+
+        [Test]
+        public void ThumbnailChrome_FormatsEagleBadgeFilenameAndDimensions()
+        {
+            var item = new EagleItem { name = "dilie_290", ext = "dds", width = 256, height = 128 };
+            Assert.AreEqual("DDS", JustifiedGridWallView.FormatCardBadge(item));
+            Assert.AreEqual("dilie_290.dds", JustifiedGridWallView.FormatCardFileName(item));
+            Assert.AreEqual("256 × 128", JustifiedGridWallView.FormatCardDimensions(item));
+            var already = new EagleItem { name = "hero.TGA", ext = "tga", width = 0, height = 64 };
+            Assert.AreEqual("TGA", JustifiedGridWallView.FormatCardBadge(already));
+            Assert.AreEqual("hero.TGA", JustifiedGridWallView.FormatCardFileName(already),
+                "Do not duplicate an extension already present in the name.");
+            Assert.AreEqual("—", JustifiedGridWallView.FormatCardDimensions(already));
+            Assert.AreEqual(string.Empty, JustifiedGridWallView.FormatCardBadge(new EagleItem()));
+        }
+
+        [Test]
         public void DisplayBackdrop_CheckerUsesScreenCellsAndStraightRgbaPreservesTrueAlphaAndOpaqueBlack()
         {
             Assert.AreEqual(6, DisplayBackdrop.CheckerCellLogical);

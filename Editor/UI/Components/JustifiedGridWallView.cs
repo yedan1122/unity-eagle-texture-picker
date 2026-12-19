@@ -14,6 +14,7 @@ namespace Yedan.EagleTexturePicker
     internal sealed class JustifiedGridWallView
     {
         private const float HorizontalPadding = 8f;
+        private const float CardMetaBandHeight = 46f;
         private const int PrefetchRows = 2;
         private static readonly float[] TargetRowHeights = { 96f, 126f, 168f };
 
@@ -222,7 +223,7 @@ namespace Yedan.EagleTexturePicker
                 heights[i] = item != null ? item.height : 0;
             }
             _metrics = JustifiedGridLayout.Compute(widths, heights, available, targetRowHeight,
-                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint));
+                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint), CardMetaBandHeight);
             _availableWidth = _metrics.AvailableWidth;
             _rowCount = _metrics.Rows.Count;
             _canvas.style.height = _metrics.TotalHeight;
@@ -467,7 +468,7 @@ namespace Yedan.EagleTexturePicker
             state.rowIndex = rowIndex;
             state.bindKey = bindKey;
             state.element.style.top = geometry.Top;
-            state.element.style.height = geometry.Height;
+            state.element.style.height = geometry.Height + _metrics.LabelBandHeight;
             state.element.style.width = geometry.Width;
             for (int i = geometry.StartIndex; i <= geometry.EndIndex && i < _items.Count; i++)
             {
@@ -528,16 +529,23 @@ namespace Yedan.EagleTexturePicker
         {
             var card = new CardView { item = item, bound = true };
             card.key = _controller.Thumbnails.GetKey(item);
+            float metaBand = _metrics.LabelBandHeight;
             var root = new VisualElement();
             root.AddToClassList("texture-card");
             root.focusable = true;
             root.tabIndex = 0;
             root.style.width = itemWidth;
-            root.style.height = rowHeight;
+            root.style.height = rowHeight + metaBand;
             card.element = root;
+            var frame = new VisualElement { name = "texture-card-frame" };
+            frame.AddToClassList("texture-card-frame");
+            frame.style.width = Length.Percent(100f);
+            frame.style.height = rowHeight;
+            root.Add(frame);
             var thumb = new VisualElement();
             thumb.AddToClassList("texture-card-thumb");
-            thumb.style.height = rowHeight;
+            thumb.style.width = Length.Percent(100f);
+            thumb.style.height = Length.Percent(100f);
             var image = new Image { scaleMode = ScaleMode.ScaleToFit };
             image.AddToClassList("texture-card-image");
             image.style.flexGrow = 1f;
@@ -547,7 +555,13 @@ namespace Yedan.EagleTexturePicker
             placeholder.AddToClassList("texture-card-placeholder");
             thumb.Add(image);
             thumb.Add(placeholder);
-            root.Add(thumb);
+            string badgeText = FormatCardBadge(item);
+            var badge = new Label(badgeText) { name = "texture-card-format", pickingMode = PickingMode.Ignore };
+            badge.AddToClassList("texture-card-format");
+            if (string.IsNullOrEmpty(badgeText))
+                badge.style.display = DisplayStyle.None;
+            thumb.Add(badge);
+            frame.Add(thumb);
             float pixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
             var boundary = new VisualElement
             {
@@ -564,7 +578,7 @@ namespace Yedan.EagleTexturePicker
             // summing into a 2px grid line; layout geometry is unchanged.
             boundary.style.right = -pixel;
             boundary.style.bottom = -pixel;
-            root.Add(boundary);
+            frame.Add(boundary);
             var selection = new VisualElement { name = "texture-card-selection", pickingMode = PickingMode.Ignore };
             selection.AddToClassList("texture-card-selection");
             selection.style.borderLeftWidth = pixel;
@@ -574,7 +588,18 @@ namespace Yedan.EagleTexturePicker
             // Selection is an emphasis frame *inside* the cell on all four
             // edges. It must never extend into the next row: later rows paint
             // above earlier siblings and would cover the bottom orange line.
-            root.Add(selection);
+            frame.Add(selection);
+            var meta = new VisualElement { name = "texture-card-meta", pickingMode = PickingMode.Ignore };
+            meta.AddToClassList("texture-card-meta");
+            meta.style.height = metaBand;
+            var fileName = new Label(FormatCardFileName(item)) { name = "texture-card-filename" };
+            fileName.AddToClassList("texture-card-name");
+            fileName.tooltip = fileName.text;
+            var dimensions = new Label(FormatCardDimensions(item)) { name = "texture-card-dimensions" };
+            dimensions.AddToClassList("texture-card-dimensions");
+            meta.Add(fileName);
+            meta.Add(dimensions);
+            root.Add(meta);
             card.image = image;
             card.placeholder = placeholder;
             root.RegisterCallback<ClickEvent>(evt => OnCardClick(card, evt));
@@ -592,6 +617,33 @@ namespace Yedan.EagleTexturePicker
             ApplySelectionClass(card);
             RefreshThumbnail(card);
             return card;
+        }
+
+        internal static string FormatCardBadge(EagleItem item)
+        {
+            if (item == null)
+                return string.Empty;
+            string ext = (item.ext ?? string.Empty).Trim().TrimStart('.');
+            return ext.Length == 0 ? string.Empty : ext.ToUpperInvariant();
+        }
+
+        internal static string FormatCardFileName(EagleItem item)
+        {
+            if (item == null)
+                return string.Empty;
+            string name = string.IsNullOrWhiteSpace(item.name) ? "未命名素材" : item.name.Trim();
+            string ext = (item.ext ?? string.Empty).Trim().TrimStart('.');
+            if (ext.Length == 0)
+                return name;
+            string suffix = "." + ext;
+            return name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ? name : name + suffix;
+        }
+
+        internal static string FormatCardDimensions(EagleItem item)
+        {
+            if (item == null || item.width <= 0 || item.height <= 0)
+                return "—";
+            return item.width + " × " + item.height;
         }
 
         private void OnCardPointerDown(CardView card, PointerDownEvent evt)

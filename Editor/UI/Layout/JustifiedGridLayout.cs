@@ -21,6 +21,7 @@ namespace Yedan.EagleTexturePicker
         public int ItemCount;
         public float AvailableWidth;
         public float TargetRowHeight;
+        public float LabelBandHeight;
         public float TotalHeight;
         internal int[] ItemRows = new int[0];
         internal float[] ItemLefts = new float[0];
@@ -145,6 +146,18 @@ namespace Yedan.EagleTexturePicker
             IReadOnlyList<int> widths, IReadOnlyList<int> heights,
             float availableWidth, float targetRowHeight, float pixelScale)
         {
+            return Compute(widths, heights, availableWidth, targetRowHeight, pixelScale, 0f);
+        }
+
+        /// <summary>
+        /// labelBandHeight reserves the Eagle-style filename + dimensions strip
+        /// below each image row. Image row height and widths stay aspect-correct;
+        /// only the following row's top and TotalHeight advance by the strip.
+        /// </summary>
+        public static JustifiedGridMetrics Compute(
+            IReadOnlyList<int> widths, IReadOnlyList<int> heights,
+            float availableWidth, float targetRowHeight, float pixelScale, float labelBandHeight)
+        {
             if (widths == null)
                 throw new ArgumentNullException(nameof(widths));
             if (heights == null)
@@ -154,6 +167,8 @@ namespace Yedan.EagleTexturePicker
             float available = finitePositive(availableWidth) ? availableWidth : 1f;
             float target = finitePositive(targetRowHeight) ? targetRowHeight : 1f;
             float scale = finitePositive(pixelScale) ? pixelScale : 0f;
+            float labelBand = !float.IsNaN(labelBandHeight) && !float.IsInfinity(labelBandHeight) &&
+                labelBandHeight > 0f ? labelBandHeight : 0f;
             if (scale > 0f)
                 available = Math.Max(1f / scale, Snap(available, scale));
             int count = widths.Count;
@@ -162,6 +177,7 @@ namespace Yedan.EagleTexturePicker
                 ItemCount = count,
                 AvailableWidth = available,
                 TargetRowHeight = target,
+                LabelBandHeight = labelBand,
                 ItemRows = new int[count],
                 ItemLefts = new float[count],
                 ItemWidths = new float[count],
@@ -242,7 +258,7 @@ namespace Yedan.EagleTexturePicker
                     metrics.ItemWidths[i] = width;
                     x += width;
                 }
-                top = row.Bottom;
+                top = row.Bottom + labelBand;
                 start = end;
             }
             metrics.TotalHeight = top;
