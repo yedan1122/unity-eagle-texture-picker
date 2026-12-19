@@ -12,6 +12,14 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="v2-vdivider" class="v2-vdivider" picking-mode="Ignore" />
                 <ui:VisualElement name="v2-right-column" class="v2-right-column">
+                    <ui:VisualElement name="v2-top-toolbar" class="v2-top-toolbar">
+                        <ui:Label name="v2-toolbar-title" class="v2-toolbar-title" text="全部素材" />
+                        <ui:Label name="v2-toolbar-count" class="v2-toolbar-count" text="" />
+                        <ui:VisualElement name="v2-toolbar-spacer" class="v2-toolbar-spacer" />
+                        <ui:Button name="v2-toolbar-density" class="v2-toolbar-button" text="▦" tooltip="切换缩略图密度" />
+                        <ui:Button name="v2-toolbar-sort" class="v2-toolbar-button" text="排序" tooltip="排序与更多查看选项" />
+                        <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button" text="" tooltip="搜索素材（Ctrl+F）" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="v2-wall-region" class="v2-wall-region">
                         <ui:VisualElement name="grid-list-host" class="v2-grid-host" />
                         <ui:Label name="v2-empty-label" class="v2-empty-label is-hidden" text="" />

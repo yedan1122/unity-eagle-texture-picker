@@ -33,6 +33,11 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _previewButton;
         private readonly Button _moreButton;
         private readonly Button _applyButton;
+        private readonly Label _toolbarTitle;
+        private readonly Label _toolbarCount;
+        private readonly Button _toolbarDensityButton;
+        private readonly Button _toolbarSortButton;
+        private readonly Button _toolbarSearchButton;
         private readonly VisualElement _categoryHost;
         private readonly ScrollView _categoryScroll;
         private readonly JustifiedGridWallView _grid;
@@ -131,6 +136,11 @@ namespace Yedan.EagleTexturePicker
             _previewButton = Required<Button>(documentRoot, "v2-preview-button");
             _moreButton = Required<Button>(documentRoot, "v2-more-button");
             _applyButton = Required<Button>(documentRoot, "apply-button");
+            _toolbarTitle = Required<Label>(documentRoot, "v2-toolbar-title");
+            _toolbarCount = Required<Label>(documentRoot, "v2-toolbar-count");
+            _toolbarDensityButton = Required<Button>(documentRoot, "v2-toolbar-density");
+            _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
+            _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
             _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
 
@@ -224,6 +234,7 @@ namespace Yedan.EagleTexturePicker
             SetActionIcon(_previewButton, PickerIcons.Get(PickerIconKind.Preview, pp), "◉");
             SetActionIcon(_moreButton, PickerIcons.Get(PickerIconKind.More, pp), "⋯");
             SetActionIcon(_applyButton, PickerIcons.Get(PickerIconKind.Import, pp), "⇩");
+            SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
         }
 
         private static void SetActionIcon(Button button, Texture2D icon, string fallbackGlyph)
@@ -259,6 +270,10 @@ namespace Yedan.EagleTexturePicker
             _previewButton.clicked += () => OpenPreview(false);
             _moreButton.clicked += ShowMoreMenu;
             _applyButton.clicked += () => { _ = ActivatePrimaryAsync(); };
+            _toolbarSearchButton.clicked += ShowSearch;
+            _toolbarSortButton.clicked += ShowMoreMenu;
+            _toolbarDensityButton.clicked += () =>
+                _controller.SetDensity((_controller.Density + 1) % 3);
             _metaLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); OpenInfoPanel(); });
             _noticeLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); _controller.DismissNotice(); RefreshAll(); });
 
@@ -1288,6 +1303,19 @@ namespace Yedan.EagleTexturePicker
                 ? (_controller.IsCatalogLoading ? "正在连接素材库…" : "未连接素材库")
                 : (_controller.IsConnected ? snapshot.LibraryName : snapshot.LibraryName + " · 离线快照");
             _libraryLabel.tooltip = snapshot != null ? snapshot.LibraryPath ?? string.Empty : string.Empty;
+            string toolbarTitle = "全部素材";
+            CatalogFolderNode scopeFolder = null;
+            if (snapshot != null && !string.IsNullOrEmpty(_controller.FolderId) &&
+                snapshot.TryGetFolder(_controller.FolderId, out scopeFolder) && scopeFolder != null)
+                toolbarTitle = scopeFolder.Name;
+            if (!string.IsNullOrEmpty(_controller.SearchText))
+                toolbarTitle = "搜索：" + _controller.SearchText;
+            _toolbarTitle.text = toolbarTitle;
+            _toolbarTitle.tooltip = scopeFolder != null ? scopeFolder.Path : toolbarTitle;
+            _toolbarCount.text = _controller.HasResult && _controller.Result != null
+                ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
+            _toolbarDensityButton.tooltip = "缩略图密度：" + new[] { "紧凑", "标准", "大图" }[
+                Mathf.Clamp(_controller.Density, 0, 2)] + "（点击切换）";
             _selectedName.text = selected != null ? (string.IsNullOrEmpty(selected.name) ? "未命名" : selected.name) : "未选择图片";
             _selectedName.tooltip = selected != null ? selected.name ?? string.Empty : string.Empty;
             TargetSnapshot boundTarget = _controller.TargetSnapshot;
