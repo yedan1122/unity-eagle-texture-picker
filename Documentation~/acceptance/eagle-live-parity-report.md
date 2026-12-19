@@ -1,0 +1,50 @@
+# Eagle 原生实机 1:1 复刻验收报告（截至第26轮）
+
+## 结论
+
+**未达到整体 1:1 像素复刻验收。** 当前版本是 0.6.0 候选，已取得原生 Eagle 实机基线、真实 TA_Work 操作截图、真实 Unity EditMode 自动化和真实 EditorWindow 图形测试。已对齐三栏骨架、主要底色、显示/排序/缩略图模式及若干 Inspector 入口；字体栅格、控件外观、右侧可编辑字段、完整导航与固定尺寸逐像素测量仍未达标。不得对外宣称“1:1 完成”。
+
+## 已由原生实机确认并对插件取证的项目
+
+| 项目 | 原生观察 | 插件真实证据 | 状态 |
+|---|---|---|---|
+| 三栏骨架 | 左239 / 中约830 / 右239，右侧常驻 | [三栏重建](./evidence/eagle-live/02-plugin-rebuilt-three-column-1264x712.png)、[恢复默认](./evidence/eagle-live/09-plugin-restored-default-three-column.png) | 骨架/侧栏宽/主底色已对齐；精确内部间距未全测 |
+| 左侧栏状态 | 全部素材/未分类/未标签/文件夹计数 | [10](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png)，全部2707/未分类0/未标签2707/实际子目录 | 主要浏览项已实现；最近/随机/社区/标签管理/回收站/智能文件夹/筛选未完整复刻 |
+| 素材 Inspector | 大预览、名称、注释、URL、标签、文件夹、基本信息 | [12](./evidence/eagle-live/12-plugin-material-inspector-reselected.png) | 只读展示已实现；真实字段编辑未完成 |
+| 空白右键清选中→文件夹 Inspector | 清除选中，显示文件夹名/描述/文件数/占用空间 | [10](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png) | 真实通过；打开关闭标签编辑器后的无草稿清选中修复已回归、最新实屏待重载 |
+| 空白右键布局/显示面板 | 分组设置面板，非旧命令树 | [05](./evidence/eagle-live/05-plugin-layout-display-panel-default.png) | 真实通过入口与功能；外观仍是扁平按钮列表，不是原生像素控件 |
+| 显示扩展名标签 | 格式徽标开关 | [06](./evidence/eagle-live/06-plugin-layout-badge-off.png) | 真实通过：OFF后全部PNG徽标隐藏 |
+| 名称/尺寸/扩展名显示 | 元信息显示控制 | [07](./evidence/eagle-live/07-plugin-layout-metadata-off-compact.png) | 真实通过：OFF后46px元数据带折叠，图墙重排 |
+| 显示侧栏/检查器 | 可分别隐藏并回流 | [08](./evidence/eagle-live/08-plugin-layout-both-rails-off-fullwall.png) | 真实通过：全宽图墙，恢复后三栏回归 |
+| 排序方式/升降序 | 排列及方向 | [10升序](./evidence/eagle-live/10-plugin-folder-inspector-layout-sort.png)、[11降序](./evidence/eagle-live/11-plugin-folder-inspector-direction-desc.png)、[12升序恢复](./evidence/eagle-live/12-plugin-material-inspector-reselected.png) | 真实通过：图墙实际逆序/恢复，签名区分方向 |
+| 性能/质量缩略图 | 性能快解码 / 质量清晰解码 | [16性能模式真实通过](./evidence/eagle-live/16-plugin-performance-thumbnails-verified.png) | 真实通过：性能256px上限、质量512px；修复缓存键/卡片重建后实机不再灰图 |
+| 常驻预览点击 | 可放大预览 | [13](./evidence/eagle-live/13-plugin-inspector-preview-opened.png) | 真实通过：由右侧常驻预览打开全屏预览，关闭恢复 |
+| ＋添加标签 | 标签编辑器入口 | [14](./evidence/eagle-live/14-plugin-inspector-tag-editor.png)、[15关闭恢复](./evidence/eagle-live/15-plugin-after-tag-editor-close.png) | 真实通过：打开现有标签编辑器；未输入/未写入，关闭后恢复 |
+
+## 自动化证据
+
+- 真实 Unity 2023.1.20f1c1 无图形全套：**76 = 67 passed + 9 skipped, 0 failed**（[XML](./evidence/unity-2023.1.20f1c1-v22-default-results.xml)）
+- 真实图形 EditorWindow panel：**3 / 3 passed**，包含质量切换必须重建卡片的回归（[XML](./evidence/unity-2023.1.20f1c1-v22-realpanel-results.xml)）
+- API 桩编译：**0 warning / 0 error**
+- 性能档真实解码/缓存上传专项通过（512×256 PNG → 256×128 RGBA）
+- 本轮未修改素材、标签、文件夹或用户设置；真实点击均只读或恢复默认。
+
+## 明确未达到的 1:1 项
+
+1. **窗口/像素**：原生1309×800 vs 插件1264×712，中央图墙约窄47px；宿主OS标题栏/Unity tab与Eagle app工具栏不同，未建立固定1309×800内容画布的完整像素比对。字体、图标、圆角、内边距、卡片间距未逐像素一致。
+2. **布局面板外观**：性能/质量、排序/方向目前为文字分段按钮，不是原生开关pills、下拉框、升降序图标按钮的精确样式。
+3. **显示子文件夹内容**：仅保存偏好；直接关闭子目录查询会破坏标签/Undo等既有业务，已回退，不计完成。
+4. **Inspector 编辑**：名称、注释、URL、标签写回、文件夹归属、评分、日期、导出/密码保护均未完整接入真实可逆交互；当前展示以只读为主。已有真实标签编辑器入口，不代表全部编辑完成。
+5. **Inspector 细节**：色板、原生大图容器比例、字段内交互、底部导出按钮未复刻。
+6. **左侧栏完整性**：只实现了全部/未分类/未标签/文件夹；最近使用、随机、资源社区、标签管理、回收站、智能文件夹和筛选菜单未逐一对照。
+7. **插件其它入口**：材质槽弹窗等历史入口只验证代码路径，不能据当前证据宣称真实点击1:1。
+8. **素材/业务语义**：标签写入、绑定、冲突恢复保持测试通过；没有为像素复刻修改这些逻辑，因此不能声称全部原生工作流都已覆盖。
+
+## 关键源文件
+
+- [完整对照计划与每轮记录](./eagle-live-parity-plan.md)
+- [真实截图证据目录](./evidence/eagle-live/)
+- [总体验收XML](./evidence/unity-2023.1.20f1c1-v22-default-results.xml)
+- [图形Panel XML](./evidence/unity-2023.1.20f1c1-v22-realpanel-results.xml)
+
+版本保持 `0.6.0` 候选；在以上未完成项有真实自动化、TA_Work 实屏和原生对照证据前，不应发布为“原生 1:1 完成版”。
