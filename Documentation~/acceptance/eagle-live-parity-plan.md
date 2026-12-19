@@ -196,3 +196,8 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 两侧栏宽度与主底色已精确对齐；中央宽度主要差在插件窗口仅1264宽（中心比原生窄47px），不能把不同窗宽的画面直接说成像素一致。要作最终1:1对照，需先把Unity宿主外层含OS标题栏/Editor tab与Eagle app chrome的内容区尺寸拆清并在1309×800内容画布重采。
 - 高度与垂直结构仍不同：插件外截712高且含Unity宿主标题栏，原生800高且有自己的顶部app工具区；字体栅格、工具栏图标、控件圆角/内部padding、缩略图尺寸与间距未逐像素一致。
 - 因此当前只能声明“布局骨架/色彩/部分交互真实一致且已取证”，**不能声明整体1:1像素复刻完成**。本轮最新清会话修复尚未重载，实屏复验继续待下次活动编译。
+
+## 19. 安全取消标签会话规则抽成纯函数并覆盖
+
+- `CanDismissTagSessionForCanvasMenu(draftIsDirty, busy, state)`：允许Idle/Editing且未修改、非忙碌；拒绝任何脏草稿、忙碌、Conflict、PendingConfirmation、NotApplied、Saved。`ClearSelectionForCanvasMenu` 只有该函数为true才取消`_tagSession`并进入清除选中，否则保留旧行为。
+- 新增回归 `CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions`；V22专项12/12，全套真实无图形 **77=68通过+9跳过，0失败**；桩0/0。TA_Work活动DLL仍为23:50:11，最新取消安全逻辑/清选中修复待实机重载复验；没有把纯函数通过当作实屏通过。

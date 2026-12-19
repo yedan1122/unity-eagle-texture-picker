@@ -280,6 +280,27 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void CanvasMenu_MayDismissOnlyUntouchedSafeTagSessions()
+        {
+            Assert.IsTrue(PickerSessionController.CanDismissTagSessionForCanvasMenu(
+                false, false, TagEditState.Idle));
+            Assert.IsTrue(PickerSessionController.CanDismissTagSessionForCanvasMenu(
+                false, false, TagEditState.Editing));
+            Assert.IsFalse(PickerSessionController.CanDismissTagSessionForCanvasMenu(
+                true, false, TagEditState.Editing), "Dirty tag drafts must never be discarded implicitly.");
+            Assert.IsFalse(PickerSessionController.CanDismissTagSessionForCanvasMenu(
+                false, true, TagEditState.Editing), "An in-flight tag write must not be dismissed.");
+            var protectedStates = new[]
+            {
+                TagEditState.Conflict, TagEditState.PendingConfirmation,
+                TagEditState.NotApplied, TagEditState.Saved
+            };
+            foreach (TagEditState state in protectedStates)
+                Assert.IsFalse(PickerSessionController.CanDismissTagSessionForCanvasMenu(false, false, state),
+                    state + " must keep its session on blank-canvas right-click.");
+        }
+
+        [Test]
         public void MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath()
         {
             Assert.IsNull(typeof(PickerMinimalView).GetMethod("ShowMaterialHeaderChooser",

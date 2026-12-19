@@ -23,7 +23,7 @@
 
 ## 自动化证据
 
-- 真实 Unity 2023.1.20f1c1 无图形全套：**76 = 67 passed + 9 skipped, 0 failed**（[XML](./evidence/unity-2023.1.20f1c1-v22-default-results.xml)）
+- 真实 Unity 2023.1.20f1c1 无图形全套：**77 = 68 passed + 9 skipped, 0 failed**（[XML](./evidence/unity-2023.1.20f1c1-v22-default-results.xml)）
 - 真实图形 EditorWindow panel：**3 / 3 passed**，包含质量切换必须重建卡片的回归（[XML](./evidence/unity-2023.1.20f1c1-v22-realpanel-results.xml)）
 - API 桩编译：**0 warning / 0 error**
 - 性能档真实解码/缓存上传专项通过（512×256 PNG → 256×128 RGBA）

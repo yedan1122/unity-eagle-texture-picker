@@ -1095,11 +1095,7 @@ namespace Yedan.EagleTexturePicker
                 // Only an untouched editing session can be dismissed by the
                 // native blank-canvas gesture. Never discard a dirty draft,
                 // pending write or unresolved confirmation implicitly.
-                if (IsTagDraftDirty || IsTagBusy ||
-                    TagState == TagEditState.Conflict ||
-                    TagState == TagEditState.PendingConfirmation ||
-                    TagState == TagEditState.NotApplied ||
-                    TagState == TagEditState.Saved)
+                if (!CanDismissTagSessionForCanvasMenu(IsTagDraftDirty, IsTagBusy, TagState))
                     return;
                 _tagSession.Cancel();
                 SyncTagDraftFromSession();
@@ -1110,6 +1106,17 @@ namespace Yedan.EagleTexturePicker
             MarkWorkspaceDirty();
             SyncPreviewItems();
             Changed?.Invoke();
+        }
+
+        internal static bool CanDismissTagSessionForCanvasMenu(
+            bool draftIsDirty, bool busy, TagEditState state)
+        {
+            if (draftIsDirty || busy)
+                return false;
+            return state != TagEditState.Conflict &&
+                   state != TagEditState.PendingConfirmation &&
+                   state != TagEditState.NotApplied &&
+                   state != TagEditState.Saved;
         }
 
         public async Task RequestSelectItemAsync(string itemId)
