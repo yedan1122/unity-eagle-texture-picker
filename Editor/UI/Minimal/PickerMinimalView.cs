@@ -112,6 +112,8 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorUrl;
         private readonly Label _inspectorTags;
         private readonly Button _inspectorAddTagButton;
+        private readonly VisualElement _inspectorAddTagRow;
+        private readonly VisualElement _inspectorAddTagIcon;
         private readonly Label _inspectorFolders;
         private readonly Label _inspectorTagsTitle;
         private readonly Label _inspectorFoldersTitle;
@@ -242,6 +244,8 @@ namespace Yedan.EagleTexturePicker
             _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
             _inspectorTags = Required<Label>(documentRoot, "v2-inspector-tags");
             _inspectorAddTagButton = Required<Button>(documentRoot, "v2-inspector-add-tag");
+            _inspectorAddTagRow = Required<VisualElement>(documentRoot, "v2-inspector-add-tag-row");
+            _inspectorAddTagIcon = Required<VisualElement>(documentRoot, "v2-inspector-add-tag-icon");
             _inspectorFolders = Required<Label>(documentRoot, "v2-inspector-folders");
             _inspectorTagsTitle = Required<Label>(documentRoot, "v2-inspector-tags-title");
             _inspectorFoldersTitle = Required<Label>(documentRoot, "v2-inspector-folders-title");
@@ -341,6 +345,9 @@ namespace Yedan.EagleTexturePicker
             SetActionIcon(_toolbarFilterButton, funnelIcon, "▽");
             if (funnelIcon != null)
                 _railFilterIcon.style.backgroundImage = new StyleBackground(funnelIcon);
+            Texture2D addIcon = PickerIcons.Get(PickerIconKind.Add, pp);
+            if (addIcon != null)
+                _inspectorAddTagIcon.style.backgroundImage = new StyleBackground(addIcon);
             SetActionIcon(_toolbarBackButton, PickerIcons.Get(PickerIconKind.Prev, pp), "‹");
             SetActionIcon(_toolbarForwardButton, PickerIcons.Get(PickerIconKind.Next, pp), "›");
             Texture2D caretIcon = PickerIcons.Get(PickerIconKind.ChevronDown, pp);
@@ -2170,7 +2177,7 @@ namespace Yedan.EagleTexturePicker
                 _applyButtonRow.style.display = DisplayStyle.None;
                 _inspectorUrl.style.display = DisplayStyle.None;
                 _inspectorTags.style.display = DisplayStyle.None;
-                _inspectorAddTagButton.style.display = DisplayStyle.None;
+                _inspectorAddTagRow.style.display = DisplayStyle.None;
                 _inspectorTagsTitle.style.display = DisplayStyle.None;
                 _inspectorFolders.style.display = DisplayStyle.None;
                 _inspectorFoldersTitle.style.display = DisplayStyle.None;
@@ -2184,7 +2191,7 @@ namespace Yedan.EagleTexturePicker
             _inspectorPreviewBadge.text = previewFormat;
             _inspectorPreviewBadge.style.display = string.IsNullOrEmpty(previewFormat) ? DisplayStyle.None : DisplayStyle.Flex;
             _inspectorTags.style.display = DisplayStyle.Flex;
-            _inspectorAddTagButton.style.display = DisplayStyle.Flex;
+            _inspectorAddTagRow.style.display = DisplayStyle.Flex;
             _inspectorTagsTitle.style.display = DisplayStyle.Flex;
             _inspectorFolders.style.display = DisplayStyle.Flex;
             _inspectorFoldersTitle.style.display = DisplayStyle.Flex;

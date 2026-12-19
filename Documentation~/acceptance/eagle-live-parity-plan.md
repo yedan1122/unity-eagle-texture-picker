@@ -386,3 +386,10 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 改为与右栏导入同样的结构：wrapper `v2-rail-filter-row`（29px高、#24262A底/#353639边/4圆角、hover同前）内放16px `v2-rail-filter-icon`（复用已重绘原版`ic-toolbar-filter.svg`路径资产，无黑填充）、caption“筛选”、全行透明覆盖`v2-rail-filter-button`；原Button对象名不变，原点击`ShowRailFilterMenu`/tooltip/排序筛选参数不变。wrapper整体和按钮都带tooltip，caption/icon picking Ignore不抢事件。
 - 自动化：结构测试确认icon与button同parent row且caption为“筛选”；真实无图形全套 **80=71通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。真机重载TA_Work1148×763：左下按钮真实显示原版漏斗路径图标白色线框＋中性“筛选”文字：[eagle-live/44-plugin-rail-filter-original-funnel-icon-1148x763.png](./evidence/eagle-live/44-plugin-rail-filter-original-funnel-icon-1148x763.png)。
 - 未实现导航/全局顶栏等仍按原记录保留；没有使用Unicode符号假冒其他未接入图标。
+
+## 39. 右 Inspector “添加标签”：去掉全角＋文本占位，接入原版 ic_add.svg 路径图标
+
+- 旧按钮是单一Button、文字为`＋ 添加标签`，加号是字体字符，不是原版线性图标。提取原版 `dark/icons/ic_add.svg`：15×15、evenodd填充路径、显式#F7F8F8；包装`<g fill="none">`保留根语义，Inkscape以60px（4×）输出`EagleIcon_Add.png`，审计opaque400、暗像素0。
+- UXML：原Button保留name/tooltip/点击，移到透明全行命中层`v2-inspector-add-tag`；外层`v2-inspector-add-tag-row`复用`.v2-inspector-add-button`（28px、#2A2C31/#353639、hover、radius4），内部15px原版加号图标＋caption“添加标签”。View在ApplyBottomBarIcons绑定额外纹理，无选中/文件夹时由原来隐藏Button改为隐藏整个row；选中时Flex，原标签编辑器业务、焦点记录/恢复不变。
+- 自动化：活动图标列表与全部PNG像素审计加入Add；结构测试断言图标与Button同父row且caption为“添加标签”。真实无图形全套 **80=71通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真机TA_Work1148×763：右Inspector“添加标签”真实显示原版细线加号路径＋12px中性文字，与同栏导入按钮底/边/高度一致：[eagle-live/45-plugin-inspector-add-tag-original-plus-icon-1148x763.png](./evidence/eagle-live/45-plugin-inspector-add-tag-original-plus-icon-1148x763.png)。同屏保留真实8色色板、两行元信息、相交线、分组计数和筛选漏斗图标。

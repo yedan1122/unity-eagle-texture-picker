@@ -62,8 +62,12 @@
 .v2-inspector-field { min-height: 27px; margin-top: 7px; padding-left: 7px; padding-right: 7px; padding-top: 5px; padding-bottom: 5px; background-color: #18191C; border-width: 1px; border-color: #353639; border-radius: 4px; color: #E1E3E5; font-size: 12px; white-space: normal; overflow: hidden; }
 .v2-inspector-name { color: #F2F4F7; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-inspector-placeholder { color: #96999F; }
-.v2-inspector-add-button { height: 28px; flex-shrink: 0; margin-top: 7px; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #2A2C31; color: #E1E3E5; font-size: 12px; -unity-text-align: middle-center; }
+.v2-inspector-add-button { height: 28px; flex-shrink: 0; margin-top: 7px; flex-direction: row; align-items: center; justify-content: center; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #2A2C31; color: #E1E3E5; font-size: 12px; position: relative; }
 .v2-inspector-add-button:hover { background-color: #303237; border-color: #4A4E55; color: #FFFFFF; }
+.v2-inspector-add-tag-icon { width: 15px; height: 15px; flex-shrink: 0; margin-right: 4px; background-color: transparent; -unity-background-scale-mode: scale-to-fit; }
+.v2-inspector-add-tag-caption { color: #E1E3E5; font-size: 12px; -unity-font-style: normal; -unity-text-align: middle-center; }
+.v2-inspector-add-button:hover .v2-inspector-add-tag-caption { color: #FFFFFF; }
+.v2-inspector-add-tag-hit { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; margin: 0px; padding: 0px; border-width: 0px; background-color: rgba(0, 0, 0, 0); }
 .v2-inspector-section { margin-top: 13px; margin-bottom: 1px; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-inspector-basics { margin-top: 5px; color: #B8BBC0; font-size: 12px; white-space: normal; }
 .v2-inspector-apply-row { height: 28px; flex-shrink: 0; margin-top: 8px; flex-direction: row; align-items: center; justify-content: center; border-width: 1px; border-radius: 4px; border-color: #353639; background-color: #2A2C31; position: relative; }

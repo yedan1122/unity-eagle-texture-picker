@@ -374,7 +374,7 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
                          PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
-                         PickerIconKind.FolderOpen })
+                         PickerIconKind.FolderOpen, PickerIconKind.Add })
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);
@@ -392,7 +392,7 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
                          PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
                          PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
-                         PickerIconKind.FolderOpen })
+                         PickerIconKind.FolderOpen, PickerIconKind.Add })
             {
                 string[] assets = AssetDatabase.FindAssets("EagleIcon_" + kind + " t:Texture2D");
                 Assert.GreaterOrEqual(assets.Length, 1);

@@ -27,6 +27,7 @@
 | `EagleIcon_ToggleSidebar.png` | `app/assets/images/dark/icons/ic_toggle-sidebar.svg` | 14→16（居中偏移1） | `c7f317e0d0d018f79ec60b7f4fb8650d8bc7de89a6c494a9d7b211f4b12c4a4d` |
 | `EagleIcon_FolderClose.png` | `app/assets/images/base/mask-icons/ic_folder-close.png`（`icons.css`的`.icon-folder-close` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `d99012d9c6fd3218abbc149598bec0d26d40fb73ccc4e4dd560554e1c425ad92` |
 | `EagleIcon_FolderOpen.png` | `app/assets/images/base/mask-icons/ic_folder-open.png`（`.icon-folder-open` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `cad0735e4966840cbbb8ca9c437c25106add7cfbe576ba7b48172576928afd44` |
+| `EagleIcon_Add.png` | `app/assets/images/dark/icons/ic_add.svg`（15×15 evenodd 加号填充路径） | 15→15，60px输出，显示15px | `218776404201553d7232c212e2d6b5ac06ffa8152beb0c4327f97af0255a0739` |
 
 原版 `ic-toolbar-layout.svg` 几何：rect x=5.5 y=5.5 width=13 height=13 rx=2.5 stroke；内部横栏 x=6..18 y=9..10、竖栏 x=9..10 y=9..19。原版 Filter 为 evenodd 填充路径；Search 为圆环＋斜柄；chevron为10×10 filled path。派生 PNG 的透明背景可在深色主题上保持真实线宽和抗锯齿。
 
@@ -47,3 +48,4 @@
 - 第三批：`ic_toggle-sidebar.svg`原版14×14矩形+竖栏路径，居中到16×16输出64px；接入我的图库标题右侧、真实折叠左栏的业务按钮（点击写`showLeftSidebar=false`持久化并回流；排列方式→显示侧栏恢复ON已验证）。见 [plan section30](./eagle-live-parity-plan.md)。
 - 第四批：原版文件夹行不是SVG，而是 `icons.css` 对`ic_folder-close.png`/`ic_folder-open.png` 40×40透明mask着色；按其原始alpha生成白色自包含PNG（未改轮廓），Unity NPOT导入32px、界面显示16。展开的有子目录节点用Open，折叠/叶子用Close。见 [plan section31](./eagle-live-parity-plan.md)。
 - **重要修复（用户发现图标内部发黑）**：上述四个源SVG的根节点带`fill="none"`，首次转PNG时去掉了根节点却没有把`fill="none"`传给包装的`<g>`，未显式写fill的rect/path继承默认黑色→中心透明区域实际变成不透明黑。重新以`<g fill="none" ...>`生成Layout/LibraryLogo/SidebarAll/ToggleSidebar，保留各自显式fill/stroke；四张图新SHA-256已更新到上表。全量14个图标逐像素审计：opaque alpha>=16的近黑像素均为0，透明区也非黑RGB。
+- 第五批：`EagleIcon_Add.png`按原版15×15 `ic_add.svg` evenodd加号路径重绘（显式#F7F8F8 fill），60px输出显示15px；已通过同一逐像素近黑=0审计，用于右Inspector“添加标签”图标。

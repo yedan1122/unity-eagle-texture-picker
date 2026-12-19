@@ -10,7 +10,7 @@ namespace Yedan.EagleTexturePicker
     {
         Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next,
         SidebarAll, SidebarUnfiled, SidebarUntagged, LibraryLogo, ToggleSidebar,
-        FolderClose, FolderOpen
+        FolderClose, FolderOpen, Add
     }
 
     /// <summary>

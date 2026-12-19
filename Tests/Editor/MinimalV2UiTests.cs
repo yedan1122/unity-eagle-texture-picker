@@ -290,6 +290,11 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(ReferenceEquals(doc.Q("v2-rail-filter-icon").parent, doc.Q<Button>("v2-rail-filter-button").parent),
                     "The bottom rail filter uses the redrawn native funnel path icon plus its text caption.");
                 Assert.AreEqual("筛选", doc.Q<Label>("v2-rail-filter-caption").text);
+                Assert.IsNotNull(doc.Q("v2-inspector-add-tag-icon"));
+                Assert.AreEqual("添加标签", doc.Q<Label>("v2-inspector-add-tag-caption").text);
+                Assert.IsTrue(ReferenceEquals(doc.Q("v2-inspector-add-tag-icon").parent,
+                    doc.Q<Button>("v2-inspector-add-tag").parent),
+                    "Add-tag button uses the original Eagle plus path as an icon plus real caption, not fullwidth punctuation.");
                 StringAssert.Contains("Ctrl+Shift+F", filterTool.tooltip,
                     "Native funnel icon is the filter tool with its native shortcut.");
                 Assert.IsNotNull(doc.Q("v2-toolbar-search-caret"),
