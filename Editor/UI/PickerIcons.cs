@@ -112,45 +112,34 @@ namespace Yedan.EagleTexturePicker
             }
         }
 
-        // Single-color heraldic eagle: head looking right, spread layered
-        // wings, tapered body and forked tail. Separate simple polygons keep
-        // the silhouette legible at 14-16px instead of self-intersecting into
-        // a star.
+        // Single-color eagle HEAD profile optimized for 12-16 physical pixels:
+        // a large filled head/neck mass, bold right-facing hooked beak and a
+        // transparent eye hole. Fine feathers/wings are intentionally omitted:
+        // at header size they collapse into a star-like blot.
         private static bool EagleLogo(float x, float y)
         {
-            if (Dot(x, y, 12.1f, 5.7f, 2.35f))
-                return true;
-            if (Polygon(x, y, new[]
-                {
-                    13.2f, 4.6f, 17.8f, 6.1f, 13.5f, 7.5f
-                }))
-                return true;
-            if (Polygon(x, y, new[]
-                {
-                    10.0f, 8.2f, 14.0f, 8.2f, 15.0f, 13.3f, 13.7f, 17.0f,
-                    10.3f, 17.0f, 9.0f, 13.3f
-                }))
-                return true;
-            if (Polygon(x, y, new[]
-                {
-                    10.3f, 15.2f, 13.7f, 15.2f, 15.0f, 21.6f, 12.0f, 19.2f, 9.0f, 21.6f
-                }))
-                return true;
-            // Outer left wing sweeps up and outward; inner feather points down.
-            if (Polygon(x, y, new[]
-                {
-                    10.4f, 8.4f, 8.3f, 6.9f, 4.5f, 6.8f, 0.8f, 8.8f,
-                    3.6f, 10.2f, 1.5f, 12.2f, 5.1f, 12.0f, 2.8f, 15.5f,
-                    6.8f, 13.6f, 8.6f, 15.7f, 10.4f, 13.2f
-                }))
-                return true;
-            // Right wing is mirrored, with slightly raised shoulder.
-            return Polygon(x, y, new[]
+            // Transparent eye hole is cut out of the head mass; this negative
+            // space is what reads as a bird even when the icon is only ~14px.
+            if (Dot(x, y, 12.0f, 9.5f, 1.55f))
+                return false;
+            bool head = Dot(x, y, 11.0f, 10.0f, 6.7f);
+            bool neck = Polygon(x, y, new[]
             {
-                13.6f, 8.4f, 15.7f, 6.9f, 19.5f, 6.8f, 23.2f, 8.8f,
-                20.4f, 10.2f, 22.5f, 12.2f, 18.9f, 12.0f, 21.2f, 15.5f,
-                17.2f, 13.6f, 15.4f, 15.7f, 13.6f, 13.2f
+                5.9f, 11.3f, 16.4f, 11.0f, 17.3f, 17.0f, 15.0f, 21.2f,
+                11.0f, 22.7f, 7.0f, 20.5f, 5.4f, 16.0f
             });
+            // Bold upper beak slopes to a right tip, then hooks downward.
+            bool beak = Polygon(x, y, new[]
+            {
+                14.0f, 6.4f, 19.5f, 7.2f, 22.7f, 9.2f, 23.3f, 12.0f,
+                21.8f, 15.2f, 20.2f, 13.6f, 20.6f, 11.5f, 17.5f, 11.0f, 15.2f, 10.0f
+            });
+            // Lower mandible leaves a darker notch under the hook at larger DPI.
+            bool jaw = Polygon(x, y, new[]
+            {
+                15.2f, 12.0f, 19.2f, 13.3f, 21.0f, 12.8f, 19.6f, 15.0f, 16.1f, 14.6f
+            });
+            return head || neck || beak || jaw;
         }
 
         private static bool Ring(float x, float y, float cx, float cy, float radius, float thickness)

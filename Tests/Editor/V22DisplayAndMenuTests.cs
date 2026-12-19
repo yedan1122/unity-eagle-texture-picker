@@ -126,18 +126,17 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.Greater(transparent, total / 4, "Transparent canvas corners/negative space preserved.");
             Assert.AreEqual((byte)0, eagle[3], "top-left is transparent");
             Assert.AreEqual((byte)0, eagle[(size * (size - 1) + size - 1) * 4 + 3], "bottom-right transparent");
-            // Design coordinates -> 2x pixels. Head faces right, wings spread,
-            // body and forked tail are present, while the eye-area corner stays clear.
+            // Design coordinates -> 2x pixels. Large eagle head/neck profile,
+            // right-facing hooked beak/jaw and a transparent eye hole; corners clear.
             Func<int, int, byte> alpha = (dx, dy) => eagle[(dy * size + dx) * 4 + 3];
-            Assert.Greater(alpha(24, 11), 180, "head silhouette");
-            Assert.Greater(alpha(31, 12), 120, "right-facing beak");
-            Assert.Greater(alpha(8, 20), 100, "left wing tip");
-            Assert.Greater(alpha(40, 20), 100, "right wing tip");
-            Assert.Greater(alpha(24, 26), 200, "body");
-            Assert.Greater(alpha(21, 38), 100, "forked tail lobe");
+            Assert.Greater(alpha(16, 20), 200, "large head mass");
+            Assert.Greater(alpha(40, 20), 180, "bold right-facing upper beak");
+            Assert.Greater(alpha(37, 28), 120, "lower jaw/hook notch");
+            Assert.Greater(alpha(22, 36), 200, "neck/chest mass");
+            Assert.Less(alpha(24, 18), 24, "transparent eye hole reads as a bird head");
             Assert.Less(alpha(6, 6), 20, "upper-left background clear (not a starburst)");
             Assert.Less(alpha(42, 6), 20, "upper-right background clear");
-            int headOffset = (11 * size + 24) * 4;
+            int headOffset = (20 * size + 16) * 4;
             Assert.AreEqual((byte)0xFF, eagle[headOffset], "Eagle mark uses plugin accent orange R");
             Assert.AreEqual((byte)0x82, eagle[headOffset + 1]);
             Assert.AreEqual((byte)0x00, eagle[headOffset + 2]);
