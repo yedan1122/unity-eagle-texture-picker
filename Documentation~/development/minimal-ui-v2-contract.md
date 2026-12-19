@@ -58,7 +58,7 @@
 | P3 统一命令菜单 | 已实现，自动化与部分真实 GUI 验证通过 | 图片/空白/目录/更多/材质属性共用 `PickerCommandMenu`；真实右键首项橙色「导入图片」、目录紧凑菜单、更多菜单与右下角定位修复后复测；上下文过期与重复异步提交由自动化验证。未真实 GUI 验证空白右键、边缘子菜单/滚动内部点击、键盘 Esc/Enter、材质属性槽 UI；旧 GenericMenu 仅留 legacy |
 | P4 材质标题/属性菜单 | 未开始 | 当前 `finishedDefaultHeaderGUI` 额外行仍存在 |
 | P5 次要能力/Alpha/Eagle 定位 | 部分实现并通过自动化（待真实GUI/Alpha） | `EagleLocator` 已接入 Image/More 菜单与详情层；新视图按需预览（RGB/A、底色、适合/原图、参考切换）、标签层（草稿/冲突/待核对/保存/核对/撤销/载入/采用基线/放弃）、详情与回执层迁移，关闭只隐藏不改业务状态；图墙 Alpha 数据链已实现并通过真实解码测试 + TA_Work 实屏黑白源 Alpha 掩码；定位实机窗口聚焦仍未验证 |
-| P6 迁移/真实 GUI/DPI/性能 | 部分真实 GUI 证据，迁移未开始 | 已获真实桌面截图与点击/右键/拖动滚动条/预览/标签读取证据（`Documentation~/acceptance/evidence/v2-gui/README.md`）；仍无键盘/IME/原生关窗/受控导入应用 Undo/OpenURL、DPI 100/150/200、窄窗、2022.3 证据；偏好 schema 未迁移 |
+| P6 迁移/真实 GUI/DPI/性能 | 偏好 schema v3 迁移已实现并通过自动化；真实 GUI 部分证据，DPI/性能未测 | 已获真实桌面截图与点击/右键/拖动滚动条/预览/标签读取证据（`Documentation~/acceptance/evidence/v2-gui/README.md`）；仍无键盘/IME/原生关窗/受控导入应用 Undo/OpenURL、DPI 100/150/200、窄窗、2022.3 证据；偏好 schema 未迁移 |
 
 ## 7. 验收边界
 

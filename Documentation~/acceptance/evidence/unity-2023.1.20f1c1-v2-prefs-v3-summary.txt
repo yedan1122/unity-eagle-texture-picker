@@ -1,0 +1,9 @@
+v2 P6 partial: preference schema v3 migration from three-column v2 JSON
+schema=CurrentSchemaVersion 3; PreferencesKey EagleTexturePicker.Preferences.v3; LegacyV2PreferencesKey EagleTexturePicker.Preferences.v2 kept untouched
+defaults=DefaultLeftWidth160, MinLeftWidth120, MaxLeftWidth260; rightRailWidth dormant legacy field ignored by minimal shell
+migration=read v3 first; if absent and v2 schemaVersion2 exists: old default left 200 maps to new default160, other custom widths clamp 120-260, preserve density/channel/background/showTransparency/syncCompareZoom/compareMode/endpoint, rightRailWidth kept dormant; migratedFromLegacy true; switch to EditorPrefs legacy migration when no v2 JSON; parse errors retain old keys; save v3 once and subsequent v2 edits ignored
+tests=PreferenceStore_LegacyEditorPrefs_MigratesAndClampsAndPreservesLegacyKeys Passed; PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce Passed
+v2 migration test assertions: raw v2 JSON left200/right360/density2/channel4/background2/showTransparencyfalse/syncfalse/comparetrue/endpoint41599 -> v3 schema3 left160 right360 all other prefs preserved, old v2 string unchanged, v3 persisted; mutate v2 left250/endpoint41600 then reload -> v3 left160 endpoint41599 v3 JSON unchanged
+full suite=49 total, 43 passed, 0 failed, 6 skipped
+scope=real Unity 2023.1.20f1c1 EditorPrefs/JsonUtility tests; TA_Work real v2->v3 migration not separately screenshot-verified
+evidenceXml=unity-2023.1.20f1c1-v2-prefs-v3-results.xml

@@ -2,6 +2,10 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.0 P6：极简布局偏好 schema v3 迁移（2026-12-19 后续）
+
+- PickerPreferencesStore 升级到 schema v3 / 独立 v3 键；先读 v3，再从保留的旧 EagleTexturePicker.Preferences.v2 JSON 一次性迁移。新默认左栏160、范围120–260；旧默认200映射160，自定义值夹取保留；rightRailWidth 仅作休眠历史字段不参与新界面；密度/通道/背景/透明背景/参考对比/endpoint 保留。旧 v2 键不删除，后续旧键修改不得覆盖 v3。无 v2 JSON 时继续支持更早 legacy EditorPrefs 迁移。新增真实 Unity 迁移测试验证旧默认映射、非默认保留、旧键原样与二次修改不覆盖；全套49=43默认通过+6 opt-in跳过，0失败。
+
 ### v2.0 图墙 Alpha 通道（2026-12-19 后续）
 
 - ThumbnailService.Configure 新增可选 lphaChannel：Alpha 模式使用独立 channel-alpha 缓存键并在解码 worker 中选择 PreviewChannel.Alpha，showTransparency/背景不影响 Alpha 灰度映射；控制器按当前预览通道配置。ImagePixels.Transform(Alpha) 既有规则复用。

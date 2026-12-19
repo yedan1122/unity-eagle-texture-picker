@@ -249,6 +249,7 @@ namespace Yedan.EagleTexturePicker.Tests
             return new[]
             {
                 EditorPrefSnapshot.String(PickerPreferencesStore.PreferencesKey),
+                EditorPrefSnapshot.String(PickerPreferencesStore.LegacyV2PreferencesKey),
                 EditorPrefSnapshot.String(EagleGateway.LegacyEndpointPrefKey),
                 EditorPrefSnapshot.String(ProjectSettingsStore.LegacyImportFolderKey),
                 EditorPrefSnapshot.Bool("EagleTexturePicker.View.ShowColor"),
@@ -1092,6 +1093,68 @@ namespace Yedan.EagleTexturePicker.Tests
                     "Once v2 preferences exist, later legacy changes must not overwrite them.");
                 Assert.AreEqual(EagleGateway.NormalizeEndpoint("http://localhost:42000/"), second.Data.endpoint);
                 Assert.IsTrue(second.Data.migratedFromLegacy);
+            }
+            finally
+            {
+                for (int i = 0; i < snapshots.Length; i++)
+                    snapshots[i].Restore();
+            }
+        }
+
+        [Test]
+        public void PreferenceStore_LegacyV2ThreeColumnJson_MigratesToMinimalDefaultsOnce()
+        {
+            EditorPrefSnapshot[] snapshots = CaptureLegacyPreferenceAndImportKeys();
+            try
+            {
+                DeletePreferenceSnapshots(snapshots);
+                string legacyJson =
+                    "{\"schemaVersion\":2,\"migratedFromLegacy\":false," +
+                    "\"leftRailWidth\":200.0,\"rightRailWidth\":360.0," +
+                    "\"density\":2,\"previewChannel\":4,\"previewBackground\":2," +
+                    "\"showTransparency\":false,\"syncCompareZoom\":false,\"compareMode\":true," +
+                    "\"endpoint\":\"http://127.0.0.1:41599\"}";
+                EditorPrefs.SetString(PickerPreferencesStore.LegacyV2PreferencesKey, legacyJson);
+                Assert.IsFalse(EditorPrefs.HasKey(PickerPreferencesStore.PreferencesKey));
+
+                var store = new PickerPreferencesStore();
+                PickerPreferencesData migrated = store.Data;
+                Assert.AreEqual(PickerPreferencesStore.CurrentSchemaVersion, migrated.schemaVersion);
+                Assert.IsTrue(migrated.migratedFromLegacy);
+                Assert.AreEqual(PickerPreferencesStore.DefaultLeftWidth, migrated.leftRailWidth,
+                    "Old default three-column left width 200 maps to the minimal shell default 160.");
+                Assert.AreEqual(160f, migrated.leftRailWidth);
+                Assert.AreEqual(120f, PickerPreferencesStore.MinLeftWidth);
+                Assert.AreEqual(260f, PickerPreferencesStore.MaxLeftWidth);
+                Assert.AreEqual(360f, migrated.rightRailWidth,
+                    "Dormant right-rail width stays in old data but new UI ignores it.");
+                Assert.AreEqual(2, migrated.density);
+                Assert.AreEqual(4, migrated.previewChannel);
+                Assert.AreEqual(2, migrated.previewBackground);
+                Assert.IsFalse(migrated.showTransparency);
+                Assert.IsFalse(migrated.syncCompareZoom);
+                Assert.IsTrue(migrated.compareMode);
+                Assert.AreEqual("http://127.0.0.1:41599", migrated.endpoint);
+
+                Assert.IsTrue(EditorPrefs.HasKey(PickerPreferencesStore.PreferencesKey));
+                Assert.AreEqual(legacyJson,
+                    EditorPrefs.GetString(PickerPreferencesStore.LegacyV2PreferencesKey, string.Empty),
+                    "Legacy v2 preferences remain untouched for rollback.");
+                string v3Json = EditorPrefs.GetString(PickerPreferencesStore.PreferencesKey, string.Empty);
+                var persisted = JsonUtility.FromJson<PickerPreferencesData>(v3Json);
+                Assert.AreEqual(3, persisted.schemaVersion);
+                Assert.AreEqual(160f, persisted.leftRailWidth);
+
+                // A later change to the dormant v2 key must not overwrite the
+                // already-saved v3 preferences.
+                EditorPrefs.SetString(PickerPreferencesStore.LegacyV2PreferencesKey,
+                    legacyJson.Replace("\"leftRailWidth\":200.0", "\"leftRailWidth\":250.0")
+                              .Replace("41599", "41600"));
+                var second = new PickerPreferencesStore();
+                Assert.AreEqual(160f, second.Data.leftRailWidth);
+                Assert.AreEqual("http://127.0.0.1:41599", second.Data.endpoint);
+                Assert.IsFalse(second.Data.showTransparency);
+                Assert.AreEqual(v3Json, EditorPrefs.GetString(PickerPreferencesStore.PreferencesKey, string.Empty));
             }
             finally
             {

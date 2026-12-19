@@ -7,9 +7,9 @@ namespace Yedan.EagleTexturePicker
     [Serializable]
     internal sealed class PickerPreferencesData
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 3;
         public bool migratedFromLegacy;
-        public float leftRailWidth = 200f;
+        public float leftRailWidth = 160f;
         public float rightRailWidth = 320f;
         public int density = 1;
         public int previewChannel = 0;
@@ -26,12 +26,13 @@ namespace Yedan.EagleTexturePicker
     /// </summary>
     internal sealed class PickerPreferencesStore
     {
-        public const int CurrentSchemaVersion = 2;
-        public const string PreferencesKey = "EagleTexturePicker.Preferences.v2";
-        public const float DefaultLeftWidth = 200f;
+        public const int CurrentSchemaVersion = 3;
+        public const string PreferencesKey = "EagleTexturePicker.Preferences.v3";
+        public const string LegacyV2PreferencesKey = "EagleTexturePicker.Preferences.v2";
+        public const float DefaultLeftWidth = 160f;
         public const float DefaultRightWidth = 320f;
-        public const float MinLeftWidth = 176f;
-        public const float MaxLeftWidth = 280f;
+        public const float MinLeftWidth = 120f;
+        public const float MaxLeftWidth = 260f;
         public const float MinRightWidth = 280f;
         public const float MaxRightWidth = 420f;
 
@@ -68,6 +69,33 @@ namespace Yedan.EagleTexturePicker
                 catch (Exception exception)
                 {
                     LastNotice = "视图偏好无法解析，已使用默认值；原值保留未覆盖。原因：" + exception.Message;
+                }
+            }
+
+            // One-time migration from the v2 three-column layout. The old key
+            // and its JSON stay in place. Right-rail width is retained only as
+            // dormant legacy data; the v2 minimal shell never displays it.
+            string legacyV2Json = EditorPrefs.GetString(LegacyV2PreferencesKey, string.Empty);
+            if (!string.IsNullOrEmpty(legacyV2Json))
+            {
+                try
+                {
+                    PickerPreferencesData legacy = JsonUtility.FromJson<PickerPreferencesData>(legacyV2Json);
+                    if (legacy != null && legacy.schemaVersion == 2)
+                    {
+                        if (Mathf.Approximately(legacy.leftRailWidth, 200f))
+                            legacy.leftRailWidth = DefaultLeftWidth;
+                        legacy.schemaVersion = CurrentSchemaVersion;
+                        legacy.migratedFromLegacy = true;
+                        Data = Sanitize(legacy);
+                        LastNotice = "已将旧版三栏视图偏好迁移为极简布局；旧偏好键保留未删除。";
+                        Save();
+                        return;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    LastNotice = "旧视图偏好无法解析，已使用默认值；原偏好键保留未覆盖。原因：" + exception.Message;
                 }
             }
 
