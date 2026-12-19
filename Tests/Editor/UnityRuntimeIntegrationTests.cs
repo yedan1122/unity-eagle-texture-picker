@@ -3039,6 +3039,108 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleOfflineSaveTestLibrary_" + token,
+                LibraryDisplayName = "Offline Save Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "offline_save_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKey = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls);
+
+                gateway.Offline = true;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(PickerConnectionState.Offline, controller.ConnectionState);
+                Assert.IsFalse(controller.IsConnected);
+                Assert.IsTrue(controller.IsUsingStaleSnapshot);
+                Assert.AreEqual(TagEditState.Editing, controller.TagState,
+                    "A failed offline refresh must not destroy the live tag draft.");
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+
+                Task<bool> offlineSave = controller.SaveTagsAsync();
+                yield return WaitForTask(offlineSave);
+                Assert.IsFalse(offlineSave.Result);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls,
+                    "Offline save must be rejected before any POST is sent.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.IsNull(controller.LastTagUndo);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("离线", controller.Notice);
+                StringAssert.Contains("草稿已保留", controller.Notice);
+                WorkspaceStateData offlineDraft = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(offlineDraft.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, offlineDraft.pendingTagEdit.state);
+                Assert.AreEqual("tag-1", offlineDraft.pendingTagEdit.itemId);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, offlineDraft.pendingTagEdit.draftTags);
+                Assert.IsFalse(offlineDraft.pendingTagEdit.hasPendingWrite);
+                Assert.IsNull(offlineDraft.lastTagUndo);
+
+                gateway.Offline = false;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsFalse(controller.IsUsingStaleSnapshot);
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Assert.AreEqual("tag-1", controller.TagSession.ItemId);
+                Assert.AreEqual(0, gateway.UpdateTagsCalls,
+                    "Online refresh alone must not automatically save the retained draft.");
+
+                Task<bool> onlineSave = controller.SaveTagsAsync();
+                yield return WaitForTask(onlineSave);
+                Assert.IsTrue(onlineSave.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "The explicit save after reconnect sends exactly one write.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("已保存标签", controller.Notice);
+                WorkspaceStateData saved = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(saved.pendingTagEdit);
+                Assert.IsNotNull(saved.lastTagUndo);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

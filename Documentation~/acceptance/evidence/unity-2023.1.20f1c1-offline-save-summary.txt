@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_OfflineSave_RejectsWithoutWriteAndKeepsDraft_ThenSavesAfterRefresh
+scenario=controller begins edit tag-1 adds DraftTag dirty; simulated gateway offline and RefreshCatalogAsync fails with stale snapshot; SaveTagsAsync while offline; restore online RefreshCatalogAsync; SaveTagsAsync again
+result=Passed: offline refresh Offline/stale/IsConnected false but live draft remains Editing/dirty; offline Save returns false with zero writes (UpdateTagsCalls0), gateway tags Original, state Editing/editing/dirty, no undo, Notice contains 离线/草稿已保留, workspace pending Editing snapshot item tag-1 draft [Original,DraftTag] hasPendingWrite false; online refresh Connected preserves Editing/dirty draft without auto-save (calls0); explicit Save succeeds with exactly one write (calls1), gateway tags [Original,DraftTag], Idle, LastTagUndo before [Original]/after [Original,DraftTag], Notice contains 已保存标签, workspace pending null/lastUndo persisted
+scope=real Unity controller/TagEditSession/JsonUtility workspace with in-memory fake gateway simulated offline; NOT real EAGLE network or desktop UI
+defaultSuite=37 total, 31 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
