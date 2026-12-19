@@ -3244,6 +3244,106 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleOfflineBeginTagTestLibrary_" + token,
+                LibraryDisplayName = "Offline Begin Tag Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "offline_begin_tag_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                string libraryKey = controller.LibraryKey;
+                yield return WaitForTask(controller.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                controller.AddTagToDraft("DraftTag");
+                Task<bool> saving = controller.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.afterTags);
+
+                gateway.Offline = true;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.AreEqual(PickerConnectionState.Offline, controller.ConnectionState);
+                Assert.IsFalse(controller.IsConnected);
+                Assert.IsTrue(controller.IsUsingStaleSnapshot);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                Assert.AreEqual(TagEditState.Idle, controller.TagState,
+                    "Offline begin-edit must be rejected without creating or loading a draft.");
+                Assert.IsFalse(controller.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.IsNotNull(controller.LastTagUndo,
+                    "Rejected offline begin-edit must not discard the existing undo record.");
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("离线", controller.Notice);
+                Assert.IsTrue(controller.Notice.Contains("禁用") || controller.Notice.Contains("刷新"),
+                    "Offline begin-edit notice should explain why editing is unavailable: " + controller.Notice);
+                WorkspaceStateData offlineWorkspace = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(offlineWorkspace.pendingTagEdit);
+                Assert.IsNotNull(offlineWorkspace.lastTagUndo);
+
+                gateway.Offline = false;
+                yield return WaitForTask(controller.RefreshCatalogAsync());
+                Assert.IsTrue(controller.IsConnected);
+                Assert.IsFalse(controller.IsUsingStaleSnapshot);
+                yield return WaitForTask(controller.BeginTagEditingAsync());
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsFalse(controller.IsTagDraftDirty);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                controller.AddTagToDraft("OnlineDraft");
+                Assert.IsTrue(controller.IsTagDraftDirty);
+                Task<bool> secondSave = controller.SaveTagsAsync();
+                yield return WaitForTask(secondSave);
+                Assert.IsTrue(secondSave.Result);
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "Only the explicit online save sends the next write.");
+                Assert.AreEqual(new[] { "Original", "DraftTag", "OnlineDraft" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, controller.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag", "OnlineDraft" }, controller.LastTagUndo.afterTags);
+                WorkspaceStateData saved = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(saved.pendingTagEdit);
+                Assert.IsNotNull(saved.lastTagUndo);
+                Assert.AreEqual(new[] { "Original", "DraftTag", "OnlineDraft" }, saved.lastTagUndo.afterTags);
+            }
+            finally
+            {
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)

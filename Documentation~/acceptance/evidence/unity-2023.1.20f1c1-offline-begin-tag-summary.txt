@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_OfflineBeginTagEditing_RejectedKeepsUndo_ThenOnlineEditSavesOnce
+scenario=real save Original->Original,DraftTag (calls1, Idle, undo persisted); gateway offline + Refresh; BeginTagEditingAsync offline rejected; restore online + Refresh; BeginTagEditingAsync succeeded; add OnlineDraft; SaveTagsAsync
+result=Passed: offline refresh Offline/stale keeps LastTagUndo; offline BeginTagEditingAsync rejected leaving TagState Idle/IsEditingTags false, calls still1, gateway tags unchanged, LastTagUndo retained, Notice contains 离线 and 禁用/刷新, workspace pending null/lastUndo present; online refresh Connected then BeginTagEditing succeeds Editing clean (calls1), Add OnlineDraft dirty, explicit Save sends exactly one more write (calls2), tags [Original,DraftTag,OnlineDraft], Idle, LastTagUndo before [Original,DraftTag]/after [Original,DraftTag,OnlineDraft], workspace pending null + undo persisted
+scope=real Unity controller/TagEditSession/JsonUtility workspace with in-memory fake gateway simulated offline; NOT real EAGLE network failure or desktop UI
+defaultSuite=39 total, 33 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml
