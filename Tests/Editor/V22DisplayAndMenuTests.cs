@@ -40,6 +40,44 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale()
+        {
+            int[] widths = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+            int[] heights = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+            foreach (float pp in new[] { 1f, 1.25f, 1.5f, 2f })
+            {
+                JustifiedGridMetrics m = JustifiedGridLayout.Compute(
+                    widths, heights, 800f, 126f, pp, 46f, JustifiedGridWallView.HorizontalCardGap);
+                Assert.AreEqual(8f, m.HorizontalGap, 0.0001f);
+                Assert.AreEqual(7, m.Rows[0].Count, "Native 8px gaps participate in row packing.");
+                for (int r = 0; r < m.Rows.Count; r++)
+                {
+                    JustifiedGridRow row = m.Rows[r];
+                    for (int i = row.StartIndex; i <= row.EndIndex; i++)
+                    {
+                        if (i > row.StartIndex)
+                        {
+                            float previousRight = m.ItemLeft(i - 1) + m.ItemWidth(i - 1);
+                            Assert.AreEqual(8f, m.ItemLeft(i) - previousRight, 0.002f,
+                                "Adjacent cards reserve the native 8px horizontal gap.");
+                        }
+                        // Sub-pixel cumulative snapping can place the final
+                        // row's 1–3 rounding pixels on the edge card; it must
+                        // remain small (never a real stretch from consuming gaps).
+                        Assert.AreEqual(1f, m.ItemWidth(i) / row.Height, 0.04f,
+                            "Gaps must not stretch or change card aspect.");
+                    }
+                    float occupied = row.Width - 8f * (row.Count - 1);
+                    float sum = 0f;
+                    for (int i = row.StartIndex; i <= row.EndIndex; i++) sum += m.ItemWidth(i);
+                    Assert.AreEqual(occupied, sum, 0.002f, "Card widths + gaps fill complete rows exactly.");
+                    if (r < m.Rows.Count - 1)
+                        Assert.AreEqual(800f, row.Width, 0.0001f);
+                }
+            }
+        }
+
+        [Test]
         public void LabelBand_ReservesEagleMetadataStripWithoutChangingImageGeometry()
         {
             int[] widths = { 100, 200, 400, 50, 800 };

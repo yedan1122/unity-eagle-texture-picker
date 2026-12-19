@@ -22,6 +22,7 @@ namespace Yedan.EagleTexturePicker
         public float AvailableWidth;
         public float TargetRowHeight;
         public float LabelBandHeight;
+        public float HorizontalGap;
         public float TotalHeight;
         internal int[] ItemRows = new int[0];
         internal float[] ItemLefts = new float[0];
@@ -158,6 +159,19 @@ namespace Yedan.EagleTexturePicker
             IReadOnlyList<int> widths, IReadOnlyList<int> heights,
             float availableWidth, float targetRowHeight, float pixelScale, float labelBandHeight)
         {
+            return Compute(widths, heights, availableWidth, targetRowHeight, pixelScale, labelBandHeight, 0f);
+        }
+
+        /// <summary>
+        /// horizontalGap reserves physical space between adjacent cards inside
+        /// a row (Eagle uses 8 logical px) without changing card aspect ratios.
+        /// Legacy callers omit it and keep the historical gap=0 math.
+        /// </summary>
+        public static JustifiedGridMetrics Compute(
+            IReadOnlyList<int> widths, IReadOnlyList<int> heights,
+            float availableWidth, float targetRowHeight, float pixelScale, float labelBandHeight,
+            float horizontalGap)
+        {
             if (widths == null)
                 throw new ArgumentNullException(nameof(widths));
             if (heights == null)
@@ -169,8 +183,12 @@ namespace Yedan.EagleTexturePicker
             float scale = finitePositive(pixelScale) ? pixelScale : 0f;
             float labelBand = !float.IsNaN(labelBandHeight) && !float.IsInfinity(labelBandHeight) &&
                 labelBandHeight > 0f ? labelBandHeight : 0f;
+            float gap = !float.IsNaN(horizontalGap) && !float.IsInfinity(horizontalGap) && horizontalGap > 0f
+                ? horizontalGap : 0f;
             if (scale > 0f)
                 available = Math.Max(1f / scale, Snap(available, scale));
+            if (gap > 0f)
+                gap = Math.Min(gap, available * 0.25f);
             int count = widths.Count;
             var metrics = new JustifiedGridMetrics
             {
@@ -178,6 +196,7 @@ namespace Yedan.EagleTexturePicker
                 AvailableWidth = available,
                 TargetRowHeight = target,
                 LabelBandHeight = labelBand,
+                HorizontalGap = gap,
                 ItemRows = new int[count],
                 ItemLefts = new float[count],
                 ItemWidths = new float[count],
@@ -198,22 +217,24 @@ namespace Yedan.EagleTexturePicker
                     metrics.ItemInvalids[end] = invalid;
                     sumAspect += aspect;
                     end++;
-                    if (sumAspect * target >= available)
+                    if (sumAspect * target + gap * (end - start - 1) >= available)
                         break;
                 }
                 bool last = end == count;
+                float totalGap = gap * (end - start - 1);
+                float usableWidth = Math.Max(1e-6f, available - totalGap);
                 float rowHeight;
                 float rowWidth;
                 if (last)
                 {
                     // Keep the final row at target height; shrink only if its
                     // natural width would overflow. Never expand it to fill.
-                    rowHeight = Math.Min(target, available / Math.Max(1e-6f, sumAspect));
-                    rowWidth = sumAspect * rowHeight;
+                    rowHeight = Math.Min(target, usableWidth / Math.Max(1e-6f, sumAspect));
+                    rowWidth = Math.Min(available, sumAspect * rowHeight + totalGap);
                 }
                 else
                 {
-                    rowHeight = available / Math.Max(1e-6f, sumAspect);
+                    rowHeight = usableWidth / Math.Max(1e-6f, sumAspect);
                     rowWidth = available;
                 }
                 float snappedTop = top;
@@ -224,7 +245,7 @@ namespace Yedan.EagleTexturePicker
                 {
                     rowHeight = snappedBottom - snappedTop;
                     if (last)
-                        rowWidth = Math.Min(available, Snap(sumAspect * rowHeight, scale));
+                        rowWidth = Math.Min(available, Snap(sumAspect * rowHeight + totalGap, scale));
                 }
                 var row = new JustifiedGridRow
                 {
@@ -242,21 +263,26 @@ namespace Yedan.EagleTexturePicker
                 {
                     float aspect = LayoutAspect(widths[i], heights[i],
                         out bool extreme, out bool invalid);
+                    float left = i == start ? 0f : x + gap;
                     float right;
                     if (scale > 0f)
                     {
-                        rawX += aspect * rowHeight;
-                        right = i == end - 1 ? rowWidth : Math.Min(rowWidth, Snap(rawX, scale));
+                        rawX += (i == start ? 0f : gap) + aspect * rowHeight;
+                        right = Snap(rawX, scale);
                     }
                     else
-                        right = x + aspect * rowHeight;
+                    {
+                        rawX += (i == start ? 0f : gap) + aspect * rowHeight;
+                        right = rawX;
+                    }
                     if (!last && i == end - 1)
                         right = rowWidth;
-                    float width = Math.Max(0f, right - x);
+                    right = Math.Min(rowWidth, right);
+                    float width = Math.Max(0f, right - left);
                     metrics.ItemRows[i] = row.Index;
-                    metrics.ItemLefts[i] = x;
+                    metrics.ItemLefts[i] = left;
                     metrics.ItemWidths[i] = width;
-                    x += width;
+                    x = right;
                 }
                 top = row.Bottom + labelBand;
                 start = end;

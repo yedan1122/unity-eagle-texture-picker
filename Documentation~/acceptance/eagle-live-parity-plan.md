@@ -251,3 +251,12 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 原生右侧次级操作（导出按钮）实测约204×28px、背景`#2B2C2F`、圆角4px、`#F7F8F8`图标+文字，非橙色满宽pill。导入/应用按钮已改为同样的中性深灰次级按钮：高28px、#2B2C2F底/边、#F7F8F8 13px加粗，内容为`↑ 导入图片`/`↑ 导入并应用`/运行中标签（根据真实Controller label）；hover #34363B、禁用#25272B灰字。仍位于大预览正下方、未选中隐藏；橙色仅保留给真正的主导入CTA（若后续独立入口需要），不再把此右栏按钮做成亮橙大条。
 - 长素材名在204px字段内改为单行省略（原先换行）；真实TA_Work窗口1487×763现已显示方框大预览+PNG徽标、中性深灰`↑ 导入图片`按钮与单行文件名：[eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png)。
 - 自动化：全套 **77=68通过+9跳过，0失败**；真实图形panel **3/3通过**；API桩0/0。尚未完成：原生预览下方色板圆点行、原版SVG原封资源（授权待确认）、原生导出按钮的精确托盘箭头图形（当前用↑文字符号+语义标签）。
+
+## 27. 用户反馈：中间缩略图左右间隔改为原生语义
+
+- 用原生01基线逐像素测边框：第一张卡片边框 x257..286（宽30px），下一张边框起点 x295，中间 x287..294为完整8px空隙；第二/第三张之间 x385..392也是8px。图墙内容从 x240起、首卡前留白约16px（边框抗锯齿使首行像素落在257）。旧插件连续卡片/共享边线 gap=0、左右仅8px，确实不是原生图墙语义。
+- JustifiedGridLayout 新增独立 `horizontalGap` 参数（默认0仅供旧数学测试，图墙真实传8）：行打包时将 gap 计入占用宽度，完整行 `sum(cardWidth)+8*(count-1)=rowWidth`；卡片等比缩放不受 gap 拉伸；最后一行短行不拉伸。水平累计边界仍按物理像素snap，保留虚拟化/锚点。
+- 图墙 `HorizontalCardGap=8f`、`HorizontalPadding=16f`（原为gap0/pad8）；真实窗口缩放时 gap/outer padding 保持原生语义，中心列宽度变化由等比行列重算承担。
+- 新增布局测试 `NativeHorizontalGaps_AreEightPixelsAndKeepAspectAtEveryScale`：pp=1/1.25/1.5/2，逐行验证每张相邻卡片 left - prev.right==8px、像素累计、完整行占用=可用宽、短行不被拉伸、16:…比例保持；全套 **78=69通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真实TA_Work窗口1487×763实屏：卡片之间可见均匀深色间隙，不再紧贴；左右留白16px，图墙/Inspector窄栏/预览/深灰导入按钮同时保持：[eagle-live/25-plugin-native-8px-horizontal-gaps-1487x763.png](./evidence/eagle-live/25-plugin-native-8px-horizontal-gaps-1487x763.png)。
+- 本轮同时保留上一反馈的右预览原生尺寸/徽标与中性次级按钮修正；精确字体、原生SVG托盘箭头（授权待确认）与预览下方色板圆点仍为未完成项。

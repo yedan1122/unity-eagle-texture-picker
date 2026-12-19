@@ -27,6 +27,7 @@
 | 导入/应用主操作位置 | 用户要求放右侧大预览图下面 | [23真实](./evidence/eagle-live/23-plugin-no-bottom-bar-import-under-preview-1487x712.png) | 全宽橙色按钮紧跟右预览图下方；选中显示并可用，未选中隐藏；真实窗口已验证存在/位置，不实际导入写业务 |
 | 右侧大预览语义 | 约204×200px圆角框、左上格式徽标、深色底、等比居中 | [24真实1487×763](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png) | 方框尺寸/徽标/单行素材名已实屏；原生预览下方色板圆点行尚未实现 |
 | Inspector 导入按钮风格 | 原版次级操作约204×28、#2B2C2F、图标+文字、非橙色 | [24真实](./evidence/eagle-live/24-plugin-native-size-inspector-preview-neutral-import-1487x763.png) | 已改为中性深灰28px按钮`↑ 导入图片/导入并应用`；精确原版托盘箭头图形与字体仍待继续对齐 |
+| 中间图墙水平间距 | 原生相邻卡片边框间8px，左右留白约16px | [25真实1487×763](./evidence/eagle-live/25-plugin-native-8px-horizontal-gaps-1487x763.png) | 已真实生效：gap=8、pad=16、物理像素累计snap，等比与缩放/短行不拉伸测试通过 |
 
 ## 自动化证据
 

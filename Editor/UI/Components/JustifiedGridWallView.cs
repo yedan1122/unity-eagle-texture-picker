@@ -13,7 +13,11 @@ namespace Yedan.EagleTexturePicker
     /// </summary>
     internal sealed class JustifiedGridWallView
     {
-        private const float HorizontalPadding = 8f;
+        // Measured from native Eagle dark grid: 8px between adjacent cards,
+        // ~16px outer padding on each side. These are logical px and remain
+        // constant while the interactive window / center column resizes.
+        private const float HorizontalPadding = 16f;
+        internal const float HorizontalCardGap = 8f;
         private const float CardMetaBandHeight = 46f;
         private const int PrefetchRows = 2;
         private static readonly float[] TargetRowHeights = { 96f, 126f, 168f };
@@ -230,7 +234,7 @@ namespace Yedan.EagleTexturePicker
             }
             float metaBand = prefs.showNames || prefs.showDimensions ? CardMetaBandHeight : 0f;
             _metrics = JustifiedGridLayout.Compute(widths, heights, available, targetRowHeight,
-                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint), metaBand);
+                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint), metaBand, HorizontalCardGap);
             _availableWidth = _metrics.AvailableWidth;
             _rowCount = _metrics.Rows.Count;
             _canvas.style.height = _metrics.TotalHeight;
