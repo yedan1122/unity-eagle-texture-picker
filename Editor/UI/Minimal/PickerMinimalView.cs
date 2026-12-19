@@ -35,7 +35,10 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _applyButton;
         private readonly Label _toolbarTitle;
         private readonly Label _toolbarCount;
-        private readonly Button _toolbarDensityButton;
+        private readonly Button _densityMinusButton;
+        private readonly Button _densityPlusButton;
+        private readonly VisualElement _densityFill;
+        private readonly VisualElement _densityKnob;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarSearchButton;
         private readonly Button _toolbarBackButton;
@@ -145,7 +148,10 @@ namespace Yedan.EagleTexturePicker
             _applyButton = Required<Button>(documentRoot, "apply-button");
             _toolbarTitle = Required<Label>(documentRoot, "v2-toolbar-title");
             _toolbarCount = Required<Label>(documentRoot, "v2-toolbar-count");
-            _toolbarDensityButton = Required<Button>(documentRoot, "v2-toolbar-density");
+            _densityMinusButton = Required<Button>(documentRoot, "v2-density-minus");
+            _densityPlusButton = Required<Button>(documentRoot, "v2-density-plus");
+            _densityFill = Required<VisualElement>(documentRoot, "v2-density-fill");
+            _densityKnob = Required<VisualElement>(documentRoot, "v2-density-knob");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
             _toolbarBackButton = Required<Button>(documentRoot, "v2-toolbar-back");
@@ -282,8 +288,10 @@ namespace Yedan.EagleTexturePicker
             _applyButton.clicked += () => { _ = ActivatePrimaryAsync(); };
             _toolbarSearchButton.clicked += ShowSearch;
             _toolbarSortButton.clicked += ShowMoreMenu;
-            _toolbarDensityButton.clicked += () =>
-                _controller.SetDensity((_controller.Density + 1) % 3);
+            _densityMinusButton.clicked += () =>
+                _controller.SetDensity(Mathf.Clamp(_controller.Density - 1, 0, 2));
+            _densityPlusButton.clicked += () =>
+                _controller.SetDensity(Mathf.Clamp(_controller.Density + 1, 0, 2));
             _toolbarBackButton.clicked += () => NavigateFolderHistory(-1);
             _toolbarForwardButton.clicked += () => NavigateFolderHistory(1);
             _railFilterButton.clicked += ShowRailFilterMenu;
@@ -1335,8 +1343,13 @@ namespace Yedan.EagleTexturePicker
             _toolbarTitle.tooltip = scopeFolder != null ? scopeFolder.Path : toolbarTitle;
             _toolbarCount.text = _controller.HasResult && _controller.Result != null
                 ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
-            _toolbarDensityButton.tooltip = "缩略图密度：" + new[] { "紧凑", "标准", "大图" }[
-                Mathf.Clamp(_controller.Density, 0, 2)] + "（点击切换）";
+            int density = Mathf.Clamp(_controller.Density, 0, 2);
+            _densityKnob.style.left = Mathf.Round(density * 40f);
+            _densityFill.style.width = Mathf.Round(5f + density * 40f);
+            _densityMinusButton.SetEnabled(density > 0);
+            _densityPlusButton.SetEnabled(density < 2);
+            _densityMinusButton.tooltip = density > 0 ? "减小缩略图（更紧凑）" : "已是紧凑密度";
+            _densityPlusButton.tooltip = density < 2 ? "放大缩略图" : "已是大图密度";
             UpdateFolderHistory(snapshot);
             _selectedName.text = selected != null ? JustifiedGridWallView.FormatCardFileName(selected) : "未选择图片";
             _selectedName.tooltip = selected != null ? _selectedName.text : string.Empty;

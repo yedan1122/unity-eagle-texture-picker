@@ -53,6 +53,13 @@
 .v2-toolbar-nav-button:disabled { color: #565A61; background-color: transparent; }
 .v2-toolbar-search-box { width: 190px; height: 28px; flex-shrink: 0; flex-direction: row; align-items: center; margin-left: 10px; padding-left: 2px; background-color: #24262A; border-radius: 4px; }
 .v2-toolbar-search-hint { flex-grow: 1; color: #858A92; font-size: 12px; -unity-text-align: middle-left; }
+.v2-density-control { height: 28px; flex-shrink: 0; flex-direction: row; align-items: center; margin-right: 4px; }
+.v2-density-step { width: 22px; height: 24px; min-width: 22px; padding: 0px; margin: 0px; border-width: 0px; border-radius: 4px; background-color: transparent; color: #A8ACB3; font-size: 14px; -unity-text-align: middle-center; }
+.v2-density-step:hover { color: #FFFFFF; background-color: #303237; }
+.v2-density-step:disabled { color: #555960; background-color: transparent; }
+.v2-density-track { width: 50px; height: 4px; flex-shrink: 0; margin-left: 4px; margin-right: 4px; border-radius: 2px; background-color: #3A3D42; position: relative; }
+.v2-density-fill { position: absolute; left: 0px; top: 0px; height: 4px; border-radius: 2px; background-color: #B8BBC0; }
+.v2-density-knob { position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 5px; background-color: #E1E3E5; }
 .v2-wall-region { flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; }
 .v2-grid-host { flex-grow: 1; min-height: 0px; }
 .v2-empty-label { position: absolute; left: 14px; right: 14px; top: 20px; color: #96999F; -unity-text-align: upper-left; white-space: normal; }
