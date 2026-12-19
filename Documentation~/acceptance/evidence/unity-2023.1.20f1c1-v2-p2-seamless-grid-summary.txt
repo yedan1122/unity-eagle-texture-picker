@@ -1,0 +1,8 @@
+v2 P2 partial: seamless GridWall card regression
+unityVersion=2023.1.20f1c1
+test=GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail -> Passed
+assertions=GridGap/RowHeightExtra/MinCellWidthExtra const 0; default RowHeight=126; CreateCard for long-name item at width100 produces explicit width100/height126, exactly one child texture-card-thumb, image present, placeholder present, no texture-card-name/meta/check nodes
+layoutScope=cell padding/gap/caption removed and selection border uses constant 2px transparent border with orange color override; NOT yet DPI physical pixel snapping, full wall-keyboard/click/undo or screenshot verification
+fullDefaultSuite=41 total, 35 passed, 0 failed, 6 opt-in skipped
+scope=stub compile 0 warnings/errors + real Unity 2023.1.20f1c1 EditMode; no desktop CUA/screenshot
+evidenceXml=unity-2023.1.20f1c1-v2-p2-seamless-grid-results.xml

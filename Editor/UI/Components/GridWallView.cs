@@ -13,9 +13,11 @@ namespace Yedan.EagleTexturePicker
     /// </summary>
     internal sealed class GridWallView
     {
-        private const float GridGap = 8f;
-        private const float RowHeightExtra = 54f;
-        private const float MinCellWidthExtra = 30f;
+        // v2 seamless wall: cells fill the available row with no gaps and no
+        // reserved caption/meta rows. Selection is an overlay-colored border.
+        private const float GridGap = 0f;
+        private const float RowHeightExtra = 0f;
+        private const float MinCellWidthExtra = 0f;
         private const int PrefetchRows = 2;
         private static readonly float[] ThumbnailSizes = { 96f, 126f, 168f };
 
@@ -57,7 +59,7 @@ namespace Yedan.EagleTexturePicker
         private int _density = -1;
         private int _columns = 1;
         private float _thumbSize = 126f;
-        private float _rowHeight = 174f;
+        private float _rowHeight = 126f;
         private float _stride = 182f;
         private float _availableWidth;
         private float _viewportWidth;
@@ -538,17 +540,7 @@ namespace Yedan.EagleTexturePicker
             thumb.Add(image);
             thumb.Add(placeholder);
 
-            var check = new Label("✓ 已选");
-            check.AddToClassList("texture-card-check");
-            var name = new Label(string.IsNullOrEmpty(item.name) ? "（未命名）" : item.name);
-            name.AddToClassList("texture-card-name");
-            name.tooltip = item.name ?? string.Empty;
-            var meta = new Label(BuildMeta(item));
-            meta.AddToClassList("texture-card-meta");
             root.Add(thumb);
-            root.Add(check);
-            root.Add(name);
-            root.Add(meta);
             card.image = image;
             card.placeholder = placeholder;
 

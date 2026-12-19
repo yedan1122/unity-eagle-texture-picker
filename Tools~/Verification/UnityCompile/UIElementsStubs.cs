@@ -28,6 +28,7 @@ namespace UnityEngine.UIElements
     {
         public Length length;
         public StyleKeyword keyword;
+        public Length value { get { return length; } set { length = value; } }
         public StyleLength(Length length) { this.length = length; keyword = StyleKeyword.Undefined; }
         public StyleLength(StyleKeyword keyword) { length = default(Length); this.keyword = keyword; }
         public static implicit operator StyleLength(float value) { return new StyleLength((Length)value); }
@@ -174,6 +175,8 @@ namespace UnityEngine.UIElements
         public string tooltip { get; set; }
         public object userData { get; set; }
         public VisualElement parent { get; private set; }
+        public int childCount { get { return _children.Count; } }
+        public VisualElement this[int index] { get { return _children[index]; } }
         public InlineStyle style { get; } = new InlineStyle();
         public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
         public Scheduler schedule { get; } = new Scheduler();
@@ -189,6 +192,8 @@ namespace UnityEngine.UIElements
         public void RemoveFromHierarchy() { parent = null; }
         public void BringToFront() { }
         public void AddToClassList(string className) { }
+        public bool ClassListContains(string className) { return false; }
+        public IEnumerable<VisualElement> Children() { return _children; }
         public void RemoveFromClassList(string className) { }
         public void EnableInClassList(string className, bool enable) { }
         public void Focus() { }

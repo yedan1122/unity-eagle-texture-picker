@@ -393,6 +393,79 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void GridWallView_SeamlessConstantsAndCardContainsOnlyThumbnail()
+        {
+            Type gridType = typeof(GridWallView);
+            BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+            Assert.AreEqual(0f, (float)gridType.GetField("GridGap", flags).GetRawConstantValue());
+            Assert.AreEqual(0f, (float)gridType.GetField("RowHeightExtra", flags).GetRawConstantValue());
+            Assert.AreEqual(0f, (float)gridType.GetField("MinCellWidthExtra", flags).GetRawConstantValue());
+
+            var document = new VisualElement();
+            PickerUiAssets.LoadWorkbenchLayout().CloneTree(document);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var controller = new PickerSessionController(
+                new UiFakeGateway(),
+                new ProjectSettingsStore(projectRoot),
+                new PickerPreferencesStore(),
+                new WorkspaceStateStore(projectRoot));
+            WorkbenchView view = null;
+            try
+            {
+                view = new WorkbenchView(controller, document);
+                FieldInfo gridField = typeof(WorkbenchView).GetField(
+                    "_grid", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(gridField);
+                object grid = gridField.GetValue(view);
+                Assert.IsNotNull(grid);
+                Assert.AreEqual(126f, (float)gridType.GetProperty("RowHeight").GetValue(grid));
+                EagleItem item = new EagleItem
+                {
+                    id = "seamless-1", name = "a_very_long_texture_name_that_must_not_create_a_caption_row",
+                    ext = "png", width = 512, height = 256, size = 1024,
+                    tags = new string[0], folders = new string[0]
+                };
+                MethodInfo createCard = gridType.GetMethod(
+                    "CreateCard", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(createCard);
+                object card = createCard.Invoke(grid, new object[] { item, 100f, false });
+                Assert.IsNotNull(card);
+                Type cardType = card.GetType();
+                var element = (VisualElement)cardType.GetField("element").GetValue(card);
+                Assert.AreEqual(100f, element.style.width.value.value);
+                Assert.AreEqual(126f, element.style.height.value.value);
+                Assert.AreEqual(1, element.childCount, "Seamless card contains only its thumbnail host.");
+                Assert.IsTrue(element[0].ClassListContains("texture-card-thumb"));
+                Assert.IsFalse(ContainsClassRecursive(element, "texture-card-name"));
+                Assert.IsFalse(ContainsClassRecursive(element, "texture-card-meta"));
+                Assert.IsFalse(ContainsClassRecursive(element, "texture-card-check"));
+                Assert.IsTrue(element[0].ClassListContains("texture-card-thumb"));
+                Assert.IsNotNull(element[0].Q<Image>());
+                Assert.IsTrue(element[0].Q<Label>().ClassListContains("texture-card-placeholder"));
+            }
+            finally
+            {
+                if (view != null)
+                    view.Dispose();
+                controller.Dispose();
+            }
+        }
+
+        private static bool ContainsClassRecursive(VisualElement element, string className)
+        {
+            if (element == null)
+                return false;
+            if (element.ClassListContains(className))
+                return true;
+            foreach (VisualElement child in element.Children())
+            {
+                if (ContainsClassRecursive(child, className))
+                    return true;
+            }
+            return false;
+        }
+
+        [Test]
         public void EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths()
         {
             MethodInfo open = typeof(EagleTexturePickerWindow).GetMethod(

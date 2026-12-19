@@ -3457,3 +3457,70 @@
     margin-top: 4px;
     margin-bottom: 4px;
 }
+
+/* ==========================================================================
+ * v2.0 seamless wall overrides (P2): no cell padding/gap/caption rows.
+ * A constant 2px transparent border preserves geometry; selection/compare
+ * only change border color. Background remains the graphite wall base.
+ * ========================================================================== */
+.texture-card {
+    padding: 0px;
+    margin: 0px;
+    border-width: 2px;
+    border-color: transparent;
+    border-radius: 0px;
+    background-color: transparent;
+    flex-direction: row;
+    align-items: stretch;
+}
+.texture-card:focus {
+    border-width: 2px;
+    border-color: #8e8e8e;
+}
+.texture-card-thumb {
+    margin: 0px;
+    border-width: 0px;
+    border-radius: 0px;
+    flex-grow: 1;
+}
+
+.theme-dark .texture-card,
+.theme-light .texture-card {
+    background-color: transparent;
+    border-color: transparent;
+    border-radius: 0px;
+}
+.theme-dark .texture-card:hover,
+.theme-light .texture-card:hover {
+    background-color: #1b1b1b;
+    border-color: transparent;
+}
+.theme-dark .texture-card.is-compare,
+.theme-light .texture-card.is-compare {
+    border-color: #d7d7d7;
+    background-color: transparent;
+}
+.theme-dark .texture-card.is-selected,
+.theme-dark .texture-card.is-selected:hover,
+.theme-light .texture-card.is-selected,
+.theme-light .texture-card.is-selected:hover {
+    border-color: #ff8200;
+    background-color: transparent;
+}
+.theme-dark .texture-card-thumb,
+.theme-light .texture-card-thumb {
+    background-color: #121212;
+    border-color: transparent;
+}
+.theme-dark .texture-card-placeholder,
+.theme-light .texture-card-placeholder {
+    color: #8e8e8e;
+}
+.theme-dark .texture-card.has-error .texture-card-placeholder,
+.theme-light .texture-card.has-error .texture-card-placeholder {
+    color: #ff8200;
+}
+.theme-dark .texture-card.has-error .texture-card-thumb,
+.theme-light .texture-card.has-error .texture-card-thumb {
+    border-color: transparent;
+}
