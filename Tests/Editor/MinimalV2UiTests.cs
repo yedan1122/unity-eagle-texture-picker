@@ -602,8 +602,13 @@ namespace Yedan.EagleTexturePicker.Tests
                     "_workerCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.IsNotNull(completedField);
                 var completed = (System.Collections.ICollection)completedField.GetValue(service);
-                for (int frame = 0; frame < 1200 && completed.Count == 0; frame++)
+                DateTime readyDeadline = DateTime.UtcNow.AddSeconds(15);
+                while (completed.Count == 0 && DateTime.UtcNow < readyDeadline)
+                {
+                    service.Tick();
+                    System.Threading.Thread.Sleep(5);
                     yield return null;
+                }
                 Assert.IsTrue(completed.Count > 0, "FreeImage worker should finish the Alpha thumbnail.");
                 object outcome = null;
                 foreach (object itemOutcome in (System.Collections.IEnumerable)completed)
@@ -720,6 +725,355 @@ namespace Yedan.EagleTexturePicker.Tests
             }
             finally
             {
+                MaterialHeaderEntryAdapter.ResetForTests();
+                MaterialHeaderEntryAdapter.Disable();
+                field.SetValue(null, original);
+            }
+        }
+
+        private sealed class HeaderProbeScriptable : ScriptableObject
+        {
+            public HeaderProbeScriptable() { }
+        }
+
+        private sealed class HeaderProbeComponent : MonoBehaviour
+        {
+            public HeaderProbeComponent() { }
+        }
+
+        private static KeyDownEvent Key(KeyCode code)
+        {
+            var evt = new KeyDownEvent();
+            PropertyInfo property = typeof(KeyDownEvent).GetProperty(
+                "keyCode", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (property != null && property.CanWrite)
+                property.SetValue(evt, code);
+            else
+            {
+                FieldInfo field = typeof(KeyDownEvent).GetField(
+                    "<keyCode>k__BackingField",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (field != null)
+                    field.SetValue(evt, code);
+            }
+            return evt;
+        }
+
+        [UnityTest]
+        public IEnumerator MinimalView_ModalKeyboardIsolationAndFocusReturn()
+        {
+            using (Fixture f = CreateFixture(false, false))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
+                VisualTreeAsset layout = PickerUiAssets.LoadMinimalWorkbenchLayout();
+                f.Document = new VisualElement();
+                layout.CloneTree(f.Document);
+                f.View = new PickerMinimalView(f.Controller, f.Document);
+                VisualElement root = f.Document.Q("workbench-root");
+                VisualElement popupItems = f.Document.Q("v2-popup-items");
+                TextField searchField = f.Document.Q<TextField>("search-field");
+                Assert.IsNotNull(root);
+                Assert.IsNotNull(popupItems);
+                Assert.IsNotNull(searchField);
+
+                EagleItem itemB = f.Controller.Result.Items[1];
+                Task<bool> opening = f.View.OpenCardMenuForItemAsync(itemB, new Vector2(30f, 30f));
+                yield return WaitFor(opening);
+                Assert.IsTrue(opening.GetAwaiter().GetResult());
+                Assert.IsTrue(f.View.IsPopupOpen);
+                Assert.AreEqual("b", f.Controller.SelectedItemId);
+                Assert.IsNotNull(f.View.FocusReturnTarget,
+                    "Opening a menu remembers a background element for focus restoration.");
+
+                // A stale/recycled background card target must not receive
+                // Enter, Space or direction keys while the menu is open.
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Return), root));
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.RightArrow), root));
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Space), root));
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.DownArrow), root));
+                Assert.AreEqual("b", f.Controller.SelectedItemId);
+                Assert.IsFalse(f.Controller.IsApplying,
+                    "Background keys must not start apply while the menu consumes input.");
+                Assert.IsTrue(f.View.IsPopupOpen);
+
+                // The same keys targeted inside the menu are left for the
+                // Button/ScrollView controls to handle normally.
+                Assert.IsFalse(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Return), popupItems));
+                Assert.IsFalse(f.View.HandleRootKeyDown(
+                    Key(KeyCode.DownArrow), popupItems));
+                Assert.IsTrue(f.View.IsPopupOpen);
+
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Escape), popupItems));
+                Assert.IsFalse(f.View.IsPopupOpen);
+                Assert.IsNull(f.View.FocusReturnTarget,
+                    "Closing consumes the saved restore target after attempting focus.");
+
+                // Preview and search overlays use the same modal ownership.
+                f.View.OpenPreview(false);
+                Assert.IsTrue(f.View.IsPreviewOpen);
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Return), root));
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.LeftArrow), root));
+                Assert.IsFalse(f.View.HandleRootKeyDown(
+                    Key(KeyCode.RightArrow),
+                    f.Document.Q("v2-preview-overlay")));
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Escape), root));
+                Assert.IsFalse(f.View.IsPreviewOpen);
+                Assert.IsFalse(f.Controller.IsApplying);
+                Assert.AreEqual("b", f.Controller.SelectedItemId);
+
+                f.View.ShowSearch();
+                Assert.IsTrue(f.View.IsPopupOpen);
+                Assert.IsFalse(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Return), searchField));
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Return), root));
+                Assert.IsTrue(f.View.IsPopupOpen);
+                Assert.IsTrue(f.View.HandleRootKeyDown(
+                    Key(KeyCode.Escape), searchField));
+                Assert.IsFalse(f.View.IsPopupOpen);
+                Assert.IsFalse(f.Controller.IsApplying);
+                Assert.AreEqual("b", f.Controller.SelectedItemId);
+            }
+        }
+
+        [Test]
+        public void LegacyInspectorEntry_SuppressedOnlyForAllMaterialTargets()
+        {
+            Material material = new Material(Shader.Find("Sprites/Default"));
+            var scope = new GameObject("eagle-header-scope-probe");
+            Component component = scope.AddComponent<HeaderProbeComponent>();
+            ScriptableObject scriptable = ScriptableObject.CreateInstance<HeaderProbeScriptable>();
+            try
+            {
+                Assert.IsTrue(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(false,
+                    new UnityEngine.Object[] { material }), "Inactive adapter keeps old Material entry.");
+                Assert.IsFalse(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { material }), "Active adapter replaces old row only for all Materials.");
+                Assert.IsFalse(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { material, material }));
+                Assert.IsTrue(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { component }), "Component Inspector entry must not be suppressed.");
+                Assert.IsTrue(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { scriptable }), "ScriptableObject Inspector entry must not be suppressed.");
+                Assert.IsTrue(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { material, component }), "Mixed Material+Component row keeps entry.");
+                Assert.IsTrue(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { material, scriptable }), "Mixed Material+ScriptableObject row keeps entry.");
+                Assert.IsTrue(EagleTexturePickerInspectorEntry.ShouldShowLegacyHeaderRow(true,
+                    new UnityEngine.Object[] { material, null }), "Unknown/missing targets are outside candidate coverage.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(material);
+                UnityEngine.Object.DestroyImmediate(scriptable);
+                UnityEngine.Object.DestroyImmediate(scope);
+            }
+        }
+
+        private static MaterialHeaderCandidate FindCandidate(
+            List<MaterialHeaderCandidate> candidates, string propertyName)
+        {
+            for (int i = 0; i < candidates.Count; i++)
+                if (candidates[i].propertyName == propertyName)
+                    return candidates[i];
+            return null;
+        }
+
+        [Test]
+        public void MaterialHeaderCandidates_RevalidateMaterialSubsetAndShaderDrift()
+        {
+            Shader standardShader = Shader.Find("Standard");
+            Shader spriteShader = Shader.Find("Sprites/Default");
+            Assert.IsNotNull(standardShader, "Built-in Standard shader should be available in EditMode.");
+            Assert.IsNotNull(spriteShader, "Built-in Sprites/Default shader should be available in EditMode.");
+            Material standard = new Material(standardShader);
+            Material sprite = new Material(spriteShader);
+            try
+            {
+                string failure;
+                UnityEngine.Object[] both = { standard, sprite };
+                List<MaterialHeaderCandidate> candidates =
+                    MaterialHeaderEntryAdapter.CollectMaterialCandidates(both, out failure);
+                StringAssert.Contains(string.Empty, failure);
+                MaterialHeaderCandidate main = FindCandidate(candidates, "_MainTex");
+                MaterialHeaderCandidate bump = FindCandidate(candidates, "_BumpMap");
+                Assert.IsNotNull(main, "Both shaders expose MainTex.");
+                Assert.IsNotNull(bump, "Standard exposes BumpMap but Sprites/Default does not.");
+                Assert.AreEqual(2, main.totalCount);
+                Assert.AreEqual(2, main.applicableCount);
+                Assert.IsFalse(main.label.Contains("适用"), "Fully applicable slot has no partial warning.");
+                Assert.AreEqual(1, bump.applicableCount);
+                Assert.AreEqual(2, bump.totalCount);
+                StringAssert.Contains("适用 1/2 个材质", bump.label);
+
+                // Exact optional target subset + binding object consistency.
+                List<UnityEngine.Object> valid = MaterialHeaderEntryAdapter.SelectApplicableTargets(
+                    both, "_BumpMap", out failure);
+                Assert.AreEqual(string.Empty, failure);
+                Assert.AreEqual(1, valid.Count);
+                Assert.AreSame(standard, valid[0]);
+                UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                    both, bump, out failure);
+                Assert.IsNotNull(binding, failure);
+                Assert.AreEqual(1, binding.objects.Length);
+                Assert.AreSame(standard, binding.objects[0]);
+                Assert.AreEqual("_BumpMap", binding.snapshot.materialPropertyName);
+                StringAssert.Contains("1/2 个适用材质", binding.snapshot.label);
+                Assert.AreEqual(1, binding.snapshot.objectNames.Length);
+
+                // Live target destroyed: stale candidate list is not trusted;
+                // the surviving Material alone is bound with explicit 1/2.
+                Material extraStandard = new Material(standardShader);
+                UnityEngine.Object[] three = { standard, extraStandard };
+                List<MaterialHeaderCandidate> beforeDestroy =
+                    MaterialHeaderEntryAdapter.CollectMaterialCandidates(three, out failure);
+                MaterialHeaderCandidate originalBump = FindCandidate(beforeDestroy, "_BumpMap");
+                Assert.IsNotNull(originalBump);
+                Assert.AreEqual(2, originalBump.applicableCount);
+                UnityEngine.Object.DestroyImmediate(extraStandard);
+                UnityTargetBinding surviving = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                    three, originalBump, out failure);
+                Assert.IsNotNull(surviving, failure);
+                Assert.AreEqual(1, surviving.objects.Length);
+                Assert.AreSame(standard, surviving.objects[0]);
+                StringAssert.Contains("1/2 个适用材质", surviving.snapshot.label);
+
+                // Shader replacement removes the property: rebinding fails
+                // explicitly instead of constructing a stale Material target.
+                standard.shader = spriteShader;
+                List<UnityEngine.Object> none = MaterialHeaderEntryAdapter.SelectApplicableTargets(
+                    new UnityEngine.Object[] { standard }, "_BumpMap", out failure);
+                Assert.AreEqual(0, none.Count);
+                StringAssert.Contains("已失效", failure);
+                Assert.IsNull(MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                    new UnityEngine.Object[] { standard }, bump, out failure));
+                StringAssert.Contains("未绑定", failure);
+
+                // Restoring the shader makes the live slot applicable again.
+                standard.shader = standardShader;
+                List<UnityEngine.Object> restored = MaterialHeaderEntryAdapter.SelectApplicableTargets(
+                    new UnityEngine.Object[] { standard }, "_BumpMap", out failure);
+                Assert.AreEqual(1, restored.Count);
+                Assert.AreEqual(string.Empty, failure);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(standard);
+                UnityEngine.Object.DestroyImmediate(sprite);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Controller_MaterialTargetDrift_DisablesAndReenablesApplyWithoutWriting()
+        {
+            using (Fixture f = CreateFixture(false, false))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
+                Shader standardShader = Shader.Find("Standard");
+                Shader spriteShader = Shader.Find("Sprites/Default");
+                Assert.IsNotNull(standardShader);
+                Assert.IsNotNull(spriteShader);
+                Material standard = new Material(standardShader);
+                try
+                {
+                    string failure;
+                    var candidate = new MaterialHeaderCandidate
+                    {
+                        propertyName = "_BumpMap", baseLabel = "Bump Map (_BumpMap)", label = "Bump Map (_BumpMap)"
+                    };
+                    UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                        new UnityEngine.Object[] { standard }, candidate, out failure);
+                    Assert.IsNotNull(binding, failure);
+                    f.Controller.SetTarget(binding);
+                    Assert.AreEqual(string.Empty, f.Controller.GetApplyBlockedReason());
+                    Assert.IsTrue(f.Controller.CanApply);
+
+                    standard.shader = spriteShader;
+                    string blocked = f.Controller.GetApplyBlockedReason();
+                    StringAssert.Contains("当前目标已失效", blocked);
+                    StringAssert.Contains("_BumpMap", blocked);
+                    Assert.IsFalse(f.Controller.CanApply);
+                    yield return WaitFor(f.Controller.ApplySelectedAsync());
+                    Assert.IsFalse(f.Controller.IsApplying);
+                    Assert.IsNull(f.Controller.LastReceipt, "Invalid drifted target must not submit a write.");
+
+                    standard.shader = standardShader;
+                    Assert.AreEqual(string.Empty, f.Controller.GetApplyBlockedReason());
+                    Assert.IsTrue(f.Controller.CanApply);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(standard);
+                }
+            }
+        }
+
+        [Test]
+        public void MaterialHeaderAdapter_WaitsOnlyForNullListAndStopsOnPermanentFailure()
+        {
+            Type utility = typeof(EditorGUIUtility);
+            Type delegateType = utility.GetNestedType("HeaderItemDelegate", BindingFlags.NonPublic);
+            FieldInfo field = utility.GetField("s_EditorHeaderItemsMethods",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            object original = field.GetValue(null);
+            Func<string> originalProbe = MaterialHeaderEntryAdapter.VersionProbe;
+            Type listType = typeof(List<>).MakeGenericType(delegateType);
+            var synthetic = (IList)Activator.CreateInstance(listType);
+            MethodInfo nativeMethod = typeof(MinimalV2UiTests).GetMethod(
+                nameof(NativeHeaderItemStub), BindingFlags.Static | BindingFlags.NonPublic);
+            Delegate native = Delegate.CreateDelegate(delegateType, nativeMethod);
+            synthetic.Add(native);
+            try
+            {
+                MaterialHeaderEntryAdapter.ResetForTests();
+                // Permanent version mismatch: stop and do not retry automatically.
+                MaterialHeaderEntryAdapter.VersionProbe = () => "2022.3.62f2c1";
+                field.SetValue(null, synthetic);
+                string reason;
+                Assert.IsFalse(MaterialHeaderEntryAdapter.TryEnable(out reason));
+                Assert.IsTrue(MaterialHeaderEntryAdapter.HasPermanentFailure);
+                Assert.IsFalse(MaterialHeaderEntryAdapter.IsWaitingForNativeList);
+                Assert.AreEqual(1, synthetic.Count, "Version mismatch never appends.");
+                StringAssert.Contains("停用", MaterialHeaderEntryAdapter.Status);
+                MaterialHeaderEntryAdapter.VersionProbe = () => "2023.1.20f1c1";
+                Assert.IsFalse(MaterialHeaderEntryAdapter.TryEnable(out reason),
+                    "Permanent failure must not retry just because environment later matches.");
+                Assert.AreEqual(1, synthetic.Count, "Stopped adapter must not append on retry.");
+                Assert.IsTrue(MaterialHeaderEntryAdapter.HasPermanentFailure);
+
+                // Manual disable clears permanent latch for an explicit new attempt.
+                MaterialHeaderEntryAdapter.Disable();
+                Assert.IsFalse(MaterialHeaderEntryAdapter.HasPermanentFailure);
+                field.SetValue(null, null);
+                Assert.IsFalse(MaterialHeaderEntryAdapter.TryEnable(out reason));
+                Assert.IsTrue(MaterialHeaderEntryAdapter.IsWaitingForNativeList);
+                Assert.IsFalse(MaterialHeaderEntryAdapter.HasPermanentFailure);
+                StringAssert.Contains("等待", reason);
+                Assert.IsFalse(MaterialHeaderEntryAdapter.IsEnabled);
+
+                // Only a ready native list resolves the wait; existing native
+                // callbacks remain intact and only our delegate is appended.
+                field.SetValue(null, synthetic);
+                Assert.IsTrue(MaterialHeaderEntryAdapter.TryEnable(out reason), reason);
+                Assert.AreEqual(2, synthetic.Count);
+                Assert.IsTrue(ReferenceEquals(native, synthetic[0]));
+                Assert.IsFalse(MaterialHeaderEntryAdapter.IsWaitingForNativeList);
+                Assert.IsFalse(MaterialHeaderEntryAdapter.HasPermanentFailure);
+            }
+            finally
+            {
+                MaterialHeaderEntryAdapter.VersionProbe = originalProbe;
                 MaterialHeaderEntryAdapter.ResetForTests();
                 MaterialHeaderEntryAdapter.Disable();
                 field.SetValue(null, original);

@@ -10,7 +10,10 @@ namespace Yedan.EagleTexturePicker
     internal sealed class MaterialHeaderCandidate
     {
         public string label;
+        public string baseLabel;
         public string propertyName;
+        public int applicableCount;
+        public int totalCount;
     }
 
     /// <summary>
@@ -30,6 +33,8 @@ namespace Yedan.EagleTexturePicker
         private static bool _polling;
         private static bool _enabled;
         private static bool _disposed;
+        private static bool _permanentFailure;
+        private static bool _waitingForNativeList;
         private static Type _delegateType;
         private static FieldInfo _listField;
         private static MethodInfo _drawMethod;
@@ -38,6 +43,12 @@ namespace Yedan.EagleTexturePicker
         private static GUIContent _headerContent;
         private static string _status = "尚未初始化。";
         private static string _sourceSignature = string.Empty;
+        internal static Func<string> VersionProbe = () => Application.unityVersion;
+
+        private static string CurrentUnityVersion
+        {
+            get { return VersionProbe != null ? VersionProbe() : string.Empty; }
+        }
 
         static MaterialHeaderEntryAdapter()
         {
@@ -55,17 +66,19 @@ namespace Yedan.EagleTexturePicker
         }
 
         public static bool IsEnabled { get { return _enabled; } }
+        public static bool IsWaitingForNativeList { get { return _waitingForNativeList; } }
+        public static bool HasPermanentFailure { get { return _permanentFailure; } }
         public static string Status { get { return _status; } }
         public static string SourceSignature { get { return _sourceSignature; } }
 
         public static void ScheduleInitialize()
         {
-            if (_scheduled || _enabled || _disposed)
+            if (_scheduled || _enabled || _disposed || _permanentFailure)
                 return;
-            if (Application.unityVersion != VerifiedUnityVersion)
+            if (CurrentUnityVersion != VerifiedUnityVersion)
             {
-                _status = "停用：候选仅验证 Unity " + VerifiedUnityVersion +
-                          "，当前为 " + Application.unityVersion + "；保留 Eagle 顶层与旧入口。";
+                FailPermanent("停用：候选仅验证 Unity " + VerifiedUnityVersion +
+                              "，当前为 " + CurrentUnityVersion + "；保留 Eagle 顶层与旧入口。");
                 return;
             }
             _scheduled = true;
@@ -75,35 +88,64 @@ namespace Yedan.EagleTexturePicker
         private static void DelayInitialize()
         {
             _scheduled = false;
-            if (_disposed || _enabled)
+            if (_disposed || _enabled || _permanentFailure)
                 return;
-            AttemptAppend();
-            if (!_enabled && !_disposed)
-            {
-                _polling = true;
-                EditorApplication.update -= PollForNativeList;
-                EditorApplication.update += PollForNativeList;
-            }
+            AttemptRegistration();
         }
 
-        private static void AttemptAppend()
+        private enum AttemptOutcome
         {
-            if (_disposed || _enabled)
+            Enabled,
+            WaitingForNativeList,
+            PermanentFailure
+        }
+
+        private static void FailPermanent(string reason)
+        {
+            _permanentFailure = true;
+            _waitingForNativeList = false;
+            StopPolling();
+            CancelScheduledInitialize();
+            _status = string.IsNullOrEmpty(reason)
+                ? "停用：候选契约不匹配。"
+                : (reason.StartsWith("停用", StringComparison.Ordinal) ? reason : "停用：" + reason);
+            EagleTexturePickerInspectorEntry.SetHeaderAdapterActive(false);
+        }
+
+        private static void AttemptRegistration()
+        {
+            if (_disposed || _enabled || _permanentFailure)
                 return;
             string reason;
-            TryEnable(out reason);
+            AttemptOutcome outcome = TryRegister(out reason);
+            if (outcome == AttemptOutcome.Enabled)
+            {
+                _waitingForNativeList = false;
+                StopPolling();
+            }
+            else if (outcome == AttemptOutcome.WaitingForNativeList)
+            {
+                _waitingForNativeList = true;
+                _status = reason;
+                if (!_polling)
+                {
+                    _polling = true;
+                    EditorApplication.update -= PollForNativeList;
+                    EditorApplication.update += PollForNativeList;
+                }
+            }
+            else
+                FailPermanent(reason);
         }
 
         private static void PollForNativeList()
         {
-            if (_disposed || _enabled)
+            if (_disposed || _enabled || _permanentFailure)
             {
                 StopPolling();
                 return;
             }
-            AttemptAppend();
-            if (_enabled)
-                StopPolling();
+            AttemptRegistration();
         }
 
         private static void StopPolling()
@@ -129,7 +171,7 @@ namespace Yedan.EagleTexturePicker
         internal static bool ValidateContract(out string reason)
         {
             reason = string.Empty;
-            if (Application.unityVersion != VerifiedUnityVersion)
+            if (CurrentUnityVersion != VerifiedUnityVersion)
             {
                 reason = "Unity 版本不是已验证的 " + VerifiedUnityVersion + "。";
                 return false;
@@ -170,48 +212,102 @@ namespace Yedan.EagleTexturePicker
             _listField = listField;
             _drawMethod = draw;
             _sourceSignature = utility.Assembly.GetName().Name + "|" + delegateType.FullName +
-                               "|" + listField.Name + "|" + draw.Name + "|" + Application.unityVersion;
+                               "|" + listField.Name + "|" + draw.Name + "|" + CurrentUnityVersion;
             return true;
         }
 
         internal static bool TryEnable(out string reason)
         {
-            reason = string.Empty;
-            if (_enabled)
+            AttemptOutcome outcome = TryRegister(out reason);
+            if (outcome == AttemptOutcome.Enabled)
+            {
+                _waitingForNativeList = false;
+                StopPolling();
                 return true;
-            if (_disposed)
-            {
-                reason = "适配器已停用。";
-                return false;
             }
-            if (!ValidateContract(out reason))
+            if (outcome == AttemptOutcome.WaitingForNativeList)
             {
-                _status = "停用：" + reason;
-                return false;
-            }
-            IList list = _listField.GetValue(null) as IList;
-            if (list == null)
-            {
-                reason = "等待 Unity 初始化 s_EditorHeaderItemsMethods。";
+                _waitingForNativeList = true;
                 _status = reason;
                 return false;
             }
+            FailPermanent(reason);
+            return false;
+        }
+
+        private static AttemptOutcome TryRegister(out string reason)
+        {
+            reason = string.Empty;
+            if (_permanentFailure)
+            {
+                reason = _status;
+                return AttemptOutcome.PermanentFailure;
+            }
+            if (_disposed)
+            {
+                reason = "适配器已停用。";
+                return AttemptOutcome.PermanentFailure;
+            }
+            if (_enabled)
+                return AttemptOutcome.Enabled;
+            bool contractValid;
+            try
+            {
+                contractValid = ValidateContract(out reason);
+            }
+            catch (Exception exception)
+            {
+                reason = "反射校验异常：" + exception.Message;
+                return AttemptOutcome.PermanentFailure;
+            }
+            if (!contractValid)
+                return AttemptOutcome.PermanentFailure;
+            object rawList;
+            try
+            {
+                rawList = _listField.GetValue(null);
+            }
+            catch (Exception exception)
+            {
+                reason = "读取原生标题项列表失败：" + exception.Message;
+                return AttemptOutcome.PermanentFailure;
+            }
+            // Only the real native list being uninitialized (null) is a
+            // transient reason to wait. A wrong/runtime-inaccessible value is
+            // a permanent contract failure.
+            if (rawList == null)
+            {
+                reason = "等待 Unity 初始化 s_EditorHeaderItemsMethods。";
+                return AttemptOutcome.WaitingForNativeList;
+            }
+            IList list = rawList as IList;
+            if (list == null)
+            {
+                reason = "原生标题项字段值不是可追加的列表。";
+                return AttemptOutcome.PermanentFailure;
+            }
             if (_ownDelegate == null)
             {
-                MethodInfo callback = typeof(MaterialHeaderEntryAdapter).GetMethod(
-                    nameof(DrawHeaderItem), BindingFlags.Static | BindingFlags.NonPublic);
-                if (callback == null)
+                try
                 {
-                    reason = "找不到内部回调方法。";
-                    _status = "停用：" + reason;
-                    return false;
+                    MethodInfo callback = typeof(MaterialHeaderEntryAdapter).GetMethod(
+                        nameof(DrawHeaderItem), BindingFlags.Static | BindingFlags.NonPublic);
+                    if (callback == null)
+                    {
+                        reason = "找不到内部回调方法。";
+                        return AttemptOutcome.PermanentFailure;
+                    }
+                    _ownDelegate = Delegate.CreateDelegate(_delegateType, callback, false);
                 }
-                _ownDelegate = Delegate.CreateDelegate(_delegateType, callback, false);
+                catch (Exception exception)
+                {
+                    reason = "绑定 HeaderItemDelegate 失败：" + exception.Message;
+                    return AttemptOutcome.PermanentFailure;
+                }
                 if (_ownDelegate == null)
                 {
                     reason = "无法把回调绑定为 HeaderItemDelegate。";
-                    _status = "停用：" + reason;
-                    return false;
+                    return AttemptOutcome.PermanentFailure;
                 }
             }
             int existing = FindOwnDelegateIndex(list);
@@ -220,15 +316,23 @@ namespace Yedan.EagleTexturePicker
                 _enabled = true;
                 _status = "已启用（委托已在原生列表中，未重复追加）。";
                 EagleTexturePickerInspectorEntry.SetHeaderAdapterActive(true);
-                return true;
+                return AttemptOutcome.Enabled;
             }
             // Append only. Existing native / third-party delegates keep their
             // order and identity; the cache object itself is never replaced.
-            list.Add(_ownDelegate);
+            try
+            {
+                list.Add(_ownDelegate);
+            }
+            catch (Exception exception)
+            {
+                reason = "向原生标题项列表追加委托失败：" + exception.Message;
+                return AttemptOutcome.PermanentFailure;
+            }
             _enabled = true;
             _status = "已启用：仅向 Unity 原列表追加 1 个委托；保留原有 " + (list.Count - 1) + " 个。";
             EagleTexturePickerInspectorEntry.SetHeaderAdapterActive(true);
-            return true;
+            return AttemptOutcome.Enabled;
         }
 
         public static void Disable()
@@ -237,6 +341,8 @@ namespace Yedan.EagleTexturePicker
             StopPolling();
             RemoveOwnDelegate();
             _enabled = false;
+            _permanentFailure = false;
+            _waitingForNativeList = false;
             if (_status.StartsWith("已启用", StringComparison.Ordinal))
                 _status = "已停用：仅移除本插件委托。";
             EagleTexturePickerInspectorEntry.SetHeaderAdapterActive(false);
@@ -285,6 +391,8 @@ namespace Yedan.EagleTexturePicker
             StopPolling();
             _disposed = false;
             _enabled = false;
+            _permanentFailure = false;
+            _waitingForNativeList = false;
             _ownDelegate = null;
             _delegateType = null;
             _listField = null;
@@ -322,6 +430,195 @@ namespace Yedan.EagleTexturePicker
                 if (!(targets[i] is Material))
                     return false;
             return true;
+        }
+
+        /// <summary>
+        /// Collects texture slots that are currently valid for at least one
+        /// live Material target. The label carries an explicit applicable count
+        /// when only a subset accepts the slot.
+        /// </summary>
+        internal static List<MaterialHeaderCandidate> CollectMaterialCandidates(
+            UnityEngine.Object[] targets, out string failure)
+        {
+            failure = string.Empty;
+            var result = new List<MaterialHeaderCandidate>();
+            if (targets == null || targets.Length == 0)
+            {
+                failure = "没有可用的材质目标。";
+                return result;
+            }
+            var byProperty = new Dictionary<string, MaterialHeaderCandidate>(StringComparer.Ordinal);
+            for (int t = 0; t < targets.Length; t++)
+            {
+                Material material = targets[t] as Material;
+                Shader shader = material != null ? material.shader : null;
+                if (shader == null)
+                    continue;
+                int count = ShaderUtil.GetPropertyCount(shader);
+                for (int i = 0; i < count; i++)
+                {
+                    if (ShaderUtil.GetPropertyType(shader, i) != ShaderUtil.ShaderPropertyType.TexEnv)
+                        continue;
+                    string propertyName = ShaderUtil.GetPropertyName(shader, i);
+                    if (string.IsNullOrEmpty(propertyName) || byProperty.ContainsKey(propertyName))
+                        continue;
+                    string description = ShaderUtil.GetPropertyDescription(shader, i);
+                    string baseLabel = string.IsNullOrEmpty(description) || description == propertyName
+                        ? propertyName
+                        : description + " (" + propertyName + ")";
+                    byProperty.Add(propertyName, new MaterialHeaderCandidate
+                    {
+                        propertyName = propertyName,
+                        baseLabel = baseLabel,
+                        totalCount = targets.Length
+                    });
+                }
+            }
+            if (byProperty.Count == 0)
+            {
+                failure = "当前 Shader 没有可选择的贴图槽位。";
+                return result;
+            }
+            foreach (MaterialHeaderCandidate candidate in byProperty.Values)
+            {
+                int applicable = 0;
+                for (int i = 0; i < targets.Length; i++)
+                {
+                    string reason;
+                    if (IsApplicableMaterial(targets[i], candidate.propertyName, out reason))
+                        applicable++;
+                }
+                if (applicable == 0)
+                    continue;
+                candidate.applicableCount = applicable;
+                candidate.label = applicable < targets.Length
+                    ? candidate.baseLabel + " · 适用 " + applicable + "/" + targets.Length + " 个材质"
+                    : candidate.baseLabel;
+                result.Add(candidate);
+            }
+            if (result.Count == 0)
+                failure = "所选材质的贴图槽位已失效（目标可能已销毁或 Shader 已变化）。";
+            return result;
+        }
+
+        internal static bool IsApplicableMaterial(
+            UnityEngine.Object target, string propertyName, out string reason)
+        {
+            reason = string.Empty;
+            if (target == null)
+            {
+                reason = "目标对象已销毁";
+                return false;
+            }
+            Material material = target as Material;
+            if (material == null)
+            {
+                reason = "目标已不是材质";
+                return false;
+            }
+            if (string.IsNullOrEmpty(propertyName))
+            {
+                reason = "属性名为空";
+                return false;
+            }
+            try
+            {
+                if (material.shader == null)
+                {
+                    reason = "材质没有可用 Shader";
+                    return false;
+                }
+                if (!material.HasProperty(propertyName))
+                {
+                    reason = "Shader 已不再包含属性 " + propertyName;
+                    return false;
+                }
+                UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { material }, propertyName, "候选槽位校验");
+                string validation = UnityTargetAdapter.Validate(
+                    binding.snapshot, new UnityEngine.Object[] { material });
+                if (!string.IsNullOrEmpty(validation))
+                {
+                    reason = validation;
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception exception)
+            {
+                reason = exception.Message;
+                return false;
+            }
+        }
+
+        internal static List<UnityEngine.Object> SelectApplicableTargets(
+            UnityEngine.Object[] targets, string propertyName, out string failure)
+        {
+            failure = string.Empty;
+            var valid = new List<UnityEngine.Object>();
+            if (targets == null || targets.Length == 0)
+            {
+                failure = "没有可绑定的材质目标。";
+                return valid;
+            }
+            var reasons = new List<string>();
+            for (int i = 0; i < targets.Length; i++)
+            {
+                string reason;
+                if (IsApplicableMaterial(targets[i], propertyName, out reason))
+                    valid.Add(targets[i]);
+                else if (!string.IsNullOrEmpty(reason))
+                    reasons.Add(reason);
+            }
+            if (valid.Count == 0)
+            {
+                failure = "所选槽位已失效：材质目标已销毁或 Shader/属性发生变化，未绑定。" +
+                          (reasons.Count > 0 ? " " + string.Join("；", reasons.ToArray()) : string.Empty);
+            }
+            return valid;
+        }
+
+        internal static string BuildBindingLabel(
+            int originalTargetCount, int validTargetCount, string baseLabel)
+        {
+            if (validTargetCount < originalTargetCount)
+                return validTargetCount + "/" + originalTargetCount + " 个适用材质 · " +
+                       (baseLabel ?? string.Empty);
+            if (validTargetCount == 1)
+                return (baseLabel ?? string.Empty);
+            return validTargetCount + " 个对象 · " + (baseLabel ?? string.Empty);
+        }
+
+        /// <summary>
+        /// Revalidates at click time and constructs the exact binding that will
+        /// be opened. Only live applicable Materials are captured; the label
+        /// carries the explicit applicable/total count when partial.
+        /// </summary>
+        internal static UnityTargetBinding CreateMaterialHeaderBinding(
+            UnityEngine.Object[] materials, MaterialHeaderCandidate candidate, out string failure)
+        {
+            failure = string.Empty;
+            if (materials == null || materials.Length == 0 || candidate == null ||
+                string.IsNullOrEmpty(candidate.propertyName))
+            {
+                failure = "材质槽位请求无效，未绑定。";
+                return null;
+            }
+            List<UnityEngine.Object> valid = SelectApplicableTargets(
+                materials, candidate.propertyName, out failure);
+            if (valid.Count == 0)
+            {
+                if (string.IsNullOrEmpty(failure))
+                    failure = "所选槽位已失效，未绑定。";
+                return null;
+            }
+            string label = BuildBindingLabel(
+                materials.Length, valid.Count,
+                string.IsNullOrEmpty(candidate.baseLabel) ? candidate.label : candidate.baseLabel);
+            if (valid.Count == 1)
+                label = ((Material)valid[0]).name + " · " + label;
+            return UnityTargetAdapter.CreateMaterialBinding(
+                valid.ToArray(), candidate.propertyName, label);
         }
 
         private static GUIStyle EnsureStyle()

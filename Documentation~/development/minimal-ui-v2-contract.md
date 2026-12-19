@@ -55,8 +55,8 @@
 | P0 基线与契约 | 进行中 | 基线提交/工作区核对；v2 契约锁定；一级 `Eagle/*` 菜单注册已改并添加反射回归；PDF/md 语义核对；真实桌面截图与材质标题同行样机未验 |
 | P1 布局/主题/宿主 | 已实现，自动化与部分真实 GUI 验证通过 | 新窗口使用 `PickerMinimalView` + `PickerMinimalWorkbench.uxml` + `PickerTheme.uss`，不再构造旧 `WorkbenchView`/`PreviewPanelView`；真实 TA_Work 截图显示左目录/左下名称/右无缝图墙/右下底栏和按需预览/标签侧层；三段留端线按 1/pixelsPerPoint。剩余真实 GUI：DPI 150/200%、窄窗、键盘焦点、外框各缩放物理像素；旧类仅留作历史回归测试，尚未物理删除 |
 | P2 无缝图墙 | 已实现，自动化与部分真实 GUI 验证通过 | 真实图墙零间距铺排、无名称/尺寸/已选文字，比例保留；选中整格橙框；真实右键选择同步 `BC_FX_Riposte` 等名称/尺寸格式，真实拖动滚动条后选中 `glow_particle`；无选择清旧信息由自动化覆盖。剩余：真实滚轮/键盘、DPI、完整受控导入 GUI；图墙 Alpha 已实现（见21-wall-alpha-channel-real） |
-| P3 统一命令菜单 | 已实现，自动化与部分真实 GUI 验证通过 | 图片/空白/目录/更多/材质属性共用 `PickerCommandMenu`；真实右键首项橙色「导入图片」、目录紧凑菜单、更多菜单与右下角定位修复后复测；上下文过期与重复异步提交由自动化验证。未真实 GUI 验证空白右键、边缘子菜单/滚动内部点击、键盘 Esc/Enter、材质属性槽 UI；旧 GenericMenu 仅留 legacy |
-| P4 材质标题/属性菜单 | 候选已实现并通过注册自动化，真实 Inspector 待验 | `MaterialHeaderEntryAdapter` 仅对 2023.1.20f1c1 校验内部 HeaderItemDelegate 列表并追加自身委托，停用仅移除自身/支持重启用，成功启用才抑制旧额外行；真实 TA_Work 尚未重载到候选，图标位置/点击/多对象/DPI 未验；详见 p4-material-header-feasibility.md |
+| P3 统一命令菜单 | 已实现，自动化与部分真实 GUI 验证通过 | 共用命令/弹层；本轮补弹层键盘隔离与焦点返回：弹层打开时后台方向键/Enter/Space/快捷键被根处理消费，内部控件保留键盘，关闭后恢复背景焦点，自动化通过；真实原生键盘/Esc/Enter 仍未 GUI 验；旧 GenericMenu 仅留 legacy |
+| P4 材质标题/属性菜单 | 候选已硬化并通过自动化，真实 Inspector 待验 | P4 仅在全 Material 目标隐藏旧行（Component/ScriptableObject/混合保留）；多材质候选实时重校验、只绑定有效子集并标注适用数量；状态机仅 null 列表等待，永久失配/绑定异常停止重试；真实 TA_Work 仍为旧程序集，图标位置/高度/点击/多对象/锁定/DPI 未验；详见 p4-material-header-feasibility.md |
 | P5 次要能力/Alpha/Eagle 定位 | 部分实现并通过自动化（待真实GUI/Alpha） | `EagleLocator` 已接入 Image/More 菜单与详情层；新视图按需预览（RGB/A、底色、适合/原图、参考切换）、标签层（草稿/冲突/待核对/保存/核对/撤销/载入/采用基线/放弃）、详情与回执层迁移，关闭只隐藏不改业务状态；图墙 Alpha 数据链已实现并通过真实解码测试 + TA_Work 实屏黑白源 Alpha 掩码；定位实机窗口聚焦仍未验证 |
 | P6 迁移/真实 GUI/DPI/性能 | 偏好 schema v3 迁移已实现并通过自动化；真实 GUI 部分证据，DPI/性能未测 | 已获真实桌面截图与点击/右键/拖动滚动条/预览/标签读取证据（`Documentation~/acceptance/evidence/v2-gui/README.md`）；仍无键盘/IME/原生关窗/受控导入应用 Undo/OpenURL、DPI 100/150/200、窄窗、2022.3 证据；偏好 schema 未迁移 |
 

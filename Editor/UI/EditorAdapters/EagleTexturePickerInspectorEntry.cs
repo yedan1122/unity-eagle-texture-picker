@@ -37,10 +37,11 @@ namespace Yedan.EagleTexturePicker
         {
             if (editor == null || editor.target == null || !CanHaveTextureFields(editor.targets))
                 return;
-            // The verified header-item candidate replaces the legacy extra row
-            // only while it is successfully enabled. On mismatch/disable the
-            // old row returns without touching the native header callbacks.
-            if (_headerAdapterActive)
+            // Suppress the legacy extra row only for the exact target coverage
+            // claimed by the candidate: non-empty all-Material arrays. Other
+            // Editor targets (Component, ScriptableObject and mixed rows) keep
+            // their existing EAGLE entry.
+            if (!ShouldShowLegacyHeaderRow(_headerAdapterActive, editor.targets))
                 return;
 
             using (new EditorGUILayout.HorizontalScope())
@@ -66,31 +67,51 @@ namespace Yedan.EagleTexturePicker
             return false;
         }
 
+        internal static bool ShouldShowLegacyHeaderRow(bool adapterActive, UnityEngine.Object[] targets)
+        {
+            if (!adapterActive)
+                return true;
+            // Keep the legacy row for every editor target set that the
+            // Material-only candidate does not cover. This preserves Component
+            // and ScriptableObject Inspector entry points.
+            return !MaterialHeaderEntryAdapter.IsMaterialTargetArray(targets);
+        }
+
         internal static void OpenMaterialHeaderChooser(UnityEngine.Object[] targets, Rect anchor)
         {
             if (targets == null || targets.Length == 0)
                 return;
-            List<Candidate> candidates = CollectMaterialCandidates(targets);
+            string failure;
+            List<MaterialHeaderCandidate> candidates =
+                MaterialHeaderEntryAdapter.CollectMaterialCandidates(targets, out failure);
             if (candidates.Count == 0)
             {
-                EagleTexturePickerWindow.OpenWindow();
+                EagleTexturePickerWindow.ShowMaterialHeaderNotice(failure);
                 return;
             }
             if (candidates.Count == 1)
             {
-                Choose(targets, candidates[0]);
+                ChooseMaterialHeaderCandidate(targets, candidates[0]);
                 return;
             }
-            var shared = new List<MaterialHeaderCandidate>(candidates.Count);
-            for (int i = 0; i < candidates.Count; i++)
+            EagleTexturePickerWindow.OpenForMaterialHeaderChooser(targets, candidates);
+        }
+
+        internal static void ChooseMaterialHeaderCandidate(
+            UnityEngine.Object[] materials, MaterialHeaderCandidate candidate)
+        {
+            if (materials == null || materials.Length == 0 || candidate == null ||
+                string.IsNullOrEmpty(candidate.propertyName))
+                return;
+            string failure;
+            UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                materials, candidate, out failure);
+            if (binding == null)
             {
-                shared.Add(new MaterialHeaderCandidate
-                {
-                    label = candidates[i].label,
-                    propertyName = candidates[i].propertyName
-                });
+                EagleTexturePickerWindow.ShowMaterialHeaderNotice(failure);
+                return;
             }
-            EagleTexturePickerWindow.OpenForMaterialHeaderChooser(targets, shared);
+            EagleTexturePickerWindow.OpenForMaterialHeaderBinding(binding);
         }
 
         private static void OpenForTargets(UnityEngine.Object[] targets)

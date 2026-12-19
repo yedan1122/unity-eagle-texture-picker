@@ -862,6 +862,14 @@ namespace Yedan.EagleTexturePicker
             return -1;
         }
 
+        public VisualElement GetCardElement(string itemId)
+        {
+            CardView card;
+            if (!string.IsNullOrEmpty(itemId) && _cardsByItemId.TryGetValue(itemId, out card))
+                return card.element;
+            return null;
+        }
+
         public void Dispose()
         {
             if (_disposed)

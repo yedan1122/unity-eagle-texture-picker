@@ -18,7 +18,12 @@ namespace UnityEngine
     public class Component : Object { }
     public class Behaviour : Component { }
     public class MonoBehaviour : Behaviour { }
-    public class GameObject : Object { }
+    public class GameObject : Object
+    {
+        public GameObject() { }
+        public GameObject(string objectName) { this.name = objectName; }
+        public T AddComponent<T>() where T : Component, new() { return new T(); }
+    }
     public class PropertyAttribute : Attribute { }
 
     public enum HideFlags { None = 0, HideAndDontSave = 61 }

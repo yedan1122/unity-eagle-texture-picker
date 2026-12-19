@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
@@ -92,6 +93,7 @@ namespace Yedan.EagleTexturePicker
         private bool _infoOpen;
         private bool _tagOpen;
         private PreviewSlot _previewSlot = PreviewSlot.Candidate;
+        private VisualElement _focusReturn;
         private bool _refreshing;
         private bool _disposed;
 
@@ -337,7 +339,8 @@ namespace Yedan.EagleTexturePicker
             if (ReferenceEquals(evt.target, _root) || ReferenceEquals(evt.target, _frame))
             {
                 evt.StopPropagation();
-                ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), new Vector2(evt.position.x, evt.position.y));
+                ShowMenuAt(_commands.Build(PickerMenuSurface.Blank),
+                    new Vector2(evt.position.x, evt.position.y), _root);
             }
         }
 
@@ -346,7 +349,8 @@ namespace Yedan.EagleTexturePicker
             if (_disposed || evt.button != 1)
                 return;
             evt.StopPropagation();
-            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), new Vector2(evt.position.x, evt.position.y));
+            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank),
+                new Vector2(evt.position.x, evt.position.y), _root);
         }
 
         private void OnEditorUpdate()
@@ -386,8 +390,15 @@ namespace Yedan.EagleTexturePicker
 
         private void OnRootKeyDown(KeyDownEvent evt)
         {
-            if (_disposed)
-                return;
+            HandleRootKeyDown(evt);
+        }
+
+        internal bool HandleRootKeyDown(KeyDownEvent evt, object targetOverride = null)
+        {
+            if (_disposed || evt == null)
+                return false;
+            object target = targetOverride ?? evt.target;
+            bool modalOpen = _popupOpen || _previewOpen || _tagOpen || _infoOpen;
             bool control = evt.ctrlKey || evt.commandKey;
             if (evt.keyCode == KeyCode.Escape)
             {
@@ -397,51 +408,113 @@ namespace Yedan.EagleTexturePicker
                 else if (_previewOpen) ClosePreview();
                 else if (_tagOpen) CloseTagPanel();
                 else if (_infoOpen) CloseInfoPanel();
-                return;
+                return modalOpen;
             }
-            if (_popupOpen || _previewOpen || _tagOpen || _infoOpen)
-                return;
+            if (modalOpen)
+            {
+                if (IsInsideAnyOverlay(target))
+                    return false; // Preserve internal menu/field/button navigation.
+                // The overlay owns input. Even if a recycled grid card still
+                // has UI Toolkit focus, background arrows/Enter/Space/hotkeys
+                // must never select/import while the menu or side panel is open.
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return true;
+            }
             if (control && evt.keyCode == KeyCode.F)
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
                 ShowSearch();
-                return;
+                return true;
             }
             if (control && evt.keyCode == KeyCode.R)
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
                 _ = _controller.RefreshCatalogAsync();
-                return;
+                return true;
             }
             if (control && evt.keyCode == KeyCode.Alpha1)
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
                 _controller.SetPreviewChannel(PreviewChannel.Rgb);
-                return;
+                return true;
             }
             if (control && evt.keyCode == KeyCode.Alpha4)
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
                 _controller.SetPreviewChannel(PreviewChannel.Alpha);
-                return;
+                return true;
             }
             if (evt.keyCode == KeyCode.Space)
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
                 OpenPreview(false);
-                return;
+                return true;
             }
             if (evt.keyCode == KeyCode.T)
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
                 _ = OpenTagEditorAsync();
+                return true;
             }
+            return false;
+        }
+
+        private bool IsInsideAnyOverlay(object target)
+        {
+            VisualElement element = target as VisualElement;
+            while (element != null)
+            {
+                if (ReferenceEquals(element, _popupLayer) ||
+                    ReferenceEquals(element, _previewOverlay) ||
+                    ReferenceEquals(element, _tagPanel) ||
+                    ReferenceEquals(element, _infoPanel))
+                    return true;
+                element = element.parent;
+            }
+            return false;
+        }
+
+        private void RememberBackgroundFocus(VisualElement fallback)
+        {
+            VisualElement focused = null;
+            try
+            {
+                PropertyInfo controllerProperty = typeof(VisualElement).GetProperty(
+                    "focusController", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                object controller = controllerProperty != null ? controllerProperty.GetValue(_root) : null;
+                if (controller != null)
+                {
+                    PropertyInfo focusedProperty = controller.GetType().GetProperty(
+                        "focusedElement", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (focusedProperty != null)
+                        focused = focusedProperty.GetValue(controller) as VisualElement;
+                }
+            }
+            catch
+            {
+                focused = null;
+            }
+            if (focused != null && !IsInsideAnyOverlay(focused))
+                _focusReturn = focused;
+            else if (fallback != null)
+                _focusReturn = fallback;
+        }
+
+        private void RestoreBackgroundFocus()
+        {
+            VisualElement target = _focusReturn;
+            _focusReturn = null;
+            if (target != null)
+                target.Focus();
+            else
+                _root.Focus();
         }
 
         private void ApplySearch()
@@ -451,11 +524,12 @@ namespace Yedan.EagleTexturePicker
             RefreshAll();
         }
 
-        private void ShowSearch()
+        public void ShowSearch()
         {
             if (_disposed)
                 return;
             CloseSidePanels();
+            RememberBackgroundFocus(_searchButton);
             _menuModel = null;
             _popupOpen = true;
             _popupTitle.text = "搜索素材";
@@ -475,7 +549,7 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
-            ShowMenuAt(model, new Vector2(-1f, -1f));
+            ShowMenuAt(model, new Vector2(-1f, -1f), _moreButton);
         }
 
         /// <summary>
@@ -490,12 +564,14 @@ namespace Yedan.EagleTexturePicker
                 candidates == null || candidates.Count == 0)
                 return;
             CloseSidePanels();
+            RememberBackgroundFocus(_root);
             _menuModel = null;
             _popupOpen = true;
             _popupTitle.text = "材质贴图槽位";
             _searchRow.AddToClassList("is-hidden");
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
+            Button firstEnabled = null;
             for (int i = 0; i < candidates.Count; i++)
             {
                 MaterialHeaderCandidate candidate = candidates[i];
@@ -509,14 +585,11 @@ namespace Yedan.EagleTexturePicker
                 button.clicked += () =>
                 {
                     ClosePopup();
-                    string owner = materials.Length > 0 && materials[0] != null ? materials[0].name : "对象";
-                    string label = materials.Length == 1
-                        ? owner + " · " + captured.label
-                        : materials.Length + " 个对象 · " + captured.label;
-                    EagleTexturePickerWindow.OpenForMaterialProperty(
-                        materials, captured.propertyName, label);
+                    EagleTexturePickerInspectorEntry.ChooseMaterialHeaderCandidate(materials, captured);
                 };
                 _popupItems.Add(button);
+                if (firstEnabled == null)
+                    firstEnabled = button;
             }
             if (_popupItems.childCount == 0)
             {
@@ -531,13 +604,24 @@ namespace Yedan.EagleTexturePicker
             if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
             _popupPanel.style.left = Mathf.Max(8f, rootWidth - 348f);
             _popupPanel.style.top = Mathf.Clamp(56f, 8f, Mathf.Max(8f, rootHeight - estimatedHeight - 8f));
+            if (firstEnabled != null)
+                firstEnabled.Focus();
         }
 
-        private void ShowMenuAt(PickerMenuModel model, Vector2 position)
+        public void ShowMaterialHeaderNotice(string message)
+        {
+            if (_disposed)
+                return;
+            ShowNotice(string.IsNullOrEmpty(message)
+                ? "材质贴图槽位不可用，未修改目标。" : message);
+        }
+
+        private void ShowMenuAt(PickerMenuModel model, Vector2 position, VisualElement focusFallback = null)
         {
             if (_disposed || model == null)
                 return;
             CloseSidePanels();
+            RememberBackgroundFocus(focusFallback);
             _popupOpen = true;
             _menuModel = model;
             _popupTitle.text = model.title;
@@ -546,6 +630,7 @@ namespace Yedan.EagleTexturePicker
             _popupScroll.scrollOffset = Vector2.zero;
             string lastGroup = string.Empty;
             int headingCount = 0;
+            Button firstEnabled = null;
             for (int i = 0; i < model.items.Count; i++)
             {
                 PickerMenuItem item = model.items[i];
@@ -570,6 +655,8 @@ namespace Yedan.EagleTexturePicker
                 PickerMenuItem captured = item;
                 button.clicked += () => { _ = InvokeMenuItemAsync(captured); };
                 _popupItems.Add(button);
+                if (firstEnabled == null && item.IsEnabledNow)
+                    firstEnabled = button;
             }
             _popupLayer.RemoveFromClassList("is-hidden");
             // Estimate the popup height from rows/headings; the ScrollView
@@ -594,6 +681,8 @@ namespace Yedan.EagleTexturePicker
             }
             _popupPanel.style.left = Mathf.Max(8f, position.x);
             _popupPanel.style.top = Mathf.Max(8f, position.y);
+            if (firstEnabled != null)
+                firstEnabled.Focus();
         }
 
         public async Task InvokeMenuItemAsync(PickerMenuItem item)
@@ -636,7 +725,7 @@ namespace Yedan.EagleTexturePicker
             PickerMenuModel model = _commands.Build(PickerMenuSurface.Image, current.id);
             if (!_commands.IsContextCurrent(model.context))
                 return false;
-            ShowMenuAt(model, position);
+            ShowMenuAt(model, position, _grid.GetCardElement(current.id) ?? _root);
             return true;
         }
 
@@ -644,7 +733,7 @@ namespace Yedan.EagleTexturePicker
         {
             if (_disposed)
                 return;
-            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), position);
+            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank), position, _root);
         }
 
         private void OnFolderMenu(CatalogFolderNode node, Vector2 position)
@@ -653,7 +742,7 @@ namespace Yedan.EagleTexturePicker
                 return;
             PickerMenuModel model = _commands.Build(PickerMenuSurface.Folder, "", node.Id, node.Name);
             if (_commands.IsContextCurrent(model.context))
-                ShowMenuAt(model, position);
+                ShowMenuAt(model, position, _root);
         }
 
         private void OnFolderRowClicked(string folderId)
@@ -783,6 +872,7 @@ namespace Yedan.EagleTexturePicker
             ClosePopup();
             _infoOpen = false;
             _infoPanel.AddToClassList("is-hidden");
+            RememberBackgroundFocus(_previewButton);
             _previewSlot = _controller.SelectedItem != null ? PreviewSlot.Candidate : PreviewSlot.Reference;
             _previewOpen = true;
             _previewOverlay.RemoveFromClassList("is-hidden");
@@ -791,6 +881,9 @@ namespace Yedan.EagleTexturePicker
                 _controller.Preview.RequestOriginal(_previewSlot);
             else
                 _controller.Preview.RequestFit(_previewSlot);
+            Button closeButton = _previewOverlay.Q<Button>("v2-preview-close");
+            if (closeButton != null)
+                closeButton.Focus();
             RefreshPreview();
         }
 
@@ -798,7 +891,7 @@ namespace Yedan.EagleTexturePicker
         {
             _previewOpen = false;
             _previewOverlay.AddToClassList("is-hidden");
-            _root.Focus();
+            RestoreBackgroundFocus();
         }
 
         private void RefreshPreview()
@@ -847,10 +940,16 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             ClosePopup();
+            if (_tagOpen)
+                CloseTagPanel();
+            RememberBackgroundFocus(_metaLabel);
             _tagOpen = false;
             _tagPanel.AddToClassList("is-hidden");
             _infoOpen = true;
             _infoPanel.RemoveFromClassList("is-hidden");
+            Button closeButton = _infoPanel.Q<Button>("v2-info-close");
+            if (closeButton != null)
+                closeButton.Focus();
             RefreshInfoPanel();
         }
 
@@ -858,7 +957,7 @@ namespace Yedan.EagleTexturePicker
         {
             _infoOpen = false;
             _infoPanel.AddToClassList("is-hidden");
-            _root.Focus();
+            RestoreBackgroundFocus();
         }
 
         public async Task OpenTagEditorAsync()
@@ -866,8 +965,9 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             ClosePopup();
-            _infoOpen = false;
-            _infoPanel.AddToClassList("is-hidden");
+            if (_infoOpen)
+                CloseInfoPanel();
+            RememberBackgroundFocus(_moreButton);
             if (!_controller.IsEditingTags)
             {
                 await _controller.BeginTagEditingAsync();
@@ -886,7 +986,7 @@ namespace Yedan.EagleTexturePicker
         {
             _tagOpen = false;
             _tagPanel.AddToClassList("is-hidden");
-            _root.Focus();
+            RestoreBackgroundFocus();
         }
 
         public void AddDraftTagFromInput()
@@ -909,7 +1009,7 @@ namespace Yedan.EagleTexturePicker
             _menuModel = null;
             _popupLayer.AddToClassList("is-hidden");
             if (wasOpen)
-                _root.Focus();
+                RestoreBackgroundFocus();
         }
 
         private void CloseSidePanels()
@@ -1276,5 +1376,10 @@ namespace Yedan.EagleTexturePicker
         public bool IsPreviewOpen { get { return _previewOpen; } }
         public bool IsInfoOpen { get { return _infoOpen; } }
         public bool IsTagPanelOpen { get { return _tagOpen; } }
+        internal VisualElement FocusReturnTarget { get { return _focusReturn; } }
+        internal bool HasModalOverlay
+        {
+            get { return _popupOpen || _previewOpen || _infoOpen || _tagOpen; }
+        }
     }
 }

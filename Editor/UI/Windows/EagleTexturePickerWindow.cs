@@ -23,6 +23,7 @@ namespace Yedan.EagleTexturePicker
         private UnityTargetBinding _pendingBinding;
         private UnityEngine.Object[] _pendingHeaderMaterials;
         private List<MaterialHeaderCandidate> _pendingHeaderCandidates;
+        private string _pendingHeaderNotice;
         private bool _pendingChooseFolder;
         private bool _pendingClearTarget;
         private bool _closeSaveInProgress;
@@ -91,6 +92,28 @@ namespace Yedan.EagleTexturePicker
             _view.ShowMaterialHeaderChooser(materials, candidates);
         }
 
+        internal static void ShowMaterialHeaderNotice(string message)
+        {
+            EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(
+                false, WindowTitle, true);
+            window.minSize = new Vector2(WindowMinWidth, WindowMinHeight);
+            window._pendingHeaderNotice = string.IsNullOrEmpty(message)
+                ? "材质贴图槽位不可用，未修改目标。" : message;
+            window.Show();
+            window.Focus();
+            if (window._view != null)
+                window.ShowPendingHeaderNotice();
+        }
+
+        private void ShowPendingHeaderNotice()
+        {
+            if (_view == null || string.IsNullOrEmpty(_pendingHeaderNotice))
+                return;
+            string message = _pendingHeaderNotice;
+            _pendingHeaderNotice = null;
+            _view.ShowMaterialHeaderNotice(message);
+        }
+
         public static void OpenForProperty(SerializedProperty property)
         {
             if (property == null)
@@ -126,6 +149,13 @@ namespace Yedan.EagleTexturePicker
             window.Focus();
             window._pendingClearTarget = false;
             window.BindTarget(binding);
+        }
+
+        internal static void OpenForMaterialHeaderBinding(UnityTargetBinding binding)
+        {
+            if (binding == null)
+                return;
+            OpenAndBind(binding);
         }
 
         private void BindTarget(UnityTargetBinding binding)
@@ -199,6 +229,7 @@ namespace Yedan.EagleTexturePicker
                 _controller.ChooseImportFolder();
             }
             ShowPendingHeaderChooser();
+            ShowPendingHeaderNotice();
             SyncUnsavedState();
         }
 
@@ -222,6 +253,7 @@ namespace Yedan.EagleTexturePicker
             _controller = null;
             _pendingHeaderMaterials = null;
             _pendingHeaderCandidates = null;
+            _pendingHeaderNotice = null;
             _closeSaveInProgress = false;
             hasUnsavedChanges = false;
         }

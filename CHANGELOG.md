@@ -2,6 +2,14 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.0 收口回归：弹层键盘隔离、入口抑制范围、多材质槽位与 P4 状态机（2026-12-19 后续）
+
+- **弹层焦点/后台键盘隔离**：`PickerMinimalView` 记录打开层之前的背景焦点；菜单/搜索打开后聚焦首个可用菜单项或搜索框，关闭时优先恢复保存的背景元素。根 TrickleDown 键盘处理在任一弹层打开时只放行位于弹层内部的键；后台卡片/根方向键、Enter、Space、快捷键被消费，不再选图或触发导入。保留菜单/输入控件内部的键盘操作。
+- **旧 Inspector 行抑制范围**：仅在 P4 适配器启用且目标为非空全 Material 数组时隐藏旧 `finishedDefaultHeaderGUI` 行；Component、ScriptableObject、混合目标与含空目标仍保留旧入口。
+- **多材质槽位重新校验**：仅列出当前至少对一个材质有效的贴图槽位；部分适用时标签与绑定显示「适用 X/Y 个材质」。点击时重新检查存活、Shader、HasProperty 与 `UnityTargetAdapter.Validate`，只绑定当前有效材质子集；全失效则提示且不绑定。控制器 `GetApplyBlockedReason` 增加实时目标校验，使目标销毁/Shader/属性漂移立即禁用应用；`ApplySelectedAsync` 不提交回执/写入，恢复有效后可再次应用。
+- **P4 初始化状态机**：仅原生列表为 null 时进入等待/轮询；永久版本/签名/字段形状失配、反射异常、委托绑定失败、写入列表失败进入永久停用并停止重试；`Disable` 允许手动重新启用。保留原生与第三方委托。
+- 新增 5 项真实 Unity 自动化回归（`MinimalV2UiTests` 共 12 项命中/全默认 55 项 = 49 通过 + 6 opt-in 跳过，0 失败；桩编译 0 警告/错误）：弹层键盘/焦点、旧入口范围、多材质子集与 Shader 漂移、控制器目标漂移、P4 等待与永久失败状态。真实 TA_Work 仍停留在旧程序集，未加载新候选；受控 GUI 导入/应用/Undo/键盘/IME 仍未验，未宣称完整 P4/v2 或 2022.3 通过。
+
 ### v2.0 P4 候选：HeaderItemDelegate 追加式材质标题图标（2026-12-19 后续）
 
 - 新增可停用 MaterialHeaderEntryAdapter：仅接受 2023.1.20f1c1；反射校验内部 HeaderItemDelegate(bool(Rect,Object[]))、私有 List<HeaderItemDelegate> s_EditorHeaderItemsMethods 与 DrawEditorHeaderItems 签名；等待 Unity 原列表就绪，仅追加自身委托；不去重清空/替换原列表，不删原生或第三方回调，不伪造 Attribute。

@@ -1887,6 +1887,16 @@ namespace Yedan.EagleTexturePicker
                     : "请先结束标签编辑。";
             if (SelectedItem == null)
                 return "请先选择一张纹理。";
+            if (_targetBinding != null && _targetBinding.snapshot != null)
+            {
+                // Revalidate the live Material/Component targets right before
+                // the UI offers an apply. Destroyed targets or Shader/property
+                // drift disable the action; ApplyService.EvaluateApplyGate
+                // repeats the same validation at execution time.
+                string targetError = GetTargetValidationError();
+                if (!string.IsNullOrEmpty(targetError))
+                    return "当前目标已失效，请重新从材质/字段入口绑定：" + targetError;
+            }
             return string.Empty;
         }
 
