@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal
+scenario=real pending save/readback failure/reopen; external changes gateway tags to [Original,DraftTag,External]; Reconcile -> Conflict; user explicitly calls AcceptLatestBaselineKeepDraft
+result=Passed: state Editing, draft remains [Original,DraftTag] excluding External and dirty; baseline/workspace baselineTags includes External; UpdateTagsCalls still 1 and gateway tags remain external until explicit save; notice says 保留我的草稿; manual SaveTagsAsync -> calls 2, gateway [Original,DraftTag], state Idle, undo beforeTags includes External/afterTags excludes it, workspace undo persisted; UndoLastTagSaveAsync -> calls 3, gateway restored [Original,DraftTag,External], undo/pending cleared
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway simulating external write; NOT real EAGLE concurrency or GUI confirmation
+defaultSuite=27 total, 21 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

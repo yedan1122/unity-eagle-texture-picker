@@ -1826,6 +1826,128 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_ConflictAcceptLatestBaselineKeepDraft_RequiresManualSaveAndUndoRestoresExternal()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleTagAcceptLatestTestLibrary_" + token,
+                LibraryDisplayName = "Tag Accept Latest Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "accept_latest_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController controller = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                string libraryKey = first.LibraryKey;
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result);
+                Assert.AreEqual(TagEditState.PendingConfirmation, first.TagState);
+                first.Dispose();
+                first = null;
+
+                controller = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                Assert.AreEqual(TagEditState.PendingConfirmation, controller.TagState);
+                gateway.CatalogItems[0].tags = TagRules.Normalize(
+                    new[] { "Original", "DraftTag", "External" });
+                gateway.CatalogItems[0].lastModified += 5;
+                yield return WaitForTask(controller.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Conflict, controller.TagState);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+
+                controller.AcceptLatestBaselineKeepDraft();
+                Assert.AreEqual(TagEditState.Editing, controller.TagState);
+                Assert.IsTrue(controller.IsEditingTags);
+                Assert.IsTrue(controller.IsTagDraftDirty,
+                    "Keeping the user's draft against the newer remote baseline must remain dirty.");
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Accepting the latest baseline must not write.");
+                Assert.IsNotNull(controller.TagSession.DraftTags);
+                Assert.AreEqual(2, controller.TagSession.DraftTags.Length);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "Original"), 0);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.IsTrue(Array.IndexOf(controller.TagSession.DraftTags, "External") < 0,
+                    "The kept user draft must remain separate from the external tag.");
+                Assert.IsNotNull(controller.Notice);
+                StringAssert.Contains("保留我的草稿", controller.Notice);
+                Assert.GreaterOrEqual(Array.IndexOf(gateway.CatalogItems[0].tags, "External"), 0,
+                    "External EAGLE state must remain untouched until the user saves.");
+                Assert.IsNotNull(controller.SelectedItem);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.SelectedItem.tags, "External"), 0);
+                WorkspaceStateData accepted = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(accepted.pendingTagEdit);
+                Assert.AreEqual(TagEditState.Editing, accepted.pendingTagEdit.state);
+                Assert.IsFalse(accepted.pendingTagEdit.hasPendingWrite);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, accepted.pendingTagEdit.draftTags);
+                Assert.GreaterOrEqual(Array.IndexOf(accepted.pendingTagEdit.baselineTags, "External"), 0,
+                    "The accepted remote tag must become the persisted baseline.");
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.IsNull(controller.LastTagUndo);
+
+                Task<bool> manualSave = controller.SaveTagsAsync();
+                yield return WaitForTask(manualSave);
+                Assert.IsTrue(manualSave.Result,
+                    "After explicitly accepting the latest baseline, the kept draft should save cleanly.");
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "The manual save performs the single explicit write that removes External.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNotNull(controller.LastTagUndo);
+                Assert.GreaterOrEqual(Array.IndexOf(controller.LastTagUndo.beforeTags, "External"), 0,
+                    "Undo must know the accepted remote baseline included External.");
+                Assert.IsTrue(Array.IndexOf(controller.LastTagUndo.beforeTags, "External") >= 0);
+                Assert.IsTrue(Array.IndexOf(controller.LastTagUndo.afterTags, "External") < 0);
+                WorkspaceStateData saved = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(saved.pendingTagEdit);
+                Assert.IsNotNull(saved.lastTagUndo);
+
+                yield return WaitForTask(controller.UndoLastTagSaveAsync());
+                Assert.AreEqual(3, gateway.UpdateTagsCalls);
+                Assert.IsTrue(TagRules.AreEquivalent(
+                    new[] { "Original", "DraftTag", "External" }, gateway.CatalogItems[0].tags),
+                    "Undo of the explicit manual save must restore the external tag too.");
+                Assert.AreEqual(TagEditState.Idle, controller.TagState);
+                Assert.IsNull(controller.LastTagUndo);
+                WorkspaceStateData undone = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(undone.pendingTagEdit);
+                Assert.IsNull(undone.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (controller != null)
+                    controller.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
