@@ -14,17 +14,17 @@
 | 插件资产 | 原版 asar 路径 | 原尺寸/目标画布 | SHA-256（派生 PNG） |
 |---|---|---|---|
 | `EagleIcon_Search.png` | `app/assets/images/dark/icons/ic_search.svg` | 14→28 | `41311a38b732a51b0216327640e2d9763231c93b26077684374fff9ce3899a2e` |
-| `EagleIcon_Layout.png` | `app/assets/images/dark/icons/ic-toolbar-layout.svg` | 24→28 | `4c095f812477a951afc31265305900a85b0649c46411d2819a4dd162429c2b9c` |
+| `EagleIcon_Layout.png` | `app/assets/images/dark/icons/ic-toolbar-layout.svg` | 24→28 | `9e472b3b9a1974538896edc5523fb2c7de19b3fc38e2fe8657368a07b1b1ae82` |
 | `EagleIcon_Filter.png` | `app/assets/images/dark/icons/ic-toolbar-filter.svg` | 24→28 | `7bc5a88f57aac13a4ee76ff2ccc93cae325369528ed7dd02aa14b0099d0577ae` |
 | `EagleIcon_ChevronDown.png` | `app/assets/images/dark/icons/ic-toolbar-arrow-down.svg` | 10→14 | `b007c105b54e718ef3cda21577bd5ff6084d2fa0f61a86227d1972df56d0fb26` |
 | `EagleIcon_Prev.png` | `app/assets/images/dark/icons/ic-toolbar-prev.svg` | 24→28 | `b437a1cb414b57bccb1ecfbb235e4ec7c27020134f01322a8dba8bebb1a6e4bc` |
 | `EagleIcon_Next.png` | `app/assets/images/dark/icons/ic-toolbar-next.svg` | 24→28 | `bd7aea0f4b53b48556d9fd905fe2749786f51989dfdbebe316d02587d75313cf` |
 | `EagleIcon_Import.png` | `app/assets/images/dark/icons/ic-inspector-export.svg`（托盘＋上箭头几何） | 16→16 | `0d3364373b761dd292c44d67f80f2e1a4188ce9e947321b5f48e24b238d7e53e` |
-| `EagleIcon_SidebarAll.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-all.svg` | 16→16 | `3d764e1dd523d520b928305ebb15c68e642129ebb47c9bf0e74daab352e140cb` |
+| `EagleIcon_SidebarAll.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-all.svg` | 16→16 | `52e1bb5adb817a29c1bd311bfd05d20a19ccaff79d73f456f48f8eaf43036d3c` |
 | `EagleIcon_SidebarUnfiled.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-unfiled.svg` | 16→16 | `1903df84f528abbd610afa1f52b09db778e83a9d1305f4dd563731876aae494c` |
 | `EagleIcon_SidebarUntagged.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-untagged.svg` | 16→16 | `ad6ee2b9b94a2211381203fd94972aa3d9996ee21e7130212741e7325745c202` |
-| `EagleIcon_LibraryLogo.png` | `app/assets/images/dark/icons/context-menu/ic-library-logo.svg`（原版蓝渐变图标） | 16×17→24×26 | `8e700312eaa0eabe7e3c7068aa2cdb5d16ae1be747da5ac243fdc0207dc76b78` |
-| `EagleIcon_ToggleSidebar.png` | `app/assets/images/dark/icons/ic_toggle-sidebar.svg` | 14→16（居中偏移1） | `1438006da0db56cac64c3d6fae7ba95de39bdbc1bd23f330e208454121776c4c` |
+| `EagleIcon_LibraryLogo.png` | `app/assets/images/dark/icons/context-menu/ic-library-logo.svg`（原版蓝渐变图标） | 16×17→24×26 | `cfd790e68369fab4ddb2b0ea0c03d8d719f566880b18d45a1f0a4e9effe93cfa` |
+| `EagleIcon_ToggleSidebar.png` | `app/assets/images/dark/icons/ic_toggle-sidebar.svg` | 14→16（居中偏移1） | `c7f317e0d0d018f79ec60b7f4fb8650d8bc7de89a6c494a9d7b211f4b12c4a4d` |
 | `EagleIcon_FolderClose.png` | `app/assets/images/base/mask-icons/ic_folder-close.png`（`icons.css`的`.icon-folder-close` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `d99012d9c6fd3218abbc149598bec0d26d40fb73ccc4e4dd560554e1c425ad92` |
 | `EagleIcon_FolderOpen.png` | `app/assets/images/base/mask-icons/ic_folder-open.png`（`.icon-folder-open` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `cad0735e4966840cbbb8ca9c437c25106add7cfbe576ba7b48172576928afd44` |
 
@@ -46,3 +46,4 @@
 - 第二批：左侧“全部/未分类/未标签”使用原版16×16路径资产（普通态opacity 0.68，当前行1.0）；图库标识使用原版蓝色渐变`ic-library-logo.svg`路径重绘。真实画面：[eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png](./evidence/eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png)。尚未实现的最近/随机/社区/标签管理/回收站未用假图标占位；原生文件夹行图标与顶部汉堡/加号等仍待定位或接入。
 - 第三批：`ic_toggle-sidebar.svg`原版14×14矩形+竖栏路径，居中到16×16输出64px；接入我的图库标题右侧、真实折叠左栏的业务按钮（点击写`showLeftSidebar=false`持久化并回流；排列方式→显示侧栏恢复ON已验证）。见 [plan section30](./eagle-live-parity-plan.md)。
 - 第四批：原版文件夹行不是SVG，而是 `icons.css` 对`ic_folder-close.png`/`ic_folder-open.png` 40×40透明mask着色；按其原始alpha生成白色自包含PNG（未改轮廓），Unity NPOT导入32px、界面显示16。展开的有子目录节点用Open，折叠/叶子用Close。见 [plan section31](./eagle-live-parity-plan.md)。
+- **重要修复（用户发现图标内部发黑）**：上述四个源SVG的根节点带`fill="none"`，首次转PNG时去掉了根节点却没有把`fill="none"`传给包装的`<g>`，未显式写fill的rect/path继承默认黑色→中心透明区域实际变成不透明黑。重新以`<g fill="none" ...>`生成Layout/LibraryLogo/SidebarAll/ToggleSidebar，保留各自显式fill/stroke；四张图新SHA-256已更新到上表。全量14个图标逐像素审计：opaque alpha>=16的近黑像素均为0，透明区也非黑RGB。

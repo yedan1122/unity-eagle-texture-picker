@@ -39,6 +39,7 @@
 | 模块面板分割线 | 原生连续全高1px同色竖线，与顶/底横框相交，无旧margin缺口 | [40真实1797×763](./evidence/eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 两竖线统一#313134/margin0全高708内容像素；顶/底#2F2F2F横线相交；真实resize panel3/3与全套79通过 |
 | 窄卡元信息换行 | 原生窄卡文件名/尺寸两行显示，不压成单行 | [41真实1148×763](./evidence/eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png) | 普通窄卡真实两行显示；<48px微卡为防单字竖排保留单行ellipsis，与原生30px两行截断仍有微差 |
 | 侧栏标签/计数排版 | 原生“全部”、14px标签、12px计数、千位逗号 | [42真实1148×763](./evidence/eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png) | 首行与默认范围改“全部”，全部计数Invariant N0分组，标签/计数14/12px；未实现导航仍未制造假行 |
+| 全图标透明内部审计 | 原版深色图标内部透明/白线/蓝渐变，不得有黑填充 | [43真实1148×763](./evidence/eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png)、[43b接触表](./evidence/eagle-live/43b-all-14-repaired-icons-audit-sheet.png) | 修复4张根fill=none丢失的图标；14张PNG逐像素近黑像素=0，Unity解码自动断言通过 |
 
 ## 自动化证据
 

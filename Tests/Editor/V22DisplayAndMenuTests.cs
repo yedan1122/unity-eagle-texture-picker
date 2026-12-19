@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Yedan.EagleTexturePicker.Tests
@@ -381,6 +383,41 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual(redrawn.width, redrawn.height);
                 Assert.GreaterOrEqual(redrawn.width, 32,
                     "Toolbar assets are 4x; original Eagle folder mask PNGs are non-power-of-two and import at 32px.");
+            }
+            // Pixel-level regression for the SVG root fill="none" mistake:
+            // an opaque black interior is never part of these dark-theme glyphs.
+            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
+                         PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
+                         PickerIconKind.Next, PickerIconKind.Import,
+                         PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
+                         PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
+                         PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
+                         PickerIconKind.FolderOpen })
+            {
+                string[] assets = AssetDatabase.FindAssets("EagleIcon_" + kind + " t:Texture2D");
+                Assert.GreaterOrEqual(assets.Length, 1);
+                string assetPath = AssetDatabase.GUIDToAssetPath(assets[0]);
+                string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", assetPath));
+                Assert.IsTrue(File.Exists(fullPath), "Missing redrawn icon source PNG: " + fullPath);
+                var decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                Assert.IsTrue(ImageConversion.LoadImage(decoded, File.ReadAllBytes(fullPath)), kind.ToString());
+                int opaquePixels = 0;
+                foreach (Color32 pixel in decoded.GetPixels32())
+                {
+                    if (pixel.a >= 16)
+                    {
+                        opaquePixels++;
+                        Assert.IsFalse(pixel.r < 70 && pixel.g < 70 && pixel.b < 70,
+                            kind + " contains opaque near-black interior RGB " + pixel.r + "," + pixel.g + "," + pixel.b);
+                    }
+                    else if (pixel.a == 0)
+                    {
+                        Assert.GreaterOrEqual(Math.Max(pixel.r, Math.Max(pixel.g, pixel.b)), 100,
+                            kind + " transparent region must not carry black RGB halo values.");
+                    }
+                }
+                Assert.Greater(opaquePixels, 100, kind + " must contain its genuine painted glyph pixels.");
+                UnityEngine.Object.DestroyImmediate(decoded);
             }
         }
 

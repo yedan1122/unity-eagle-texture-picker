@@ -371,3 +371,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 自动化：真实UX子测试更新断言首行精确为“全部”；新增 `NativeSidebarCounts_UseInvariantThousandsGrouping` 覆盖2707→2,707、1218→1,218、27、0、1234567。真实无图形全套 **80=71通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真机TA_Work1148×763（用户交互缩小后的当前窗口）：侧栏真实显示“全部 2,707 / 未分类 0 / 未标签 2,707”，文件夹计数`1,218/1,462/27`均带原生分组且字级增大；同时保留两行元信息、8px间隙、全高相交线、真实色板：[eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png](./evidence/eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png)。
 - 仍未补齐：最近使用/随机模式/资源社区/标签管理/回收站与全局顶栏汉堡/加号/切换图库未实现，仍不放假行；已实现侧栏项视觉与原生更一致。
+
+## 37. 用户反馈：图标内部发黑——全量14图标像素审计与根 fill="none" 修复
+
+- 用户截图红箭头指出“我的图库”Logo、“全部”图标与折叠侧栏内部发黑。逐PNG扫描 `Editor/UI/Icons/EagleIcon_*.png`：14个资产中4个存在大量不透明近黑像素——Layout 1920px、LibraryLogo 1160px、SidebarAll 2164px、ToggleSidebar 2048px；其余10个为0。
+- 根因：四个原始SVG根节点`fill="none"`，初版重绘包装剥离根节点后未传递此属性；子`rect/path`没有显式fill时按SVG默认继承黑色，Inkscape把它们输出成alpha255的黑色内部填充，连抗锯齿透明区也带黑。不是Unity导入设置或主题色问题。
+- 修复：用`<g fill="none" transform="…">`保留原始继承语义重新光栅化四张PNG；各自已有的显式白色/蓝色渐变fill不受影响。重扫全部14张：`dark_opaque(alpha>=16,maxRGB<70)=0`、`dark_any(alpha>0)=0`；新版Layout=1136个、SidebarAll=1149个、LibraryLogo=3912个、ToggleSidebar=1008个有效着色像素，都只含原版白色/蓝色渐变或抗锯齿混合；其余图标保持无暗填充。新SHA-256已写入 [provenance](./eagle-icon-redraw-provenance.md)。
+- 自动化：扩展 `PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar`，真实Unity测试读取资产文件并用ImageConversion解码，逐像素断言所有14个活动PNG的alpha>=16像素不得有maxRGB<70的黑色内部，alpha0透明区RGB不得为黑晕；要求每张都有>100有效像素。真实无图形全套 **80=71通过+9跳过，0失败**；桩0/0。
+- 真机重载TA_Work1148×763：蓝渐变图库Logo恢复浅蓝白层叠标记，“全部”恢复白色托盘线框，排列方式窗口/折叠侧栏内部透明不再黑块，其余路径图标保持原样：[eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png](./evidence/eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png)；全14个修复后图标接触表：[43b](./evidence/eagle-live/43b-all-14-repaired-icons-audit-sheet.png)。

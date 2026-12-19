@@ -104,6 +104,7 @@ namespace UnityEngine
     {
         public static byte[] EncodeToPNG(Texture2D texture) { return new byte[64]; }
         public static byte[] EncodeToJPG(Texture2D texture, int quality) { return new byte[64]; }
+        public static bool LoadImage(Texture2D texture, byte[] data) { return true; }
     }
 
     public class Shader : Object
