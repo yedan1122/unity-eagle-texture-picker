@@ -263,6 +263,19 @@ namespace Yedan.EagleTexturePicker
             float hairline = 1f / pp;
             _verticalDivider.style.width = hairline;
             _inspectorDivider.style.width = hairline;
+            // Native panel structure: two equal full-height vertical rules meet
+            // continuous top/bottom frame rules at T intersections. Never use
+            // the old inset/floating divider treatment or different colors.
+            _verticalDivider.style.marginTop = 0f;
+            _verticalDivider.style.marginBottom = 0f;
+            _inspectorDivider.style.marginTop = 0f;
+            _inspectorDivider.style.marginBottom = 0f;
+            _verticalDivider.style.backgroundColor = new StyleColor(new Color32(49, 49, 52, 255));
+            _inspectorDivider.style.backgroundColor = new StyleColor(new Color32(49, 49, 52, 255));
+            _frame.style.borderTopWidth = hairline;
+            _frame.style.borderBottomWidth = hairline;
+            _frame.style.borderTopColor = new StyleColor(new Color32(47, 47, 47, 255));
+            _frame.style.borderBottomColor = new StyleColor(new Color32(47, 47, 47, 255));
             // Native Eagle current content window uses 239px side rails.
             // Old adjustable-rail preference is intentionally not preserved.
             _leftRail.style.width = 239f;
@@ -306,6 +319,10 @@ namespace Yedan.EagleTexturePicker
 
             WireControls();
             ApplyBottomBarIcons();
+            // Restored workspace selection may exist before any click; make
+            // sure its large-preview raw pixels (and Inspector palette) begin
+            // loading on first open, not only after the next selection event.
+            _controller.SyncPreviewItems();
             RefreshAll();
         }
 

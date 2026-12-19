@@ -13,6 +13,7 @@ namespace UnityEngine.UIElements
     {
         public UnityEngine.Color32 color;
         public StyleColor(UnityEngine.Color32 color) { this.color = color; }
+        public UnityEngine.Color32 value { get { return color; } }
     }
 
     public class StyleSheet : UnityEngine.Object { }
@@ -69,6 +70,8 @@ namespace UnityEngine.UIElements
         public StyleFloat borderBottomWidth;
         public StyleBackground backgroundImage;
         public StyleColor backgroundColor;
+        public StyleColor borderTopColor;
+        public StyleColor borderBottomColor;
         public StyleEnum<DisplayStyle> display;
         public StyleEnum<Position> position;
         public StyleEnum<FlexDirection> flexDirection;

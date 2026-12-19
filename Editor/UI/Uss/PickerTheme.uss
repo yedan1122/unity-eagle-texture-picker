@@ -1,7 +1,8 @@
 /* EAGLE v2.2 · Eagle 深冷灰视觉契约 + 共享菜单/图标。
  * Eagle 当前深冷灰：主背景 #18191C、侧栏/浮层 #1F2023、边框 #353639、选中蓝 #3297FF。
  * 橙色 #FF8200 只承担导入/应用等主操作。
- * 结构分隔线仅 v2-vdivider / v2-inspector-divider 两条 1 物理像素端线。 */
+ * 结构线：v2-vdivider / v2-inspector-divider 两条1物理px连续竖线，
+ * 与 frame 顶/底连续横线相交；不再是留8px缺口的旧浮线。 */
 .v2-root {
     background-color: #18191C;
     color: #E1E3E5;
@@ -40,11 +41,11 @@
 .v2-category-arrow-button { width: 16px; height: 24px; padding: 0px; margin: 0px; border-width: 0px; background-color: transparent; color: #96999F; }
 .v2-category-arrow-button:hover { color: #3297FF; background-color: transparent; }
 
-/* 仅有的两条结构性分隔线；两端留空、互不贯穿。宽度/高度由 view 设为 1/pixelsPerPoint。 */
-.v2-vdivider { background-color: #303238; margin-top: 8px; margin-bottom: 8px; align-self: stretch; flex-shrink: 0; }
+/* 原版相交结构线：全高无margin、相同#313134；宽度由view设为1/pixelsPerPoint。 */
+.v2-vdivider { background-color: #313134; margin: 0px; align-self: stretch; flex-shrink: 0; }
 
 .v2-right-column { flex-grow: 1; flex-shrink: 1; min-width: 0px; flex-direction: column; min-height: 0px; background-color: #18191C; }
-.v2-inspector-divider { flex-shrink: 0; background-color: #353639; margin-top: 8px; margin-bottom: 8px; }
+.v2-inspector-divider { flex-shrink: 0; background-color: #313134; margin: 0px; align-self: stretch; }
 .v2-inspector-rail { width: 239px; flex-shrink: 0; flex-direction: column; min-height: 0px; background-color: #1F2023; }
 .v2-inspector-scroll { flex-grow: 1; min-height: 0px; }
 .v2-inspector-content { flex-grow: 1; padding-left: 17.5px; padding-right: 17.5px; padding-bottom: 12px; }

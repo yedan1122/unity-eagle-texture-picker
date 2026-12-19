@@ -262,6 +262,17 @@ namespace Yedan.EagleTexturePicker.Tests
                 float hairline = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
                 Assert.AreEqual(hairline, doc.Q("v2-vdivider").style.width.value.value);
                 Assert.AreEqual(hairline, doc.Q("v2-inspector-divider").style.width.value.value);
+                foreach (string dividerName in new[] { "v2-vdivider", "v2-inspector-divider" })
+                {
+                    VisualElement divider = doc.Q(dividerName);
+                    Assert.AreEqual(0f, divider.style.marginTop.value.value, 0.0001f,
+                        dividerName + " must have no old top inset gap.");
+                    Assert.AreEqual(0f, divider.style.marginBottom.value.value, 0.0001f,
+                        dividerName + " must have no old bottom inset gap.");
+                }
+                VisualElement frame = doc.Q("v2-frame");
+                Assert.AreEqual(hairline, frame.style.borderTopWidth.value, 0.0001f);
+                Assert.AreEqual(hairline, frame.style.borderBottomWidth.value, 0.0001f);
                 Assert.IsNull(doc.Q("v2-hdivider"), "Removing the bottom bar also removes its horizontal divider.");
                 Assert.IsNull(doc.Q("v2-left-rail").Q("v2-vdivider"));
                 Assert.IsNull(doc.Q("v2-search-button"));

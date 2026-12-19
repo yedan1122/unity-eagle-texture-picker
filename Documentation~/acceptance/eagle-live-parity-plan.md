@@ -347,3 +347,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 自动化：新增 `InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels`：8色块图准确提取8个源色，alpha0与alpha8不产生假暗色，null/不足缓冲安全返回空；现有结构断言更新为预览frame→色板→导入按钮。真实无图形全套 **79=70通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
 - 真实TA_Work1797×763：选中实际可见的彩色 `fire_colors.png` 后，大预览显示其棕红-橙黄渐变，预览下方自动出现原生式胶囊和8个同色系真实主色圆点，随后导入按钮/名称/标签/基本信息保持：[eagle-live/39-plugin-native-inspector-palette-real-colors-1797x763.png](./evidence/eagle-live/39-plugin-native-inspector-palette-real-colors-1797x763.png)。
 - 诚实差距：这是真实主色采样而非宣称与Eagle内部完全相同的调色算法；目前圆点只显示tooltip色值，未实现原版的点击复制/取色等参数（未验证原生具体动作）；窄卡多行元信息仍未实现。
+
+## 34. 用户反馈：模块面板分割线去掉旧断开的灰线，改为原生连续相交线
+
+- 用户给的两条像素裁图可直接定位：旧插件竖线列颜色(48,50,56)#303238只覆盖694像素，内容区出现16像素（上8+下8）的#18191C缺口；右分隔还用了不同颜色#353639；是旧`margin-top/bottom:8px`浮线策略遗留。原生裁图/基线量测：左右分隔都是同一颜色(49,49,52)#313134、物理1px、从内容顶到底完整贯穿；基线 x239与x1069各798px均为该色，顶部/底部(47,47,47)#2F2F2F横框与它们端点相接，形成原版的相交结构线。
+- 修复：`v2-vdivider`与`v2-inspector-divider`统一背景#313134、margin上下0、align-self stretch，宽度仍为1/pixelsPerPoint；View在初始化写inline margin0/同色并给`v2-frame`物理1px顶/底横线#2F2F2F。移除旧左浅灰蓝、右亮灰两套颜色和上下留白；横线与竖线在同一交点相接，不被卡片/圆角内容打断。右栏显示偏好隐藏时仅隐藏对应右线与Inspector；左栏隐藏时仅隐藏左线，frame顶/底横线保持。缩放时flex stretch自动全高。
+- 自动化：结构测试断言两竖线hairline、上下margin0、frame顶/底宽hairline（并保留无旧v2-hdivider/底栏断言）；真实图形panel3/3含resize；真实无图形全套 **79=70通过+9跳过，0失败**；桩0/0。
+- 真实TA_Work1797×763重载取证：旧线缺口消失。以像素采样：x240与x1556两条竖线均连续708/708内容行(53..760)为(49,49,52)；顶部y52与底部y761横线为(47,47,47)并与两条竖线T形相交；截图为[eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png](./evidence/eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png)。同时保留真实8px预览间隙/64px信息带、选中fire_colors时的真实色板与全部现有交互。
+- 附带修复：View构造时调用一次`SyncPreviewItems()`，确保恢复持久化选中图时也发起候选大预览像素加载，不只在用户下一次点击后才可能得到色板；首次选择纯透明/低alpha效果图不显示假色属于预期数据语义，彩色不透明图已实屏有8色。
