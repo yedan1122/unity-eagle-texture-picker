@@ -466,6 +466,73 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen()
+        {
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Q:/EagleLocateTestLibrary",
+                LibraryDisplayName = "Locate Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "locate-1", name = "定位 素材", ext = "png", width = 64, height = 64,
+                    tags = new[] { "a" }, folders = new[] { "fluid" }
+                }
+            };
+            string key = CatalogService.ComputeLibraryKey(
+                gateway.GetLibraryAsync(CancellationToken.None).GetAwaiter().GetResult());
+            var opened = new List<string>();
+            var locator = new EagleLocator(gateway, url => opened.Add(url));
+            const string endpoint = "http://127.0.0.1:41595/";
+
+            EagleLocateResult wrong = locator.LocateAsync(
+                "wrong-library-key", "locate-1", endpoint, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.AreEqual(EagleLocateOutcome.WrongLibrary, wrong.outcome);
+            Assert.AreEqual(0, opened.Count);
+            StringAssert.Contains("不是该素材的来源库", wrong.message);
+
+            EagleLocateResult missing = locator.LocateAsync(
+                key, "locate-missing", endpoint, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.AreEqual(EagleLocateOutcome.ItemUnavailable, missing.outcome);
+            Assert.AreEqual(0, opened.Count);
+
+            EagleLocateResult external = locator.LocateAsync(
+                key, "locate-1", "http://example.com:41595", CancellationToken.None).GetAwaiter().GetResult();
+            Assert.AreEqual(EagleLocateOutcome.InvalidRequest, external.outcome);
+            Assert.AreEqual(0, opened.Count);
+
+            EagleLocateResult ok = locator.LocateAsync(
+                key, "locate-1", endpoint, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.AreEqual(EagleLocateOutcome.OpenRequested, ok.outcome);
+            Assert.AreEqual("http://127.0.0.1:41595/item?id=locate-1", ok.url);
+            Assert.AreEqual(1, opened.Count);
+            Assert.AreEqual(ok.url, opened[0]);
+            Assert.IsNotNull(ok.item);
+            Assert.AreEqual("locate-1", ok.item.id);
+            StringAssert.Contains("已请求在 Eagle 中打开", ok.message);
+            StringAssert.Contains("未确认", ok.message);
+
+            gateway.Offline = true;
+            EagleLocateResult offline = locator.LocateAsync(
+                key, "locate-1", endpoint, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.AreEqual(EagleLocateOutcome.Unavailable, offline.outcome);
+            Assert.AreEqual(1, opened.Count);
+            gateway.Offline = false;
+
+            var throwing = new EagleLocator(gateway, url =>
+            {
+                throw new InvalidOperationException("simulated shell failure");
+            });
+            EagleLocateResult failed = throwing.LocateAsync(
+                key, "locate-1", endpoint, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.AreEqual(EagleLocateOutcome.OpenFailed, failed.outcome);
+            StringAssert.Contains("无法请求在 Eagle 中打开", failed.message);
+            Assert.AreEqual("http://127.0.0.1:41595/item?id=locate-1", failed.url);
+        }
+
+        [Test]
         public void EagleMenuItems_ExposeTopLevelEaglePathsWithoutLegacyToolsPaths()
         {
             MethodInfo open = typeof(EagleTexturePickerWindow).GetMethod(

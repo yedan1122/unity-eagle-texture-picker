@@ -1,0 +1,6 @@
+v2 P5 partial: EagleLocator verified in real Unity
+test=EagleLocator_VerifiesSourceLibraryAndItemBeforeRequestingLocalOpen -> Passed
+assertions=wrong source library rejected no open; missing item rejected no open; non-loopback endpoint rejected no open; valid loopback endpoint opens http://127.0.0.1:41595/item?id=locate-1 exactly once with item verified and OpenRequested message says request sent/unconfirmed; offline gateway returns Unavailable no open; opener exception returns OpenFailed no fake success
+defaultSuite=42 total, 36 passed, 0 failed, 6 opt-in skipped
+scope=service semantics with fake gateway/injected opener; real Application.OpenURL and actual Eagle window location are NOT verified; no command/menu UI download yet
+evidenceXml=unity-2023.1.20f1c1-v2-p5-locator-results.xml

@@ -150,6 +150,7 @@ namespace UnityEngine
 
     public static class Application
     {
+        public static void OpenURL(string url) { }
         public const string unityVersion = "stub";
         private static string s_DataPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "EagleStubProject", "Assets");
         public static string dataPath
