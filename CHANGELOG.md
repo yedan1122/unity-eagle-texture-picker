@@ -2,6 +2,11 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.0 验收补充：P6 实际 v3 落盘与 P4 可行性（2026-12-19 后续）
+
+- 只读检查 TA_Work EditorPrefs 注册表：真实 EagleTexturePicker.Preferences.v3_h… 已为 schema3、migratedFromLegacy=true、leftRailWidth=241；旧 v2 键保留；截图 2-gui/22-after-v3-migration-rgb-wall.png。
+- 新增 Documentation~/development/p4-material-header-feasibility.md：按真实 UnityEditor 反射与 UnityCsReference 记录公开/内部头部钩子限制；P4 仍未实现，旧额外行不计完成。
+
 ### v2.0 P6：极简布局偏好 schema v3 迁移（2026-12-19 后续）
 
 - PickerPreferencesStore 升级到 schema v3 / 独立 v3 键；先读 v3，再从保留的旧 EagleTexturePicker.Preferences.v2 JSON 一次性迁移。新默认左栏160、范围120–260；旧默认200映射160，自定义值夹取保留；rightRailWidth 仅作休眠历史字段不参与新界面；密度/通道/背景/透明背景/参考对比/endpoint 保留。旧 v2 键不删除，后续旧键修改不得覆盖 v3。无 v2 JSON 时继续支持更早 legacy EditorPrefs 迁移。新增真实 Unity 迁移测试验证旧默认映射、非默认保留、旧键原样与二次修改不覆盖；全套49=43默认通过+6 opt-in跳过，0失败。

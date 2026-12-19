@@ -22,6 +22,7 @@
 | G12 | Alpha 图墙（后续提交） | TA_Work Editor 程序集重载后，Alpha 偏好下图墙以黑底白色源 Alpha 掩码呈现，说明 `ThumbnailService` Alpha 模式实际接入；证据 `21-wall-alpha-channel-real.png`。RGB 墙切换真实 GUI 未在重载后重测 |
 | G10 | 标签弹层真实读取 | 从「更多 → 标签…」读取真实 EAGLE 条目，打开 `blue_fire_flat_4_sheet` 的草稿层，显示状态、输入和保存/核对/撤销/载入/采用/放弃按钮；后台输入的 `隔离测试`/`abc` 未出现在输入框，未提交保存。证据 `17-tag-overlay-real-read.png` |
 | G11 | 真实导入副作用 | 验收过程中 TA_Work 出现通知「已导入并选中纹理。」并生成 `Assets/EagleImports/calibretto_punch_impact_ring_a_sheet__MXTD0PVVHFLG5.png`（meta 时间 2026-12-19 13:48:33），选中信息显示 `calibretto_punch_impact_ring_m_she…` / `512×256 · PNG`。这是测试产生的真实 import-only 文件；未删除、未应用至任何材质；不是受控的隔离目录导入试验。证据 `20-import-only-side-effect-notice.png` |
+| G13 | v3 偏好实际落盘（后续只读核对） | TA_Work EditorPrefs 注册表中真实出现 `EagleTexturePicker.Preferences.v3_h… = {"schemaVersion":3,"migratedFromLegacy":true,"leftRailWidth":241.0,"rightRailWidth":319.0,"density":2,"previewChannel":0,…}`；旧 v2 键保留自身 JSON（left241/density0/previewChannel4），未被删除或改成 v3；证明真实项目完成新键迁移且旧键继续保留。v3 后续密度/通道值与 v2 不同，说明运行中这些显示偏好可继续独立变化，未据此推断迁移瞬间的每字段值；字段保持由自动化测试验证。 |
 
 ## 2. 实屏发现问题与修复
 

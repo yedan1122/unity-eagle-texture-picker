@@ -38,7 +38,7 @@
 
 - Unity 顶部一级菜单名称严格为 `Eagle/纹理选择器` 与 `Eagle/设置导入目录…`；移除旧 `Tools/EAGLE/*` 重复注册，公共 C# 开窗/绑定方法继续供 Inspector/字段/测试调用。
 - 图 4 材质标题同行入口目标：Material Inspector 标题第一行名称右侧、帮助/预设/更多图标左侧，不增加高度，不出现旧按钮行；单兼容属性直接绑定，多属性用共享风格槽位菜单，无兼容属性给原因及独立入口。
-- P0 仅验证公开 API 边界；在 2023.1.20f1c1 与 2022.3.62f2c1 的实屏验证前不宣称同行入口通过。若受限，保留顶层/原生上下文临时入口并明确列为未通过项。
+- P0 仅验证公开 API 边界；在 2023.1.20f1c1 与 2022.3.62f2c1 的实屏验证前不宣称同行入口通过。若受限，保留顶层/原生上下文临时入口并明确列为未通过项。已完成的源码/反射核对见 [p4-material-header-feasibility.md](p4-material-header-feasibility.md)：公开 `finishedDefaultHeaderGUI` 只能后置额外行，内部 `OnPostIconGUI` 仅 Repaint 的16px图标角覆盖且不是标题右侧槽位；尚无安全公开替代，P4 仍未实现。
 
 ## 5. 状态与恢复保护
 
@@ -56,7 +56,7 @@
 | P1 布局/主题/宿主 | 已实现，自动化与部分真实 GUI 验证通过 | 新窗口使用 `PickerMinimalView` + `PickerMinimalWorkbench.uxml` + `PickerTheme.uss`，不再构造旧 `WorkbenchView`/`PreviewPanelView`；真实 TA_Work 截图显示左目录/左下名称/右无缝图墙/右下底栏和按需预览/标签侧层；三段留端线按 1/pixelsPerPoint。剩余真实 GUI：DPI 150/200%、窄窗、键盘焦点、外框各缩放物理像素；旧类仅留作历史回归测试，尚未物理删除 |
 | P2 无缝图墙 | 已实现，自动化与部分真实 GUI 验证通过 | 真实图墙零间距铺排、无名称/尺寸/已选文字，比例保留；选中整格橙框；真实右键选择同步 `BC_FX_Riposte` 等名称/尺寸格式，真实拖动滚动条后选中 `glow_particle`；无选择清旧信息由自动化覆盖。剩余：真实滚轮/键盘、DPI、完整受控导入 GUI；图墙 Alpha 已实现（见21-wall-alpha-channel-real） |
 | P3 统一命令菜单 | 已实现，自动化与部分真实 GUI 验证通过 | 图片/空白/目录/更多/材质属性共用 `PickerCommandMenu`；真实右键首项橙色「导入图片」、目录紧凑菜单、更多菜单与右下角定位修复后复测；上下文过期与重复异步提交由自动化验证。未真实 GUI 验证空白右键、边缘子菜单/滚动内部点击、键盘 Esc/Enter、材质属性槽 UI；旧 GenericMenu 仅留 legacy |
-| P4 材质标题/属性菜单 | 未开始 | 当前 `finishedDefaultHeaderGUI` 额外行仍存在 |
+| P4 材质标题/属性菜单 | 未实现，可行性已记录 | `MaterialHeaderEntryAdapter` 尚未实现；旧 `finishedDefaultHeaderGUI` 额外行仍在 legacy 入口，不计为同行完成；详见 p4-material-header-feasibility.md |
 | P5 次要能力/Alpha/Eagle 定位 | 部分实现并通过自动化（待真实GUI/Alpha） | `EagleLocator` 已接入 Image/More 菜单与详情层；新视图按需预览（RGB/A、底色、适合/原图、参考切换）、标签层（草稿/冲突/待核对/保存/核对/撤销/载入/采用基线/放弃）、详情与回执层迁移，关闭只隐藏不改业务状态；图墙 Alpha 数据链已实现并通过真实解码测试 + TA_Work 实屏黑白源 Alpha 掩码；定位实机窗口聚焦仍未验证 |
 | P6 迁移/真实 GUI/DPI/性能 | 偏好 schema v3 迁移已实现并通过自动化；真实 GUI 部分证据，DPI/性能未测 | 已获真实桌面截图与点击/右键/拖动滚动条/预览/标签读取证据（`Documentation~/acceptance/evidence/v2-gui/README.md`）；仍无键盘/IME/原生关窗/受控导入应用 Undo/OpenURL、DPI 100/150/200、窄窗、2022.3 证据；偏好 schema 未迁移 |
 
