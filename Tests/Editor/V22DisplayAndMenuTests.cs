@@ -265,6 +265,21 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode()
+        {
+            var p = new PickerPreferencesData();
+            string baseline = JustifiedGridWallView.DisplaySignatureFor(p);
+            Assert.AreEqual(6, baseline.Length);
+            p.showNames = false; Assert.AreNotEqual(baseline, JustifiedGridWallView.DisplaySignatureFor(p), "showNames"); p.showNames = true;
+            p.showDimensions = false; Assert.AreNotEqual(baseline, JustifiedGridWallView.DisplaySignatureFor(p), "showDimensions"); p.showDimensions = true;
+            p.showExtensions = false; Assert.AreNotEqual(baseline, JustifiedGridWallView.DisplaySignatureFor(p), "showExtensions"); p.showExtensions = true;
+            p.showExtensionBadge = false; Assert.AreNotEqual(baseline, JustifiedGridWallView.DisplaySignatureFor(p), "showExtensionBadge"); p.showExtensionBadge = true;
+            p.showAnnotationCount = false; Assert.AreNotEqual(baseline, JustifiedGridWallView.DisplaySignatureFor(p), "showAnnotationCount"); p.showAnnotationCount = true;
+            p.thumbnailQuality = false; Assert.AreNotEqual(baseline, JustifiedGridWallView.DisplaySignatureFor(p),
+                "Changing decode quality must rebuild rows/cards so their cache keys match the new queue.");
+        }
+
+        [Test]
         public void MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath()
         {
             Assert.IsNull(typeof(PickerMinimalView).GetMethod("ShowMaterialHeaderChooser",

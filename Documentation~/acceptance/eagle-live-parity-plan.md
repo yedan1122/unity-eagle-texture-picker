@@ -153,3 +153,9 @@
 
 - 新增真实 Unity 测试 `ThumbnailService_PerformanceModeDecodesBoundedTextureAndUploads`：生成512×256真实PNG，配置 performance档，FreeImage真实解码输出必须256×128、RGBA长度正确、无解码错误、通过普通缓存上传并可取得256px纹理。测试通过，排除性能解码链路产生灰图的可能。
 - 完整回归：真实无图形 **75=66通过+9跳过，0失败**；API桩0/0。性能档在TA_Work中仍待重编译后复验；当前程序集时间戳23:41:56早于Grid修复，故未把灰图前态当通过。真实窗口已关闭面板并恢复质量档/文件夹Inspector。
+
+### 14.2 性能档实机仍为旧域 + displaySignature抽成可测函数
+
+- 再次实机检查确认TA_Work活动程序集文件时间仍为23:41:56，早于Grid签名修复；点击性能档仍显示修复前灰图。已恢复质量档并关闭面板，真实窗口回到正常缩略图/文件夹Inspector，没有将旧域结果当作修复失败或通过。
+- 将图墙显示签名抽为 `JustifiedGridWallView.DisplaySignatureFor(PickerDisplayPrefs)` 并新增纯测试 `GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode`：6个显示/质量位每一位变化都产生不同签名，尤其thumbnailQuality变化必须重建行/卡片以匹配新缓存键。
+- 最终真实无图形全套 **76=67通过+9跳过，0失败**；V22专项11/11；API桩0/0。

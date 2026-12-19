@@ -175,9 +175,7 @@ namespace Yedan.EagleTexturePicker
                 (_resultVersion != _controller.ResultVersion ||
                  !string.Equals(_signature, _controller.QuerySignature, StringComparison.Ordinal));
             PickerPreferencesData prefs = _controller.Preferences;
-            string displaySignature = (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
-                (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
-                (prefs.showAnnotationCount ? "1" : "0") + (prefs.thumbnailQuality ? "1" : "0");
+            string displaySignature = DisplaySignatureFor(prefs);
             bool displayChanged = _initialized && !string.Equals(displaySignature, _displaySignature, StringComparison.Ordinal);
             if (!_initialized || layoutChanged || dataChanged || displayChanged)
             {
@@ -219,9 +217,7 @@ namespace Yedan.EagleTexturePicker
             _density = density;
             _targetRowHeight = targetRowHeight;
             PickerPreferencesData prefs = _controller.Preferences;
-            _displaySignature = (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
-                (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
-                (prefs.showAnnotationCount ? "1" : "0") + (prefs.thumbnailQuality ? "1" : "0");
+            _displaySignature = DisplaySignatureFor(prefs);
 
             int count = _items.Count;
             var widths = new int[count];
@@ -642,6 +638,13 @@ namespace Yedan.EagleTexturePicker
             ApplySelectionClass(card);
             RefreshThumbnail(card);
             return card;
+        }
+
+        internal static string DisplaySignatureFor(PickerPreferencesData prefs)
+        {
+            return (prefs.showNames ? "1" : "0") + (prefs.showDimensions ? "1" : "0") +
+                   (prefs.showExtensions ? "1" : "0") + (prefs.showExtensionBadge ? "1" : "0") +
+                   (prefs.showAnnotationCount ? "1" : "0") + (prefs.thumbnailQuality ? "1" : "0");
         }
 
         internal static string FormatCardBadge(EagleItem item)
