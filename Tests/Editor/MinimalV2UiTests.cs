@@ -256,6 +256,20 @@ namespace Yedan.EagleTexturePicker.Tests
                 }
                 StringAssert.Contains("Ctrl+F", doc.Q<Button>("v2-search-button").tooltip);
                 StringAssert.Contains("Space", doc.Q<Button>("v2-preview-button").tooltip);
+                Button arrangement = doc.Q<Button>("v2-toolbar-sort");
+                Assert.IsNotNull(arrangement);
+                StringAssert.Contains("排列方式", arrangement.tooltip,
+                    "Native top toolbar third icon is Arrangement, not an old text Sort button.");
+                Assert.IsNotNull(doc.Q("v2-toolbar-search-caret"),
+                    "Native search field shows a disclosure caret beside the magnifier.");
+                Assert.IsTrue(doc.Q("v2-toolbar-search-box").ClassListContains("v2-toolbar-search-box"));
+                float knobLeft = doc.Q("v2-density-knob").style.left.value.value;
+                float fillWidth = doc.Q("v2-density-fill").style.width.value.value;
+                Assert.GreaterOrEqual(knobLeft, 0f);
+                Assert.LessOrEqual(knobLeft, 40f,
+                    "Density knob must stay inside the 50px track, never overlap the plus button.");
+                Assert.LessOrEqual(fillWidth, 50f,
+                    "Density fill must stay inside its track at every density.");
                 Assert.AreEqual(239f, doc.Q("v2-left-rail").style.width.value.value,
                     "Rebuilt UI uses native Eagle 239px left rail instead of old adjustable preference.");
                 Assert.IsNotNull(doc.Q("v2-inspector-rail"), "Eagle-style persistent right Inspector exists.");

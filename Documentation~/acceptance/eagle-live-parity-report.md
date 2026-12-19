@@ -21,6 +21,7 @@
 | 常驻预览点击 | 可放大预览 | [13](./evidence/eagle-live/13-plugin-inspector-preview-opened.png) | 真实通过：由右侧常驻预览打开全屏预览，关闭恢复 |
 | ＋添加标签 | 标签编辑器入口 | [14](./evidence/eagle-live/14-plugin-inspector-tag-editor.png)、[15关闭恢复](./evidence/eagle-live/15-plugin-after-tag-editor-close.png) | 真实通过：打开现有标签编辑器；未输入/未写入，关闭后恢复 |
 | 顶部工具栏搜索入口 | 搜索入口打开搜索浮层 | [18](./evidence/eagle-live/18-plugin-toolbar-search-popup.png) | 仅实屏确认入口打开；后台输入未证实提交/筛选，查询/清空/键盘真实行为仍未通过 |
+| 工具栏排列图标/搜索字段/密度滑杆 | 原生意为排列方式、放大镜+下拉+搜索、减/轨/加 | [19](./evidence/eagle-live/19-plugin-native-style-arrangement-icon-search-chevron.png)、[20](./evidence/eagle-live/20-plugin-arrangement-icon-opens-panel-preserves-selection.png) | 排列图标真实打开布局面板且保留选中；自绘chevron与滑杆轨道包含已实屏修正；原生插件/动作/筛选/找相似等其余图标未对齐 |
 
 ## 自动化证据
 

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Yedan.EagleTexturePicker
 {
-    internal enum PickerIconKind { Search, Preview, More, Import }
+    internal enum PickerIconKind { Search, Preview, More, Import, Layout, ChevronDown }
 
     /// <summary>
     /// Plugin-owned 24 logical unit icon canvases. Icons are generated at the
@@ -103,6 +103,13 @@ namespace Yedan.EagleTexturePicker
                            Segment(x, y, 4f, 16f, 4f, 20.5f, 2.1f) ||
                            Segment(x, y, 4f, 20.5f, 20f, 20.5f, 2.1f) ||
                            Segment(x, y, 20f, 20.5f, 20f, 16f, 2.1f);
+                case PickerIconKind.Layout:
+                    return RoundedRectangle(x, y, 12f, 12f, 8f, 8f, 1.8f, 1.6f) ||
+                           Segment(x, y, 4.8f, 8.2f, 19.2f, 8.2f, 1.5f) ||
+                           Segment(x, y, 12f, 8.2f, 12f, 19.2f, 1.5f);
+                case PickerIconKind.ChevronDown:
+                    return Segment(x, y, 6f, 15f, 12f, 9f, 1.9f) ||
+                           Segment(x, y, 18f, 15f, 12f, 9f, 1.9f);
                 default:
                     return false;
             }
@@ -118,6 +125,17 @@ namespace Yedan.EagleTexturePicker
         {
             float dx = x - cx, dy = y - cy;
             return dx * dx + dy * dy <= radius * radius;
+        }
+
+        private static bool RoundedRectangle(
+            float x, float y, float cx, float cy, float halfWidth, float halfHeight,
+            float radius, float thickness)
+        {
+            float qx = Math.Abs(x - cx) - halfWidth + radius;
+            float qy = Math.Abs(y - cy) - halfHeight + radius;
+            float ox = Math.Max(qx, 0f), oy = Math.Max(qy, 0f);
+            float distance = (float)Math.Sqrt(ox * ox + oy * oy) + Math.Min(Math.Max(qx, qy), 0f) - radius;
+            return Math.Abs(distance) <= thickness * 0.5f;
         }
 
         private static bool Segment(float x, float y, float ax, float ay, float bx, float by, float thickness)

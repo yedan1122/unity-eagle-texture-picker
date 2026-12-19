@@ -41,6 +41,8 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _densityKnob;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarSearchButton;
+        private readonly VisualElement _toolbarSearchBox;
+        private readonly Label _toolbarSearchCaret;
         private readonly Button _toolbarBackButton;
         private readonly Button _toolbarForwardButton;
         private readonly List<string> _folderHistory = new List<string>();
@@ -167,6 +169,8 @@ namespace Yedan.EagleTexturePicker
             _densityKnob = Required<VisualElement>(documentRoot, "v2-density-knob");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
+            _toolbarSearchBox = Required<VisualElement>(documentRoot, "v2-toolbar-search-box");
+            _toolbarSearchCaret = Required<Label>(documentRoot, "v2-toolbar-search-caret");
             _toolbarBackButton = Required<Button>(documentRoot, "v2-toolbar-back");
             _toolbarForwardButton = Required<Button>(documentRoot, "v2-toolbar-forward");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
@@ -298,6 +302,13 @@ namespace Yedan.EagleTexturePicker
             SetActionIcon(_moreButton, PickerIcons.Get(PickerIconKind.More, pp), "⋯");
             SetActionIcon(_applyButton, PickerIcons.Get(PickerIconKind.Import, pp), "⇩");
             SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
+            SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
+            Texture2D caretIcon = PickerIcons.Get(PickerIconKind.ChevronDown, pp);
+            if (caretIcon != null)
+            {
+                _toolbarSearchCaret.text = string.Empty;
+                _toolbarSearchCaret.style.backgroundImage = new StyleBackground(caretIcon);
+            }
         }
 
         private static void SetActionIcon(Button button, Texture2D icon, string fallbackGlyph)
@@ -334,7 +345,14 @@ namespace Yedan.EagleTexturePicker
             _moreButton.clicked += ShowMoreMenu;
             _applyButton.clicked += () => { _ = ActivatePrimaryAsync(); };
             _toolbarSearchButton.clicked += ShowSearch;
-            _toolbarSortButton.clicked += ShowMoreMenu;
+            _toolbarSearchBox.RegisterCallback<ClickEvent>(evt =>
+            {
+                // Native search field is a single hit target. The icon button
+                // keeps its own clicked handler; clicking the caret/hint also opens it.
+                if (!(evt.target is Button))
+                    ShowSearch();
+            });
+            _toolbarSortButton.clicked += ShowToolbarArrangementPanel;
             _densityMinusButton.clicked += () =>
                 _controller.SetDensity(Mathf.Clamp(_controller.Density - 1, 0, 2));
             _densityPlusButton.clicked += () =>
@@ -803,6 +821,20 @@ namespace Yedan.EagleTexturePicker
             ShowMenuAt(model, new Vector2(-1f, -1f), _moreButton);
         }
 
+        private void ShowToolbarArrangementPanel()
+        {
+            if (_disposed)
+                return;
+            Rect buttonBounds = _toolbarSortButton.worldBound;
+            Rect rootBounds = _root.worldBound;
+            var position = new Vector2(
+                buttonBounds.xMin - rootBounds.xMin - 200f,
+                buttonBounds.yMax - rootBounds.yMin + 4f);
+            // Native toolbar arrangement keeps the selected material; only the
+            // canvas's blank right-click gesture is allowed to clear selection.
+            ShowEagleCanvasLayoutMenu(position, false);
+        }
+
         private void ShowRailFilterMenu()
         {
             if (_disposed)
@@ -1046,11 +1078,12 @@ namespace Yedan.EagleTexturePicker
             ShowEagleCanvasLayoutMenu(position);
         }
 
-        private void ShowEagleCanvasLayoutMenu(Vector2 position)
+        private void ShowEagleCanvasLayoutMenu(Vector2 position, bool clearCanvasSelection = true)
         {
             if (_disposed)
                 return;
-            _controller.ClearSelectionForCanvasMenu();
+            if (clearCanvasSelection)
+                _controller.ClearSelectionForCanvasMenu();
             CloseSidePanels();
             RememberBackgroundFocus(_root);
             _menuModel = null;
@@ -1515,8 +1548,8 @@ namespace Yedan.EagleTexturePicker
             _toolbarCount.text = _controller.HasResult && _controller.Result != null
                 ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
             int density = Mathf.Clamp(_controller.Density, 0, 2);
-            _densityKnob.style.left = Mathf.Round(density * 40f);
-            _densityFill.style.width = Mathf.Round(5f + density * 40f);
+            _densityKnob.style.left = Mathf.Round(density * 20f);
+            _densityFill.style.width = Mathf.Round(5f + density * 20f);
             _densityMinusButton.SetEnabled(density > 0);
             _densityPlusButton.SetEnabled(density < 2);
             _densityMinusButton.tooltip = density > 0 ? "减小缩略图（更紧凑）" : "已是紧凑密度";

@@ -31,9 +31,10 @@
                             </ui:VisualElement>
                             <ui:Button name="v2-density-plus" class="v2-density-step" text="＋" tooltip="放大缩略图" />
                         </ui:VisualElement>
-                        <ui:Button name="v2-toolbar-sort" class="v2-toolbar-button" text="排序" tooltip="排序与更多查看选项" />
+                        <ui:Button name="v2-toolbar-sort" class="v2-toolbar-icon-button" text="" tooltip="排列方式：布局、排序方向与显示选项" />
                         <ui:VisualElement name="v2-toolbar-search-box" class="v2-toolbar-search-box">
                             <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button" text="" tooltip="搜索素材（Ctrl+F）" />
+                            <ui:Label name="v2-toolbar-search-caret" class="v2-toolbar-search-caret" text="⌄" picking-mode="Ignore" />
                             <ui:Label name="v2-toolbar-search-hint" class="v2-toolbar-search-hint" text="搜索" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:VisualElement>
