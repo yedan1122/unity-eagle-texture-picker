@@ -123,6 +123,6 @@ EagleTexturePicker.Window.cs
 
 ## 6. 当前安装验收限制
 
-以下已在 **Unity 2023.1.20f1c1** 隔离工程实测：UPM 内嵌包、外部 `file:` 本地 UPM（安装到 `TA_Work`）与完整 `Assets/EagleTexturePicker` 整目录安装均编译成功；v0.5.0 基线的 10 个旧 `.cs` 清理后替换 v0.6.0，刷新后默认 EditMode 套件（当时测试集 16 个）10 通过、0 失败、6 个 opt-in 跳过；当前 21 个用例默认套件 15 通过、0 失败、6 个 opt-in 跳过，其中包含真实 `EditorPrefs` 旧视图偏好迁移、项目旧导入目录迁移到 JSON、非法目录回退、旧键保留与新设置优先，以及损坏预览隔离、模拟离线保留快照/阻断/恢复、控制器 Dispose 后重开工作区不覆盖新选择/材质；Windows 64 Mono Player 的运行时标注边界探针构建并运行通过。详见[验收矩阵与证据](acceptance/v0.6.0-acceptance.md)。
+以下已在 **Unity 2023.1.20f1c1** 隔离工程实测：UPM 内嵌包、外部 `file:` 本地 UPM（安装到 `TA_Work`）与完整 `Assets/EagleTexturePicker` 整目录安装均编译成功；v0.5.0 基线的 10 个旧 `.cs` 清理后替换 v0.6.0，刷新后默认 EditMode 套件（当时测试集 16 个）10 通过、0 失败、6 个 opt-in 跳过；当前 22 个用例默认套件 16 通过、0 失败、6 个 opt-in 跳过，其中包含真实 `EditorPrefs` 旧视图偏好迁移、项目旧导入目录迁移到 JSON、非法目录回退、旧键保留与新设置优先，以及损坏预览隔离、模拟离线保留快照/阻断/恢复、控制器 Dispose 后重开工作区不覆盖新选择/材质、模拟标签回读失败后待确认快照跨重开恢复并仅一次撤销；Windows 64 Mono Player 的运行时标注边界探针构建并运行通过。详见[验收矩阵与证据](acceptance/v0.6.0-acceptance.md)。
 
 **尚未实测**：主目标 Unity 2022.3；手工修改过 v0.5 源码的移植；UPM 缓存/只读包；IL2CPP/其他平台 Player。不要把 2023.1 的升级回归当作 2022.3 或所有工程形态均已通过。

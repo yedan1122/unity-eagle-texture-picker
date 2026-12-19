@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo
+scenario=first controller begins edit on tag-1 [Original], adds DraftTag; gateway write succeeds but next GetItem throws simulated readback failure -> PendingConfirmation, workspace pending snapshot persisted with itemId/desired tags/pending flag; dispose first and open second controller on same workspace: resumes PendingConfirmation without new write; ReconcileTagAsync sees written tags -> Saved -> Idle with undo record persisted; UndoLastTagSaveAsync sends second write to restore Original, clears pending/undo
+result=Passed: UpdateTagsCalls=1 after save/reopen/reconcile, 2 after undo; no duplicate POST on reopen/reconcile; workspace JSON pending/undo transitions verified across real Unity JsonUtility
+scope=real Unity controller/workspace/tag session with fake in-memory EAGLE gateway and simulated readback failure; NOT real EAGLE network failure or GUI
+defaultSuite=22 total, 16 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

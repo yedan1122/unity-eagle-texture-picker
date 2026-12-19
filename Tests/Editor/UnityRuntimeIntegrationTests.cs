@@ -29,6 +29,9 @@ namespace Yedan.EagleTexturePicker.Tests
             public string SourceFilePath { get; set; }
             public TaskCompletionSource<string> DelayedSourcePath { get; set; }
             public bool Offline { get; set; }
+            public bool FailReadAfterUpdate { get; set; }
+            public int UpdateTagsCalls { get; private set; }
+            private bool _failNextRead;
             public TaskCompletionSource<bool> FilePathRequested { get; } =
                 new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -98,6 +101,17 @@ namespace Yedan.EagleTexturePicker.Tests
 
             public Task<EagleItem> GetItemAsync(string itemId, CancellationToken cancellationToken)
             {
+                if (Offline)
+                {
+                    return Task.FromException<EagleItem>(
+                        new EagleApiException("simulated EAGLE offline", EagleApiErrorKind.Unreachable));
+                }
+                if (_failNextRead)
+                {
+                    _failNextRead = false;
+                    return Task.FromException<EagleItem>(
+                        new EagleApiException("simulated readback failure", EagleApiErrorKind.Unexpected));
+                }
                 if (CatalogItems == null)
                     return Task.FromResult<EagleItem>(null);
                 for (int i = 0; i < CatalogItems.Length; i++)
@@ -112,6 +126,29 @@ namespace Yedan.EagleTexturePicker.Tests
             public Task<EagleItem> UpdateItemTagsAsync(
                 string itemId, string[] tags, CancellationToken cancellationToken)
             {
+                if (Offline)
+                {
+                    return Task.FromException<EagleItem>(
+                        new EagleApiException("simulated EAGLE offline", EagleApiErrorKind.Unreachable));
+                }
+                if (CatalogItems != null)
+                {
+                    for (int i = 0; i < CatalogItems.Length; i++)
+                    {
+                        EagleItem item = CatalogItems[i];
+                        if (item == null || !string.Equals(item.id, itemId, StringComparison.Ordinal))
+                            continue;
+                        item.tags = TagRules.Normalize(tags);
+                        item.lastModified += 1;
+                        UpdateTagsCalls++;
+                        if (FailReadAfterUpdate)
+                        {
+                            FailReadAfterUpdate = false;
+                            _failNextRead = true;
+                        }
+                        return Task.FromResult(TagRules.CloneItem(item));
+                    }
+                }
                 return Task.FromResult<EagleItem>(null);
             }
         }
@@ -1225,6 +1262,115 @@ namespace Yedan.EagleTexturePicker.Tests
                     UnityEngine.Object.DestroyImmediate(oldTexture);
                 if (Directory.Exists(tempLibrary))
                     Directory.Delete(tempLibrary, true);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PickerController_TagPendingPersistsAcrossReopen_ReconcileThenUndo()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleTagPendingTestLibrary_" + token,
+                LibraryDisplayName = "Tag Pending Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "tag_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                Assert.IsTrue(first.IsConnected);
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                Assert.AreEqual("tag-1", first.SelectedItemId);
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                Assert.AreEqual(TagEditState.Editing, first.TagState);
+                first.AddTagToDraft("DraftTag");
+                Assert.IsTrue(first.IsTagDraftDirty);
+                string libraryKey = first.LibraryKey;
+
+                gateway.FailReadAfterUpdate = true;
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsFalse(saving.Result, "A failed confirmation read must not report save success.");
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(TagEditState.PendingConfirmation, first.TagState);
+                Assert.IsTrue(first.IsEditingTags);
+                Assert.IsNull(first.LastTagUndo);
+                Assert.GreaterOrEqual(Array.IndexOf(gateway.CatalogItems[0].tags, "DraftTag"), 0,
+                    "The gateway write happened even though the readback confirmation failed.");
+
+                WorkspaceStateData pendingSaved = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(pendingSaved.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, pendingSaved.pendingTagEdit.state);
+                Assert.AreEqual("tag-1", pendingSaved.pendingTagEdit.itemId);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, pendingSaved.pendingTagEdit.pendingDesiredTags);
+                Assert.IsTrue(pendingSaved.pendingTagEdit.hasPendingWrite);
+
+                first.Dispose();
+                first = null;
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.PendingConfirmation, second.TagState);
+                Assert.IsTrue(second.IsEditingTags);
+                Assert.AreEqual("tag-1", second.TagSession.ItemId);
+                Assert.GreaterOrEqual(Array.IndexOf(second.TagSession.DraftTags, "DraftTag"), 0);
+                Assert.IsNull(second.LastTagUndo);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reopening and resuming a pending snapshot must not send a new write.");
+                WorkspaceStateData restored = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNotNull(restored.pendingTagEdit);
+                Assert.AreEqual(TagEditState.PendingConfirmation, restored.pendingTagEdit.state);
+
+                yield return WaitForTask(second.ReconcileTagAsync());
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Reconciliation is read-only and must not repeat the save write.");
+                Assert.IsNotNull(second.LastTagUndo);
+                Assert.AreEqual(new[] { "Original" }, second.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, second.LastTagUndo.afterTags);
+                WorkspaceStateData reconciled = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(reconciled.pendingTagEdit);
+                Assert.IsNotNull(reconciled.lastTagUndo);
+                Assert.AreEqual("tag-1", reconciled.lastTagUndo.itemId);
+
+                yield return WaitForTask(second.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls);
+                Assert.IsTrue(TagRules.AreEquivalent(new[] { "Original" }, gateway.CatalogItems[0].tags),
+                    "Undo must restore the original tag set after reconciled save.");
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsNull(second.LastTagUndo);
+                WorkspaceStateData undone = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(undone.pendingTagEdit);
+                Assert.IsNull(undone.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
             }
         }
 
