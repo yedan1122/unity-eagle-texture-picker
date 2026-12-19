@@ -61,6 +61,11 @@ namespace Yedan.EagleTexturePicker
         private readonly ScrollView _popupScroll;
         private readonly Label _popupTitle;
         private readonly VisualElement _searchRow;
+        private readonly VisualElement _menuFilterRow;
+        private readonly VisualElement _globalSearchRow;
+        private readonly VisualElement _menuFilterIcon;
+        private readonly TextField _menuFilter;
+        private readonly Label _menuFilterHint;
         private readonly TextField _searchField;
         private readonly Button _searchApply;
         private readonly Button _searchClear;
@@ -183,6 +188,11 @@ namespace Yedan.EagleTexturePicker
             _popupScroll = Required<ScrollView>(documentRoot, "v2-popup-scroll");
             _popupTitle = Required<Label>(documentRoot, "v2-popup-title");
             _searchRow = Required<VisualElement>(documentRoot, "v2-search-row");
+            _menuFilterRow = Required<VisualElement>(documentRoot, "v2-menu-filter-row");
+            _globalSearchRow = Required<VisualElement>(documentRoot, "v2-global-search-row");
+            _menuFilterIcon = Required<VisualElement>(documentRoot, "v2-menu-filter-icon");
+            _menuFilter = Required<TextField>(documentRoot, "v2-menu-filter");
+            _menuFilterHint = Required<Label>(documentRoot, "v2-menu-filter-hint");
             _searchField = Required<TextField>(documentRoot, "search-field");
             _searchApply = Required<Button>(documentRoot, "v2-search-apply");
             _searchClear = Required<Button>(documentRoot, "v2-search-clear");
@@ -298,7 +308,10 @@ namespace Yedan.EagleTexturePicker
         private void ApplyBottomBarIcons()
         {
             float pp = EditorGUIUtility.pixelsPerPoint;
-            SetActionIcon(_toolbarSearchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
+            Texture2D menuMagnifier = PickerIcons.Get(PickerIconKind.Search, pp);
+            SetActionIcon(_toolbarSearchButton, menuMagnifier, "⌕");
+            if (menuMagnifier != null)
+                _menuFilterIcon.style.backgroundImage = new StyleBackground(menuMagnifier);
             SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
             SetActionIcon(_toolbarFilterButton, PickerIcons.Get(PickerIconKind.Filter, pp), "▽");
             SetActionIcon(_toolbarBackButton, PickerIcons.Get(PickerIconKind.Prev, pp), "‹");
@@ -379,6 +392,11 @@ namespace Yedan.EagleTexturePicker
 
             _searchField.RegisterValueChangedCallback(evt => _controller.SetSearchText(evt.newValue ?? string.Empty));
             _searchField.RegisterCallback<KeyDownEvent>(OnSearchKeyDown);
+            _menuFilter.RegisterValueChangedCallback(evt =>
+            {
+                _menuFilterHint.style.display = string.IsNullOrEmpty(evt.newValue) ? DisplayStyle.Flex : DisplayStyle.None;
+                FilterRenderedMenu(evt.newValue);
+            });
             _searchApply.clicked += ApplySearch;
             _searchClear.clicked += () => { _controller.ClearSearch(); ClosePopup(); RefreshAll(); };
             _popupLayer.Q<VisualElement>("v2-popup-scrim").RegisterCallback<ClickEvent>(evt =>
@@ -822,7 +840,11 @@ namespace Yedan.EagleTexturePicker
             _menuModel = null;
             _popupOpen = true;
             _popupTitle.text = "搜索素材";
+            _popupTitle.RemoveFromClassList("is-hidden");
             _searchRow.RemoveFromClassList("is-hidden");
+            _menuFilterRow.AddToClassList("is-hidden");
+            _globalSearchRow.RemoveFromClassList("is-hidden");
+            _popupPanel.RemoveFromClassList("is-layout");
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
             _searchField.SetValueWithoutNotify(_controller.SearchText ?? string.Empty);
@@ -883,10 +905,16 @@ namespace Yedan.EagleTexturePicker
             _popupOpen = true;
             _menuModel = model;
             _popupTitle.text = model.title;
-            _searchRow.AddToClassList("is-hidden");
+            _popupTitle.AddToClassList("is-hidden");
+            _popupPanel.RemoveFromClassList("is-layout");
+            _searchRow.RemoveFromClassList("is-hidden");
+            _menuFilterRow.RemoveFromClassList("is-hidden");
+            _globalSearchRow.AddToClassList("is-hidden");
+            _menuFilter.SetValueWithoutNotify(string.Empty);
+            _menuFilterHint.style.display = DisplayStyle.Flex;
+            _menuFilterHint.style.display = DisplayStyle.Flex;
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
-            int headingCount = 0;
             _menuInSubmenu = false;
             Button firstEnabled = RenderMenuNodes(model, model.roots, false);
             _popupLayer.RemoveFromClassList("is-hidden");
@@ -894,19 +922,18 @@ namespace Yedan.EagleTexturePicker
             // caps the body at 390px. Always keep the whole panel inside the
             // current root so its leading primary action stays visible even
             // when opened near the bottom or right window edge.
-            float estimatedHeight = 26f + headingCount * 22f + model.items.Count * 28f + 12f;
-            estimatedHeight = Mathf.Clamp(estimatedHeight, 104f, 440f);
+            float estimatedHeight = 12f + 40f + model.items.Count * 28f + 10f;
             float rootWidth = _root.resolvedStyle.width;
             float rootHeight = _root.resolvedStyle.height;
             if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
             if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
             if (position.x < 0f || float.IsNaN(position.x) || float.IsNaN(position.y))
             {
-                position = new Vector2(Mathf.Max(8f, rootWidth - 348f), Mathf.Max(8f, rootHeight - estimatedHeight - 44f));
+                position = new Vector2(Mathf.Max(8f, rootWidth - 273f - 8f), Mathf.Max(8f, rootHeight - estimatedHeight - 44f));
             }
             else
             {
-                position.x = Mathf.Min(position.x, Mathf.Max(8f, rootWidth - 348f));
+                position.x = Mathf.Min(position.x, Mathf.Max(8f, rootWidth - 273f - 8f));
                 position.y = Mathf.Min(position.y, Mathf.Max(8f, rootHeight - estimatedHeight - 8f));
                 position.y = Mathf.Max(8f, position.y);
             }
@@ -935,16 +962,44 @@ namespace Yedan.EagleTexturePicker
             for (int i = 0; i < nodes.Count; i++)
             {
                 PickerMenuNode node = nodes[i];
+                bool groupBoundary = i > 0 && (node.HasChildren || nodes[i - 1].HasChildren);
+                if ((groupBoundary || (node.item != null && node.item.separatorBefore)) && _popupItems.childCount > 0)
+                {
+                    var separator = new VisualElement();
+                    separator.AddToClassList("v2-menu-separator");
+                    _popupItems.Add(separator);
+                }
                 var button = new Button();
                 button.AddToClassList("v2-menu-item");
                 bool primary = node.item != null && node.item.primary;
                 if (primary)
                     button.AddToClassList("v2-primary-menu-item");
                 button.text = string.Empty;
-                var check = new Label(node.item != null && !string.IsNullOrEmpty(node.item.checkedMark) ? "●" : string.Empty);
+                bool checkedNow = node.item != null && !string.IsNullOrEmpty(node.item.checkedMark);
+                string displayLabel = node.label ?? string.Empty;
+                if (checkedNow)
+                {
+                    string trimmed = displayLabel.TrimEnd();
+                    if (trimmed.EndsWith("●", StringComparison.Ordinal) ||
+                        trimmed.EndsWith("✓", StringComparison.Ordinal))
+                        displayLabel = trimmed.Substring(0, trimmed.Length - 1).TrimEnd();
+                }
+                button.userData = displayLabel;
+                var check = new Label(checkedNow ? "✓" : string.Empty);
                 check.AddToClassList("v2-menu-check");
+                PickerIconKind? menuIcon = MenuIconFor(node);
+                if (!checkedNow && menuIcon.HasValue)
+                {
+                    Texture2D iconTexture = PickerIcons.Get(menuIcon.Value, EditorGUIUtility.pixelsPerPoint);
+                    if (iconTexture != null)
+                    {
+                        check.text = string.Empty;
+                        check.AddToClassList("has-asset");
+                        check.style.backgroundImage = new StyleBackground(iconTexture);
+                    }
+                }
                 button.Add(check);
-                var label = new Label(node.label);
+                var label = new Label(displayLabel);
                 label.AddToClassList("v2-menu-label");
                 button.Add(label);
                 if (!node.HasChildren && !string.IsNullOrEmpty(node.value) && node.item != null &&
@@ -989,6 +1044,50 @@ namespace Yedan.EagleTexturePicker
             return firstEnabled;
         }
 
+        private static PickerIconKind? MenuIconFor(PickerMenuNode node)
+        {
+            if (node == null || node.item == null)
+                return null;
+            switch (node.item.command)
+            {
+                case PickerCommandKind.Apply:
+                case PickerCommandKind.ChooseImportFolder:
+                    return PickerIconKind.Import;
+                case PickerCommandKind.OpenSearch:
+                    return PickerIconKind.Search;
+                case PickerCommandKind.OpenPreview:
+                case PickerCommandKind.SetChannel:
+                case PickerCommandKind.SetBackground:
+                case PickerCommandKind.CycleBackground:
+                    return PickerIconKind.Preview;
+                default:
+                    return null;
+            }
+        }
+
+        private void FilterRenderedMenu(string query)
+        {
+            if (_disposed || _popupItems == null)
+                return;
+            string normalized = (query ?? string.Empty).Trim();
+            bool filtering = normalized.Length > 0;
+            for (int i = 0; i < _popupItems.childCount; i++)
+            {
+                VisualElement child = _popupItems[i];
+                if (child.ClassListContains("v2-menu-separator"))
+                {
+                    child.style.display = filtering ? DisplayStyle.None : DisplayStyle.Flex;
+                    continue;
+                }
+                if (!(child is Button button))
+                    continue;
+                string label = button.userData as string ?? string.Empty;
+                bool visible = !filtering || button.ClassListContains("v2-menu-back") ||
+                    label.IndexOf(normalized, StringComparison.OrdinalIgnoreCase) >= 0;
+                child.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         private void OpenSubmenu(PickerMenuNode node)
         {
             if (_disposed || _menuModel == null || node == null || !node.HasChildren)
@@ -1000,6 +1099,8 @@ namespace Yedan.EagleTexturePicker
                 return;
             }
             _popupTitle.text = _menuModel.title + " / " + node.label;
+            _menuFilter.SetValueWithoutNotify(string.Empty);
+            _menuFilterHint.style.display = DisplayStyle.Flex;
             Button first = RenderMenuNodes(_menuModel, node.children, true);
             if (first != null)
                 first.Focus();
@@ -1120,105 +1221,164 @@ namespace Yedan.EagleTexturePicker
             _menuInSubmenu = false;
             _popupOpen = true;
             _popupTitle.text = "布局与显示";
+            _popupTitle.AddToClassList("is-hidden");
+            _popupPanel.AddToClassList("is-layout");
             _searchRow.AddToClassList("is-hidden");
+            _menuFilter.SetValueWithoutNotify(string.Empty);
+            _menuFilterHint.style.display = DisplayStyle.Flex;
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
             _popupLayer.RemoveFromClassList("is-hidden");
-            AddLayoutHeading("布局方式");
-            var layoutButton = new Button();
-            layoutButton.AddToClassList("v2-menu-item");
-            layoutButton.text = "自适应　　" + new[] { "紧凑", "标准", "大图" }[Mathf.Clamp(_controller.Density, 0, 2)] + "　点击切换";
-            layoutButton.tooltip = "切换现有三档自适应密度（等效于顶部密度滑轨）";
-            layoutButton.clicked += () =>
+            string[] densityLabels = { "紧凑", "标准", "大图" };
+            Button densityButton = null;
+            densityButton = CreateLayoutDropdown("自适应 · " + densityLabels[Mathf.Clamp(_controller.Density, 0, 2)],
+                "切换现有三档自适应密度（等效于顶部密度滑轨）", () =>
+                {
+                    int next = (_controller.Density + 1) % 3;
+                    _controller.SetDensity(next);
+                    densityButton.text = "自适应 · " + densityLabels[next];
+                });
+            AddLayoutControlRow("布局方式", densityButton);
+            var qualityGroup = new VisualElement();
+            qualityGroup.AddToClassList("v2-layout-segment");
+            var performanceSegment = new Button();
+            performanceSegment.AddToClassList("v2-layout-segment-button");
+            performanceSegment.text = "性能";
+            var qualitySegment = new Button();
+            qualitySegment.AddToClassList("v2-layout-segment-button");
+            qualitySegment.text = "质量";
+            qualityGroup.tooltip = "性能：快速解码上限256px并清空旧缩略缓存；质量：原清晰度解码上限512px";
+            System.Action syncQualitySegments = () =>
             {
-                int next = (_controller.Density + 1) % 3;
-                _controller.SetDensity(next);
-                layoutButton.text = "自适应　　" + new[] { "紧凑", "标准", "大图" }[next] + "　点击切换";
+                bool qualityOn = _controller.Preferences.thumbnailQuality;
+                performanceSegment.EnableInClassList("is-active", !qualityOn);
+                qualitySegment.EnableInClassList("is-active", qualityOn);
             };
-            _popupItems.Add(layoutButton);
-            AddLayoutHeading("缩略图");
-            var qualityButton = new Button();
-            qualityButton.AddToClassList("v2-menu-item");
-            qualityButton.tooltip = "性能：快速解码上限256px并清空旧缩略缓存；质量：原清晰度解码上限512px";
-            System.Action refreshQualityLabel = () =>
-                qualityButton.text = _controller.Preferences.thumbnailQuality
-                    ? "性能 ｜ ● 质量　点击切换" : "● 性能 ｜ 质量　点击切换";
-            refreshQualityLabel();
-            qualityButton.clicked += () =>
+            performanceSegment.clicked += () =>
             {
-                _controller.SetThumbnailQuality(!_controller.Preferences.thumbnailQuality);
-                refreshQualityLabel();
+                _controller.SetThumbnailQuality(false);
+                syncQualitySegments();
             };
-            _popupItems.Add(qualityButton);
-            AddLayoutHeading("排列方式");
+            qualitySegment.clicked += () =>
+            {
+                _controller.SetThumbnailQuality(true);
+                syncQualitySegments();
+            };
+            syncQualitySegments();
+            qualityGroup.Add(performanceSegment);
+            qualityGroup.Add(qualitySegment);
+            AddLayoutControlRow("缩略图", qualityGroup);
+            AddLayoutSeparator();
             string[] sortLabels = { "相关度 / 最新", "名称", "最近修改", "分辨率", "文件大小" };
-            var sortButton = new Button();
-            sortButton.AddToClassList("v2-menu-item");
-            sortButton.text = "排序　　" + sortLabels[Mathf.Clamp((int)_controller.SortMode, 0, 4)] + "　点击切换";
-            sortButton.clicked += () =>
-            {
-                int next = ((int)_controller.SortMode + 1) % sortLabels.Length;
-                _controller.SetSortMode((CatalogSortMode)next);
-                sortButton.text = "排序　　" + sortLabels[next] + "　点击切换";
-            };
-            _popupItems.Add(sortButton);
+            Button sortButton = null;
+            sortButton = CreateLayoutDropdown(sortLabels[Mathf.Clamp((int)_controller.SortMode, 0, 4)] + " ▾",
+                "切换排序依据", () =>
+                {
+                    int next = ((int)_controller.SortMode + 1) % sortLabels.Length;
+                    _controller.SetSortMode((CatalogSortMode)next);
+                    sortButton.text = sortLabels[next] + " ▾";
+                });
             var directionButton = new Button();
-            directionButton.AddToClassList("v2-menu-item");
-            directionButton.text = _controller.Preferences.sortDescending ? "方向　　降序 ↓" : "方向　　升序 ↑";
+            directionButton.AddToClassList("v2-layout-sort-direction");
+            directionButton.text = _controller.Preferences.sortDescending ? "↓" : "↑";
             directionButton.tooltip = "切换当前排序方向";
             directionButton.clicked += () =>
             {
                 bool next = !_controller.Preferences.sortDescending;
                 _controller.SetSortDirection(next);
-                directionButton.text = next ? "方向　　降序 ↓" : "方向　　升序 ↑";
+                directionButton.text = next ? "↓" : "↑";
             };
-            _popupItems.Add(directionButton);
-            AddLayoutHeading("显示选项");
-            AddLayoutToggle("显示名称", p => p.showNames, (p, v) => p.showNames = v);
-            AddLayoutToggle("显示简介 · 尺寸", p => p.showDimensions, (p, v) => p.showDimensions = v);
-            AddLayoutToggle("显示扩展名", p => p.showExtensions, (p, v) => p.showExtensions = v);
-            AddLayoutToggle("显示扩展名标签", p => p.showExtensionBadge, (p, v) => p.showExtensionBadge = v);
-            AddLayoutToggle("显示标注数", p => p.showAnnotationCount, (p, v) => p.showAnnotationCount = v);
-            AddLayoutToggle("显示子文件夹内容", p => p.showSubfolderContents, (p, v) => p.showSubfolderContents = v);
-            AddLayoutToggle("显示侧栏", p => p.showLeftSidebar, (p, v) => p.showLeftSidebar = v);
-            AddLayoutToggle("显示检查器", p => p.showInspector, (p, v) => p.showInspector = v);
+            var sortGroup = new VisualElement();
+            sortGroup.AddToClassList("v2-layout-control-group");
+            sortGroup.Add(sortButton);
+            sortGroup.Add(directionButton);
+            AddLayoutControlRow("排列方式", sortGroup);
+            AddLayoutSeparator();
+            AddNativeLayoutToggle("显示名称", p => p.showNames, (p, v) => p.showNames = v);
+            AddNativeLayoutToggle("显示简介 · 尺寸", p => p.showDimensions, (p, v) => p.showDimensions = v);
+            AddNativeLayoutToggle("显示扩展名", p => p.showExtensions, (p, v) => p.showExtensions = v);
+            AddNativeLayoutToggle("显示扩展名标签", p => p.showExtensionBadge, (p, v) => p.showExtensionBadge = v);
+            AddNativeLayoutToggle("显示标注数", p => p.showAnnotationCount, (p, v) => p.showAnnotationCount = v);
+            AddNativeLayoutToggle("显示子文件夹内容", p => p.showSubfolderContents, (p, v) => p.showSubfolderContents = v);
+            AddLayoutSeparator();
+            AddNativeLayoutToggle("显示侧栏", p => p.showLeftSidebar, (p, v) => p.showLeftSidebar = v);
+            AddNativeLayoutToggle("显示检查器", p => p.showInspector, (p, v) => p.showInspector = v);
+            AddLayoutSeparator();
             var refreshButton = new Button();
-            refreshButton.AddToClassList("v2-menu-item");
             refreshButton.AddToClassList("v2-layout-refresh");
             refreshButton.text = "刷新";
+            refreshButton.tooltip = "重新读取 Eagle 素材库";
             refreshButton.clicked += () => { ClosePopup(); _ = _controller.RefreshCatalogAsync(); };
             _popupItems.Add(refreshButton);
             float rootWidth = _root.resolvedStyle.width;
             float rootHeight = _root.resolvedStyle.height;
             if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
             if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
-            _popupPanel.style.left = Mathf.Clamp(position.x, 8f, Mathf.Max(8f, rootWidth - 250f));
-            _popupPanel.style.top = Mathf.Clamp(position.y, 8f, Mathf.Max(8f, rootHeight - 390f));
-            if (_popupItems.childCount > 1)
-                _popupItems[1].Focus();
+            _popupPanel.style.left = Mathf.Clamp(position.x, 8f, Mathf.Max(8f, rootWidth - 314f - 8f));
+            _popupPanel.style.top = Mathf.Clamp(position.y, 8f, Mathf.Max(8f, rootHeight - 500f));
+            _popupScroll.style.maxHeight = Mathf.Max(140f, rootHeight - 28f);
+            if (_popupItems.childCount > 0)
+                _popupItems[0].Focus();
         }
 
-        private void AddLayoutHeading(string title)
+        private Button CreateLayoutDropdown(string text, string tooltip, Action onClick)
         {
-            var heading = new Label(title);
-            heading.AddToClassList("v2-popup-heading");
-            _popupItems.Add(heading);
+            var button = new Button();
+            button.AddToClassList("v2-layout-dropdown");
+            button.text = text;
+            button.tooltip = tooltip;
+            if (onClick != null)
+                button.clicked += onClick;
+            return button;
         }
 
-        private void AddLayoutToggle(string label,
+        private void AddLayoutControlRow(string label, VisualElement control)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("v2-layout-control-row");
+            var labelElement = new Label(label);
+            labelElement.AddToClassList("v2-layout-label");
+            row.Add(labelElement);
+            row.Add(control);
+            _popupItems.Add(row);
+        }
+
+        private void AddLayoutSeparator()
+        {
+            var separator = new VisualElement();
+            separator.AddToClassList("v2-layout-separator");
+            _popupItems.Add(separator);
+        }
+
+        private void AddNativeLayoutToggle(string label,
             Func<PickerPreferencesData, bool> read, Action<PickerPreferencesData, bool> write)
         {
             var button = new Button();
-            button.AddToClassList("v2-menu-item");
-            button.AddToClassList("v2-layout-toggle");
-            PickerPreferencesData prefs = _controller.Preferences;
-            button.text = (read(prefs) ? "●  " : "○  ") + label + (read(prefs) ? "    ON" : "    OFF");
+            button.AddToClassList("v2-layout-toggle-row");
+            button.text = string.Empty;
+            button.userData = label;
+            var labelElement = new Label(label);
+            labelElement.AddToClassList("v2-layout-label");
+            button.Add(labelElement);
+            var switchTrack = new VisualElement();
+            switchTrack.AddToClassList("v2-layout-switch");
+            var knob = new VisualElement();
+            knob.AddToClassList("v2-layout-switch-knob");
+            switchTrack.Add(knob);
+            button.Add(switchTrack);
+            System.Action sync = () =>
+            {
+                bool valueNow = read(_controller.Preferences);
+                switchTrack.EnableInClassList("is-on", valueNow);
+                knob.style.left = valueNow ? 15f : 2f;
+            };
+            sync();
             button.clicked += () =>
             {
                 bool value = !read(_controller.Preferences);
                 write(_controller.Preferences, value);
-                button.text = (value ? "●  " : "○  ") + label + (value ? "    ON" : "    OFF");
                 _controller.SaveDisplayPreferences();
+                sync();
             };
             _popupItems.Add(button);
         }

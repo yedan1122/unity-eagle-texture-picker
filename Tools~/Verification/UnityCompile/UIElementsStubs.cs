@@ -255,6 +255,7 @@ namespace UnityEngine.UIElements
     public class TextField : VisualElement
     {
         public string value { get; set; } = string.Empty;
+        public string placeholderText { get; set; } = string.Empty;
         public void SetValueWithoutNotify(string newValue) { value = newValue; }
         public void RegisterValueChangedCallback(EventCallback<ChangeEvent<string>> callback) { }
         public void SelectAll() { }

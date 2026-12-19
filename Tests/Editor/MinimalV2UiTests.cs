@@ -590,8 +590,36 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(ContainsLabel(primary, "导入图片"),
                     "Primary menu row keeps label in an independent label column.");
                 Assert.AreEqual("Alpha Texture", f.Document.Q<Label>("v2-popup-title").text);
+                Assert.IsFalse(f.Document.Q("v2-search-row").ClassListContains("is-hidden"));
+                Assert.IsFalse(f.Document.Q("v2-menu-filter-row").ClassListContains("is-hidden"));
+                Assert.IsTrue(f.Document.Q("v2-global-search-row").ClassListContains("is-hidden"));
+                bool hasNativeSeparator = false;
+                foreach (VisualElement child in popupItems.Children())
+                    if (child.ClassListContains("v2-menu-separator")) hasNativeSeparator = true;
+                Assert.IsTrue(hasNativeSeparator, "Native-style menu groups are separated by inset rules.");
+                MethodInfo filter = typeof(PickerMinimalView).GetMethod("FilterRenderedMenu",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(filter);
+                filter.Invoke(f.View, new object[] { "在 Eagle 中定位" });
+                int visibleMenuRows = 0;
+                foreach (VisualElement child in popupItems.Children())
+                    if (child.style.display.value == DisplayStyle.Flex) visibleMenuRows++;
+                Assert.AreEqual(1, visibleMenuRows, "The native-looking search row is a real local menu filter.");
+                filter.Invoke(f.View, new object[] { string.Empty });
                 f.View.ClosePopup();
                 Assert.IsFalse(f.View.IsPopupOpen);
+                MethodInfo arrangement = typeof(PickerMinimalView).GetMethod("ShowToolbarArrangementPanel",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(arrangement);
+                arrangement.Invoke(f.View, null);
+                Assert.IsTrue(f.Document.Q("v2-popup-panel").ClassListContains("is-layout"));
+                Assert.IsTrue(f.Document.Q("v2-search-row").ClassListContains("is-hidden"),
+                    "The canvas layout panel has no tree-menu search row, matching native form.");
+                bool hasSwitch = false;
+                foreach (VisualElement child in f.Document.Q("v2-popup-items").Children())
+                    if (child.ClassListContains("v2-layout-toggle-row")) hasSwitch = true;
+                Assert.IsTrue(hasSwitch, "Display preferences render as native-style labeled switch rows.");
+                f.View.ClosePopup();
 
                 // Execute a previously rendered primary item after the user
                 // changed selection: stale context must stop it and show why.
@@ -1340,7 +1368,15 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return null;
                     Assert.IsTrue(f.View.IsPopupOpen);
                     Assert.IsTrue(popupItems.childCount > 1);
-                    Assert.AreSame(popupItems[1], root.focusController.focusedElement,
+                    Button expectedNextMenuButton = null;
+                    for (int i = 1; i < popupItems.childCount; i++)
+                        if (popupItems[i] is Button nextButton && nextButton.enabledSelf)
+                        {
+                            expectedNextMenuButton = nextButton;
+                            break;
+                        }
+                    Assert.IsNotNull(expectedNextMenuButton);
+                    Assert.AreSame(expectedNextMenuButton, root.focusController.focusedElement,
                         "Menu-internal DownArrow navigates independently of the background.");
 
                     popupItems.SendEvent(Key(KeyCode.Escape));

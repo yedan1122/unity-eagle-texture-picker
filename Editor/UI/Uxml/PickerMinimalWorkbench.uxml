@@ -80,9 +80,16 @@
             <ui:VisualElement name="v2-popup-panel" class="v2-popup-panel">
                 <ui:Label name="v2-popup-title" class="v2-popup-title" text="" />
                 <ui:VisualElement name="v2-search-row" class="v2-search-row is-hidden">
-                    <ui:TextField name="search-field" class="v2-search-field" value="" tooltip="输入名称、ID、标签或备注" />
-                    <ui:Button name="v2-search-apply" class="v2-icon-button" text="搜索" />
-                    <ui:Button name="v2-search-clear" class="v2-icon-button" text="清空" />
+                    <ui:VisualElement name="v2-menu-filter-row" class="v2-menu-filter-row">
+                        <ui:VisualElement name="v2-menu-filter-icon" class="v2-menu-filter-icon" picking-mode="Ignore" />
+                        <ui:TextField name="v2-menu-filter" class="v2-menu-filter" value="" tooltip="筛选当前菜单中的操作" />
+                        <ui:Label name="v2-menu-filter-hint" class="v2-menu-filter-hint" text="搜索..." picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="v2-global-search-row" class="v2-global-search-row">
+                        <ui:TextField name="search-field" class="v2-search-field" value="" tooltip="输入名称、ID、标签或备注" />
+                        <ui:Button name="v2-search-apply" class="v2-icon-button" text="搜索" />
+                        <ui:Button name="v2-search-clear" class="v2-icon-button" text="清空" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:ScrollView name="v2-popup-scroll" class="v2-popup-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                     <ui:VisualElement name="v2-popup-items" class="v2-popup-items" />
