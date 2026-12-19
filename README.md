@@ -2,7 +2,7 @@
 
 面向 Unity 美术、特效与 TA 的纹理选用工作台：从材质贴图槽进入，或独立打开，在同一个窗口内完成「缩小范围 → 查看候选 → 技术检查 → 导入应用 → 核对回执」。素材库管理仍由本机 EAGLE 负责，本插件负责连接素材与当前 Unity 制作任务。
 
-> **交付状态（必读，2026-12-19 实机更新）**：这是 v0.6.0 的实现候选。178 个 .NET 离线测试通过；在 **Unity 2023.1.20f1c1** 的真实编辑器中完成导入编译、12 个 EditMode 测试（全部通过，其中导入资产测试为独立进程运行），覆盖 UXML/USS 加载、工作台与 EditorWindow 构造、真实 FreeImage 解码、真实 AssetDatabase 导入/复用、Material/SerializedProperty 写入与 Undo、按项目 JSON 恢复，以及 **EAGLE 4.0.0** 的真实只读目录/预览与隔离库专用条目的标签保存→撤销→回读。**主目标 Unity 2022.3 尚未实机验证**；桌面键鼠交互/截图、完整 GUI 主闭环、Profiler/Player 与安装路径仍待验收，不能称已完成发行验收。详细证据见[验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
+> **交付状态（必读，2026-12-19 实机更新）**：这是 v0.6.0 的实现候选，并已按用户选择通过本地 UPM 依赖安装到 `Q:\Unity3DWork\TA_Work`（Editor/Annotations 程序集实际编译成功）。178 个 .NET 离线测试通过；在 **Unity 2023.1.20f1c1** 的真实编辑器中完成导入编译、12 个 EditMode 测试（全部通过，其中导入资产测试为独立进程运行），覆盖 UXML/USS 加载、工作台与 EditorWindow 构造、真实 FreeImage 解码、真实 AssetDatabase 导入/复用、Material/SerializedProperty 写入与 Undo、按项目 JSON 恢复，以及 **EAGLE 4.0.0** 的真实只读目录/预览与隔离库专用条目的标签保存→撤销→回读。**主目标 Unity 2022.3 尚未实机验证**；桌面键鼠交互/截图、完整 GUI 主闭环、Profiler/Player、Assets 整目录安装与旧版升级仍待验收，不能称已完成发行验收。详细证据见[验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
 
 ## v0.6.0 能力
 
