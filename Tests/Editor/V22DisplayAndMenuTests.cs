@@ -424,5 +424,15 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.AreEqual(0, PreviewPalette.Extract(null, 4, 4).Count);
             Assert.AreEqual(0, PreviewPalette.Extract(new byte[3], 4, 4).Count);
         }
+
+        [Test]
+        public void NativeSidebarCounts_UseInvariantThousandsGrouping()
+        {
+            Assert.AreEqual("2,707", PickerMinimalView.FormatSidebarCount(2707));
+            Assert.AreEqual("1,218", PickerMinimalView.FormatSidebarCount(1218));
+            Assert.AreEqual("27", PickerMinimalView.FormatSidebarCount(27));
+            Assert.AreEqual("0", PickerMinimalView.FormatSidebarCount(0));
+            Assert.AreEqual("1,234,567", PickerMinimalView.FormatSidebarCount(1234567));
+        }
     }
 }

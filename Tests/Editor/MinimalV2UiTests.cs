@@ -257,7 +257,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(doc.Q("grid-list-host"));
                 Assert.IsTrue(doc.Q("v2-category-host").childCount > 0, "Category tree populates from the fake library.");
                 Assert.IsTrue(ContainsLabel(doc.Q("v2-category-host"), "流体"));
-                Assert.IsTrue(ContainsLabel(doc.Q("v2-category-host"), "全部素材"));
+                Assert.IsTrue(ContainsLabel(doc.Q("v2-category-host"), "全部"),
+                    "Native sidebar first row is '全部', not the old duplicated '全部素材' label.");
 
                 float hairline = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
                 Assert.AreEqual(hairline, doc.Q("v2-vdivider").style.width.value.value);

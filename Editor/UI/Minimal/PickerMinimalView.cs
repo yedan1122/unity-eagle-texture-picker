@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
@@ -1750,7 +1751,7 @@ namespace Yedan.EagleTexturePicker
                 ? (_controller.IsCatalogLoading ? "正在连接素材库…" : "未连接素材库")
                 : (_controller.IsConnected ? snapshot.LibraryName : snapshot.LibraryName + " · 离线快照");
             _libraryLabel.tooltip = snapshot != null ? snapshot.LibraryPath ?? string.Empty : string.Empty;
-            string toolbarTitle = "全部素材";
+            string toolbarTitle = "全部";
             CatalogFolderNode scopeFolder = null;
             if (_controller.CollectionScope == CatalogCollectionScope.Uncategorized)
                 toolbarTitle = "未分类";
@@ -1907,7 +1908,7 @@ namespace Yedan.EagleTexturePicker
             int allCount = _controller.CollectionScope == CatalogCollectionScope.All
                 ? _controller.GetFolderCount(null)
                 : _controller.GetCollectionCount(CatalogCollectionScope.All);
-            AddCategoryRow(null, "全部素材", string.Empty, 0, allCount);
+            AddCategoryRow(null, "全部", string.Empty, 0, allCount);
             AddCollectionRow("未分类", CatalogCollectionScope.Uncategorized);
             AddCollectionRow("未标签", CatalogCollectionScope.Untagged);
             var section = new Label("文件夹 (" + snapshot.FolderCount + ")");
@@ -1970,7 +1971,7 @@ namespace Yedan.EagleTexturePicker
             var text = new Label(label ?? string.Empty);
             text.AddToClassList("v2-category-label");
             row.Add(text);
-            var countLabel = new Label(count.ToString());
+            var countLabel = new Label(FormatSidebarCount(count));
             countLabel.AddToClassList("v2-category-count");
             row.Add(countLabel);
             row.RegisterCallback<ClickEvent>(evt =>
@@ -2000,7 +2001,7 @@ namespace Yedan.EagleTexturePicker
             var text = new Label(label);
             text.AddToClassList("v2-category-label");
             row.Add(text);
-            var count = new Label(_controller.GetCollectionCount(scope).ToString());
+            var count = new Label(FormatSidebarCount(_controller.GetCollectionCount(scope)));
             count.AddToClassList("v2-category-count");
             row.Add(count);
             row.RegisterCallback<ClickEvent>(evt =>
@@ -2009,6 +2010,11 @@ namespace Yedan.EagleTexturePicker
                     _controller.SelectCollectionScope(scope);
             });
             _categoryHost.Add(row);
+        }
+
+        internal static string FormatSidebarCount(int count)
+        {
+            return count.ToString("N0", CultureInfo.InvariantCulture);
         }
 
         private static VisualElement CreateCategoryIcon(PickerIconKind kind)
@@ -2221,7 +2227,7 @@ namespace Yedan.EagleTexturePicker
         private void RefreshFolderInspector()
         {
             CatalogSnapshot snapshot = _controller.Snapshot;
-            string title = "全部素材";
+            string title = "全部";
             if (_controller.CollectionScope == CatalogCollectionScope.Uncategorized)
                 title = "未分类";
             else if (_controller.CollectionScope == CatalogCollectionScope.Untagged)

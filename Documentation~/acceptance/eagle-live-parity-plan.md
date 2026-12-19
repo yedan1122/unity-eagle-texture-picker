@@ -363,3 +363,11 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 极端微卡保护：当itemWidth<48px（1148px窗口的极窄竖条资源约18px宽）时root加`is-micro-meta`，文件名/尺寸回到单行ellipsis，避免单字竖排；真实截图显示此极端卡只显示省略号。它与原生30px裁图仍有两行截断略有差异，诚实列为剩余微卡差距。
 - 真实TA_Work被用户交互缩到1148×763并成为独立窗口：图像墙保持真实8px间隙、全高相交线、自适应换行与右Inspector真实色板8点同时显示：[eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png](./evidence/eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png)。
 - 自动化：真实无图形全套 **79=70通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。现有布局/选中/虚拟化/卡片DOM测试保持通过。
+
+## 36. 侧栏原生标签与数字排版：全部、千位分组、14px导航字级
+
+- 对原生基线逐行/字形对照：左侧第一行标签是“全部”（不是旧的重复文案“全部素材”）；普通导航标签与文件夹名字号约14px；计数是较柔和的灰色约12px并带千位逗号：`2,707`、`1,218`、`1,462`。旧插件继承12px、计数11px且显示`2707`，文字层级与原生有可见偏差。
+- 修改：侧栏首行与默认范围标题统一为“全部”；新增 `PickerMinimalView.FormatSidebarCount` 用InvariantCulture `N0` 输出所有导航/文件夹计数，保持真实业务数字不变；仅改格式。`.v2-category-label`改14px，`.v2-category-count`改12px；图标、行高、点击、筛选计数业务保持。
+- 自动化：真实UX子测试更新断言首行精确为“全部”；新增 `NativeSidebarCounts_UseInvariantThousandsGrouping` 覆盖2707→2,707、1218→1,218、27、0、1234567。真实无图形全套 **80=71通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真机TA_Work1148×763（用户交互缩小后的当前窗口）：侧栏真实显示“全部 2,707 / 未分类 0 / 未标签 2,707”，文件夹计数`1,218/1,462/27`均带原生分组且字级增大；同时保留两行元信息、8px间隙、全高相交线、真实色板：[eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png](./evidence/eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png)。
+- 仍未补齐：最近使用/随机模式/资源社区/标签管理/回收站与全局顶栏汉堡/加号/切换图库未实现，仍不放假行；已实现侧栏项视觉与原生更一致。

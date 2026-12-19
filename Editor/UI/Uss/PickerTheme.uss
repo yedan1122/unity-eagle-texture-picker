@@ -30,9 +30,9 @@
 .v2-category-row { height: 25px; flex-direction: row; align-items: center; padding-right: 6px; margin-left: 4px; margin-right: 4px; border-radius: 3px; }
 .v2-category-row:hover { background-color: #2A2C31; }
 .v2-category-row.is-current { background-color: #2A2B30; color: #E1E3E5; }
-.v2-category-label { flex-grow: 1; flex-shrink: 1; color: #d0d0d0; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-category-label { flex-grow: 1; flex-shrink: 1; color: #d0d0d0; font-size: 14px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-category-row.is-current .v2-category-label { color: #E1E3E5; }
-.v2-category-count { color: #96999F; font-size: 11px; margin-left: 6px; }
+.v2-category-count { color: #96999F; font-size: 12px; margin-left: 6px; }
 .v2-category-arrow { width: 16px; color: #96999F; -unity-text-align: middle-center; }
 .v2-scope-mark { width: 16px; flex-shrink: 0; color: #858A92; font-size: 11px; -unity-text-align: middle-center; }
 .v2-category-icon { width: 16px; height: 16px; flex-shrink: 0; margin-right: 6px; background-color: transparent; -unity-background-scale-mode: scale-to-fit; opacity: 0.68; }

@@ -38,6 +38,7 @@
 | 右Inspector预览色板 | 原生156×28胶囊、8个14px真实主色点、中心排布 | [39真实1797×763](./evidence/eagle-live/39-plugin-native-inspector-palette-real-colors-1797x763.png) | 真实RGBA主色采样+选中更新，纯算法与真实图形panel通过；未做圆点点击复制等交互，算法非Eagle内部实现 |
 | 模块面板分割线 | 原生连续全高1px同色竖线，与顶/底横框相交，无旧margin缺口 | [40真实1797×763](./evidence/eagle-live/40-plugin-full-height-intersecting-panel-dividers-1797x763.png)、原生[01基线](./evidence/eagle-live/01-eagle-native-baseline-1309x800.png) | 两竖线统一#313134/margin0全高708内容像素；顶/底#2F2F2F横线相交；真实resize panel3/3与全套79通过 |
 | 窄卡元信息换行 | 原生窄卡文件名/尺寸两行显示，不压成单行 | [41真实1148×763](./evidence/eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png) | 普通窄卡真实两行显示；<48px微卡为防单字竖排保留单行ellipsis，与原生30px两行截断仍有微差 |
+| 侧栏标签/计数排版 | 原生“全部”、14px标签、12px计数、千位逗号 | [42真实1148×763](./evidence/eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png) | 首行与默认范围改“全部”，全部计数Invariant N0分组，标签/计数14/12px；未实现导航仍未制造假行 |
 
 ## 自动化证据
 
