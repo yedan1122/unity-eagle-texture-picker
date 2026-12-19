@@ -108,3 +108,10 @@
 - 继续关闭“显示侧栏”：整个左栏消失，图墙扩展到全宽；再关闭“显示检查器”：右栏与分隔线消失，图墙再次扩展，顶部工具条同步重新排布：[eagle-live/08-plugin-layout-both-rails-off-fullwall.png](./evidence/eagle-live/08-plugin-layout-both-rails-off-fullwall.png)。
 - 随后把上述六项逐一恢复ON并关闭面板，确认双侧栏、文件名/尺寸、扩展名、格式徽标与三栏布局全部恢复：[eagle-live/09-plugin-restored-default-three-column.png](./evidence/eagle-live/09-plugin-restored-default-three-column.png)。显示偏好已由真实点击写入并持久化。
 - 仍只算部分：原生性能/质量分段、排列方式下拉/升降序、下拉式简介选择、子文件夹内容真实查询语义、原生精确开关/下拉样式尚未完成；右侧素材/文件夹 Inspector 的编辑交互仍是下一大项。1:1总体仍未通过。
+
+## 11. 右侧 Inspector 双状态：素材 / 当前文件夹
+
+- 按原生实机观察新增无选中素材时的文件夹 Inspector：隐藏预览占位、URL、标签、文件夹分区，显示当前范围名（文件夹名/未分类/未标签/全部素材）、“描述”占位，以及基于真实 CatalogSnapshot 计算的文件数、占用空间、类型文件夹；选中素材时恢复预览、标签、文件夹与素材基本信息。
+- 原生右键空白会清除选中并切到文件夹 Inspector；插件在 `ShowEagleCanvasLayoutMenu` 中调用新增 `PickerSessionController.ClearSelectionForCanvasMenu()`（活动标签事务中不隐式丢弃草稿），清空真实选中/工作区记录并刷新预览绑定。
+- 自动回归：真实无图形 **73=64通过+9跳过，0失败**；图形panel沿用3/3；桩0/0。
+- 最新一次真实CUA右键已看到新布局面板，但右栏仍显示旧素材内容，说明该次活动域尚未包含文件夹Inspector/清选中最新修改；已关闭面板。没有把旧右栏当双状态实屏通过证据；待下一次TA_Work重载后验证素材→文件夹→再选素材切换。

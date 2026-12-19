@@ -1058,6 +1058,23 @@ namespace Yedan.EagleTexturePicker
         // Selection and reference
         // -----------------------------------------------------------------
 
+        /// <summary>
+        /// Native Eagle clears the active material selection when the user
+        /// right-clicks the empty canvas; the Inspector then shows the current
+        /// folder. Never discard an active tag transaction implicitly.
+        /// </summary>
+        public void ClearSelectionForCanvasMenu()
+        {
+            if (_disposed || string.IsNullOrEmpty(_selectedItemId) || IsEditingTags)
+                return;
+            _selectedItemId = string.Empty;
+            if (_workspace != null)
+                _workspace.selectedItemId = string.Empty;
+            MarkWorkspaceDirty();
+            SyncPreviewItems();
+            Changed?.Invoke();
+        }
+
         public async Task RequestSelectItemAsync(string itemId)
         {
             if (_disposed || string.IsNullOrEmpty(itemId) ||

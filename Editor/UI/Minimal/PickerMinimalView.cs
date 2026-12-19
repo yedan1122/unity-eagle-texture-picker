@@ -99,6 +99,8 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorUrl;
         private readonly Label _inspectorTags;
         private readonly Label _inspectorFolders;
+        private readonly Label _inspectorTagsTitle;
+        private readonly Label _inspectorFoldersTitle;
         private readonly Label _inspectorBasics;
 
         private readonly VisualElement _tagPanel;
@@ -216,6 +218,8 @@ namespace Yedan.EagleTexturePicker
             _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
             _inspectorTags = Required<Label>(documentRoot, "v2-inspector-tags");
             _inspectorFolders = Required<Label>(documentRoot, "v2-inspector-folders");
+            _inspectorTagsTitle = Required<Label>(documentRoot, "v2-inspector-tags-title");
+            _inspectorFoldersTitle = Required<Label>(documentRoot, "v2-inspector-folders-title");
             _inspectorBasics = Required<Label>(documentRoot, "v2-inspector-basics");
 
             _tagPanel = Required<VisualElement>(documentRoot, "v2-tag-panel");
@@ -1027,6 +1031,7 @@ namespace Yedan.EagleTexturePicker
         {
             if (_disposed)
                 return;
+            _controller.ClearSelectionForCanvasMenu();
             CloseSidePanels();
             RememberBackgroundFocus(_root);
             _menuModel = null;
@@ -1808,16 +1813,20 @@ namespace Yedan.EagleTexturePicker
             {
                 _inspectorPreview.image = null;
                 _inspectorPreview.style.display = DisplayStyle.None;
-                _inspectorPreviewEmpty.style.display = DisplayStyle.Flex;
-                _inspectorPreviewEmpty.text = "从图墙选择素材查看详情";
-                _inspectorName.text = "未选择素材";
-                _inspectorAnnotation.text = "添加注释";
-                _inspectorUrl.text = "http://";
-                _inspectorTags.text = "无标签";
-                _inspectorFolders.text = "未分类";
-                _inspectorBasics.text = "—";
+                _inspectorPreviewEmpty.style.display = DisplayStyle.None;
+                _inspectorUrl.style.display = DisplayStyle.None;
+                _inspectorTags.style.display = DisplayStyle.None;
+                _inspectorTagsTitle.style.display = DisplayStyle.None;
+                _inspectorFolders.style.display = DisplayStyle.None;
+                _inspectorFoldersTitle.style.display = DisplayStyle.None;
+                RefreshFolderInspector();
                 return;
             }
+            _inspectorUrl.style.display = DisplayStyle.Flex;
+            _inspectorTags.style.display = DisplayStyle.Flex;
+            _inspectorTagsTitle.style.display = DisplayStyle.Flex;
+            _inspectorFolders.style.display = DisplayStyle.Flex;
+            _inspectorFoldersTitle.style.display = DisplayStyle.Flex;
             Texture2D preview = _controller.Thumbnails.GetCachedTexture(selected);
             _inspectorPreview.image = preview;
             _inspectorPreview.style.display = preview != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1856,6 +1865,63 @@ namespace Yedan.EagleTexturePicker
                 "文件大小　" + FormatBytes(selected.size) + "\n" +
                 "格式　" + (string.IsNullOrEmpty(ext) ? "未知" : ext) + "\n" +
                 "修改时间　" + modified;
+        }
+
+        private void RefreshFolderInspector()
+        {
+            CatalogSnapshot snapshot = _controller.Snapshot;
+            string title = "全部素材";
+            if (_controller.CollectionScope == CatalogCollectionScope.Uncategorized)
+                title = "未分类";
+            else if (_controller.CollectionScope == CatalogCollectionScope.Untagged)
+                title = "未标签";
+            else if (snapshot != null && !string.IsNullOrEmpty(_controller.FolderId) &&
+                     snapshot.TryGetFolder(_controller.FolderId, out CatalogFolderNode folder) && folder != null)
+                title = folder.Name;
+            int count = 0;
+            long totalBytes = 0;
+            if (snapshot != null)
+            {
+                CatalogFolderNode selectedFolder = null;
+                if (_controller.CollectionScope == CatalogCollectionScope.All &&
+                    !string.IsNullOrEmpty(_controller.FolderId))
+                    snapshot.TryGetFolder(_controller.FolderId, out selectedFolder);
+                for (int i = 0; i < snapshot.Entries.Count; i++)
+                {
+                    CatalogEntry entry = snapshot.Entries[i];
+                    if (!entry.IsImportable)
+                        continue;
+                    bool match;
+                    if (_controller.CollectionScope == CatalogCollectionScope.Uncategorized)
+                        match = entry.Folders == null || entry.Folders.Count == 0;
+                    else if (_controller.CollectionScope == CatalogCollectionScope.Untagged)
+                        match = entry.Tags == null || entry.Tags.Count == 0;
+                    else if (selectedFolder != null)
+                    {
+                        match = false;
+                        for (int f = 0; f < entry.Folders.Count; f++)
+                        {
+                            if (entry.Folders[f] == selectedFolder.Id)
+                            {
+                                match = true;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                        match = true;
+                    if (!match)
+                        continue;
+                    count++;
+                    totalBytes += entry.Size;
+                }
+            }
+            _inspectorName.text = title;
+            _inspectorAnnotation.text = "描述";
+            _inspectorBasics.text =
+                "文件数　" + count.ToString("N0") + "\n" +
+                "占用空间　" + FormatBytes(totalBytes) + "\n" +
+                "类型　文件夹";
         }
 
         private static string FormatBytes(long bytes)

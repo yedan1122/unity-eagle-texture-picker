@@ -62,9 +62,9 @@
                             <ui:Label name="v2-inspector-name" class="v2-inspector-field v2-inspector-name" text="未选择素材" />
                             <ui:Label name="v2-inspector-annotation" class="v2-inspector-field v2-inspector-placeholder" text="添加注释" />
                             <ui:Label name="v2-inspector-url" class="v2-inspector-field v2-inspector-placeholder" text="http://" />
-                            <ui:Label class="v2-inspector-section" text="标签" />
+                            <ui:Label name="v2-inspector-tags-title" class="v2-inspector-section" text="标签" />
                             <ui:Label name="v2-inspector-tags" class="v2-inspector-field v2-inspector-placeholder" text="无标签" />
-                            <ui:Label class="v2-inspector-section" text="文件夹" />
+                            <ui:Label name="v2-inspector-folders-title" class="v2-inspector-section" text="文件夹" />
                             <ui:Label name="v2-inspector-folders" class="v2-inspector-field v2-inspector-placeholder" text="未分类" />
                             <ui:Label class="v2-inspector-section" text="基本信息" />
                             <ui:Label name="v2-inspector-basics" class="v2-inspector-basics" text="—" />
