@@ -478,6 +478,61 @@ namespace Yedan.EagleTexturePicker
             ShowMenuAt(model, new Vector2(-1f, -1f));
         }
 
+        /// <summary>
+        /// Shared themed material-property chooser used by the verified
+        /// Inspector header-item candidate. Property binding/Undo remains in
+        /// EagleTexturePickerWindow.OpenForMaterialProperty.
+        /// </summary>
+        public void ShowMaterialHeaderChooser(
+            UnityEngine.Object[] materials, List<MaterialHeaderCandidate> candidates)
+        {
+            if (_disposed || materials == null || materials.Length == 0 ||
+                candidates == null || candidates.Count == 0)
+                return;
+            CloseSidePanels();
+            _menuModel = null;
+            _popupOpen = true;
+            _popupTitle.text = "材质贴图槽位";
+            _searchRow.AddToClassList("is-hidden");
+            _popupItems.Clear();
+            _popupScroll.scrollOffset = Vector2.zero;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                MaterialHeaderCandidate candidate = candidates[i];
+                if (candidate == null || string.IsNullOrEmpty(candidate.propertyName))
+                    continue;
+                var button = new Button();
+                button.AddToClassList("v2-menu-item");
+                button.text = candidate.label;
+                button.tooltip = "为当前材质打开 EAGLE 并绑定 " + candidate.propertyName;
+                MaterialHeaderCandidate captured = candidate;
+                button.clicked += () =>
+                {
+                    ClosePopup();
+                    string owner = materials.Length > 0 && materials[0] != null ? materials[0].name : "对象";
+                    string label = materials.Length == 1
+                        ? owner + " · " + captured.label
+                        : materials.Length + " 个对象 · " + captured.label;
+                    EagleTexturePickerWindow.OpenForMaterialProperty(
+                        materials, captured.propertyName, label);
+                };
+                _popupItems.Add(button);
+            }
+            if (_popupItems.childCount == 0)
+            {
+                _popupOpen = false;
+                return;
+            }
+            _popupLayer.RemoveFromClassList("is-hidden");
+            float estimatedHeight = Mathf.Clamp(26f + _popupItems.childCount * 28f + 12f, 104f, 440f);
+            float rootWidth = _root.resolvedStyle.width;
+            float rootHeight = _root.resolvedStyle.height;
+            if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
+            if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
+            _popupPanel.style.left = Mathf.Max(8f, rootWidth - 348f);
+            _popupPanel.style.top = Mathf.Clamp(56f, 8f, Mathf.Max(8f, rootHeight - estimatedHeight - 8f));
+        }
+
         private void ShowMenuAt(PickerMenuModel model, Vector2 position)
         {
             if (_disposed || model == null)

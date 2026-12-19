@@ -640,5 +640,90 @@ namespace Yedan.EagleTexturePicker.Tests
                 try { Directory.Delete(root, true); } catch { }
             }
         }
+
+        private static bool NativeHeaderItemStub(Rect rect, UnityEngine.Object[] targets)
+        {
+            return false;
+        }
+
+        [Test]
+        public void MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt()
+        {
+            string reason;
+            Assert.IsTrue(MaterialHeaderEntryAdapter.ValidateContract(out reason), reason);
+            StringAssert.Contains("EditorHeaderItemsMethods", MaterialHeaderEntryAdapter.SourceSignature);
+            Assert.IsFalse(MaterialHeaderEntryAdapter.IsMaterialTargetArray(null));
+            Assert.IsFalse(MaterialHeaderEntryAdapter.IsMaterialTargetArray(new UnityEngine.Object[0]));
+            var nonMaterial = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            Material material = new Material(Shader.Find("Sprites/Default"));
+            try
+            {
+                Assert.IsFalse(MaterialHeaderEntryAdapter.IsMaterialTargetArray(new UnityEngine.Object[]
+                {
+                    nonMaterial, material
+                }), "Mixed/non-material targets must be ignored.");
+                Assert.IsTrue(MaterialHeaderEntryAdapter.IsMaterialTargetArray(
+                    new UnityEngine.Object[] { material, material }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(nonMaterial);
+                UnityEngine.Object.DestroyImmediate(material);
+            }
+
+            Type utility = typeof(EditorGUIUtility);
+            Type delegateType = utility.GetNestedType("HeaderItemDelegate", BindingFlags.NonPublic);
+            Assert.IsNotNull(delegateType);
+            FieldInfo field = utility.GetField("s_EditorHeaderItemsMethods",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(field);
+            Type listType = typeof(List<>).MakeGenericType(delegateType);
+            object original = field.GetValue(null);
+            var synthetic = (IList)Activator.CreateInstance(listType);
+            MethodInfo nativeMethod = typeof(MinimalV2UiTests).GetMethod(
+                nameof(NativeHeaderItemStub), BindingFlags.Static | BindingFlags.NonPublic);
+            Delegate native = Delegate.CreateDelegate(delegateType, nativeMethod);
+            synthetic.Add(native);
+            synthetic.Add(native);
+            field.SetValue(null, synthetic);
+            try
+            {
+                MaterialHeaderEntryAdapter.ResetForTests();
+                bool enabled = MaterialHeaderEntryAdapter.TryEnable(out reason);
+                Assert.IsTrue(enabled, reason);
+                Assert.AreEqual(3, synthetic.Count,
+                    "Adapter must append exactly one delegate after Unity's own list is ready.");
+                Assert.IsTrue(ReferenceEquals(native, synthetic[0]));
+                Assert.IsTrue(ReferenceEquals(native, synthetic[1]));
+                Assert.IsFalse(ReferenceEquals(native, synthetic[2]));
+                Assert.AreNotEqual(native.Method, ((Delegate)synthetic[2]).Method);
+                Assert.IsTrue(MaterialHeaderEntryAdapter.IsEnabled);
+                StringAssert.Contains("追加 1 个", MaterialHeaderEntryAdapter.Status);
+
+                Assert.IsTrue(MaterialHeaderEntryAdapter.TryEnable(out reason));
+                Assert.AreEqual(3, synthetic.Count, "Repeated enable must not append duplicates.");
+                Assert.AreSame(synthetic, field.GetValue(null),
+                    "Original List instance must never be replaced.");
+
+                MaterialHeaderEntryAdapter.Disable();
+                Assert.IsFalse(MaterialHeaderEntryAdapter.IsEnabled);
+                Assert.AreEqual(2, synthetic.Count, "Disable removes only the adapter's delegate.");
+                Assert.IsTrue(ReferenceEquals(native, synthetic[0]));
+                Assert.IsTrue(ReferenceEquals(native, synthetic[1]));
+                MaterialHeaderEntryAdapter.Disable();
+                Assert.AreEqual(2, synthetic.Count);
+                bool reenabled = MaterialHeaderEntryAdapter.TryEnable(out reason);
+                Assert.IsTrue(reenabled, reason);
+                Assert.AreEqual(3, synthetic.Count, "A disabled candidate can be re-enabled once.");
+                MaterialHeaderEntryAdapter.Disable();
+                Assert.AreEqual(2, synthetic.Count);
+            }
+            finally
+            {
+                MaterialHeaderEntryAdapter.ResetForTests();
+                MaterialHeaderEntryAdapter.Disable();
+                field.SetValue(null, original);
+            }
+        }
     }
 }

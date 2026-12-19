@@ -2,6 +2,13 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.0 P4 候选：HeaderItemDelegate 追加式材质标题图标（2026-12-19 后续）
+
+- 新增可停用 MaterialHeaderEntryAdapter：仅接受 2023.1.20f1c1；反射校验内部 HeaderItemDelegate(bool(Rect,Object[]))、私有 List<HeaderItemDelegate> s_EditorHeaderItemsMethods 与 DrawEditorHeaderItems 签名；等待 Unity 原列表就绪，仅追加自身委托；不去重清空/替换原列表，不删原生或第三方回调，不伪造 Attribute。
+- 图标仅响应全 Material 目标并使用回调 Rect；按钮点击延迟走既有材质槽位选择；单候选直绑，多候选使用主窗口同主题浮层；仅适配启用时抑制旧 inishedDefaultHeaderGUI 额外行，停用/失配恢复。支持停用仅移除自身及重新启用，DomainUnload 仅清理自身。
+- 真实 Unity 测试 MaterialHeaderAdapter_ReflectsVerifiedContractAppendsOnlyOwnDelegateAndRemovesIt 通过：合成原生列表含两个相同原生委托，追加自身后长度3；重复启用不增加；停用只移除自身回到2；可重新启用至3。全套50=44默认通过+6跳过、0失败；桩编译0警告/错误。
+- **真实 Inspector 未验**：TA_Work 未刷新到候选程序集，仍显示旧额外行；app.activate AMBIGUOUS_WINDOW，用户当时无法手动操作。证据 2-gui/23-p4-candidate-not-loaded-tawork-old-assembly.webp；需前台刷新后验证图标位置/头部高度/点击/多对象/锁定/DPI/2022.3。
+
 ### v2.0 验收补充：P6 实际 v3 落盘与 P4 可行性（2026-12-19 后续）
 
 - 只读检查 TA_Work EditorPrefs 注册表：真实 EagleTexturePicker.Preferences.v3_h… 已为 schema3、migratedFromLegacy=true、leftRailWidth=241；旧 v2 键保留；截图 2-gui/22-after-v3-migration-rgb-wall.png。

@@ -151,7 +151,7 @@ namespace UnityEngine
     public static class Application
     {
         public static void OpenURL(string url) { }
-        public const string unityVersion = "stub";
+        public static string unityVersion { get; set; } = "2023.1.20f1c1";
         private static string s_DataPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "EagleStubProject", "Assets");
         public static string dataPath
         {
@@ -208,7 +208,25 @@ namespace UnityEngine
         public string tooltip;
     }
 
-    public class GUIStyle { }
+    public enum FontStyle { Normal, Bold, Italic, BoldAndItalic }
+    public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
+
+    public class GUIStyleState
+    {
+        public Color textColor;
+    }
+
+    public class GUIStyle
+    {
+        public int fontSize;
+        public FontStyle fontStyle;
+        public TextAnchor alignment;
+        public GUIStyleState normal { get; } = new GUIStyleState();
+        public GUIStyleState hover { get; } = new GUIStyleState();
+        public GUIStyleState active { get; } = new GUIStyleState();
+        public GUIStyle() { }
+        public GUIStyle(GUIStyle other) { }
+    }
 
     public sealed class GUILayoutOption { }
 
@@ -216,6 +234,7 @@ namespace UnityEngine
     {
         public static Color backgroundColor;
         public static bool Button(Rect position, string text, GUIStyle style) { return false; }
+        public static bool Button(Rect position, GUIContent content, GUIStyle style) { return false; }
         public static void SetNextControlName(string name) { }
         public static string GetNameOfFocusedControl() { return string.Empty; }
     }

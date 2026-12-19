@@ -83,6 +83,7 @@ namespace UnityEditor
     public static class EditorStyles
     {
         public static GUIStyle miniButton { get; } = new GUIStyle();
+        public static GUIStyle iconButton { get; } = new GUIStyle();
     }
 
     public static class EditorGUIUtility
@@ -174,6 +175,7 @@ namespace UnityEditor
     public static class EditorApplication
     {
         public static Action update;
+        public static Action delayCall;
         public static string applicationContentsPath { get { return string.Empty; } }
         public static double timeSinceStartup { get { return Environment.TickCount64 / 1000.0; } }
     }

@@ -46,6 +46,12 @@
 
 ## 3. 本轮仍未通过真实 GUI 验证
 
+### P4 候选后续状态（追加记录）
+
+- 已新增停用候选 `MaterialHeaderEntryAdapter`，真实 Unity 自动化证明：反射契约匹配、仅向合成原生列表追加一个自身委托、重复启用不重复追加、停用仅移除自身、可重新启用。
+- **TA_Work 仍停在旧 Editor 程序集（15:15:59），候选源文件为 15:44 之后；`app.activate()` 因两个 Unity 窗口返回 `AMBIGUOUS_WINDOW`，`window.show()` `foregroundChanged=false`，用户反馈当时不能手动操作。** 实屏仍显示旧额外 `EAGLE 贴图` 行，见 `23-p4-candidate-not-loaded-tawork-old-assembly.webp`（这是未加载/待验证据，不是候选通过）。
+- 因此 P4 候选的图标位置、总高度、原生图标避让、点击后属性绑定、多对象、锁定/多个 Inspector、域重载实屏、DPI 100/150/200 与 2022.3 仍全部待验。
+
 - 键盘操作：Enter、Esc 关闭弹层、Space/T/Ctrl+组合键、搜索提交、双击（未执行受控双击，避免进一步写入）、焦点恢复
 - 滚动鼠标滚轮（受前台/输入限制；仅真实拖动滚动条成功）
 - 中文输入法组合与快捷键防误触；后台 `typeText` 未进入 Unity 文本控件

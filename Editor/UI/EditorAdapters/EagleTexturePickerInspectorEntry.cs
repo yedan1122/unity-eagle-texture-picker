@@ -11,6 +11,7 @@ namespace Yedan.EagleTexturePicker
         private const string HeaderButtonText = "EAGLE 贴图";
         private static readonly GUIContent HeaderButtonContent =
             new GUIContent(HeaderButtonText, "从 EAGLE 素材库选择纹理。");
+        private static bool _headerAdapterActive;
 
         private sealed class Candidate
         {
@@ -24,11 +25,22 @@ namespace Yedan.EagleTexturePicker
         {
             Editor.finishedDefaultHeaderGUI -= DrawHeaderButton;
             Editor.finishedDefaultHeaderGUI += DrawHeaderButton;
+            MaterialHeaderEntryAdapter.ScheduleInitialize();
+        }
+
+        internal static void SetHeaderAdapterActive(bool active)
+        {
+            _headerAdapterActive = active;
         }
 
         private static void DrawHeaderButton(Editor editor)
         {
             if (editor == null || editor.target == null || !CanHaveTextureFields(editor.targets))
+                return;
+            // The verified header-item candidate replaces the legacy extra row
+            // only while it is successfully enabled. On mismatch/disable the
+            // old row returns without touching the native header callbacks.
+            if (_headerAdapterActive)
                 return;
 
             using (new EditorGUILayout.HorizontalScope())
@@ -52,6 +64,33 @@ namespace Yedan.EagleTexturePicker
                     return true;
             }
             return false;
+        }
+
+        internal static void OpenMaterialHeaderChooser(UnityEngine.Object[] targets, Rect anchor)
+        {
+            if (targets == null || targets.Length == 0)
+                return;
+            List<Candidate> candidates = CollectMaterialCandidates(targets);
+            if (candidates.Count == 0)
+            {
+                EagleTexturePickerWindow.OpenWindow();
+                return;
+            }
+            if (candidates.Count == 1)
+            {
+                Choose(targets, candidates[0]);
+                return;
+            }
+            var shared = new List<MaterialHeaderCandidate>(candidates.Count);
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                shared.Add(new MaterialHeaderCandidate
+                {
+                    label = candidates[i].label,
+                    propertyName = candidates[i].propertyName
+                });
+            }
+            EagleTexturePickerWindow.OpenForMaterialHeaderChooser(targets, shared);
         }
 
         private static void OpenForTargets(UnityEngine.Object[] targets)

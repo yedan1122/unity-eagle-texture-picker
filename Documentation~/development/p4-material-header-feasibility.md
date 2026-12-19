@@ -1,4 +1,12 @@
-# P4 材质标题同行入口 · API 可行性与版本适配记录（未实现）
+# P4 材质标题同行入口 · API 可行性与版本适配记录
+
+> **当前状态更新（本轮）**：新增可停用候选 `MaterialHeaderEntryAdapter`
+> - 仅允许 `2023.1.20f1c1`，严格反射校验 `EditorGUIUtility+HeaderItemDelegate`、`s_EditorHeaderItemsMethods`、`DrawEditorHeaderItems` 后，仅向 Unity 已初始化的私有列表追加本插件委托；
+> - 注册/重复注册不重复追加/停用仅移除自身/重新启用 已由真实 Unity 自动化测试验证；
+> - 成功启用时抑制旧 `finishedDefaultHeaderGUI` 额外行；失配或停用时恢复旧入口；
+> - **真实 TA_Work Inspector 尚未加载到该程序集（仍为旧额外行）；图标位置、头部高度、原生图标避让、真实点击目标选择、多对象、锁定/多 Inspector、DPI 与 2022.3 均未通过实屏验证。**
+>
+> 以下“未实现/尚无路径”记录是候选出现前的基线分析，保留供审查；本轮新候选不改变其中关于公开 `finishedDefaultHeaderGUI`、`OnPostIconGUI`、`OnHeaderTitleGUI` 的限制结论。
 
 日期：2026-12-19  
 核对目标：Unity 2023.1.20f1c1 `UnityEditor.CoreModule.dll` 反射元数据，以及 UnityCsReference `2022.3` 的 `Editor.cs` / `MaterialEditor.cs`。这是源码/元数据核对，不是 2022.3 实机证据。
