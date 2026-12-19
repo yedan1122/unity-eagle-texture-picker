@@ -159,3 +159,10 @@
 - 再次实机检查确认TA_Work活动程序集文件时间仍为23:41:56，早于Grid签名修复；点击性能档仍显示修复前灰图。已恢复质量档并关闭面板，真实窗口回到正常缩略图/文件夹Inspector，没有将旧域结果当作修复失败或通过。
 - 将图墙显示签名抽为 `JustifiedGridWallView.DisplaySignatureFor(PickerDisplayPrefs)` 并新增纯测试 `GridDisplaySignature_ChangesForEveryVisibleOptionIncludingQualityMode`：6个显示/质量位每一位变化都产生不同签名，尤其thumbnailQuality变化必须重建行/卡片以匹配新缓存键。
 - 最终真实无图形全套 **76=67通过+9跳过，0失败**；V22专项11/11；API桩0/0。
+
+## 16. 常驻 Inspector 两个交互入口的真实操作验证
+
+- 重新选中 `tongue_trail_a_sheet_purple` 后，真实点击右侧常驻 Inspector 的预览缩略图，成功打开现有全屏预览：标题、居中按比例图像、Fit降采样说明、RGB激活态/A/底色/适合/原图/固定为参考筹码可见：[eagle-live/13-plugin-inspector-preview-opened.png](./evidence/eagle-live/13-plugin-inspector-preview-opened.png)。
+- 点击预览右上“关闭”恢复三栏/素材 Inspector；再真实点击右侧“＋ 添加标签”按钮，成功打开真实标签编辑器侧栏（标题`标签 · tongue_trail_a_sheet_purple`，橙色提示“编辑草稿·关闭弹层不会丢弃未保存标签。”，无标签状态、输入框聚焦、添加/保存/重新核对/撤销/放弃等真实控件）：[eagle-live/14-plugin-inspector-tag-editor.png](./evidence/eagle-live/14-plugin-inspector-tag-editor.png)。
+- 点击标签面板“关闭”，没有输入或保存任何标签；右侧恢复素材 Inspector，图墙蓝框/蓝底文件名与三栏布局保持：[eagle-live/15-plugin-after-tag-editor-close.png](./evidence/eagle-live/15-plugin-after-tag-editor-close.png)。未向 Eagle 写入数据。
+- 仍待重载验证：性能档缩略图最终实屏、右侧其它字段（名称/注释/URL/文件夹/评分）的真实编辑。自动回归仍以上次完整76=67通过+9跳过、桩0/0为准，本轮仅实屏操作/证据归档。
