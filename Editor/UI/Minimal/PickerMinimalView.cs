@@ -26,6 +26,7 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _libraryLabel;
         private readonly Label _selectedName;
         private readonly Label _metaLabel;
+        private readonly Label _targetHint;
         private readonly Label _emptyLabel;
         private readonly Label _noticeLabel;
         private readonly Button _searchButton;
@@ -49,6 +50,8 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _searchClear;
 
         private readonly VisualElement _previewOverlay;
+        private readonly VisualElement _previewStage;
+        private readonly DisplayBackdrop _previewBackdrop;
         private readonly Image _previewImage;
         private readonly Label _previewTitle;
         private readonly Label _previewPlaceholder;
@@ -121,6 +124,7 @@ namespace Yedan.EagleTexturePicker
             _libraryLabel = Required<Label>(documentRoot, "v2-library-label");
             _selectedName = Required<Label>(documentRoot, "v2-selected-name");
             _metaLabel = Required<Label>(documentRoot, "v2-meta-label");
+            _targetHint = Required<Label>(documentRoot, "v2-target-hint");
             _emptyLabel = Required<Label>(documentRoot, "v2-empty-label");
             _noticeLabel = Required<Label>(documentRoot, "v2-notice-label");
             _searchButton = Required<Button>(documentRoot, "v2-search-button");
@@ -141,6 +145,8 @@ namespace Yedan.EagleTexturePicker
             _searchClear = Required<Button>(documentRoot, "v2-search-clear");
 
             _previewOverlay = Required<VisualElement>(documentRoot, "v2-preview-overlay");
+            _previewStage = Required<VisualElement>(documentRoot, "v2-preview-stage");
+            _previewBackdrop = new DisplayBackdrop(_previewStage);
             _previewImage = Required<Image>(documentRoot, "v2-preview-image");
             _previewTitle = Required<Label>(documentRoot, "v2-preview-title");
             _previewPlaceholder = Required<Label>(documentRoot, "v2-preview-placeholder");
@@ -213,28 +219,15 @@ namespace Yedan.EagleTexturePicker
 
         private void ApplyBottomBarIcons()
         {
-            SetActionIcon(_searchButton, new[] { "Search Icon", "Search" }, "⌕");
-            SetActionIcon(_previewButton, new[] { "ViewToolZoom", "SceneViewVisibility" }, "◉");
-            SetActionIcon(_moreButton, new[] { "_Popup", "MoreOptions" }, "⋯");
-            SetActionIcon(_applyButton, new[] { "Import", "DownloadIcon", "CloudDownload" }, "⇩");
+            float pp = EditorGUIUtility.pixelsPerPoint;
+            SetActionIcon(_searchButton, PickerIcons.Get(PickerIconKind.Search, pp), "⌕");
+            SetActionIcon(_previewButton, PickerIcons.Get(PickerIconKind.Preview, pp), "◉");
+            SetActionIcon(_moreButton, PickerIcons.Get(PickerIconKind.More, pp), "⋯");
+            SetActionIcon(_applyButton, PickerIcons.Get(PickerIconKind.Import, pp), "⇩");
         }
 
-        private static void SetActionIcon(Button button, string[] iconNames, string fallbackGlyph)
+        private static void SetActionIcon(Button button, Texture2D icon, string fallbackGlyph)
         {
-            Texture2D icon = null;
-            if (iconNames != null)
-            {
-                for (int i = 0; i < iconNames.Length && icon == null; i++)
-                {
-                    try
-                    {
-                        GUIContent content = EditorGUIUtility.IconContent(iconNames[i]);
-                        if (content != null && content.image != null)
-                            icon = content.image as Texture2D;
-                    }
-                    catch { }
-                }
-            }
             if (icon != null)
             {
                 button.text = string.Empty;
@@ -284,6 +277,7 @@ namespace Yedan.EagleTexturePicker
                 if (ParentOfPreviewOnly(evt.target))
                     ClosePreview();
             });
+            _previewStage.RegisterCallback<GeometryChangedEvent>(evt => RefreshPreviewBackdrop());
             Required<Button>(RootOf(_previewOverlay), "v2-preview-close").clicked += ClosePreview;
             _previewRgb.clicked += () => { _controller.SetPreviewChannel(PreviewChannel.Rgb); RefreshPreview(); };
             _previewAlpha.clicked += () => { _controller.SetPreviewChannel(PreviewChannel.Alpha); RefreshPreview(); };
@@ -454,7 +448,11 @@ namespace Yedan.EagleTexturePicker
             {
                 evt.StopPropagation();
                 evt.PreventDefault();
-                if (_popupOpen) ClosePopup();
+                if (_popupOpen)
+                {
+                    if (!StepMenuBack())
+                        ClosePopup();
+                }
                 else if (_previewOpen) ClosePreview();
                 else if (_tagOpen) CloseTagPanel();
                 else if (_infoOpen) CloseInfoPanel();
@@ -711,6 +709,7 @@ namespace Yedan.EagleTexturePicker
         }
 
         private PickerMenuModel _menuModel;
+        private bool _menuInSubmenu;
 
         private void ShowMoreMenu()
         {
@@ -718,70 +717,6 @@ namespace Yedan.EagleTexturePicker
                 return;
             PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
             ShowMenuAt(model, new Vector2(-1f, -1f), _moreButton);
-        }
-
-        /// <summary>
-        /// Shared themed material-property chooser used by the verified
-        /// Inspector header-item candidate. Property binding/Undo remains in
-        /// EagleTexturePickerWindow.OpenForMaterialProperty.
-        /// </summary>
-        public void ShowMaterialHeaderChooser(
-            UnityEngine.Object[] materials, List<MaterialHeaderCandidate> candidates)
-        {
-            if (_disposed || materials == null || materials.Length == 0 ||
-                candidates == null || candidates.Count == 0)
-                return;
-            CloseSidePanels();
-            RememberBackgroundFocus(_root);
-            _menuModel = null;
-            _popupOpen = true;
-            _popupTitle.text = "材质贴图槽位";
-            _searchRow.AddToClassList("is-hidden");
-            _popupItems.Clear();
-            _popupScroll.scrollOffset = Vector2.zero;
-            Button firstEnabled = null;
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                MaterialHeaderCandidate candidate = candidates[i];
-                if (candidate == null || string.IsNullOrEmpty(candidate.propertyName))
-                    continue;
-                var button = new Button();
-                button.AddToClassList("v2-menu-item");
-                button.text = candidate.label;
-                button.tooltip = "为当前材质打开 EAGLE 并绑定 " + candidate.propertyName;
-                MaterialHeaderCandidate captured = candidate;
-                button.clicked += () =>
-                {
-                    ClosePopup();
-                    EagleTexturePickerInspectorEntry.ChooseMaterialHeaderCandidate(materials, captured);
-                };
-                _popupItems.Add(button);
-                if (firstEnabled == null)
-                    firstEnabled = button;
-            }
-            if (_popupItems.childCount == 0)
-            {
-                _popupOpen = false;
-                return;
-            }
-            _popupLayer.RemoveFromClassList("is-hidden");
-            float estimatedHeight = Mathf.Clamp(26f + _popupItems.childCount * 28f + 12f, 104f, 440f);
-            float rootWidth = _root.resolvedStyle.width;
-            float rootHeight = _root.resolvedStyle.height;
-            if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
-            if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
-            _popupPanel.style.left = Mathf.Max(8f, rootWidth - 348f);
-            _popupPanel.style.top = Mathf.Clamp(56f, 8f, Mathf.Max(8f, rootHeight - estimatedHeight - 8f));
-            if (firstEnabled != null)
-                firstEnabled.Focus();
-        }
-
-        public void ShowMaterialHeaderNotice(string message)
-        {
-            if (_disposed)
-                return;
-            ShowNotice(string.IsNullOrEmpty(message)
-                ? "材质贴图槽位不可用，未修改目标。" : message);
         }
 
         private void ShowMenuAt(
@@ -797,36 +732,9 @@ namespace Yedan.EagleTexturePicker
             _searchRow.AddToClassList("is-hidden");
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
-            string lastGroup = string.Empty;
             int headingCount = 0;
-            Button firstEnabled = null;
-            for (int i = 0; i < model.items.Count; i++)
-            {
-                PickerMenuItem item = model.items[i];
-                if (!string.Equals(lastGroup, item.group, StringComparison.Ordinal) && !item.primary)
-                {
-                    var heading = new Label(item.group);
-                    heading.AddToClassList("v2-popup-heading");
-                    _popupItems.Add(heading);
-                    headingCount++;
-                }
-                lastGroup = item.group;
-                var button = new Button();
-                button.AddToClassList("v2-menu-item");
-                if (item.primary)
-                    button.AddToClassList("v2-primary-menu-item");
-                button.text = (string.IsNullOrEmpty(item.checkedMark) ? "" : item.checkedMark + " ") +
-                              item.label +
-                              (string.IsNullOrEmpty(item.shortcut) ? "" : "    " + item.shortcut) +
-                              (item.IsEnabledNow || string.IsNullOrEmpty(item.disabledReason) ? "" : "    " + item.disabledReason);
-                button.tooltip = item.disabledReason;
-                button.SetEnabled(item.IsEnabledNow);
-                PickerMenuItem captured = item;
-                button.clicked += () => { _ = InvokeMenuItemAsync(captured); };
-                _popupItems.Add(button);
-                if (firstEnabled == null && item.IsEnabledNow)
-                    firstEnabled = button;
-            }
+            _menuInSubmenu = false;
+            Button firstEnabled = RenderMenuNodes(model, model.roots, false);
             _popupLayer.RemoveFromClassList("is-hidden");
             // Estimate the popup height from rows/headings; the ScrollView
             // caps the body at 390px. Always keep the whole panel inside the
@@ -852,6 +760,147 @@ namespace Yedan.EagleTexturePicker
             _popupPanel.style.top = Mathf.Max(8f, position.y);
             if (firstEnabled != null)
                 firstEnabled.Focus();
+        }
+
+        private Button RenderMenuNodes(PickerMenuModel model, IList<PickerMenuNode> nodes, bool submenu)
+        {
+            _popupItems.Clear();
+            _popupScroll.scrollOffset = Vector2.zero;
+            _menuInSubmenu = submenu;
+            Button firstEnabled = null;
+            if (submenu)
+            {
+                var back = new Button();
+                back.AddToClassList("v2-menu-item");
+                back.AddToClassList("v2-menu-back");
+                back.text = "‹ 返回";
+                back.clicked += () => RenderMenuNodes(model, model.roots, false).Focus();
+                _popupItems.Add(back);
+                firstEnabled = back;
+            }
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                PickerMenuNode node = nodes[i];
+                var button = new Button();
+                button.AddToClassList("v2-menu-item");
+                bool primary = node.item != null && node.item.primary;
+                if (primary)
+                    button.AddToClassList("v2-primary-menu-item");
+                button.text = string.Empty;
+                var check = new Label(node.item != null && !string.IsNullOrEmpty(node.item.checkedMark) ? "●" : string.Empty);
+                check.AddToClassList("v2-menu-check");
+                button.Add(check);
+                var label = new Label(node.label);
+                label.AddToClassList("v2-menu-label");
+                button.Add(label);
+                if (!node.HasChildren && !string.IsNullOrEmpty(node.value) && node.item != null &&
+                    node.item.command == PickerCommandKind.SetBackground)
+                {
+                    var current = new Label(string.Empty);
+                    current.AddToClassList("v2-menu-current");
+                    button.Add(current);
+                }
+                else if (node.HasChildren && !string.IsNullOrEmpty(node.value))
+                {
+                    var current = new Label(node.value);
+                    current.AddToClassList("v2-menu-current");
+                    button.Add(current);
+                }
+                var shortcut = new Label(node.shortcut ?? string.Empty);
+                shortcut.AddToClassList("v2-menu-shortcut");
+                button.Add(shortcut);
+                if (node.HasChildren)
+                {
+                    var arrow = new Label("›");
+                    arrow.AddToClassList("v2-menu-arrow");
+                    button.Add(arrow);
+                }
+                button.tooltip = string.IsNullOrEmpty(node.disabledReason)
+                    ? node.label + (string.IsNullOrEmpty(node.shortcut) ? string.Empty : "（" + node.shortcut + "）")
+                    : node.disabledReason;
+                button.SetEnabled(node.enabled);
+                PickerMenuNode captured = node;
+                button.clicked += () =>
+                {
+                    if (captured.HasChildren)
+                        OpenSubmenu(captured);
+                    else if (captured.item != null)
+                        _ = InvokeMenuItemAsync(captured.item);
+                };
+                button.RegisterCallback<KeyDownEvent>(evt => OnMenuNodeKeyDown(evt, captured, button));
+                _popupItems.Add(button);
+                if (firstEnabled == null && node.enabled)
+                    firstEnabled = button;
+            }
+            return firstEnabled;
+        }
+
+        private void OpenSubmenu(PickerMenuNode node)
+        {
+            if (_disposed || _menuModel == null || node == null || !node.HasChildren)
+                return;
+            if (!_commands.IsContextCurrent(_menuModel.context))
+            {
+                ClosePopup();
+                ShowNotice("菜单上下文已变化，旧菜单已关闭。");
+                return;
+            }
+            _popupTitle.text = _menuModel.title + " / " + node.label;
+            Button first = RenderMenuNodes(_menuModel, node.children, true);
+            if (first != null)
+                first.Focus();
+        }
+
+        private void OnMenuNodeKeyDown(KeyDownEvent evt, PickerMenuNode node, Button button)
+        {
+            if (_disposed || evt == null)
+                return;
+            if (evt.keyCode == KeyCode.RightArrow && node.HasChildren)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                OpenSubmenu(node);
+                return;
+            }
+            if ((evt.keyCode == KeyCode.LeftArrow || evt.keyCode == KeyCode.Backspace) &&
+                _menuInSubmenu && _menuModel != null)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _popupTitle.text = _menuModel.title;
+                Button first = RenderMenuNodes(_menuModel, _menuModel.roots, false);
+                if (first != null)
+                    first.Focus();
+                return;
+            }
+            if (evt.keyCode != KeyCode.DownArrow && evt.keyCode != KeyCode.UpArrow)
+                return;
+            evt.StopPropagation();
+            evt.PreventDefault();
+            int index = button.parent != null ? button.parent.IndexOf(button) : -1;
+            int count = _popupItems.childCount;
+            int next = index;
+            for (int step = 0; step < count; step++)
+            {
+                next = (next + (evt.keyCode == KeyCode.DownArrow ? 1 : count - 1)) % count;
+                VisualElement candidate = _popupItems[next];
+                if (candidate is Button b && b.enabledSelf)
+                {
+                    b.Focus();
+                    break;
+                }
+            }
+        }
+
+        private bool StepMenuBack()
+        {
+            if (!_popupOpen || !_menuInSubmenu || _menuModel == null)
+                return false;
+            _popupTitle.text = _menuModel.title;
+            Button first = RenderMenuNodes(_menuModel, _menuModel.roots, false);
+            if (first != null)
+                first.Focus();
+            return true;
         }
 
         public async Task InvokeMenuItemAsync(PickerMenuItem item)
@@ -1067,6 +1116,7 @@ namespace Yedan.EagleTexturePicker
         {
             if (_disposed)
                 return;
+            RefreshPreviewBackdrop();
             bool usingOriginal = _controller.Preview.IsUsingOriginal(_previewSlot);
             PreviewSlotView view = _controller.Preview.GetSlot(_previewSlot);
             Texture2D texture = view != null && view.resource != null ? view.resource.texture : null;
@@ -1097,6 +1147,15 @@ namespace Yedan.EagleTexturePicker
             Highlight(_previewAlpha, _controller.PreviewChannel == PreviewChannel.Alpha);
             _previewReference.text = _controller.ReferenceItem == null ? "固定为参考" :
                 (_previewSlot == PreviewSlot.Reference ? "切回候选" : "切到参考");
+        }
+
+        private void RefreshPreviewBackdrop()
+        {
+            if (_disposed)
+                return;
+            var resolved = _previewStage.resolvedStyle;
+            _previewBackdrop.Update(resolved.width, resolved.height,
+                EditorGUIUtility.pixelsPerPoint, _controller.PreviewBackground);
         }
 
         private static void Highlight(Button button, bool active)
@@ -1176,6 +1235,7 @@ namespace Yedan.EagleTexturePicker
             bool wasOpen = _popupOpen;
             _popupOpen = false;
             _menuModel = null;
+            _menuInSubmenu = false;
             _popupLayer.AddToClassList("is-hidden");
             if (wasOpen)
                 RestoreBackgroundFocus();
@@ -1230,6 +1290,29 @@ namespace Yedan.EagleTexturePicker
             _libraryLabel.tooltip = snapshot != null ? snapshot.LibraryPath ?? string.Empty : string.Empty;
             _selectedName.text = selected != null ? (string.IsNullOrEmpty(selected.name) ? "未命名" : selected.name) : "未选择图片";
             _selectedName.tooltip = selected != null ? selected.name ?? string.Empty : string.Empty;
+            TargetSnapshot boundTarget = _controller.TargetSnapshot;
+            if (boundTarget == null)
+            {
+                _targetHint.text = string.Empty;
+                _targetHint.tooltip = string.Empty;
+                _targetHint.AddToClassList("is-hidden");
+                _targetHint.style.display = DisplayStyle.None;
+            }
+            else
+            {
+                string hint = boundTarget.label ?? string.Empty;
+                int suffix = hint.LastIndexOf(" (", StringComparison.Ordinal);
+                if (suffix > 0 && hint.EndsWith(")", StringComparison.Ordinal))
+                    hint = hint.Substring(0, suffix);
+                if (string.IsNullOrEmpty(hint))
+                    hint = (boundTarget.objectSummary ?? "材质") + " · " + boundTarget.materialPropertyName;
+                _targetHint.text = hint;
+                _targetHint.tooltip = (boundTarget.label ?? hint) +
+                    (string.IsNullOrEmpty(boundTarget.materialPropertyName) ? string.Empty
+                        : "\nShader 属性：" + boundTarget.materialPropertyName);
+                _targetHint.RemoveFromClassList("is-hidden");
+                _targetHint.style.display = DisplayStyle.Flex;
+            }
             if (selected == null)
                 _metaLabel.text = _controller.HasResult ? "未选择" : string.Empty;
             else
@@ -1549,6 +1632,7 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             _disposed = true;
+            _previewBackdrop.Dispose();
             _controller.Changed -= OnControllerChanged;
             _controller.Thumbnails.ProgressChanged -= OnThumbnailProgress;
             _controller.Preview.Changed -= RefreshPreview;

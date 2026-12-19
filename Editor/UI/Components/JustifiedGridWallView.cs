@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -39,6 +40,8 @@ namespace Yedan.EagleTexturePicker
         private readonly Action _openFocusOverlay;
         private readonly ScrollView _scrollView;
         private readonly VisualElement _canvas;
+        private readonly VisualElement _backdropElement;
+        private readonly DisplayBackdrop _backdrop;
         private readonly Dictionary<int, RowState> _activeRows = new Dictionary<int, RowState>();
         private readonly Stack<VisualElement> _rowPool = new Stack<VisualElement>();
         private readonly Dictionary<string, List<CardView>> _cardsByKey =
@@ -87,6 +90,18 @@ namespace Yedan.EagleTexturePicker
             _host = host ?? throw new ArgumentNullException(nameof(host));
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
             _openFocusOverlay = openFocusOverlay;
+            _backdropElement = new VisualElement
+            {
+                name = "eagle-checker-backdrop",
+                pickingMode = PickingMode.Ignore
+            };
+            _backdropElement.style.position = Position.Absolute;
+            _backdropElement.style.left = 0f;
+            _backdropElement.style.top = 0f;
+            _backdropElement.style.right = 0f;
+            _backdropElement.style.bottom = 0f;
+            _host.Add(_backdropElement);
+            _backdrop = new DisplayBackdrop(_backdropElement);
             _scrollView = new ScrollView(ScrollViewMode.Vertical)
             {
                 name = "eagle-grid-scroll",
@@ -145,6 +160,8 @@ namespace Yedan.EagleTexturePicker
             _viewportHeight = SafeDimension(_scrollView.resolvedStyle.height);
             if (_viewportWidth <= 0f || _viewportHeight <= 0f)
                 return;
+            _backdrop.Update(_viewportWidth, _viewportHeight,
+                EditorGUIUtility.pixelsPerPoint, _controller.PreviewBackground);
             int desiredDensity = Mathf.Clamp(_controller.Density, 0, 2);
             float desiredTarget = TargetRowHeights[desiredDensity];
             float available = Mathf.Max(80f, _viewportWidth - HorizontalPadding * 2f);
@@ -194,7 +211,6 @@ namespace Yedan.EagleTexturePicker
             _hasResult = _controller.Result != null;
             _density = density;
             _targetRowHeight = targetRowHeight;
-            _availableWidth = available;
 
             int count = _items.Count;
             var widths = new int[count];
@@ -205,10 +221,12 @@ namespace Yedan.EagleTexturePicker
                 widths[i] = item != null ? item.width : 0;
                 heights[i] = item != null ? item.height : 0;
             }
-            _metrics = JustifiedGridLayout.Compute(widths, heights, available, targetRowHeight);
+            _metrics = JustifiedGridLayout.Compute(widths, heights, available, targetRowHeight,
+                Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint));
+            _availableWidth = _metrics.AvailableWidth;
             _rowCount = _metrics.Rows.Count;
             _canvas.style.height = _metrics.TotalHeight;
-            _canvas.style.width = available;
+            _canvas.style.width = _metrics.AvailableWidth;
 
             bool initial = !_initialized;
             _pendingAttempts = 0;
@@ -530,6 +548,9 @@ namespace Yedan.EagleTexturePicker
             thumb.Add(image);
             thumb.Add(placeholder);
             root.Add(thumb);
+            var selection = new VisualElement { name = "texture-card-selection", pickingMode = PickingMode.Ignore };
+            selection.AddToClassList("texture-card-selection");
+            root.Add(selection);
             card.image = image;
             card.placeholder = placeholder;
             root.RegisterCallback<ClickEvent>(evt => OnCardClick(card, evt));
@@ -864,6 +885,7 @@ namespace Yedan.EagleTexturePicker
             if (_disposed)
                 return;
             _disposed = true;
+            _backdrop.Dispose();
             _controller.Thumbnails.TextureChanged -= OnTextureChanged;
             _canvas.UnregisterCallback<PointerDownEvent>(OnCanvasPointerDown);
             RightClickRequested = null;

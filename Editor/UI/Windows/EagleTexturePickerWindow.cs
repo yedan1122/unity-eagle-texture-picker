@@ -21,9 +21,6 @@ namespace Yedan.EagleTexturePicker
         private PickerSessionController _controller;
         private PickerMinimalView _view;
         private UnityTargetBinding _pendingBinding;
-        private UnityEngine.Object[] _pendingHeaderMaterials;
-        private List<MaterialHeaderCandidate> _pendingHeaderCandidates;
-        private string _pendingHeaderNotice;
         private bool _pendingChooseFolder;
         private bool _pendingClearTarget;
         private bool _closeSaveInProgress;
@@ -63,55 +60,6 @@ namespace Yedan.EagleTexturePicker
             UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
                 materials, propertyName, label);
             OpenAndBind(binding);
-        }
-
-        internal static void OpenForMaterialHeaderChooser(
-            UnityEngine.Object[] materials, List<MaterialHeaderCandidate> candidates)
-        {
-            if (materials == null || materials.Length == 0 || candidates == null || candidates.Count == 0)
-                return;
-            EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(
-                false, WindowTitle, true);
-            window.minSize = new Vector2(WindowMinWidth, WindowMinHeight);
-            window._pendingHeaderMaterials = materials;
-            window._pendingHeaderCandidates = candidates;
-            window.Show();
-            window.Focus();
-            if (window._view != null)
-                window.ShowPendingHeaderChooser();
-        }
-
-        private void ShowPendingHeaderChooser()
-        {
-            if (_view == null || _pendingHeaderMaterials == null || _pendingHeaderCandidates == null)
-                return;
-            UnityEngine.Object[] materials = _pendingHeaderMaterials;
-            List<MaterialHeaderCandidate> candidates = _pendingHeaderCandidates;
-            _pendingHeaderMaterials = null;
-            _pendingHeaderCandidates = null;
-            _view.ShowMaterialHeaderChooser(materials, candidates);
-        }
-
-        internal static void ShowMaterialHeaderNotice(string message)
-        {
-            EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(
-                false, WindowTitle, true);
-            window.minSize = new Vector2(WindowMinWidth, WindowMinHeight);
-            window._pendingHeaderNotice = string.IsNullOrEmpty(message)
-                ? "材质贴图槽位不可用，未修改目标。" : message;
-            window.Show();
-            window.Focus();
-            if (window._view != null)
-                window.ShowPendingHeaderNotice();
-        }
-
-        private void ShowPendingHeaderNotice()
-        {
-            if (_view == null || string.IsNullOrEmpty(_pendingHeaderNotice))
-                return;
-            string message = _pendingHeaderNotice;
-            _pendingHeaderNotice = null;
-            _view.ShowMaterialHeaderNotice(message);
         }
 
         public static void OpenForProperty(SerializedProperty property)
@@ -228,8 +176,6 @@ namespace Yedan.EagleTexturePicker
                 _pendingChooseFolder = false;
                 _controller.ChooseImportFolder();
             }
-            ShowPendingHeaderChooser();
-            ShowPendingHeaderNotice();
             SyncUnsavedState();
         }
 
@@ -251,9 +197,6 @@ namespace Yedan.EagleTexturePicker
                 _controller.Dispose();
             _view = null;
             _controller = null;
-            _pendingHeaderMaterials = null;
-            _pendingHeaderCandidates = null;
-            _pendingHeaderNotice = null;
             _closeSaveInProgress = false;
             hasUnsavedChanges = false;
         }

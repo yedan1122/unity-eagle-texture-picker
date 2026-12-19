@@ -190,6 +190,15 @@ namespace Yedan.EagleTexturePicker
             if (_channel == channel && _background == background &&
                 _showTransparency == showTransparency)
                 return;
+            if (_channel == channel && _showTransparency == showTransparency)
+            {
+                // v2.2 layered RGB: background is a UI display layer over the
+                // straight-alpha texture. Switching it must not redecode or
+                // re-transform cached previews.
+                _background = background;
+                Changed?.Invoke();
+                return;
+            }
             _channel = channel;
             _background = background;
             _showTransparency = showTransparency;
@@ -622,9 +631,7 @@ namespace Yedan.EagleTexturePicker
                 {
                     outcome.width = job.width;
                     outcome.height = job.height;
-                    outcome.displayRgba = ImagePixels.Transform(
-                        job.rawRgba, job.width, job.height,
-                        job.channel, job.showTransparency, job.background);
+                    outcome.displayRgba = DisplayPixels(job, job.rawRgba, job.width, job.height);
                     return;
                 }
 
@@ -634,9 +641,7 @@ namespace Yedan.EagleTexturePicker
                     DecodeOriginal(job, outcome);
                 if (!string.IsNullOrEmpty(outcome.error) || outcome.rawRgba == null)
                     return;
-                outcome.displayRgba = ImagePixels.Transform(
-                    outcome.rawRgba, outcome.width, outcome.height,
-                    job.channel, job.showTransparency, job.background);
+                outcome.displayRgba = DisplayPixels(job, outcome.rawRgba, outcome.width, outcome.height);
             }
             catch (Exception exception)
             {
@@ -646,6 +651,14 @@ namespace Yedan.EagleTexturePicker
             {
                 _completed.Enqueue(outcome);
             }
+        }
+
+        private static byte[] DisplayPixels(WorkerJob job, byte[] rawRgba, int width, int height)
+        {
+            return job.channel == PreviewChannel.Rgb && job.showTransparency
+                ? ImagePixels.CopyStraightAlphaRgba(rawRgba, width, height)
+                : ImagePixels.Transform(rawRgba, width, height,
+                    job.channel, job.showTransparency, job.background);
         }
 
         private void DecodeFit(WorkerJob job, WorkerOutcome outcome)

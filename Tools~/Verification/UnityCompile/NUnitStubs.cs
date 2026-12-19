@@ -52,6 +52,11 @@ namespace NUnit.Framework
         public static void StartsWith(string expected, string actual, string message = null) { }
     }
 
+    public static class CollectionAssert
+    {
+        public static void AreEqual(System.Collections.IEnumerable expected, System.Collections.IEnumerable actual) { }
+    }
+
     public static class TestContext
     {
         public static void WriteLine(string message) { }

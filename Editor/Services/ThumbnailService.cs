@@ -123,7 +123,7 @@ namespace Yedan.EagleTexturePicker
             return (item.id ?? string.Empty) + "|" +
                    SourceRevision.ForThumbnail(item) + "|" +
                    channelMode + "|" +
-                   (_showTransparency ? "alpha" : "opaque");
+                   (_showTransparency ? "alpha-rgba-v22" : "opaque");
         }
 
         public bool Configure(
@@ -515,9 +515,12 @@ namespace Yedan.EagleTexturePicker
                 byte[] display;
                 try
                 {
-                    display = ImagePixels.Transform(
-                        decoded.rgbaBottomUp, decoded.width, decoded.height,
-                        channel, transparency, PreviewBackground.Checker);
+                    display = channel == PreviewChannel.Rgb && transparency
+                        ? ImagePixels.CopyStraightAlphaRgba(
+                            decoded.rgbaBottomUp, decoded.width, decoded.height)
+                        : ImagePixels.Transform(
+                            decoded.rgbaBottomUp, decoded.width, decoded.height,
+                            channel, transparency, PreviewBackground.Checker);
                 }
                 catch (Exception transformException)
                 {

@@ -52,8 +52,14 @@ namespace UnityEngine
         public float y;
         public float width;
         public float height;
+        public float xMin { get { return x; } }
+        public float yMin { get { return y; } }
         public float xMax { get { return x + width; } }
         public float yMax { get { return y + height; } }
+        public bool Contains(Vector2 point)
+        {
+            return point.x >= x && point.x < xMax && point.y >= y && point.y < yMax;
+        }
         public Rect(float x, float y, float width, float height)
         {
             this.x = x; this.y = y; this.width = width; this.height = height;
@@ -150,6 +156,7 @@ namespace UnityEngine
         public static int CeilToInt(float value) { return (int)Math.Ceiling(value); }
         public static float Round(float value) { return (float)Math.Round(value); }
         public static float Abs(float value) { return Math.Abs(value); }
+        public static int RoundToInt(float value) { return (int)Math.Round(value); }
         public static bool Approximately(float a, float b) { return Math.Abs(a - b) < 1e-5f; }
     }
 
@@ -212,7 +219,7 @@ namespace UnityEngine
     public enum KeyCode
     {
         None, Return, KeypadEnter, Escape, Space, LeftArrow, RightArrow, UpArrow, DownArrow,
-        F, R, T, Alpha1, Alpha4
+        F, R, T, Alpha1, Alpha4, Backspace
     }
 
     public sealed class GUIContent
@@ -238,6 +245,7 @@ namespace UnityEngine
         public int fontSize;
         public FontStyle fontStyle;
         public TextAnchor alignment;
+        public bool wordWrap;
         public GUIStyleState normal { get; } = new GUIStyleState();
         public GUIStyleState hover { get; } = new GUIStyleState();
         public GUIStyleState active { get; } = new GUIStyleState();
@@ -252,8 +260,31 @@ namespace UnityEngine
         public static Color backgroundColor;
         public static bool Button(Rect position, string text, GUIStyle style) { return false; }
         public static bool Button(Rect position, GUIContent content, GUIStyle style) { return false; }
+        public static void Label(Rect position, string text, GUIStyle style) { }
+        public static void Label(Rect position, GUIContent content, GUIStyle style) { }
+        public static void DrawTexture(Rect position, Texture image, ScaleMode scaleMode, bool alphaBlend) { }
         public static void SetNextControlName(string name) { }
         public static string GetNameOfFocusedControl() { return string.Empty; }
+    }
+
+    public enum EventType { Repaint, Layout, MouseDown, MouseMove, MouseUp, KeyDown, Ignore, Used }
+
+    public sealed class Event
+    {
+        public static Event current { get; } = new Event();
+        public EventType type;
+        public KeyCode keyCode;
+        public int button;
+        public Vector2 mousePosition;
+        public void Use() { }
+    }
+
+    public struct Resolution { public int width; public int height; }
+
+    public static class Screen
+    {
+        public static Resolution currentResolution { get; set; } =
+            new Resolution { width = 1920, height = 1080 };
     }
 
     public static class GUILayout

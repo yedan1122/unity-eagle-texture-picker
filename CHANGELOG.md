@@ -1,5 +1,12 @@
 # 变更记录
 
+### v2.2 部分检查点 · 像素/RGBA 显示层、两级菜单树、调色板/自有图标、锚定槽位代码
+
+- S1：卡片无布局边框改为独立纹理占位/选择覆盖层；JustifiedGridLayout 5参 overload 以物理像素累计边界取差（满行末格收口），图墙使用；DisplayBackdrop 屏幕尺度6逻辑像素棋盘/纯色独立底层；ThumbnailService RGB透明路径保留 straight RGBA 并升级缓存键；PreviewService 背景切换不失效预览/不重解码；预览舞台独立背景层。
+- S2：PickerMenuModel 增加父/子/叶树；图片/更多菜单一级收起，独立标签/勾选/当前值/快捷键/箭头列；点击与左右/上下/Esc 键盘子菜单导航；修复格式筛选传显示字符串 bug，改由 GetExtensionMenuOptions 分离 label/value/count。调色板更新为 #181A1C/#1F2125/#25272B/#393C40/#E1E3E5/#96999F/#303238/#FF8200。PickerIcons 生成高清透明插件自有搜索/预览/更多/导入/鹰形Logo，替代内置截图图标及字母E。
+- S3 代码：Inspector活动GUI矩形转屏幕坐标；多槽位 MaterialSlotPopupContent/PopupWindow 锚定（下/上翻转、边缘左移夹取）；无槽位锚定提示；确认前不开/不聚焦主窗口且不改绑定；取消不改；有效确认复用原绑定校验与主窗口；删除旧主窗口任意位置槽位方法与待处理字段；底栏绑定提示。
+- 自动化：默认无图形 67=58 通过+9 跳过，0 失败；真实 panel 3/3；桩0/0。新增纯测试：物理累计边界、棋盘尺度与 straight RGBA/不透黑、锚点翻转夹取、旧API移除反射、菜单树/真实扩展值。真实 PopupWindow/桌面图标/棋盘/菜单截图/IME/DPI/TA_Work新构建/2022.3/全GUI性能未验，未完成 S4 全矩阵。
+
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
 ### v2.1 · Unity 视觉融合与自适应 Justified 图墙（2026-12-19 后续）

@@ -654,6 +654,38 @@ namespace Yedan.EagleTexturePicker
             return options.ToArray();
         }
 
+        /// <summary>
+        /// Structured menu options for v2.2: display label/count are separate
+        /// from the normalized value passed to SetExtensionFilter.
+        /// </summary>
+        internal List<PickerExtensionOption> GetExtensionMenuOptions()
+        {
+            var result = new List<PickerExtensionOption>();
+            int all = _snapshot != null ? _snapshot.ImportableCount : 0;
+            result.Add(new PickerExtensionOption
+            {
+                label = "全部可导入",
+                value = string.Empty,
+                count = all.ToString("N0")
+            });
+            if (_snapshot != null)
+            {
+                for (int i = 0; i < _snapshot.Extensions.Count; i++)
+                {
+                    string ext = _snapshot.Extensions[i];
+                    if (string.IsNullOrEmpty(ext))
+                        continue;
+                    result.Add(new PickerExtensionOption
+                    {
+                        label = ext.ToUpperInvariant(),
+                        value = CatalogFileFormats.NormalizeExtension(ext),
+                        count = _snapshot.ExtensionCounts[ext].ToString("N0")
+                    });
+                }
+            }
+            return result;
+        }
+
         public void SetSearchText(string text)
         {
             text = text ?? string.Empty;

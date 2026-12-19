@@ -86,19 +86,22 @@ namespace Yedan.EagleTexturePicker
                 MaterialHeaderEntryAdapter.CollectMaterialCandidates(targets, out failure);
             if (candidates.Count == 0)
             {
-                EagleTexturePickerWindow.ShowMaterialHeaderNotice(failure);
+                MaterialSlotPopup.Show(targets, candidates, anchor, failure);
                 return;
             }
             if (candidates.Count == 1)
             {
-                ChooseMaterialHeaderCandidate(targets, candidates[0]);
+                ChooseMaterialHeaderCandidate(targets, candidates[0], anchor);
                 return;
             }
-            EagleTexturePickerWindow.OpenForMaterialHeaderChooser(targets, candidates);
+            // Slot selection is its own anchored Inspector popup. The main
+            // workbench is neither opened nor focused until a valid slot is
+            // confirmed by ChooseMaterialHeaderCandidate below.
+            MaterialSlotPopup.Show(targets, candidates, anchor);
         }
 
         internal static void ChooseMaterialHeaderCandidate(
-            UnityEngine.Object[] materials, MaterialHeaderCandidate candidate)
+            UnityEngine.Object[] materials, MaterialHeaderCandidate candidate, Rect anchorScreen = default(Rect))
         {
             if (materials == null || materials.Length == 0 || candidate == null ||
                 string.IsNullOrEmpty(candidate.propertyName))
@@ -108,7 +111,7 @@ namespace Yedan.EagleTexturePicker
                 materials, candidate, out failure);
             if (binding == null)
             {
-                EagleTexturePickerWindow.ShowMaterialHeaderNotice(failure);
+                MaterialSlotPopup.Show(materials, new List<MaterialHeaderCandidate>(), anchorScreen, failure);
                 return;
             }
             EagleTexturePickerWindow.OpenForMaterialHeaderBinding(binding);

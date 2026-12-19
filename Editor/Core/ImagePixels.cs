@@ -134,6 +134,29 @@ namespace Yedan.EagleTexturePicker
             return output;
         }
 
+        /// <summary>
+        /// v2.2 display path: return a validated straight-alpha RGBA copy for
+        /// GPU upload. No checker/background is baked and RGB of transparent
+        /// pixels is preserved. Legacy Transform above keeps its documented
+        /// opaque-output contract for existing callers/tests.
+        /// </summary>
+        public static byte[] CopyStraightAlphaRgba(byte[] rgbaBottomUp, int width, int height)
+        {
+            if (rgbaBottomUp == null)
+                throw new ArgumentException("像素缓冲区不能为空。", nameof(rgbaBottomUp));
+            if (width <= 0 || height <= 0)
+                throw new ArgumentException("图像宽高必须为正。");
+            long pixels = (long)width * height;
+            if (pixels > int.MaxValue / 4)
+                throw new ArgumentException("图像尺寸过大。");
+            long bytes = pixels * 4L;
+            if (rgbaBottomUp.LongLength < bytes)
+                throw new ArgumentException("像素缓冲区长度不足。");
+            var copy = new byte[(int)bytes];
+            Buffer.BlockCopy(rgbaBottomUp, 0, copy, 0, copy.Length);
+            return copy;
+        }
+
         private static void CopyRawRgb(byte[] source, byte[] output)
         {
             for (int offset = 0; offset < output.Length; offset += 4)

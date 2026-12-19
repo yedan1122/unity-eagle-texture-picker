@@ -132,6 +132,19 @@ namespace Yedan.EagleTexturePicker
             IReadOnlyList<int> widths, IReadOnlyList<int> heights,
             float availableWidth, float targetRowHeight)
         {
+            return Compute(widths, heights, availableWidth, targetRowHeight, 0f);
+        }
+
+        /// <summary>
+        /// pixelScale &gt; 0 snaps cumulative X/Y boundaries to physical pixels
+        /// once per boundary; cell sizes are differences of adjacent snapped
+        /// edges (never independently rounded per card). pixelScale == 0 keeps
+        /// the original continuous v2.1 float math for pure tests/legacy use.
+        /// </summary>
+        public static JustifiedGridMetrics Compute(
+            IReadOnlyList<int> widths, IReadOnlyList<int> heights,
+            float availableWidth, float targetRowHeight, float pixelScale)
+        {
             if (widths == null)
                 throw new ArgumentNullException(nameof(widths));
             if (heights == null)
@@ -140,6 +153,9 @@ namespace Yedan.EagleTexturePicker
                 throw new ArgumentException("width/height counts differ.");
             float available = finitePositive(availableWidth) ? availableWidth : 1f;
             float target = finitePositive(targetRowHeight) ? targetRowHeight : 1f;
+            float scale = finitePositive(pixelScale) ? pixelScale : 0f;
+            if (scale > 0f)
+                available = Math.Max(1f / scale, Snap(available, scale));
             int count = widths.Count;
             var metrics = new JustifiedGridMetrics
             {
@@ -184,30 +200,49 @@ namespace Yedan.EagleTexturePicker
                     rowHeight = available / Math.Max(1e-6f, sumAspect);
                     rowWidth = available;
                 }
+                float snappedTop = top;
+                float snappedBottom = scale > 0f ? Snap(top + rowHeight, scale) : top + rowHeight;
+                if (scale > 0f && snappedBottom <= snappedTop)
+                    snappedBottom = snappedTop + 1f / scale;
+                if (scale > 0f)
+                {
+                    rowHeight = snappedBottom - snappedTop;
+                    if (last)
+                        rowWidth = Math.Min(available, Snap(sumAspect * rowHeight, scale));
+                }
                 var row = new JustifiedGridRow
                 {
                     Index = metrics.Rows.Count,
                     StartIndex = start,
                     Count = end - start,
-                    Top = top,
+                    Top = snappedTop,
                     Height = rowHeight,
                     Width = rowWidth
                 };
                 metrics.Rows.Add(row);
                 float x = 0f;
+                float rawX = 0f;
                 for (int i = start; i < end; i++)
                 {
                     float aspect = LayoutAspect(widths[i], heights[i],
                         out bool extreme, out bool invalid);
-                    float width = aspect * rowHeight;
+                    float right;
+                    if (scale > 0f)
+                    {
+                        rawX += aspect * rowHeight;
+                        right = i == end - 1 ? rowWidth : Math.Min(rowWidth, Snap(rawX, scale));
+                    }
+                    else
+                        right = x + aspect * rowHeight;
                     if (!last && i == end - 1)
-                        width = Math.Max(0f, rowWidth - x);
+                        right = rowWidth;
+                    float width = Math.Max(0f, right - x);
                     metrics.ItemRows[i] = row.Index;
                     metrics.ItemLefts[i] = x;
                     metrics.ItemWidths[i] = width;
                     x += width;
                 }
-                top += row.Height;
+                top = row.Bottom;
                 start = end;
             }
             metrics.TotalHeight = top;
@@ -237,6 +272,11 @@ namespace Yedan.EagleTexturePicker
         private static bool finitePositive(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value) && value > 0f;
+        }
+
+        private static float Snap(float value, float scale)
+        {
+            return (float)Math.Floor(value * scale + 0.5f) / scale;
         }
     }
 }

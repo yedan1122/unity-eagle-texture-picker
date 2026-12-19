@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace UnityEngine.UIElements
 {
+    public enum PickingMode { Position, Ignore }
     public struct StyleBackground
     {
         public StyleBackground(UnityEngine.Texture2D texture) { }
@@ -192,6 +193,7 @@ namespace UnityEngine.UIElements
         public InlineStyle style { get; } = new InlineStyle();
         public ResolvedStyle resolvedStyle { get; } = new ResolvedStyle();
         public object panel { get; set; }
+        public PickingMode pickingMode { get; set; }
         public FocusController focusController { get; } = new FocusController();
         public void SendEvent(EventBase evt) { }
         public Scheduler schedule { get; } = new Scheduler();

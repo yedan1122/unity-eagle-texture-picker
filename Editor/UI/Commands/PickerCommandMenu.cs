@@ -17,6 +17,7 @@ namespace Yedan.EagleTexturePicker
     {
         Apply,
         SetChannel,
+        SetBackground,
         CycleBackground,
         SetSort,
         SetExtension,
@@ -88,6 +89,27 @@ namespace Yedan.EagleTexturePicker
         public string title = string.Empty;
         public PickerMenuContext context;
         public readonly List<PickerMenuItem> items = new List<PickerMenuItem>();
+        public readonly List<PickerMenuNode> roots = new List<PickerMenuNode>();
+    }
+
+    internal sealed class PickerExtensionOption
+    {
+        public string label = string.Empty;
+        public string value = string.Empty;
+        public string count = string.Empty;
+    }
+
+    internal sealed class PickerMenuNode
+    {
+        public string id = string.Empty;
+        public string label = string.Empty;
+        public string value = string.Empty;
+        public string shortcut = string.Empty;
+        public bool enabled = true;
+        public string disabledReason = string.Empty;
+        public PickerMenuItem item;
+        public readonly List<PickerMenuNode> children = new List<PickerMenuNode>();
+        public bool HasChildren { get { return children.Count > 0; } }
     }
 
     /// <summary>
@@ -202,7 +224,129 @@ namespace Yedan.EagleTexturePicker
                     AddChannelAndFilterItems(model, group);
                 }
             }
+            if (surface == PickerMenuSurface.Image)
+            {
+                Add(model, "显示与背景", "bg-checker", "棋盘格", string.Empty, false, false,
+                    PickerCommandKind.SetBackground, ((int)PreviewBackground.Checker).ToString(), true, string.Empty,
+                    _controller.PreviewBackground == PreviewBackground.Checker ? "●" : string.Empty);
+                Add(model, "显示与背景", "bg-dark", "深色", string.Empty, false, false,
+                    PickerCommandKind.SetBackground, ((int)PreviewBackground.Dark).ToString(), true, string.Empty,
+                    _controller.PreviewBackground == PreviewBackground.Dark ? "●" : string.Empty);
+                Add(model, "显示与背景", "bg-mid", "中灰", string.Empty, false, false,
+                    PickerCommandKind.SetBackground, ((int)PreviewBackground.Mid).ToString(), true, string.Empty,
+                    _controller.PreviewBackground == PreviewBackground.Mid ? "●" : string.Empty);
+                Add(model, "显示与背景", "bg-light", "浅色", string.Empty, false, false,
+                    PickerCommandKind.SetBackground, ((int)PreviewBackground.Light).ToString(), true, string.Empty,
+                    _controller.PreviewBackground == PreviewBackground.Light ? "●" : string.Empty);
+            }
+            BuildTree(model, surface);
             return model;
+        }
+
+        private void BuildTree(PickerMenuModel model, PickerMenuSurface surface)
+        {
+            if (surface == PickerMenuSurface.Image)
+            {
+                AddLeaf(model, "apply");
+                AddChildren(model, "显示通道与背景", "channel-rgb", "channel-a", "bg-checker", "bg-dark", "bg-mid", "bg-light");
+                AddChildren(model, "排序", "sort-relevance", "sort-name", "sort-resolution", "sort-size");
+                AddChildren(model, "格式筛选", "filter-all");
+                var formatChildren = model.roots[model.roots.Count - 1].children;
+                for (int i = 0; i < model.items.Count; i++)
+                {
+                    if (model.items[i].id.StartsWith("filter-", StringComparison.Ordinal) &&
+                        model.items[i].id != "filter-all:" + model.context.targetItemId + ":")
+                    {
+                        var node = Leaf(model.items[i]);
+                        node.label = model.items[i].label + (string.IsNullOrEmpty(model.items[i].checkedMark) ? string.Empty : "  ✓");
+                        formatChildren.Add(node);
+                    }
+                }
+                AddChildren(model, "缩略图", "density-0", "density-1", "density-2");
+                AddLeaf(model, "preview");
+                AddLeaf(model, "locate");
+                AddChildren(model, "更多操作", "tags", "info", "folder-import", "refresh", "clear-search", "clear-filters");
+                return;
+            }
+            if (surface == PickerMenuSurface.More || surface == PickerMenuSurface.MaterialProperty)
+            {
+                AddLeaf(model, "preview");
+                AddLeaf(model, "info");
+                AddLeaf(model, "tags");
+                AddLeaf(model, "locate");
+                AddLeaf(model, "reconcile");
+                AddChildren(model, "显示通道与背景", "channel-rgb", "channel-a");
+                AddChildren(model, "排序", "sort-relevance", "sort-name", "sort-resolution", "sort-size");
+                AddChildren(model, "清理与设置", "folder-import", "refresh", "clear-search", "clear-filters");
+                return;
+            }
+            for (int i = 0; i < model.items.Count; i++)
+                model.roots.Add(Leaf(model.items[i]));
+        }
+
+        private static PickerMenuNode Leaf(PickerMenuItem item)
+        {
+            return new PickerMenuNode
+            {
+                id = item.id,
+                label = item.label,
+                value = item.argument,
+                shortcut = item.shortcut,
+                enabled = item.IsEnabledNow,
+                disabledReason = item.disabledReason,
+                item = item
+            };
+        }
+
+        private static PickerMenuNode FindRootItem(PickerMenuModel model, string prefix)
+        {
+            if (prefix == "apply")
+            {
+                for (int i = 0; i < model.items.Count; i++)
+                    if (model.items[i].command == PickerCommandKind.Apply && model.items[i].primary)
+                        return Leaf(model.items[i]);
+            }
+            for (int i = 0; i < model.items.Count; i++)
+            {
+                string id = model.items[i].id ?? string.Empty;
+                if (id.StartsWith(prefix + ":", StringComparison.Ordinal))
+                    return Leaf(model.items[i]);
+            }
+            return null;
+        }
+
+        private static void AddLeaf(PickerMenuModel model, string prefix)
+        {
+            PickerMenuNode node = FindRootItem(model, prefix);
+            if (node != null)
+                model.roots.Add(node);
+        }
+
+        private static void AddChildren(PickerMenuModel model, string label, params string[] prefixes)
+        {
+            var parent = new PickerMenuNode { id = "parent:" + label, label = label };
+            for (int i = 0; i < prefixes.Length; i++)
+            {
+                PickerMenuNode node = FindRootItem(model, prefixes[i]);
+                if (node != null)
+                {
+                    if (!string.IsNullOrEmpty(node.item.checkedMark))
+                        node.label += "  " + node.item.checkedMark.Trim();
+                    parent.children.Add(node);
+                }
+            }
+            for (int i = 0; i < parent.children.Count; i++)
+            {
+                PickerMenuNode child = parent.children[i];
+                if (child.item != null && !string.IsNullOrEmpty(child.item.checkedMark))
+                {
+                    parent.value = child.label.StartsWith("预览 ", StringComparison.Ordinal)
+                        ? child.label.Substring(3) : child.label;
+                    break;
+                }
+            }
+            if (parent.children.Count > 0)
+                model.roots.Add(parent);
         }
 
         private void AddChannelAndFilterItems(PickerMenuModel model, string displayGroup)
@@ -235,15 +379,20 @@ namespace Yedan.EagleTexturePicker
             Add(model, filterGroup, "filter-all", "全部可导入格式", string.Empty, false, true, PickerCommandKind.SetExtension,
                 string.Empty, true, string.Empty,
                 string.IsNullOrEmpty(_controller.ExtensionFilter) ? "●" : string.Empty);
-            IReadOnlyList<string> extensions = _controller.GetExtensionOptions();
+            List<PickerExtensionOption> extensions = _controller.GetExtensionMenuOptions();
             for (int i = 0; i < extensions.Count; i++)
             {
-                string ext = extensions[i] ?? string.Empty;
-                if (string.IsNullOrEmpty(ext))
+                PickerExtensionOption option = extensions[i];
+                if (option == null || string.IsNullOrEmpty(option.label) ||
+                    (string.IsNullOrEmpty(option.value) && i != 0))
                     continue;
-                Add(model, filterGroup, "filter-" + ext, ext.ToUpperInvariant(), string.Empty, false, true,
-                    PickerCommandKind.SetExtension, ext, true, string.Empty,
-                    string.Equals(_controller.ExtensionFilter, ext, StringComparison.OrdinalIgnoreCase) ? "●" : string.Empty);
+                string optionLabel = option.label + "（" + option.count + "）";
+                bool selected = string.IsNullOrEmpty(option.value)
+                    ? string.IsNullOrEmpty(_controller.ExtensionFilter)
+                    : string.Equals(_controller.ExtensionFilter, option.value, StringComparison.OrdinalIgnoreCase);
+                Add(model, filterGroup, "filter-" + (string.IsNullOrEmpty(option.value) ? "all" : option.value),
+                    optionLabel, string.Empty, false, true, PickerCommandKind.SetExtension,
+                    option.value, true, string.Empty, selected ? "●" : string.Empty);
             }
 
             string densityGroup = "缩略图";
@@ -392,6 +541,9 @@ namespace Yedan.EagleTexturePicker
                     case PickerCommandKind.SetChannel:
                         _controller.SetPreviewChannel((PreviewChannel)ParseInt(item.argument));
                         return Execution(PickerCommandResult.Executed, "预览查看方式已切换。");
+                    case PickerCommandKind.SetBackground:
+                        _controller.SetPreviewBackground((PreviewBackground)ParseInt(item.argument));
+                        return Execution(PickerCommandResult.Executed, "预览背景已切换。");
                     case PickerCommandKind.CycleBackground:
                     {
                         PreviewBackground next = (PreviewBackground)(((int)_controller.PreviewBackground + 1) % 4);

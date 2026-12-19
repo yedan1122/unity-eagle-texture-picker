@@ -84,6 +84,7 @@ namespace UnityEditor
     {
         public static GUIStyle miniButton { get; } = new GUIStyle();
         public static GUIStyle iconButton { get; } = new GUIStyle();
+        public static GUIStyle boldLabel { get; } = new GUIStyle();
     }
 
     public static class EditorGUIUtility
@@ -96,6 +97,7 @@ namespace UnityEditor
 
     public static class EditorGUI
     {
+        public static void DrawRect(Rect rect, Color color) { }
         public static void PropertyField(Rect position, SerializedProperty property, GUIContent label, bool includeChildren) { }
         public static GUIContent BeginProperty(Rect totalPosition, GUIContent label, SerializedProperty property) { return label; }
         public static void EndProperty() { }
@@ -104,6 +106,23 @@ namespace UnityEditor
         public static bool EndChangeCheck() { return false; }
         public static UnityEngine.Object ObjectField(
             Rect position, GUIContent label, UnityEngine.Object obj, Type objType, bool allowSceneObjects) { return obj; }
+    }
+
+    public static class GUIUtility
+    {
+        public static Rect GUIToScreenRect(Rect rect) { return rect; }
+    }
+
+    public abstract class PopupWindowContent
+    {
+        public EditorWindow editorWindow { get; } = new EditorWindow();
+        public abstract Vector2 GetWindowSize();
+        public abstract void OnGUI(Rect rect);
+    }
+
+    public static class PopupWindow
+    {
+        public static void Show(Rect activatorRect, PopupWindowContent content) { }
     }
 
     public static class EditorUtility

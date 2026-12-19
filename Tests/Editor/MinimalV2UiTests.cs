@@ -542,7 +542,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 var primary = popupItems[0] as Button;
                 Assert.IsNotNull(primary);
                 Assert.IsTrue(primary.ClassListContains("v2-primary-menu-item"));
-                StringAssert.Contains("导入图片", primary.text);
+                Assert.IsTrue(ContainsLabel(primary, "导入图片"),
+                    "Primary menu row keeps label in an independent label column.");
                 Assert.AreEqual("Alpha Texture", f.Document.Q<Label>("v2-popup-title").text);
                 f.View.ClosePopup();
                 Assert.IsFalse(f.View.IsPopupOpen);
@@ -1212,15 +1213,14 @@ namespace Yedan.EagleTexturePicker.Tests
                         "A real-background Enter event must not trigger apply while the menu is open.");
                     cardB.UnregisterCallback(cardProbe);
 
-                    bool menuDelivered = false;
-                    EventCallback<KeyDownEvent> menuProbe = evt => menuDelivered = true;
-                    popupItems.RegisterCallback(menuProbe);
-                    popupItems.SendEvent(Key(KeyCode.DownArrow));
+                    Button firstMenuButton = popupItems[0] as Button;
+                    Assert.IsNotNull(firstMenuButton);
+                    firstMenuButton.SendEvent(Key(KeyCode.DownArrow));
                     yield return null;
-                    Assert.IsTrue(menuDelivered,
-                        "Events targeted inside the menu must continue to its controls.");
                     Assert.IsTrue(f.View.IsPopupOpen);
-                    popupItems.UnregisterCallback(menuProbe);
+                    Assert.IsTrue(popupItems.childCount > 1);
+                    Assert.AreSame(popupItems[1], root.focusController.focusedElement,
+                        "Menu-internal DownArrow navigates independently of the background.");
 
                     popupItems.SendEvent(Key(KeyCode.Escape));
                     for (int i = 0; i < 30 && f.View.LastRestoredFocusTarget == null; i++)
@@ -1473,7 +1473,10 @@ namespace Yedan.EagleTexturePicker.Tests
                         Assert.IsNotNull(image);
                         Assert.AreEqual(ScaleMode.ScaleToFit, image.scaleMode, "No stretch/crop; ScaleToFit preserves pixels.");
                         Assert.IsFalse(card.ClassListContains("texture-card-name"));
-                        Assert.AreEqual(1, card.childCount);
+                        Assert.AreEqual(2, card.childCount,
+                            "Selected card contains thumbnail host plus independent selection overlay.");
+                        Assert.IsTrue(card[0].ClassListContains("texture-card-thumb"));
+                        Assert.IsTrue(card[1].ClassListContains("texture-card-selection"));
                     }
                     // Ratios from real item dimensions: 1:4, 1:2, 1:1, 2:1, 4:1 in the first sequence.
                     for (int i = 0; i < 5; i++)
@@ -1594,6 +1597,54 @@ namespace Yedan.EagleTexturePicker.Tests
                     window.Close();
                 }
                 yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SharedCommandMenu_ImageTreeIsCollapsedAndFormatFilterUsesRealValues()
+        {
+            using (Fixture f = CreateFixture(false, true))
+            {
+                yield return WaitFor(f.Controller.InitializeAsync());
+                yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
+                PickerMenuModel image = f.View.CommandMenu.Build(PickerMenuSurface.Image, "a");
+                Assert.GreaterOrEqual(image.roots.Count, 7);
+                Assert.LessOrEqual(image.roots.Count, 9, "Image first level stays collapsed around eight entries.");
+                foreach (PickerMenuNode root in image.roots)
+                {
+                    Assert.IsFalse(root.HasChildren && root.children.Count > 12,
+                        "Children are grouped under a parent instead of a flat root list.");
+                }
+                PickerMenuNode format = image.roots.Find(n => n.label == "格式筛选");
+                Assert.IsNotNull(format);
+                Assert.IsTrue(format.HasChildren);
+                var values = new List<string>();
+                foreach (PickerMenuNode child in format.children)
+                {
+                    Assert.IsNotNull(child.item);
+                    Assert.AreEqual(PickerCommandKind.SetExtension, child.item.command);
+                    Assert.IsFalse(child.item.argument.Contains("（") || child.item.argument.Contains("）"),
+                        "SetExtension argument must be normalized extension, not display label.");
+                    values.Add(child.item.argument);
+                }
+                Assert.IsTrue(values.Contains(""));
+                Assert.IsTrue(values.Contains("png"), "PNG option passes normalized png, not 'PNG（1）'.");
+                Assert.IsTrue(values.Contains("tga"));
+                PickerMenuNode png = format.children.Find(n => n.item != null && n.item.argument == "png");
+                PickerCommandExecution run = null;
+                Task<PickerCommandExecution> execute = f.View.CommandMenu.ExecuteAsync(png.item);
+                yield return WaitFor(execute);
+                run = execute.GetAwaiter().GetResult();
+                Assert.AreEqual(PickerCommandResult.Executed, run.result);
+                Assert.AreEqual("png", f.Controller.ExtensionFilter,
+                    "Format leaf must filter by normalized extension value.");
+
+                // More shares the same tree renderer; background children are direct options.
+                PickerMenuModel more = f.View.CommandMenu.Build(PickerMenuSurface.More);
+                Assert.IsTrue(more.roots.Exists(n => n.HasChildren && n.label == "排序"));
+                Assert.IsTrue(more.roots.Exists(n => n.HasChildren && n.label == "显示通道与背景"));
+                PickerMenuModel blank = f.View.CommandMenu.Build(PickerMenuSurface.Blank);
+                Assert.IsTrue(blank.roots.Count >= 2);
             }
         }
     }
