@@ -34,6 +34,16 @@ namespace Yedan.EagleTexturePicker
 
         private static Texture2D Build(PickerIconKind kind, int size, int sampling)
         {
+            byte[] bytes = BuildRgba(kind, size, sampling);
+            string error;
+            Texture2D texture = UnityTextureFactory.Create(size, size, bytes, "EagleIcon_" + kind, out error);
+            if (texture != null)
+                texture.hideFlags = HideFlags.HideAndDontSave;
+            return texture;
+        }
+
+        internal static byte[] BuildRgba(PickerIconKind kind, int size, int sampling)
+        {
             var bytes = new byte[size * size * 4];
             Color32 primary = kind == PickerIconKind.Eagle
                 ? new Color32(0xFF, 0x82, 0x00, 0xFF)
@@ -65,11 +75,7 @@ namespace Yedan.EagleTexturePicker
                     bytes[offset + 3] = (byte)Mathf.RoundToInt(hits * 255f / (samples * samples));
                 }
             }
-            string error;
-            Texture2D texture = UnityTextureFactory.Create(size, size, bytes, "EagleIcon_" + kind, out error);
-            if (texture != null)
-                texture.hideFlags = HideFlags.HideAndDontSave;
-            return texture;
+            return bytes;
         }
 
         private static bool Inside(PickerIconKind kind, float x, float y)
@@ -100,20 +106,52 @@ namespace Yedan.EagleTexturePicker
                            Segment(x, y, 4f, 20.5f, 20f, 20.5f, 2.1f) ||
                            Segment(x, y, 20f, 20.5f, 20f, 16f, 2.1f);
                 case PickerIconKind.Eagle:
-                    return Dot(x, y, 12f, 5.8f, 2.5f) ||
-                           Polygon(x, y, EagleBody);
+                    return EagleLogo(x, y);
                 default:
                     return false;
             }
         }
 
-        private static readonly float[] EagleBody =
+        // Single-color heraldic eagle: head looking right, spread layered
+        // wings, tapered body and forked tail. Separate simple polygons keep
+        // the silhouette legible at 14-16px instead of self-intersecting into
+        // a star.
+        private static bool EagleLogo(float x, float y)
         {
-            10.2f, 8.0f, 13.8f, 8.0f, 18.4f, 5.9f, 22.8f, 7.1f, 18.9f, 9.5f,
-            22.2f, 11.2f, 17.2f, 12.8f, 20.3f, 15.6f, 14.4f, 14.9f, 12.1f, 19.6f,
-            11.0f, 15.2f, 8.2f, 18.6f, 9.7f, 13.9f, 3.6f, 15.3f, 8.3f, 11.9f,
-            2.0f, 9.6f, 7.8f, 8.9f, 12.0f, 10.2f
-        };
+            if (Dot(x, y, 12.1f, 5.7f, 2.35f))
+                return true;
+            if (Polygon(x, y, new[]
+                {
+                    13.2f, 4.6f, 17.8f, 6.1f, 13.5f, 7.5f
+                }))
+                return true;
+            if (Polygon(x, y, new[]
+                {
+                    10.0f, 8.2f, 14.0f, 8.2f, 15.0f, 13.3f, 13.7f, 17.0f,
+                    10.3f, 17.0f, 9.0f, 13.3f
+                }))
+                return true;
+            if (Polygon(x, y, new[]
+                {
+                    10.3f, 15.2f, 13.7f, 15.2f, 15.0f, 21.6f, 12.0f, 19.2f, 9.0f, 21.6f
+                }))
+                return true;
+            // Outer left wing sweeps up and outward; inner feather points down.
+            if (Polygon(x, y, new[]
+                {
+                    10.4f, 8.4f, 8.3f, 6.9f, 4.5f, 6.8f, 0.8f, 8.8f,
+                    3.6f, 10.2f, 1.5f, 12.2f, 5.1f, 12.0f, 2.8f, 15.5f,
+                    6.8f, 13.6f, 8.6f, 15.7f, 10.4f, 13.2f
+                }))
+                return true;
+            // Right wing is mirrored, with slightly raised shoulder.
+            return Polygon(x, y, new[]
+            {
+                13.6f, 8.4f, 15.7f, 6.9f, 19.5f, 6.8f, 23.2f, 8.8f,
+                20.4f, 10.2f, 22.5f, 12.2f, 18.9f, 12.0f, 21.2f, 15.5f,
+                17.2f, 13.6f, 15.4f, 15.7f, 13.6f, 13.2f
+            });
+        }
 
         private static bool Ring(float x, float y, float cx, float cy, float radius, float thickness)
         {
