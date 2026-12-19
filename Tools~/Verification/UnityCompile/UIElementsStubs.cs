@@ -9,6 +9,11 @@ namespace UnityEngine.UIElements
     {
         public StyleBackground(UnityEngine.Texture2D texture) { }
     }
+    public struct StyleColor
+    {
+        public UnityEngine.Color32 color;
+        public StyleColor(UnityEngine.Color32 color) { this.color = color; }
+    }
 
     public class StyleSheet : UnityEngine.Object { }
     public enum DisplayStyle { Flex = 0, None = 1 }
@@ -63,6 +68,7 @@ namespace UnityEngine.UIElements
         public StyleFloat borderTopWidth;
         public StyleFloat borderBottomWidth;
         public StyleBackground backgroundImage;
+        public StyleColor backgroundColor;
         public StyleEnum<DisplayStyle> display;
         public StyleEnum<Position> position;
         public StyleEnum<FlexDirection> flexDirection;

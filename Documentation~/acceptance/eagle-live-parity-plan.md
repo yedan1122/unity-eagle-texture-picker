@@ -338,3 +338,12 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - **整个卡片/预览模块语义**：每个缩略图是一张独立圆角预览模块（原图/缩略图ScaleToFit不裁切拉伸、格式徽标真实扩展名、下方固定信息带显示文件名/尺寸）；普通态是原生克制的#242528细描边；选中态是#3297FF边框＋文件名亮蓝高亮；不会被相邻模块共用边框或压住。原图/元信息对齐：文件名由12→14px、颜色#F7F8F8；尺寸由11→12px、颜色#9FA0A3；与原生基线文字亮部（文件名最大约248、尺寸约159）和行高节奏一致。保留已有原图/缩略图切换、格式徽标、标注数、显示偏好与真实素材读取业务。
 - 自动化：真实无图形全套 **78=69通过+9跳过，0失败**；真实图形panel **3/3通过**（含新的DOM真实8px/64px/absolute-left断言）；API桩0/0。真实TA_Work1797×763重载实屏：[eagle-live/38-plugin-real-preview-gaps-8px-subtle-border-64px-band-1797x763.png](./evidence/eagle-live/38-plugin-real-preview-gaps-8px-subtle-border-64px-band-1797x763.png)。
 - 仍诚实列差距：原生窄到极致的卡片元信息会换行成两行（插件目前文件名/尺寸单行ellipsis）；右Inspector大预览下方原生色板圆点行仍未实现；未声称整项目已达1:1。
+
+## 33. 右 Inspector 预览模块：真实图像主色色板行
+
+- 原生实测：基线右栏选中图大预览下方是156×28px居中胶囊，背景(25,25,28)#19191C、1px边(43,44,46)#2B2C2E、圆角14；内部8个直径14px圆点，每个左右2px间距（总宽8×14+8×4=144，居于内宽154中）。它属于预览模块本身，不是随机装饰，颜色来自当前选中图像的实际主色。
+- 实现纯采样 `Editor/Core/PreviewPalette.cs`：从PreviewService已保留的选中图像原始RGBA32（直通alpha，底向上）按步长采样至约4096像素，忽略alpha<24的透明像素，以5bit/通道桶计数→精确均值→按出现频次排序→距离分层去重，最多输出8个真实颜色；不拥有/修改纹理，不改素材、标签或绑定，不额外启动解码。全透明或资源未就绪返回空。
+- Inspector：UXML在preview-frame与apply-row之间加入`v2-inspector-palette`，CSS `156×28/#19191C/#2B2C2E/radius14`；dot `14×14/radius7/margin2`，颜色写入StyleColor，tooltip为实际`#RRGGBB`。View订阅`Preview.Changed`（原RefreshPreview入口改OnPreviewChanged），PreviewService候选资源完成后刷新色板；RefreshInspectorRail在选中/清空时同步显示/隐藏。签名含itemId+resource.version+颜色值，避免无谓重建。未加载/透明图不显示假色。
+- 自动化：新增 `InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels`：8色块图准确提取8个源色，alpha0与alpha8不产生假暗色，null/不足缓冲安全返回空；现有结构断言更新为预览frame→色板→导入按钮。真实无图形全套 **79=70通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。
+- 真实TA_Work1797×763：选中实际可见的彩色 `fire_colors.png` 后，大预览显示其棕红-橙黄渐变，预览下方自动出现原生式胶囊和8个同色系真实主色圆点，随后导入按钮/名称/标签/基本信息保持：[eagle-live/39-plugin-native-inspector-palette-real-colors-1797x763.png](./evidence/eagle-live/39-plugin-native-inspector-palette-real-colors-1797x763.png)。
+- 诚实差距：这是真实主色采样而非宣称与Eagle内部完全相同的调色算法；目前圆点只显示tooltip色值，未实现原版的点击复制/取色等参数（未验证原生具体动作）；窄卡多行元信息仍未实现。

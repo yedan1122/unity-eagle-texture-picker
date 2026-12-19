@@ -383,5 +383,46 @@ namespace Yedan.EagleTexturePicker.Tests
                     "Toolbar assets are 4x; original Eagle folder mask PNGs are non-power-of-two and import at 32px.");
             }
         }
+
+        [Test]
+        public void InspectorPalette_ExtractsEightRealColorsAndSkipsTransparentPixels()
+        {
+            byte[][] colors =
+            {
+                new byte[] { 255, 0, 0 }, new byte[] { 0, 255, 0 }, new byte[] { 0, 0, 255 },
+                new byte[] { 255, 255, 0 }, new byte[] { 0, 255, 255 }, new byte[] { 255, 0, 255 },
+                new byte[] { 255, 255, 255 }, new byte[] { 0, 0, 0 }
+            };
+            const int w = 16, h = 16;
+            byte[] rgba = new byte[w * h * 4];
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = (y * w + x) * 4;
+                byte[] c = colors[x / 2];
+                rgba[i] = c[0]; rgba[i + 1] = c[1]; rgba[i + 2] = c[2]; rgba[i + 3] = 255;
+            }
+            var extracted = PreviewPalette.Extract(rgba, w, h, 8);
+            Assert.AreEqual(8, extracted.Count, "Native Inspector palette row samples up to eight real image colors.");
+            foreach (byte[] c in colors)
+            {
+                bool found = false;
+                foreach (PreviewPaletteColor actual in extracted)
+                    if (actual.r == c[0] && actual.g == c[1] && actual.b == c[2]) found = true;
+                Assert.IsTrue(found, "Missing actual source color " + c[0] + "," + c[1] + "," + c[2]);
+            }
+            byte[] transparent = new byte[4 * 4 * 4];
+            transparent[4 * 4 * 0 + 3] = 0;      // opaque-looking RGB but alpha 0: must be skipped
+            transparent[(5) * 4] = 200; transparent[5 * 4 + 1] = 50; transparent[5 * 4 + 2] = 90;
+            transparent[5 * 4 + 3] = 255;
+            transparent[6 * 4 + 3] = 8;           // below visible threshold
+            var single = PreviewPalette.Extract(transparent, 4, 4, 8);
+            Assert.AreEqual(1, single.Count, "Transparent pixels must not contribute fake dark swatches.");
+            Assert.AreEqual(200, single[0].r);
+            Assert.AreEqual(50, single[0].g);
+            Assert.AreEqual(90, single[0].b);
+            Assert.AreEqual(0, PreviewPalette.Extract(null, 4, 4).Count);
+            Assert.AreEqual(0, PreviewPalette.Extract(new byte[3], 4, 4).Count);
+        }
     }
 }

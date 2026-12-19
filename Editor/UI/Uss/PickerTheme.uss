@@ -52,6 +52,8 @@
 .v2-inspector-preview { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; -unity-background-scale-mode: scale-to-fit; }
 .v2-inspector-preview-badge { position: absolute; left: 8px; top: 8px; height: 20px; padding-left: 7px; padding-right: 7px; border-radius: 4px; background-color: rgba(18, 19, 21, 0.92); color: #F7F8F8; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .v2-inspector-preview-empty { position: absolute; left: 10px; right: 10px; top: 0px; bottom: 0px; color: #858A92; font-size: 11px; white-space: normal; -unity-text-align: middle-center; }
+.v2-inspector-palette { width: 156px; height: 28px; flex-shrink: 0; align-self: center; margin-top: 4px; flex-direction: row; align-items: center; justify-content: center; border-width: 1px; border-color: #2B2C2E; border-radius: 14px; background-color: #19191C; overflow: hidden; }
+.v2-inspector-palette-dot { width: 14px; height: 14px; flex-shrink: 0; margin-left: 2px; margin-right: 2px; border-radius: 7px; }
 .v2-inspector-field { min-height: 27px; margin-top: 7px; padding-left: 7px; padding-right: 7px; padding-top: 5px; padding-bottom: 5px; background-color: #18191C; border-width: 1px; border-color: #353639; border-radius: 4px; color: #E1E3E5; font-size: 12px; white-space: normal; overflow: hidden; }
 .v2-inspector-name { color: #F2F4F7; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-inspector-placeholder { color: #96999F; }

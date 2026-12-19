@@ -242,8 +242,12 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(apply.ClassListContains("v2-inspector-apply-hit"));
                 StringAssert.Contains("导入图片", doc.Q<Label>("v2-inspector-apply-caption").text);
                 Assert.IsNotNull(doc.Q("v2-inspector-apply-icon"));
+                Assert.IsNotNull(doc.Q("v2-inspector-palette"));
                 Assert.AreEqual(inspectorContent.IndexOf(doc.Q("v2-inspector-preview-frame")) + 1,
-                    inspectorContent.IndexOf(applyRow), "Apply sits immediately below the native-semantic preview frame.");
+                    inspectorContent.IndexOf(doc.Q("v2-inspector-palette")),
+                    "The native palette capsule belongs to the preview module directly below its frame.");
+                Assert.AreEqual(inspectorContent.IndexOf(doc.Q("v2-inspector-palette")) + 1,
+                    inspectorContent.IndexOf(applyRow), "Apply sits immediately below the preview module.");
                 Assert.IsFalse(string.IsNullOrEmpty(apply.tooltip));
                 Label notice = doc.Q<Label>("v2-notice-label");
                 Assert.IsTrue(ReferenceEquals(notice.parent, inspectorContent),

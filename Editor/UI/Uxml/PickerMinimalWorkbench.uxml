@@ -54,6 +54,7 @@
                                 <ui:Label name="v2-inspector-preview-badge" class="v2-inspector-preview-badge" text="" picking-mode="Ignore" />
                                 <ui:Label name="v2-inspector-preview-empty" class="v2-inspector-preview-empty" text="从图墙选择素材查看详情" picking-mode="Ignore" />
                             </ui:VisualElement>
+                            <ui:VisualElement name="v2-inspector-palette" class="v2-inspector-palette is-hidden" picking-mode="Ignore" />
                             <ui:VisualElement name="v2-inspector-apply-row" class="v2-inspector-apply-row">
                                 <ui:Image name="v2-inspector-apply-icon" class="v2-inspector-apply-icon" picking-mode="Ignore" />
                                 <ui:Label name="v2-inspector-apply-caption" class="v2-inspector-apply-caption" text="导入图片" picking-mode="Ignore" />

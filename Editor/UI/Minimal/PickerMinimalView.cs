@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
@@ -102,6 +103,8 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorPreviewEmpty;
         private readonly VisualElement _inspectorPreviewFrame;
         private readonly Label _inspectorPreviewBadge;
+        private readonly VisualElement _inspectorPalette;
+        private string _inspectorPaletteSignature = string.Empty;
         private readonly Label _inspectorName;
         private readonly Label _inspectorAnnotation;
         private readonly Label _inspectorUrl;
@@ -230,6 +233,7 @@ namespace Yedan.EagleTexturePicker
             _inspectorPreviewEmpty = Required<Label>(documentRoot, "v2-inspector-preview-empty");
             _inspectorPreviewFrame = Required<VisualElement>(documentRoot, "v2-inspector-preview-frame");
             _inspectorPreviewBadge = Required<Label>(documentRoot, "v2-inspector-preview-badge");
+            _inspectorPalette = Required<VisualElement>(documentRoot, "v2-inspector-palette");
             _inspectorName = Required<Label>(documentRoot, "v2-inspector-name");
             _inspectorAnnotation = Required<Label>(documentRoot, "v2-inspector-annotation");
             _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
@@ -297,7 +301,7 @@ namespace Yedan.EagleTexturePicker
 
             _controller.Changed += OnControllerChanged;
             _controller.Thumbnails.ProgressChanged += OnThumbnailProgress;
-            _controller.Preview.Changed += RefreshPreview;
+            _controller.Preview.Changed += OnPreviewChanged;
             EditorApplication.update += OnEditorUpdate;
 
             WireControls();
@@ -1541,6 +1545,14 @@ namespace Yedan.EagleTexturePicker
             RestoreBackgroundFocus();
         }
 
+        private void OnPreviewChanged()
+        {
+            if (_disposed)
+                return;
+            RefreshPreview();
+            RefreshInspectorPalette(_controller.SelectedItem);
+        }
+
         private void RefreshPreview()
         {
             if (_disposed)
@@ -2068,6 +2080,55 @@ namespace Yedan.EagleTexturePicker
             _infoLocateButton.SetEnabled(_controller.IsConnected && selected != null && !_controller.IsApplying);
         }
 
+        private void RefreshInspectorPalette(EagleItem selected)
+        {
+            if (_disposed)
+                return;
+            if (selected == null)
+            {
+                if (_inspectorPaletteSignature.Length > 0 || _inspectorPalette.childCount > 0)
+                {
+                    _inspectorPalette.Clear();
+                    _inspectorPaletteSignature = string.Empty;
+                }
+                _inspectorPalette.AddToClassList("is-hidden");
+                return;
+            }
+            PreviewSlotView view = _controller.Preview.GetSlot(PreviewSlot.Candidate);
+            List<PreviewPaletteColor> colors = new List<PreviewPaletteColor>();
+            PreviewResource resource = view != null ? view.resource : null;
+            if (resource != null && resource.rawRgba != null && view.item != null &&
+                string.Equals(view.item.id, selected.id, StringComparison.Ordinal) &&
+                resource.width > 0 && resource.height > 0)
+            {
+                colors = PreviewPalette.Extract(resource.rawRgba, resource.width, resource.height, 8);
+            }
+            var signature = new StringBuilder(selected.id ?? string.Empty);
+            signature.Append('|').Append(resource != null ? resource.version : -1);
+            for (int i = 0; i < colors.Count; i++)
+                signature.Append('|').Append(colors[i].r).Append(',').Append(colors[i].g).Append(',').Append(colors[i].b);
+            string nextSignature = signature.ToString();
+            if (string.Equals(nextSignature, _inspectorPaletteSignature, StringComparison.Ordinal))
+                return;
+            _inspectorPaletteSignature = nextSignature;
+            _inspectorPalette.Clear();
+            if (colors.Count == 0)
+            {
+                _inspectorPalette.AddToClassList("is-hidden");
+                return;
+            }
+            for (int i = 0; i < colors.Count; i++)
+            {
+                PreviewPaletteColor color = colors[i];
+                var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+                dot.AddToClassList("v2-inspector-palette-dot");
+                dot.tooltip = "#" + color.r.ToString("X2") + color.g.ToString("X2") + color.b.ToString("X2");
+                dot.style.backgroundColor = new StyleColor(new Color32(color.r, color.g, color.b, 255));
+                _inspectorPalette.Add(dot);
+            }
+            _inspectorPalette.RemoveFromClassList("is-hidden");
+        }
+
         private void RefreshInspectorRail(EagleItem selected)
         {
             if (selected == null)
@@ -2077,6 +2138,7 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPreviewEmpty.style.display = DisplayStyle.None;
                 _inspectorPreviewFrame.style.display = DisplayStyle.None;
                 _inspectorPreviewBadge.style.display = DisplayStyle.None;
+                RefreshInspectorPalette(null);
                 _applyButtonRow.style.display = DisplayStyle.None;
                 _inspectorUrl.style.display = DisplayStyle.None;
                 _inspectorTags.style.display = DisplayStyle.None;
@@ -2103,6 +2165,7 @@ namespace Yedan.EagleTexturePicker
             _inspectorPreview.style.display = preview != null ? DisplayStyle.Flex : DisplayStyle.None;
             _inspectorPreviewEmpty.style.display = preview != null ? DisplayStyle.None : DisplayStyle.Flex;
             _inspectorPreviewEmpty.text = "正在加载预览…";
+            RefreshInspectorPalette(selected);
             _inspectorName.text = string.IsNullOrEmpty(selected.name) ? "未命名素材" : selected.name;
             _inspectorAnnotation.text = string.IsNullOrEmpty(selected.annotation) ? "添加注释" : selected.annotation;
             _inspectorUrl.text = string.IsNullOrEmpty(selected.url) ? "http://" : selected.url;
@@ -2293,7 +2356,7 @@ namespace Yedan.EagleTexturePicker
             _previewBackdrop.Dispose();
             _controller.Changed -= OnControllerChanged;
             _controller.Thumbnails.ProgressChanged -= OnThumbnailProgress;
-            _controller.Preview.Changed -= RefreshPreview;
+            _controller.Preview.Changed -= OnPreviewChanged;
             EditorApplication.update -= OnEditorUpdate;
             _focusReturn = null;
             _focusReturnItemId = string.Empty;
