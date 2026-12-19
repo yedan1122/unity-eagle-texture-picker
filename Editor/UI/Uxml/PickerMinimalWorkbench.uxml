@@ -14,7 +14,11 @@
                     <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-category-host" class="v2-category-host" />
                     </ui:ScrollView>
-                    <ui:Button name="v2-rail-filter-button" class="v2-rail-filter-button" text="筛选" tooltip="打开排序、格式与显示筛选" />
+                    <ui:VisualElement name="v2-rail-filter-row" class="v2-rail-filter-row" tooltip="打开排序、格式与显示筛选">
+                        <ui:VisualElement name="v2-rail-filter-icon" class="v2-rail-filter-icon" picking-mode="Ignore" />
+                        <ui:Label name="v2-rail-filter-caption" class="v2-rail-filter-caption" text="筛选" picking-mode="Ignore" />
+                        <ui:Button name="v2-rail-filter-button" class="v2-rail-filter-hit" text="" tooltip="打开排序、格式与显示筛选" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="v2-vdivider" class="v2-vdivider" picking-mode="Ignore" />
                 <ui:VisualElement name="v2-right-column" class="v2-right-column">

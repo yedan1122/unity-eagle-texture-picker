@@ -286,6 +286,10 @@ namespace Yedan.EagleTexturePicker.Tests
                     "Native top toolbar third icon is Arrangement, not an old text Sort button.");
                 Button filterTool = doc.Q<Button>("v2-toolbar-filter");
                 Assert.IsNotNull(filterTool);
+                Assert.IsNotNull(doc.Q("v2-rail-filter-icon"));
+                Assert.IsTrue(ReferenceEquals(doc.Q("v2-rail-filter-icon").parent, doc.Q<Button>("v2-rail-filter-button").parent),
+                    "The bottom rail filter uses the redrawn native funnel path icon plus its text caption.");
+                Assert.AreEqual("筛选", doc.Q<Label>("v2-rail-filter-caption").text);
                 StringAssert.Contains("Ctrl+Shift+F", filterTool.tooltip,
                     "Native funnel icon is the filter tool with its native shortcut.");
                 Assert.IsNotNull(doc.Q("v2-toolbar-search-caret"),

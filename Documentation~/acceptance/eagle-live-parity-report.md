@@ -40,6 +40,7 @@
 | 窄卡元信息换行 | 原生窄卡文件名/尺寸两行显示，不压成单行 | [41真实1148×763](./evidence/eagle-live/41-plugin-native-multiline-narrow-metadata-1148x763.png) | 普通窄卡真实两行显示；<48px微卡为防单字竖排保留单行ellipsis，与原生30px两行截断仍有微差 |
 | 侧栏标签/计数排版 | 原生“全部”、14px标签、12px计数、千位逗号 | [42真实1148×763](./evidence/eagle-live/42-plugin-native-sidebar-labels-grouped-counts-1148x763.png) | 首行与默认范围改“全部”，全部计数Invariant N0分组，标签/计数14/12px；未实现导航仍未制造假行 |
 | 全图标透明内部审计 | 原版深色图标内部透明/白线/蓝渐变，不得有黑填充 | [43真实1148×763](./evidence/eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png)、[43b接触表](./evidence/eagle-live/43b-all-14-repaired-icons-audit-sheet.png) | 修复4张根fill=none丢失的图标；14张PNG逐像素近黑像素=0，Unity解码自动断言通过 |
+| 左下筛选入口 | 原版漏斗路径图标＋“筛选”文字，窄圆角按钮 | [44真实1148×763](./evidence/eagle-live/44-plugin-rail-filter-original-funnel-icon-1148x763.png) | 原Button保留为全行透明命中层，原漏斗资产16px无黑填充接入；点击/菜单参数不变 |
 
 ## 自动化证据
 

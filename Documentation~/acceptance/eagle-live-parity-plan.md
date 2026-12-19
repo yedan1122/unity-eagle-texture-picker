@@ -379,3 +379,10 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 修复：用`<g fill="none" transform="…">`保留原始继承语义重新光栅化四张PNG；各自已有的显式白色/蓝色渐变fill不受影响。重扫全部14张：`dark_opaque(alpha>=16,maxRGB<70)=0`、`dark_any(alpha>0)=0`；新版Layout=1136个、SidebarAll=1149个、LibraryLogo=3912个、ToggleSidebar=1008个有效着色像素，都只含原版白色/蓝色渐变或抗锯齿混合；其余图标保持无暗填充。新SHA-256已写入 [provenance](./eagle-icon-redraw-provenance.md)。
 - 自动化：扩展 `PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar`，真实Unity测试读取资产文件并用ImageConversion解码，逐像素断言所有14个活动PNG的alpha>=16像素不得有maxRGB<70的黑色内部，alpha0透明区RGB不得为黑晕；要求每张都有>100有效像素。真实无图形全套 **80=71通过+9跳过，0失败**；桩0/0。
 - 真机重载TA_Work1148×763：蓝渐变图库Logo恢复浅蓝白层叠标记，“全部”恢复白色托盘线框，排列方式窗口/折叠侧栏内部透明不再黑块，其余路径图标保持原样：[eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png](./evidence/eagle-live/43-plugin-icons-transparent-interiors-fixed-1148x763.png)；全14个修复后图标接触表：[43b](./evidence/eagle-live/43b-all-14-repaired-icons-audit-sheet.png)。
+
+## 38. 左下“筛选”入口恢复原版漏斗路径图标＋文字语义
+
+- 原生基线左下筛选控件是窄深色圆角按钮：左侧原版漏斗线框图标＋右侧“筛选”文字。旧插件按钮只有“筛选”文字（同样功能只是少了原生图标语义）。
+- 改为与右栏导入同样的结构：wrapper `v2-rail-filter-row`（29px高、#24262A底/#353639边/4圆角、hover同前）内放16px `v2-rail-filter-icon`（复用已重绘原版`ic-toolbar-filter.svg`路径资产，无黑填充）、caption“筛选”、全行透明覆盖`v2-rail-filter-button`；原Button对象名不变，原点击`ShowRailFilterMenu`/tooltip/排序筛选参数不变。wrapper整体和按钮都带tooltip，caption/icon picking Ignore不抢事件。
+- 自动化：结构测试确认icon与button同parent row且caption为“筛选”；真实无图形全套 **80=71通过+9跳过，0失败**；真实图形panel **3/3通过**；桩0/0。真机重载TA_Work1148×763：左下按钮真实显示原版漏斗路径图标白色线框＋中性“筛选”文字：[eagle-live/44-plugin-rail-filter-original-funnel-icon-1148x763.png](./evidence/eagle-live/44-plugin-rail-filter-original-funnel-icon-1148x763.png)。
+- 未实现导航/全局顶栏等仍按原记录保留；没有使用Unicode符号假冒其他未接入图标。

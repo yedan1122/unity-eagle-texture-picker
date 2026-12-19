@@ -52,6 +52,7 @@ namespace Yedan.EagleTexturePicker
         private string _historyLibraryKey = string.Empty;
         private readonly VisualElement _categoryHost;
         private readonly Button _railFilterButton;
+        private readonly VisualElement _railFilterIcon;
         private readonly ScrollView _categoryScroll;
         private readonly JustifiedGridWallView _grid;
         private readonly PickerCommandMenu _commands;
@@ -184,6 +185,7 @@ namespace Yedan.EagleTexturePicker
             _toolbarForwardButton = Required<Button>(documentRoot, "v2-toolbar-forward");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
             _railFilterButton = Required<Button>(documentRoot, "v2-rail-filter-button");
+            _railFilterIcon = Required<VisualElement>(documentRoot, "v2-rail-filter-icon");
             _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
 
             _popupLayer = Required<VisualElement>(documentRoot, "v2-popup-layer");
@@ -335,7 +337,10 @@ namespace Yedan.EagleTexturePicker
             if (menuMagnifier != null)
                 _menuFilterIcon.style.backgroundImage = new StyleBackground(menuMagnifier);
             SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
-            SetActionIcon(_toolbarFilterButton, PickerIcons.Get(PickerIconKind.Filter, pp), "▽");
+            Texture2D funnelIcon = PickerIcons.Get(PickerIconKind.Filter, pp);
+            SetActionIcon(_toolbarFilterButton, funnelIcon, "▽");
+            if (funnelIcon != null)
+                _railFilterIcon.style.backgroundImage = new StyleBackground(funnelIcon);
             SetActionIcon(_toolbarBackButton, PickerIcons.Get(PickerIconKind.Prev, pp), "‹");
             SetActionIcon(_toolbarForwardButton, PickerIcons.Get(PickerIconKind.Next, pp), "›");
             Texture2D caretIcon = PickerIcons.Get(PickerIconKind.ChevronDown, pp);
