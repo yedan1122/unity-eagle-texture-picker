@@ -2,7 +2,7 @@
 
 面向 Unity 美术、特效与 TA 的纹理选用工作台：从材质贴图槽进入，或独立打开，在同一个窗口内完成「缩小范围 → 查看候选 → 技术检查 → 导入应用 → 核对回执」。素材库管理仍由本机 EAGLE 负责，本插件负责连接素材与当前 Unity 制作任务。
 
-> **交付状态（必读，2026-12-19 实机更新）**：这是 v0.6.0 的实现候选，并已按用户选择通过本地 UPM 依赖安装到 `Q:\Unity3DWork\TA_Work`（Editor/Annotations 程序集实际编译成功）。179 个 .NET 离线测试通过；在 **Unity 2023.1.20f1c1** 的真实编辑器中完成导入编译、15 个 EditMode 测试（全部通过；含 AssetDatabase 写入的两个测试各在独立进程运行、性能探针单独 opt-in 运行），覆盖 UXML/USS 加载、工作台与 EditorWindow 构造、真实 FreeImage 解码、真实 AssetDatabase 导入/复用、控制器完整「选择→真实导入→真实材质应用→回执持久化→Unity Undo→复用再应用」链路、Material/SerializedProperty 写入与 Undo、按项目 JSON 恢复、10k/40k/100k 内存目录查询微基准与 `Size` 排序优化等价回归，以及 **EAGLE 4.0.0** 的真实只读目录/预览与隔离库专用条目的标签保存→撤销→回读。**主目标 Unity 2022.3 尚未实机验证**；桌面键鼠交互/截图、完整 GUI 主闭环、Profiler/Player、Assets 整目录安装与旧版升级仍待验收，不能称已完成发行验收。详细证据见[验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
+> **交付状态（必读，2026-12-19 实机更新）**：这是 v0.6.0 的实现候选，并已按用户选择通过本地 UPM 依赖安装到 `Q:\Unity3DWork\TA_Work`（Editor/Annotations 程序集实际编译成功）。179 个 .NET 离线测试通过；在 **Unity 2023.1.20f1c1** 的真实编辑器中完成导入编译、16 个 EditMode 测试（全部通过；含 AssetDatabase 写入的三个测试各在独立进程运行、性能探针单独 opt-in 运行），覆盖 UXML/USS 加载、工作台与 EditorWindow 构造、真实 FreeImage 解码、真实 AssetDatabase 导入/复用、控制器完整「选择→真实导入→真实材质应用→回执持久化→Unity Undo→复用再应用」链路、导入途中 A→B 重绑仅导入且不写 A/B 材质、Material/SerializedProperty 写入与 Undo、按项目 JSON 恢复、10k/40k/100k 内存目录查询微基准与 `Size` 排序优化等价回归，以及 **EAGLE 4.0.0** 的真实只读目录/预览与隔离库专用条目的标签保存→撤销→回读。**主目标 Unity 2022.3 尚未实机验证**；桌面键鼠交互/截图、完整 GUI 主闭环、Profiler/Player、Assets 整目录安装与旧版升级仍待验收，不能称已完成发行验收。详细证据见[验收报告](Documentation~/acceptance/v0.6.0-acceptance.md)。
 
 ## v0.6.0 能力
 
@@ -115,7 +115,7 @@ public class ExampleEffect : MonoBehaviour
 
 ## 已知限制与未验收边界
 
-- **实机验收仅完成一部分**：已在 Unity 2023.1.20f1c1 + EAGLE 4.0.0 的隔离环境完成真实编译、15 个 EditMode 测试、窗口/UXML/USS API 构造、真实原图解码、隔离库标签往返与真实控制器导入/应用/撤销/复用链路（见验收报告）；另有内存目录查询微基准（40k 全量默认查询 p95 约 63ms、常用搜索约 25ms；`Size` 降序重排由 212ms 降至约 179ms，仍高于 100ms 引擎预算），但它**不是** Profiler/缩略图/UI 滚动性能验收。**没有** Unity 2022.3、真实桌面键鼠/截图、完整 GUI 主闭环、真实故障注入、Player 构建或 1 万/10 万级 UI 性能数据。不得把 2023.1 的结果外推到 2022.3 或据此宣称全面发行通过。
+- **实机验收仅完成一部分**：已在 Unity 2023.1.20f1c1 + EAGLE 4.0.0 的隔离环境完成真实编译、16 个 EditMode 测试、窗口/UXML/USS API 构造、真实原图解码、隔离库标签往返与真实控制器导入/应用/撤销/复用/导入途中重绑链路（见验收报告）；另有内存目录查询微基准（40k 全量默认查询 p95 约 63ms、常用搜索约 25ms；`Size` 降序重排由 212ms 降至约 179ms，仍高于 100ms 引擎预算），但它**不是** Profiler/缩略图/UI 滚动性能验收。**没有** Unity 2022.3、真实桌面键鼠/截图、完整 GUI 主闭环、真实故障注入、Player 构建或 1 万/10 万级 UI 性能数据。不得把 2023.1 的结果外推到 2022.3 或据此宣称全面发行通过。
 - **Windows-only 预览**：依赖 Unity Editor 的 FreeImage；macOS 适配属于后续。PSD/TIFF 仅预览解码后的合成图，不含图层；HDR/EXR 不做浮点精度、曝光或色彩管理一致性承诺。
 - **上次快照是会话内的**：EAGLE 刷新失败时保留本次 Editor 会话已载入的目录与结果；不会把整库快照写入磁盘。Editor 重启后若 EAGLE 仍离线，则没有目录快照可显示，会停在可重试的连接状态（本机工作状态仍保留）。
 - **v0.7 不包含**：跨目录 Eagle ID → Unity GUID 映射、内容指纹、已有资产更新与 GUID 保留、序列帧/平铺/用途预设/实际材质预览/批量标签。

@@ -27,6 +27,9 @@ namespace Yedan.EagleTexturePicker.Tests
             public string LibraryDisplayName { get; set; } = "Runtime Test Library";
             public EagleItem[] CatalogItems { get; set; }
             public string SourceFilePath { get; set; }
+            public TaskCompletionSource<string> DelayedSourcePath { get; set; }
+            public TaskCompletionSource<bool> FilePathRequested { get; } =
+                new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             public UiFakeGateway()
             {
@@ -79,6 +82,11 @@ namespace Yedan.EagleTexturePicker.Tests
 
             public Task<string> GetItemFilePathAsync(string itemId, CancellationToken cancellationToken)
             {
+                if (DelayedSourcePath != null)
+                {
+                    FilePathRequested.TrySetResult(true);
+                    return DelayedSourcePath.Task;
+                }
                 return Task.FromResult(SourceFilePath);
             }
 
@@ -572,6 +580,158 @@ namespace Yedan.EagleTexturePicker.Tests
                 if (Directory.Exists(tempLibrary))
                     Directory.Delete(tempLibrary, true);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator PickerController_RebindDuringRealImport_ImportsOnlyAndWritesNeitherMaterial()
+        {
+            if (Environment.GetEnvironmentVariable("EAGLE_ASSET_IMPORT_TESTS") != "1")
+                Assert.Ignore("Set EAGLE_ASSET_IMPORT_TESTS=1 to run the AssetDatabase controller flow test in its own Unity process.");
+
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string tempLibrary = Path.Combine(Path.GetTempPath(), "EaglePickerRebindLib_" + token + ".library");
+            string assetFolder = "Assets/EaglePickerRebindTest_" + token;
+            const string itemId = "controller-rebind-1";
+            const string itemName = "rebind_probe";
+            string infoDir = Path.Combine(tempLibrary, "images", itemId + ".info");
+            string sourcePath = Path.Combine(infoDir, itemName + ".png");
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            PickerSessionController controller = null;
+            Material materialA = null;
+            Texture2D oldA = null;
+            Material materialB = null;
+            Texture2D oldB = null;
+            ProjectSettingsStore settings = null;
+            string previousImportFolder = null;
+            UiFakeGateway gateway = null;
+            byte[] pngBytes = null;
+            try
+            {
+                var source = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+                try
+                {
+                    var pixels = new Color32[16 * 16];
+                    for (int i = 0; i < pixels.Length; i++)
+                        pixels[i] = new Color32(180, 70, 30, 255);
+                    source.SetPixels32(pixels);
+                    source.Apply(false, false);
+                    pngBytes = ImageConversion.EncodeToPNG(source);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(source);
+                }
+                Assert.IsNotNull(pngBytes);
+                Assert.IsFalse(File.Exists(sourcePath), "Original must be unavailable locally until the delayed path resolves.");
+
+                gateway = new UiFakeGateway
+                {
+                    LibraryRoot = tempLibrary,
+                    LibraryDisplayName = "Controller Rebind Test Library",
+                    DelayedSourcePath = new TaskCompletionSource<string>(
+                        TaskCreationOptions.RunContinuationsAsynchronously)
+                };
+                gateway.CatalogItems = new[]
+                {
+                    new EagleItem
+                    {
+                        id = itemId, name = itemName, ext = "png",
+                        size = 300, width = 16, height = 16,
+                        tags = new string[0], folders = new[] { "fluid" },
+                        modificationTime = 100, lastModified = 100
+                    }
+                };
+                settings = new ProjectSettingsStore(projectRoot);
+                previousImportFolder = settings.ImportFolder;
+                settings.SetImportFolder(assetFolder);
+                controller = new PickerSessionController(
+                    gateway, settings, new PickerPreferencesStore(), new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(controller.InitializeAsync());
+                Assert.IsTrue(controller.IsConnected);
+                yield return WaitForTask(controller.RequestSelectItemAsync(itemId));
+                Assert.AreEqual(gateway.CatalogItems[0].id, controller.SelectedItemId);
+
+                materialA = CreateTestMaterialForController("EAGLE Rebind Material A", out oldA);
+                materialB = CreateTestMaterialForController("EAGLE Rebind Material B", out oldB);
+                UnityTargetBinding bindingA = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { materialA }, "_MainTex", "Rebind A · _MainTex");
+                UnityTargetBinding bindingB = UnityTargetAdapter.CreateMaterialBinding(
+                    new UnityEngine.Object[] { materialB }, "_MainTex", "Rebind B · _MainTex");
+                controller.SetTarget(bindingA);
+                Assert.IsTrue(controller.CanApply, controller.GetApplyBlockedReason());
+
+                Task applying = controller.ApplySelectedAsync();
+                yield return WaitForTask(gateway.FilePathRequested.Task);
+                Assert.IsFalse(applying.IsCompleted, "The apply must pause on the unresolved EAGLE path request.");
+                controller.SetTarget(bindingB);
+                Assert.AreEqual(
+                    bindingB.snapshot.sessionId, controller.TargetSnapshot.sessionId);
+                Assert.AreEqual(bindingB.snapshot.revision, controller.TargetSnapshot.revision);
+
+                Directory.CreateDirectory(infoDir);
+                File.WriteAllBytes(sourcePath, pngBytes);
+                gateway.DelayedSourcePath.TrySetResult(sourcePath);
+                yield return WaitForTask(applying);
+
+                ApplyReceipt receipt = controller.LastReceipt;
+                Assert.IsNotNull(receipt);
+                Assert.AreEqual(ApplyStatus.ImportedOnly, receipt.status, receipt.message);
+                Assert.IsFalse(receipt.applied);
+                Assert.AreEqual(0, receipt.appliedTargetCount);
+                Assert.IsFalse(receipt.wasAlreadyImported);
+                StringAssert.Contains("目标切换", receipt.message);
+                StringAssert.StartsWith(assetFolder + "/", receipt.assetPath);
+                Assert.IsTrue(File.Exists(Path.Combine(projectRoot, receipt.assetPath)));
+                Texture2D imported = AssetDatabase.LoadAssetAtPath<Texture2D>(receipt.assetPath);
+                Assert.IsNotNull(imported);
+                Assert.AreEqual(16, imported.width);
+                Assert.AreEqual(16, imported.height);
+                Assert.AreSame(oldA, materialA.GetTexture("_MainTex"),
+                    "The old A target must not be written after the request is rebound to B.");
+                Assert.AreSame(oldB, materialB.GetTexture("_MainTex"),
+                    "The new B target must not be written by the old in-flight request.");
+                WorkspaceStateData persisted = new WorkspaceStateStore(projectRoot).Load(controller.LibraryKey);
+                Assert.IsTrue(persisted.receipts.Exists(
+                    r => r != null && r.requestId == receipt.requestId && r.status == ApplyStatus.ImportedOnly));
+            }
+            finally
+            {
+                if (gateway != null && gateway.DelayedSourcePath != null &&
+                    !gateway.DelayedSourcePath.Task.IsCompleted)
+                    gateway.DelayedSourcePath.TrySetCanceled();
+                if (controller != null)
+                    controller.Dispose();
+                if (materialA != null)
+                    UnityEngine.Object.DestroyImmediate(materialA);
+                if (oldA != null)
+                    UnityEngine.Object.DestroyImmediate(oldA);
+                if (materialB != null)
+                    UnityEngine.Object.DestroyImmediate(materialB);
+                if (oldB != null)
+                    UnityEngine.Object.DestroyImmediate(oldB);
+                if (AssetDatabase.IsValidFolder(assetFolder))
+                    AssetDatabase.DeleteAsset(assetFolder);
+                if (settings != null && previousImportFolder != null)
+                    settings.SetImportFolder(previousImportFolder);
+                if (Directory.Exists(tempLibrary))
+                    Directory.Delete(tempLibrary, true);
+            }
+        }
+
+        private static Material CreateTestMaterialForController(string name, out Texture2D oldTexture)
+        {
+            Shader shader = Shader.Find("Standard");
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+                shader = Shader.Find("UI/Default");
+            Assert.IsNotNull(shader, "No usable built-in shader in this project.");
+            var material = new Material(shader) { name = name };
+            Assert.IsTrue(material.HasProperty("_MainTex"));
+            oldTexture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = name + " Old" };
+            oldTexture.Apply(false, false);
+            material.SetTexture("_MainTex", oldTexture);
+            return material;
         }
 
         private static IEnumerator WaitForTask(Task task)
