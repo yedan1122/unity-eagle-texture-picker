@@ -1,0 +1,9 @@
+v2 Alpha wall implementation and automation evidence
+unityVersion=2023.1.20f1c1
+change=ThumbnailService Configure(optional alphaChannel) adds independent channel-alpha cache key; worker selects PreviewChannel.Alpha; controller passes alpha when active preview channel is Alpha. Alpha output ignores showTransparency/background as ImagePixels contract requires.
+test=ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale -> Passed
+assertions=Cache key contains |channel-alpha| and differs when transparency option changes; real temp EAGLE info directory with actual PNG thumbnail generated from Unity Texture2D RGBA pixels (source alpha 0,128,255,64) decoded by FreeImage worker; worker outcome error empty; displayRgba 16 bytes R=G=B=sourceAlpha and A=255 for all pixels; seen alpha values {0,64,128,255}; Tick uploads non-null texture.
+realGui=TA_Work after editor assembly reload 14:09 renders Texture2D wall as black/white source-Alpha masks under existing Alpha preference; screenshot v2-gui/21-wall-alpha-channel-real.png. This is visual confirmation only; full DPI/performance/RGB switch GUI regression still pending.
+defaultSuite=48 total, 42 passed, 0 failed, 6 opt-in skipped
+scope=real Unity EditMode decode/service + real TA_Work wall screenshot; no real EAGLE network changes
+evidenceXml=unity-2023.1.20f1c1-v2-alpha-thumb-results.xml

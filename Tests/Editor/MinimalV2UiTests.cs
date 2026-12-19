@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -539,6 +540,104 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual("b", f.Controller.SelectedItemId);
                 Assert.IsTrue(f.Document.Q<Label>("v2-notice-label").text.Contains("上下文已变化"));
                 Assert.IsTrue(f.Controller.SelectedItem != null && f.Controller.SelectedItem.id == "b");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "EagleAlphaThumb_" + Guid.NewGuid().ToString("N"));
+            string infoDir = Path.Combine(root, "images", "alpha-item.info");
+            Directory.CreateDirectory(infoDir);
+            string pngPath = Path.Combine(infoDir, "AlphaProbe_thumbnail.png");
+            Texture2D source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                Color32[] sourcePixels =
+                {
+                    new Color32(255, 0, 0, 0),
+                    new Color32(0, 255, 0, 128),
+                    new Color32(0, 0, 255, 255),
+                    new Color32(200, 100, 50, 64)
+                };
+                source.SetPixels32(sourcePixels);
+                source.Apply(false, false);
+                byte[] png = ImageConversion.EncodeToPNG(source);
+                Assert.IsNotNull(png);
+                File.WriteAllBytes(pngPath, png);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+            }
+
+            var item = new EagleItem
+            {
+                id = "alpha-item", name = "AlphaProbe", ext = "png",
+                size = new FileInfo(pngPath).Length, width = 2, height = 2,
+                tags = new string[0], folders = new string[0],
+                modificationTime = 10, lastModified = 10
+            };
+            var service = new ThumbnailService(new FreeImageDecoder());
+            try
+            {
+                service.Configure("temp-alpha-lib", root, false, true, true);
+                string keyAlpha = service.GetKey(item);
+                StringAssert.Contains("|channel-alpha|", keyAlpha);
+                service.Configure("temp-alpha-lib", root, false, false, true);
+                string keyOpaque = service.GetKey(item);
+                StringAssert.Contains("|channel-alpha|opaque", keyOpaque);
+                Assert.AreNotEqual(keyAlpha, keyOpaque,
+                    "Alpha channel mode must have a distinct thumbnail cache/queue key.");
+                // The Alpha channel transform ignores showTransparency, but its
+                // key still distinguishes cache epochs by all display options.
+                service.Configure("temp-alpha-lib", root, false, true, true);
+
+                var demands = new List<ThumbnailDemand>
+                {
+                    new ThumbnailDemand { item = item, priority = ThumbnailPriority.Current }
+                };
+                service.SetDemands(demands);
+                var completedField = typeof(ThumbnailService).GetField(
+                    "_workerCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(completedField);
+                var completed = (System.Collections.ICollection)completedField.GetValue(service);
+                for (int frame = 0; frame < 1200 && completed.Count == 0; frame++)
+                    yield return null;
+                Assert.IsTrue(completed.Count > 0, "FreeImage worker should finish the Alpha thumbnail.");
+                object outcome = null;
+                foreach (object itemOutcome in (System.Collections.IEnumerable)completed)
+                {
+                    outcome = itemOutcome;
+                    break;
+                }
+                Assert.IsNotNull(outcome);
+                Type outcomeType = outcome.GetType();
+                string workerError = (string)outcomeType.GetField("error").GetValue(outcome);
+                Assert.IsTrue(string.IsNullOrEmpty(workerError), workerError ?? string.Empty);
+                byte[] rgba = (byte[])outcomeType.GetField("displayRgba").GetValue(outcome);
+                Assert.IsNotNull(rgba);
+                Assert.AreEqual(16, rgba.Length);
+                var seen = new System.Collections.Generic.HashSet<byte>();
+                for (int i = 0; i < rgba.Length; i += 4)
+                {
+                    Assert.AreEqual(rgba[i], rgba[i + 1], "Alpha output must be grayscale R=G=B.");
+                    Assert.AreEqual(rgba[i], rgba[i + 2], "Alpha output must be grayscale R=G=B.");
+                    Assert.AreEqual((byte)255, rgba[i + 3], "Alpha output must be opaque for display.");
+                    seen.Add(rgba[i]);
+                }
+                Assert.IsTrue(seen.Contains((byte)0));
+                Assert.IsTrue(seen.Contains((byte)64));
+                Assert.IsTrue(seen.Contains((byte)128));
+                Assert.IsTrue(seen.Contains((byte)255));
+                service.Tick();
+                Assert.IsNotNull(service.GetCachedTexture(item),
+                    "The decoded alpha outcome should upload as a displayable thumbnail.");
+            }
+            finally
+            {
+                service.Dispose();
+                try { Directory.Delete(root, true); } catch { }
             }
         }
     }

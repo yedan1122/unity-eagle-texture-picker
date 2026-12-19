@@ -227,6 +227,11 @@ namespace Yedan.EagleTexturePicker
             get { return PreviewChannel == PreviewChannel.Luminance; }
         }
 
+        public bool IsAlphaGrid
+        {
+            get { return PreviewChannel == PreviewChannel.Alpha; }
+        }
+
         public void Initialize()
         {
             _ = InitializeAsync();
@@ -379,7 +384,7 @@ namespace Yedan.EagleTexturePicker
             }
 
             _thumbnails.Configure(
-                loaded.LibraryKey, loaded.LibraryPath, IsGrayscaleGrid, ShowTransparency);
+                loaded.LibraryKey, loaded.LibraryPath, IsGrayscaleGrid, ShowTransparency, IsAlphaGrid);
             _preview.ConfigureLibrary(loaded.LibraryKey, loaded.LibraryPath);
             SyncPreviewItems();
 
@@ -958,7 +963,7 @@ namespace Yedan.EagleTexturePicker
             _thumbnails.Configure(
                 _snapshot != null ? _snapshot.LibraryKey : string.Empty,
                 _snapshot != null ? _snapshot.LibraryPath : string.Empty,
-                channel == PreviewChannel.Luminance, showTransparency);
+                channel == PreviewChannel.Luminance, showTransparency, channel == PreviewChannel.Alpha);
             Changed?.Invoke();
         }
 

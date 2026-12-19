@@ -19,6 +19,7 @@
 | G7 | 真实拖动图墙滚动条 | 内容滚动到新区域，虚拟化行继续显示；修复后的选中项在滚动后仍能同步。滚轮/键盘未获前台，见限制。证据 `18-wall-scrolled-drag.png`、`19-select-after-scroll-sync.png` |
 | G8 | 打开/查看预览 | 从底栏「预览」打开预览层，Alpha 通道显示透明棋盘与 `glow_particle` 源 Alpha，说明 `128×128（来自原图降采样；不表示原图100%）· 适合`，RGB/A/底色/适合/原图/固定为参考按钮可见。证据 `06-preview-alpha-fit.png` |
 | G9 | 搜索弹层 | 底栏搜索按钮打开输入弹层；后台键盘未使文本进入，未验证搜索提交或中文输入法。证据 `05-search-popup-open.png` |
+| G12 | Alpha 图墙（后续提交） | TA_Work Editor 程序集重载后，Alpha 偏好下图墙以黑底白色源 Alpha 掩码呈现，说明 `ThumbnailService` Alpha 模式实际接入；证据 `21-wall-alpha-channel-real.png`。RGB 墙切换真实 GUI 未在重载后重测 |
 | G10 | 标签弹层真实读取 | 从「更多 → 标签…」读取真实 EAGLE 条目，打开 `blue_fire_flat_4_sheet` 的草稿层，显示状态、输入和保存/核对/撤销/载入/采用/放弃按钮；后台输入的 `隔离测试`/`abc` 未出现在输入框，未提交保存。证据 `17-tag-overlay-real-read.png` |
 | G11 | 真实导入副作用 | 验收过程中 TA_Work 出现通知「已导入并选中纹理。」并生成 `Assets/EagleImports/calibretto_punch_impact_ring_a_sheet__MXTD0PVVHFLG5.png`（meta 时间 2026-12-19 13:48:33），选中信息显示 `calibretto_punch_impact_ring_m_she…` / `512×256 · PNG`。这是测试产生的真实 import-only 文件；未删除、未应用至任何材质；不是受控的隔离目录导入试验。证据 `20-import-only-side-effect-notice.png` |
 
@@ -52,7 +53,7 @@
 - 真实 `EagleLocator` Application.OpenURL → Eagle 窗口恢复/聚焦/定位（本轮未触发）
 - 窄窗口、真实 100%/150%/200% DPI（只按当前机器当前缩放抓图；未改显示设置）
 - 材质标题同行入口样机与真实 Inspector 头部几何（尚未实现 P4）
-- 图墙真实 Alpha 显示（预览层 Alpha 已见；图墙卡片仍用原缩略图）
+- 图墙 Alpha 真实 GUI 已在 TA_Work 重载后见到黑白源 Alpha 掩码；RGB/Alpha 切换回归和 150/200% DPI 未验
 - Unity 2022.3：本机仍无目标版本，未安装/未登录/未验收
 
 ## 4. 自动化回归（修复后）

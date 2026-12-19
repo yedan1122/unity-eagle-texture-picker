@@ -86,6 +86,7 @@ namespace Yedan.EagleTexturePicker
         private string _libraryKey = string.Empty;
         private string _libraryPath = string.Empty;
         private bool _grayscale;
+        private bool _alphaChannel;
         private bool _showTransparency = true;
         private long _epoch;
         private int _runningDecodes;
@@ -118,15 +119,19 @@ namespace Yedan.EagleTexturePicker
         {
             if (item == null)
                 return string.Empty;
+            string channelMode = _alphaChannel ? "channel-alpha" : (_grayscale ? "luma" : "rgb");
             return (item.id ?? string.Empty) + "|" +
                    SourceRevision.ForThumbnail(item) + "|" +
-                   (_grayscale ? "luma" : "rgb") + "|" +
+                   channelMode + "|" +
                    (_showTransparency ? "alpha" : "opaque");
         }
 
         public bool Configure(
-            string libraryKey, string libraryPath, bool grayscale, bool showTransparency)
+            string libraryKey, string libraryPath, bool grayscale, bool showTransparency,
+            bool alphaChannel = false)
         {
+            if (grayscale && alphaChannel)
+                alphaChannel = false; // Luminance wins if a caller supplies both old flags.
             bool changed = false;
             if (!string.Equals(_libraryKey, libraryKey, StringComparison.Ordinal) ||
                 !string.Equals(_libraryPath, libraryPath, StringComparison.Ordinal))
@@ -135,10 +140,12 @@ namespace Yedan.EagleTexturePicker
                 _libraryPath = libraryPath ?? string.Empty;
                 changed = true;
             }
-            if (_grayscale != grayscale || _showTransparency != showTransparency)
+            if (_grayscale != grayscale || _showTransparency != showTransparency ||
+                _alphaChannel != alphaChannel)
             {
                 _grayscale = grayscale;
                 _showTransparency = showTransparency;
+                _alphaChannel = alphaChannel;
                 changed = true;
             }
             if (changed)
@@ -501,8 +508,9 @@ namespace Yedan.EagleTexturePicker
                     outcome.error = decodeError ?? "图像解码失败。";
                     return;
                 }
-                PreviewChannel channel = _grayscaleAtEpoch(epoch)
-                    ? PreviewChannel.Luminance : PreviewChannel.Rgb;
+                PreviewChannel channel = AlphaAtEpoch(epoch)
+                    ? PreviewChannel.Alpha
+                    : (_grayscaleAtEpoch(epoch) ? PreviewChannel.Luminance : PreviewChannel.Rgb);
                 bool transparency = ShowTransparencyAtEpoch(epoch);
                 byte[] display;
                 try
@@ -542,11 +550,17 @@ namespace Yedan.EagleTexturePicker
         // ResetCachesAndQueues (epoch++), so stale outcomes are discarded; these
         // snapshots use ConcurrentDictionary-like atomic replacements below.
         private volatile bool _workerGrayscale;
+        private volatile bool _workerAlphaChannel;
         private volatile bool _workerShowTransparency = true;
 
         private bool _grayscaleAtEpoch(long epoch)
         {
             return _workerGrayscale;
+        }
+
+        private bool AlphaAtEpoch(long epoch)
+        {
+            return _workerAlphaChannel;
         }
 
         private bool ShowTransparencyAtEpoch(long epoch)
@@ -558,6 +572,7 @@ namespace Yedan.EagleTexturePicker
         {
             _epoch++;
             _workerGrayscale = _grayscale;
+            _workerAlphaChannel = _alphaChannel;
             _workerShowTransparency = _showTransparency;
             lock (_demandLock)
             {

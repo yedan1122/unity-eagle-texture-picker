@@ -2,6 +2,11 @@
 
 ## [0.6.0] — 2026-12-19 — UI Toolkit 工作台候选实现
 
+### v2.0 图墙 Alpha 通道（2026-12-19 后续）
+
+- ThumbnailService.Configure 新增可选 lphaChannel：Alpha 模式使用独立 channel-alpha 缓存键并在解码 worker 中选择 PreviewChannel.Alpha，showTransparency/背景不影响 Alpha 灰度映射；控制器按当前预览通道配置。ImagePixels.Transform(Alpha) 既有规则复用。
+- 新增真实 Unity 测试 ThumbnailService_AlphaChannelDemandRendersSourceAlphaAsGrayscale 通过：临时 RGBA PNG 经真实 FreeImage 解码，输出 R=G=B 为源 Alpha（含 0/64/128/255），输出 A=255，成功上传缓存。真实 TA_Work 重载后图墙在现有 Alpha 偏好下显示黑底白色源 Alpha 掩码（Documentation~/acceptance/evidence/v2-gui/21-wall-alpha-channel-real.png）。全套48=42默认通过+6 opt-in跳过，0失败；RGB 回切/DPI/性能真实 GUI 未重测。
+
 ### v2.0 真实桌面 GUI 验收与修复（2026-12-19 下午）
 
 - Unity 2023.1.20f1c1 的 `TA_Work` 真实窗口成功加载新极简界面并保存截图；CUA 授权已恢复（accessibility/screenRecording 可用、systemInput=false），实际右键/点击/拖动滚动条成功，`app.activate()` 仍 `FOREGROUND_DENIED`，滚轮受 `FOREGROUND_REQUIRED`，后台 `typeText` 未进入 Unity 文本控件。
