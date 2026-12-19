@@ -371,14 +371,16 @@ namespace Yedan.EagleTexturePicker.Tests
                          PickerIconKind.Next, PickerIconKind.Import,
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
                          PickerIconKind.SidebarUntagged, PickerIconKind.LibraryLogo,
-                         PickerIconKind.ToggleSidebar })
+                         PickerIconKind.ToggleSidebar, PickerIconKind.FolderClose,
+                         PickerIconKind.FolderOpen })
             {
                 Texture2D redrawn = PickerIcons.Get(kind, 1f);
                 Assert.IsNotNull(redrawn);
                 Assert.AreEqual("EagleIcon_" + kind, redrawn.name,
                     "Active workbench icons load the self-contained SVG-path-derived PNG, not the old hand approximation.");
                 Assert.AreEqual(redrawn.width, redrawn.height);
-                Assert.GreaterOrEqual(redrawn.width, 56);
+                Assert.GreaterOrEqual(redrawn.width, 32,
+                    "Toolbar assets are 4x; original Eagle folder mask PNGs are non-power-of-two and import at 32px.");
             }
         }
     }

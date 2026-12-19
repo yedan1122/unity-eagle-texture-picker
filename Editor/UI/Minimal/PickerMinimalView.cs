@@ -1773,6 +1773,11 @@ namespace Yedan.EagleTexturePicker
                 _categoryHost.Add(row);
                 row.Add(spacer);
             }
+            if (node != null)
+            {
+                bool expanded = node.HasChildren && _controller.IsFolderExpanded(node.Id);
+                row.Add(CreateCategoryIcon(expanded ? PickerIconKind.FolderOpen : PickerIconKind.FolderClose));
+            }
             var text = new Label(label ?? string.Empty);
             text.AddToClassList("v2-category-label");
             row.Add(text);

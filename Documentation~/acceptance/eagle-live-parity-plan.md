@@ -289,3 +289,10 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - `v2-library-header`增加原版图标按钮`v2-library-collapse`（24×24命中区，tooltip说明可在排列方式中恢复）；真实点击把`Preferences.showLeftSidebar=false`保存并触发回流。未用装饰假按钮：这是真实可逆的显示偏好，等同原版顶层折叠/展开侧栏行为语义。在左侧隐藏后通过真实右键→排列方式→显示侧栏ON恢复；同时验证隐藏后仍可进入布局面板恢复，不会把用户困在无侧栏状态。
 - 真实TA_Work窗口被用户交互拉到1797×763：左栏显示时图墙7列等比排布+8px空隙、路径图标；点击原版折叠图标后左栏与左分隔线消失、图墙扩到全宽并重排、右Inspector239px保持；通过“显示侧栏 ON”恢复左栏/图标/三栏：[eagle-live/29-plugin-original-toggle-sidebar-icon-1797x763.png](./evidence/eagle-live/29-plugin-original-toggle-sidebar-icon-1797x763.png)、[eagle-live/30-plugin-toggle-sidebar-hidden-grid-reflow.png](./evidence/eagle-live/30-plugin-toggle-sidebar-hidden-grid-reflow.png)、[eagle-live/31-plugin-sidebar-restored-via-display-toggle.png](./evidence/eagle-live/31-plugin-sidebar-restored-via-display-toggle.png)。最终布局面板已关闭、左栏ON、未选中素材显示文件夹Inspector，工作台可用。
 - 自动回归保持 **78=69通过+9跳过，0失败**；桩0/0。未实现原生全局顶栏（汉堡/＋/切换图库）、文件夹行图标、最近/随机/社区/标签管理/回收站等，继续如实列缺口。
+
+### 30.1 原版文件夹行 close/open 图标
+
+- 从Eagle `app/css/icons.css`定位到`.icon-folder-close/.icon-folder-open`实际使用 `base/mask-icons/ic_folder-close.png`/`ic_folder-open.png`（40×40 RGBA mask，非SVG）。按原始alpha生成`EagleIcon_FolderClose/Open.png`白色透明自包含资产（原轮廓不变）；Unity NPOT导入32px，UI显示16×16。
+- `AddCategoryRow`为真实文件夹节点添加图标：有子节点且展开=FolderOpen，折叠/叶子=FolderClose；根目录展开显示打开文件夹，Texture2D/其他子目录显示闭合文件夹，图标opacity与当前行高亮复用前批规则。
+- 全套真实无图形 **78=69通过+9跳过，0失败**；桩0/0。真实TA_Work 1797×763侧栏已显示原版线性文件夹图标、当前Texture2D行高亮，三栏与缩放保持：[eagle-live/32-plugin-native-folder-icons-1797x763.png](./evidence/eagle-live/32-plugin-native-folder-icons-1797x763.png)。
+- 原生未实现导航（最近/随机/社区/标签管理/回收站）与全局顶栏汉堡/＋/切换图库仍不伪造，继续列缺口。

@@ -25,6 +25,8 @@
 | `EagleIcon_SidebarUntagged.png` | `app/assets/images/dark/icons/context-menu/ic-sidebar-untagged.svg` | 16→16 | `ad6ee2b9b94a2211381203fd94972aa3d9996ee21e7130212741e7325745c202` |
 | `EagleIcon_LibraryLogo.png` | `app/assets/images/dark/icons/context-menu/ic-library-logo.svg`（原版蓝渐变图标） | 16×17→24×26 | `8e700312eaa0eabe7e3c7068aa2cdb5d16ae1be747da5ac243fdc0207dc76b78` |
 | `EagleIcon_ToggleSidebar.png` | `app/assets/images/dark/icons/ic_toggle-sidebar.svg` | 14→16（居中偏移1） | `1438006da0db56cac64c3d6fae7ba95de39bdbc1bd23f330e208454121776c4c` |
+| `EagleIcon_FolderClose.png` | `app/assets/images/base/mask-icons/ic_folder-close.png`（`icons.css`的`.icon-folder-close` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `d99012d9c6fd3218abbc149598bec0d26d40fb73ccc4e4dd560554e1c425ad92` |
+| `EagleIcon_FolderOpen.png` | `app/assets/images/base/mask-icons/ic_folder-open.png`（`.icon-folder-open` mask） | 原40×40 alpha mask→白色RGBA，Unity导入32px显示16 | `cad0735e4966840cbbb8ca9c437c25106add7cfbe576ba7b48172576928afd44` |
 
 原版 `ic-toolbar-layout.svg` 几何：rect x=5.5 y=5.5 width=13 height=13 rx=2.5 stroke；内部横栏 x=6..18 y=9..10、竖栏 x=9..10 y=9..19。原版 Filter 为 evenodd 填充路径；Search 为圆环＋斜柄；chevron为10×10 filled path。派生 PNG 的透明背景可在深色主题上保持真实线宽和抗锯齿。
 
@@ -43,3 +45,4 @@
 - 真机 TA_Work 1487×763：工具栏四个路径资产、返回/前进、下拉箭头与导入按钮托盘箭头全部真实显示：[eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png](./evidence/eagle-live/26-plugin-original-path-redrawn-icons-1487x763.png)。
 - 第二批：左侧“全部/未分类/未标签”使用原版16×16路径资产（普通态opacity 0.68，当前行1.0）；图库标识使用原版蓝色渐变`ic-library-logo.svg`路径重绘。真实画面：[eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png](./evidence/eagle-live/27-plugin-original-path-sidebar-icons-1487x763.png)。尚未实现的最近/随机/社区/标签管理/回收站未用假图标占位；原生文件夹行图标与顶部汉堡/加号等仍待定位或接入。
 - 第三批：`ic_toggle-sidebar.svg`原版14×14矩形+竖栏路径，居中到16×16输出64px；接入我的图库标题右侧、真实折叠左栏的业务按钮（点击写`showLeftSidebar=false`持久化并回流；排列方式→显示侧栏恢复ON已验证）。见 [plan section30](./eagle-live-parity-plan.md)。
+- 第四批：原版文件夹行不是SVG，而是 `icons.css` 对`ic_folder-close.png`/`ic_folder-open.png` 40×40透明mask着色；按其原始alpha生成白色自包含PNG（未改轮廓），Unity NPOT导入32px、界面显示16。展开的有子目录节点用Open，折叠/叶子用Close。见 [plan section31](./eagle-live-parity-plan.md)。

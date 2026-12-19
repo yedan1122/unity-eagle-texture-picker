@@ -9,7 +9,8 @@ namespace Yedan.EagleTexturePicker
     internal enum PickerIconKind
     {
         Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next,
-        SidebarAll, SidebarUnfiled, SidebarUntagged, LibraryLogo, ToggleSidebar
+        SidebarAll, SidebarUnfiled, SidebarUntagged, LibraryLogo, ToggleSidebar,
+        FolderClose, FolderOpen
     }
 
     /// <summary>
