@@ -90,6 +90,16 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _infoTagsButton;
         private readonly Button _infoLocateButton;
         private readonly Button _infoReconcileButton;
+        private readonly VisualElement _inspectorDivider;
+        private readonly VisualElement _inspectorRail;
+        private readonly Image _inspectorPreview;
+        private readonly Label _inspectorPreviewEmpty;
+        private readonly Label _inspectorName;
+        private readonly Label _inspectorAnnotation;
+        private readonly Label _inspectorUrl;
+        private readonly Label _inspectorTags;
+        private readonly Label _inspectorFolders;
+        private readonly Label _inspectorBasics;
 
         private readonly VisualElement _tagPanel;
         private readonly Label _tagTitle;
@@ -196,6 +206,17 @@ namespace Yedan.EagleTexturePicker
             _infoTagsButton = Required<Button>(documentRoot, "v2-info-tags-button");
             _infoLocateButton = Required<Button>(documentRoot, "v2-info-locate-button");
             _infoReconcileButton = Required<Button>(documentRoot, "v2-info-reconcile-button");
+            _inspectorDivider = Required<VisualElement>(documentRoot, "v2-inspector-divider");
+            _inspectorRail = Required<VisualElement>(documentRoot, "v2-inspector-rail");
+            _inspectorPreview = Required<Image>(documentRoot, "v2-inspector-preview");
+            _inspectorPreview.scaleMode = ScaleMode.ScaleToFit;
+            _inspectorPreviewEmpty = Required<Label>(documentRoot, "v2-inspector-preview-empty");
+            _inspectorName = Required<Label>(documentRoot, "v2-inspector-name");
+            _inspectorAnnotation = Required<Label>(documentRoot, "v2-inspector-annotation");
+            _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
+            _inspectorTags = Required<Label>(documentRoot, "v2-inspector-tags");
+            _inspectorFolders = Required<Label>(documentRoot, "v2-inspector-folders");
+            _inspectorBasics = Required<Label>(documentRoot, "v2-inspector-basics");
 
             _tagPanel = Required<VisualElement>(documentRoot, "v2-tag-panel");
             _tagTitle = Required<Label>(documentRoot, "v2-tag-title");
@@ -215,8 +236,11 @@ namespace Yedan.EagleTexturePicker
             float pp = Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
             float hairline = 1f / pp;
             _verticalDivider.style.width = hairline;
+            _inspectorDivider.style.width = hairline;
             _horizontalDivider.style.height = hairline;
-            _leftRail.style.width = Mathf.Clamp(_controller.LeftRailWidth, 120f, 260f);
+            // Native Eagle current content window uses 239px side rails.
+            // Old adjustable-rail preference is intentionally not preserved.
+            _leftRail.style.width = 239f;
             _root.RemoveFromClassList("theme-light");
             _root.AddToClassList("theme-dark");
 
@@ -447,7 +471,10 @@ namespace Yedan.EagleTexturePicker
 
         private void OnThumbnailProgress()
         {
-            if (_disposed || _popupOpen || _previewOpen || _infoOpen || _tagOpen)
+            if (_disposed)
+                return;
+            RefreshInspectorRail(_controller.SelectedItem);
+            if (_popupOpen || _previewOpen || _infoOpen || _tagOpen)
                 return;
             UpdateBusyAndButtons();
         }
@@ -1623,6 +1650,7 @@ namespace Yedan.EagleTexturePicker
         private void RefreshInfoPanel()
         {
             EagleItem selected = _controller.SelectedItem;
+            RefreshInspectorRail(selected);
             if (selected == null)
             {
                 _infoName.text = "未选择图片";
@@ -1693,6 +1721,62 @@ namespace Yedan.EagleTexturePicker
             }
             _infoReconcileButton.SetEnabled(receipt != null && receipt.status == ApplyStatus.NeedsReconcile);
             _infoLocateButton.SetEnabled(_controller.IsConnected && selected != null && !_controller.IsApplying);
+        }
+
+        private void RefreshInspectorRail(EagleItem selected)
+        {
+            if (selected == null)
+            {
+                _inspectorPreview.image = null;
+                _inspectorPreview.style.display = DisplayStyle.None;
+                _inspectorPreviewEmpty.style.display = DisplayStyle.Flex;
+                _inspectorPreviewEmpty.text = "从图墙选择素材查看详情";
+                _inspectorName.text = "未选择素材";
+                _inspectorAnnotation.text = "添加注释";
+                _inspectorUrl.text = "http://";
+                _inspectorTags.text = "无标签";
+                _inspectorFolders.text = "未分类";
+                _inspectorBasics.text = "—";
+                return;
+            }
+            Texture2D preview = _controller.Thumbnails.GetCachedTexture(selected);
+            _inspectorPreview.image = preview;
+            _inspectorPreview.style.display = preview != null ? DisplayStyle.Flex : DisplayStyle.None;
+            _inspectorPreviewEmpty.style.display = preview != null ? DisplayStyle.None : DisplayStyle.Flex;
+            _inspectorPreviewEmpty.text = "正在加载预览…";
+            _inspectorName.text = string.IsNullOrEmpty(selected.name) ? "未命名素材" : selected.name;
+            _inspectorAnnotation.text = string.IsNullOrEmpty(selected.annotation) ? "添加注释" : selected.annotation;
+            _inspectorUrl.text = string.IsNullOrEmpty(selected.url) ? "http://" : selected.url;
+            string[] tags = selected.tags ?? new string[0];
+            _inspectorTags.text = tags.Length == 0 ? "无标签" : string.Join("  ", tags);
+            string folders = string.Empty;
+            if (selected.folders != null && _controller.Snapshot != null)
+            {
+                for (int i = 0; i < selected.folders.Length; i++)
+                {
+                    if (i > 0) folders += " / ";
+                    folders += _controller.Snapshot.GetFolderPath(selected.folders[i]);
+                }
+            }
+            _inspectorFolders.text = string.IsNullOrEmpty(folders) ? "未分类" : folders;
+            string ext = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
+            string modified = "—";
+            if (selected.modificationTime > 0)
+            {
+                try
+                {
+                    long ms = selected.modificationTime < 100000000000L
+                        ? selected.modificationTime * 1000L : selected.modificationTime;
+                    modified = DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime
+                        .ToString("yyyy/MM/dd HH:mm");
+                }
+                catch { modified = selected.modificationTime.ToString(); }
+            }
+            _inspectorBasics.text =
+                "尺寸　" + JustifiedGridWallView.FormatCardDimensions(selected) + "\n" +
+                "文件大小　" + FormatBytes(selected.size) + "\n" +
+                "格式　" + (string.IsNullOrEmpty(ext) ? "未知" : ext) + "\n" +
+                "修改时间　" + modified;
         }
 
         private static string FormatBytes(long bytes)

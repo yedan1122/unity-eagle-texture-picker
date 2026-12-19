@@ -53,6 +53,24 @@
                         <ui:Button name="apply-button" class="v2-apply-button" text="" tooltip="导入并选中（Enter）" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement name="v2-inspector-divider" class="v2-inspector-divider" picking-mode="Ignore" />
+                <ui:VisualElement name="v2-inspector-rail" class="v2-inspector-rail">
+                    <ui:ScrollView name="v2-inspector-scroll" class="v2-inspector-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                        <ui:VisualElement name="v2-inspector-content" class="v2-inspector-content">
+                            <ui:Image name="v2-inspector-preview" class="v2-inspector-preview" />
+                            <ui:Label name="v2-inspector-preview-empty" class="v2-inspector-preview-empty" text="从图墙选择素材查看详情" />
+                            <ui:Label name="v2-inspector-name" class="v2-inspector-field v2-inspector-name" text="未选择素材" />
+                            <ui:Label name="v2-inspector-annotation" class="v2-inspector-field v2-inspector-placeholder" text="添加注释" />
+                            <ui:Label name="v2-inspector-url" class="v2-inspector-field v2-inspector-placeholder" text="http://" />
+                            <ui:Label class="v2-inspector-section" text="标签" />
+                            <ui:Label name="v2-inspector-tags" class="v2-inspector-field v2-inspector-placeholder" text="无标签" />
+                            <ui:Label class="v2-inspector-section" text="文件夹" />
+                            <ui:Label name="v2-inspector-folders" class="v2-inspector-field v2-inspector-placeholder" text="未分类" />
+                            <ui:Label class="v2-inspector-section" text="基本信息" />
+                            <ui:Label name="v2-inspector-basics" class="v2-inspector-basics" text="—" />
+                        </ui:VisualElement>
+                    </ui:ScrollView>
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="v2-status-label" class="v2-status-label" text="" />
         </ui:VisualElement>

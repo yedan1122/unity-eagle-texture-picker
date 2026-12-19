@@ -252,8 +252,12 @@ namespace Yedan.EagleTexturePicker.Tests
                 }
                 StringAssert.Contains("Ctrl+F", doc.Q<Button>("v2-search-button").tooltip);
                 StringAssert.Contains("Space", doc.Q<Button>("v2-preview-button").tooltip);
-                float expectedRail = Mathf.Clamp(f.Controller.LeftRailWidth, 120f, 260f);
-                Assert.AreEqual(expectedRail, doc.Q("v2-left-rail").style.width.value.value);
+                Assert.AreEqual(239f, doc.Q("v2-left-rail").style.width.value.value,
+                    "Rebuilt UI uses native Eagle 239px left rail instead of old adjustable preference.");
+                Assert.IsNotNull(doc.Q("v2-inspector-rail"), "Eagle-style persistent right Inspector exists.");
+                Assert.IsNotNull(doc.Q("v2-inspector-preview"));
+                Assert.IsNotNull(doc.Q("v2-inspector-name"));
+                Assert.IsNotNull(doc.Q("v2-inspector-basics"));
                 VisualElement root = doc.Q("workbench-root");
                 Assert.IsTrue(root.ClassListContains("theme-dark"));
                 Assert.IsFalse(root.ClassListContains("theme-light"));
@@ -271,6 +275,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual("Alpha Texture.png", name.text,
                     "Bottom status uses the same filename-with-extension grammar as Eagle cards.");
                 Assert.AreEqual("128 × 64 · PNG", meta.text, "Selecting a new texture must replace stale info.");
+                Assert.AreEqual("Alpha Texture", doc.Q<Label>("v2-inspector-name").text,
+                    "Persistent right Inspector follows the selected item.");
+                StringAssert.Contains("128 × 64", doc.Q<Label>("v2-inspector-basics").text);
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 f.View.RefreshAll();
@@ -1512,9 +1519,12 @@ namespace Yedan.EagleTexturePicker.Tests
                     for (int i = 0; i < 5; i++)
                     {
                         int row = metrics.RowForItem(i);
+                        float expectedAspect = (float)ordered[i].width / ordered[i].height;
+                        float aspectTolerance = (1f + expectedAspect) /
+                            Mathf.Max(1f, metrics.Rows[row].Height) + 0.002f;
                         Assert.AreEqual((float)ordered[i].width / ordered[i].height,
-                            metrics.ItemWidth(i) / metrics.Rows[row].Height, 0.002f,
-                            "Cell aspect must follow source width/height for item " + i);
+                            metrics.ItemWidth(i) / metrics.Rows[row].Height, aspectTolerance,
+                            "Pixel-snapped cell aspect must stay within one physical pixel of source ratio for item " + i);
                     }
                     Assert.IsTrue(metrics.IsExtreme(5), "item " + ordered[5].id);
                     Assert.IsTrue(metrics.IsExtreme(6), "item " + ordered[6].id);
