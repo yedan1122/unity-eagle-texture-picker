@@ -532,6 +532,84 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
         }
 
+        [UnityTest]
+        public IEnumerator TrialSession_LifecycleHooksRestoreBeforeRebindLibraryClearSavePlayReloadAndDispose()
+        {
+            _session = new TextureTrialSession(new SolidColorDecoder(50, 130, 210), _importer);
+            UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
+                new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
+            _session.BindTarget(binding, "lib-a", _library);
+            EagleItem item = MakeItem("life", "Lifecycle", 6);
+
+            // Start and confirm one real active trial before each lifecycle action.
+            _session.RequestTrial(item, "lib-a", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            Assert.IsNotNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            _session.BindTarget(binding, "lib-a-rebound", _library);
+            Assert.AreEqual(TextureTrialPhase.Idle, _session.Phase);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.IsNotNull(_session.Candidate);
+            Assert.AreEqual(0, _session.Metrics.liveTemporaryTextures);
+
+            _session.RequestTrial(item, "lib-a-rebound", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            _session.NotifyLibraryChanged("lib-b", _library);
+            Assert.AreEqual(TextureTrialPhase.Idle, _session.Phase);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.IsNotNull(_session.Candidate);
+            Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
+
+            MethodInfo sceneSaving = typeof(TextureTrialSession).GetMethod(
+                "OnSceneSaving", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo playChanged = typeof(TextureTrialSession).GetMethod(
+                "OnPlayModeStateChanged", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo reload = typeof(TextureTrialSession).GetMethod(
+                "OnBeforeAssemblyReload", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(sceneSaving); Assert.IsNotNull(playChanged); Assert.IsNotNull(reload);
+
+            _session.RequestTrial(item, "lib-b", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            sceneSaving.Invoke(_session, new object[] { default(UnityEngine.SceneManagement.Scene), "Temp.unity" });
+            Assert.AreEqual(TextureTrialPhase.Restored, _session.Phase);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.IsNotNull(_session.Candidate);
+
+            _session.RequestTrial(item, "lib-b", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            playChanged.Invoke(_session, new object[] { PlayModeStateChange.ExitingEditMode });
+            Assert.AreEqual(TextureTrialPhase.Restored, _session.Phase);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.IsNotNull(_session.Candidate);
+
+            _session.RequestTrial(item, "lib-b", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            reload.Invoke(_session, null);
+            Assert.AreEqual(TextureTrialPhase.Restored, _session.Phase);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.IsNotNull(_session.Candidate);
+
+            _session.RequestTrial(item, "lib-b", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            _session.ClearBinding("test clear");
+            Assert.AreEqual(TextureTrialPhase.Idle, _session.Phase);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.IsNotNull(_session.Candidate);
+            TextureTrialMetrics beforeDispose = _session.Metrics;
+            Assert.AreEqual(beforeDispose.temporaryTexturesCreated, beforeDispose.temporaryTexturesReleased);
+            Assert.AreEqual(0, beforeDispose.liveTemporaryTextures);
+
+            _session.BindTarget(binding, "lib-b", _library);
+            _session.RequestTrial(item, "lib-b", _library);
+            yield return WaitTrial(_session, TextureTrialPhase.Active);
+            _session.Dispose();
+            Assert.AreEqual(TextureTrialPhase.Disposed, _session.Phase);
+            Assert.IsNull(_session.Candidate);
+            Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"));
+            Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
+            Assert.AreEqual(0, _session.Metrics.liveTemporaryTextures);
+            _session = null;
+        }
+
         [Test]
         public void TrialSession_DegradesExplicitlyWhenNoSupportedRendererUsesMaterial()
         {
@@ -677,6 +755,18 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual(DisplayStyle.None, doc.Q("v2-inspector-palette").style.display.value,
                     "Palette follows on-demand details visibility.");
                 Assert.AreEqual(DisplayStyle.None, details.style.display.value);
+                VisualElement paletteElement = doc.Q("v2-inspector-palette");
+                paletteElement.RemoveFromClassList("is-hidden");
+                view.ToggleInspectorDetailsForTests();
+                Assert.AreEqual(DisplayStyle.Flex, details.style.display.value);
+                Assert.AreEqual("收起详细信息", detailsToggle.text);
+                Assert.AreEqual(DisplayStyle.Flex, paletteElement.style.display.value,
+                    "Expanded details show the real palette when colors exist.");
+                view.ToggleInspectorDetailsForTests();
+                Assert.AreEqual(DisplayStyle.None, details.style.display.value);
+                Assert.AreEqual("详细信息", detailsToggle.text);
+                Assert.AreEqual(DisplayStyle.None, paletteElement.style.display.value,
+                    "Collapsing again must hide the color palette, not leave it above the apply row.");
                 StringAssert.Contains("Alpha", source.text);
                 StringAssert.Contains("未正式导入", source.text);
                 UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(

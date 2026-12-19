@@ -544,13 +544,20 @@ namespace Yedan.EagleTexturePicker
             };
             _trialPin.clicked += () => { _ = ToggleTrialPinAsync(); };
             _trialCompare.clicked += OpenTrialCompareAsync;
-            _inspectorDetailsToggle.clicked += () =>
-            {
-                if (_controller.SelectedItem == null)
-                    return;
-                _detailsOpen = !_detailsOpen;
-                ApplyInspectorDetailsVisibility(_controller.SelectedItem);
-            };
+            _inspectorDetailsToggle.clicked += ToggleInspectorDetails;
+        }
+
+        private void ToggleInspectorDetails()
+        {
+            if (_disposed || _controller.SelectedItem == null)
+                return;
+            _detailsOpen = !_detailsOpen;
+            ApplyInspectorDetailsVisibility(_controller.SelectedItem);
+        }
+
+        internal void ToggleInspectorDetailsForTests()
+        {
+            ToggleInspectorDetails();
         }
 
         private static VisualElement RootOf(VisualElement element)

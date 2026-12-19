@@ -695,7 +695,7 @@ namespace Yedan.EagleTexturePicker
                             overlay.materialIndex);
                     }
                 }
-                catch (Exception exception)
+                catch (Exception)
                 {
                     conflict = true;
                 }
