@@ -207,3 +207,8 @@ Pillow 对归档真实截图中线 y=h/2 做逐像素采样（非“看起来接
 - 通过Unity主窗口Ctrl+R触发TA_Work刷新（真实主窗口底部显示Compiling Scripts，DLL更新至23:54:53），工作台保留旧标签草稿提示“已重新读取最新值并恢复标签草稿。”、右栏仍为素材Inspector。
 - 真实右键图墙padding后：选中被清除，右栏立即切到“全部素材”文件夹Inspector（描述、文件数2,707、占用空间306.94MB、类型文件夹），并弹出布局/显示面板：[eagle-live/17-plugin-rightclick-after-untouched-tag-session.png](./evidence/eagle-live/17-plugin-rightclick-after-untouched-tag-session.png)。随后点击面板外关闭，真实工作台保持文件夹Inspector/三栏可用状态。
 - 这补齐了上轮实机发现的边界：打开并关闭未修改标签编辑器后不再是持久阻塞；脏草稿/忙碌/冲突/待确认/未应用/已保存保护规则仍由纯回归锁定。自动回归保持77=68通过+9跳过、桩0/0。
+
+## 21. 顶部工具栏搜索入口实屏抽查
+
+- 真实点击新三栏顶部工具栏的搜索图标（放大镜），打开深色“搜索素材”浮层：输入框蓝色焦点边框、搜索/清空操作可见：[eagle-live/18-plugin-toolbar-search-popup.png](./evidence/eagle-live/18-plugin-toolbar-search-popup.png)。关闭/退出后图墙仍为全部素材2707，文件夹Inspector与三栏保持。
+- 通过CUA后台`typeText`输入`tongue`后点击原搜索按钮位置，未观察到浮层保留/结果筛选生效：浮层已消失、列表仍2707。不将后台键盘输入算作搜索功能真实通过；搜索查询/清空/键盘交互仍需前台可验证输入与原生状态对照。工具栏搜索点击入口本身已实屏确认。
