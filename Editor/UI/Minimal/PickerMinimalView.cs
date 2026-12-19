@@ -435,8 +435,7 @@ namespace Yedan.EagleTexturePicker
             if (ReferenceEquals(evt.target, _root) || ReferenceEquals(evt.target, _frame))
             {
                 evt.StopPropagation();
-                ShowMenuAt(_commands.Build(PickerMenuSurface.Blank),
-                    new Vector2(evt.position.x, evt.position.y), _root);
+                ShowEagleCanvasLayoutMenu(new Vector2(evt.position.x, evt.position.y));
             }
         }
 
@@ -445,8 +444,7 @@ namespace Yedan.EagleTexturePicker
             if (_disposed || evt.button != 1)
                 return;
             evt.StopPropagation();
-            ShowMenuAt(_commands.Build(PickerMenuSurface.Blank),
-                new Vector2(evt.position.x, evt.position.y), _root);
+            ShowEagleCanvasLayoutMenu(new Vector2(evt.position.x, evt.position.y));
         }
 
         private void OnEditorUpdate()
