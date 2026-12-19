@@ -1,0 +1,5 @@
+unityVersion=2023.1.20f1c1
+platform=WindowsPlayer
+playerExitCode=0
+playerMarker=EAGLE_PLAYER_BOUNDARY PASS hasAttribute=True editorType=absent yedanAssemblies=Yedan.EagleTexturePicker.Annotations unityVersion=2023.1.20f1c1 platform=WindowsPlayer
+note=Player ran with -batchmode -nographics; Sprites/Default shader unsupported messages are graphics-device noise unrelated to the probe.
