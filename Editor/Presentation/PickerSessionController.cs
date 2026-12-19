@@ -61,6 +61,7 @@ namespace Yedan.EagleTexturePicker
         private bool _searchDirty;
         private double _searchDueAt;
         private string _folderId;
+        private CatalogCollectionScope _collectionScope = CatalogCollectionScope.All;
         private string _extension = string.Empty;
         private CatalogSortMode _sortMode = CatalogSortMode.RelevanceOrNewest;
         private string _selectedItemId = string.Empty;
@@ -133,6 +134,7 @@ namespace Yedan.EagleTexturePicker
         public string SearchText { get { return _searchText; } }
         public string AppliedSearch { get { return _appliedSearch; } }
         public string FolderId { get { return _folderId ?? string.Empty; } }
+        public CatalogCollectionScope CollectionScope { get { return _collectionScope; } }
         public string ExtensionFilter { get { return _extension ?? string.Empty; } }
         public CatalogSortMode SortMode { get { return _sortMode; } }
         public string SelectedItemId { get { return _selectedItemId ?? string.Empty; } }
@@ -499,11 +501,14 @@ namespace Yedan.EagleTexturePicker
 
         private CatalogQuery BuildQuery()
         {
-            return new CatalogQuery(
-                _appliedSearch ?? string.Empty,
-                string.IsNullOrEmpty(_folderId) ? null : _folderId,
-                string.IsNullOrEmpty(_extension) ? null : _extension,
-                _sortMode);
+            return new CatalogQuery
+            {
+                Search = _appliedSearch ?? string.Empty,
+                FolderId = string.IsNullOrEmpty(_folderId) ? null : _folderId,
+                Extension = string.IsNullOrEmpty(_extension) ? null : _extension,
+                SortMode = _sortMode,
+                Scope = _collectionScope
+            };
         }
 
         public static string ComputeQuerySignature(string libraryKey, CatalogQuery query)
@@ -514,7 +519,8 @@ namespace Yedan.EagleTexturePicker
             string folder = query.FolderId ?? string.Empty;
             string extension = CatalogFileFormats.NormalizeExtension(query.Extension);
             return (libraryKey ?? string.Empty) + "\n" + search + "\n" + folder + "\n" +
-                   extension + "\n" + (int)query.SortMode;
+                   extension + "\n" + (int)query.SortMode +
+                   (query.Scope == CatalogCollectionScope.All ? string.Empty : "\nscope:" + (int)query.Scope);
         }
 
         public static string ComputeQuerySignature(string libraryKey, string search, string folderId,
@@ -739,8 +745,11 @@ namespace Yedan.EagleTexturePicker
             if (!string.IsNullOrEmpty(folderId) && !_snapshot.TryGetFolder(folderId, out _))
                 return;
             string normalized = string.IsNullOrEmpty(folderId) ? null : folderId;
-            if (string.Equals(_folderId ?? string.Empty, normalized ?? string.Empty, StringComparison.Ordinal))
+            bool scopeWasFiltered = _collectionScope != CatalogCollectionScope.All;
+            if (!scopeWasFiltered &&
+                string.Equals(_folderId ?? string.Empty, normalized ?? string.Empty, StringComparison.Ordinal))
                 return;
+            _collectionScope = CatalogCollectionScope.All;
             _folderId = normalized;
             _workspace.folderId = normalized ?? string.Empty;
             if (!string.IsNullOrEmpty(normalized))
@@ -751,6 +760,33 @@ namespace Yedan.EagleTexturePicker
             MarkWorkspaceDirty();
             StartQuery();
             Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Switches to an Eagle cross-folder collection. Selecting a real
+        /// folder or All via SelectFolder resets this scope to All.
+        /// </summary>
+        public void SelectCollectionScope(CatalogCollectionScope scope)
+        {
+            if (_snapshot == null || _collectionScope == scope)
+                return;
+            _collectionScope = scope;
+            if (scope != CatalogCollectionScope.All)
+            {
+                _folderId = null;
+                if (_workspace != null)
+                    _workspace.folderId = string.Empty;
+            }
+            MarkWorkspaceDirty();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public int GetCollectionCount(CatalogCollectionScope scope)
+        {
+            if (_snapshot == null || scope == CatalogCollectionScope.All)
+                return _snapshot != null ? _snapshot.ImportableCount : 0;
+            return new CatalogQueryEngine(_snapshot).Execute(new CatalogQuery { Scope = scope }).FacetTotal;
         }
 
         public void ToggleFolderExpanded(string folderId)
@@ -828,6 +864,7 @@ namespace Yedan.EagleTexturePicker
             _searchText = string.Empty;
             _appliedSearch = string.Empty;
             _folderId = null;
+            _collectionScope = CatalogCollectionScope.All;
             _extension = string.Empty;
             if (_workspace != null)
             {

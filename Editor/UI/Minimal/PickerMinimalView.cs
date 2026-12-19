@@ -1334,7 +1334,11 @@ namespace Yedan.EagleTexturePicker
             _libraryLabel.tooltip = snapshot != null ? snapshot.LibraryPath ?? string.Empty : string.Empty;
             string toolbarTitle = "全部素材";
             CatalogFolderNode scopeFolder = null;
-            if (snapshot != null && !string.IsNullOrEmpty(_controller.FolderId) &&
+            if (_controller.CollectionScope == CatalogCollectionScope.Uncategorized)
+                toolbarTitle = "未分类";
+            else if (_controller.CollectionScope == CatalogCollectionScope.Untagged)
+                toolbarTitle = "未标签";
+            else if (snapshot != null && !string.IsNullOrEmpty(_controller.FolderId) &&
                 snapshot.TryGetFolder(_controller.FolderId, out scopeFolder) && scopeFolder != null)
                 toolbarTitle = scopeFolder.Name;
             if (!string.IsNullOrEmpty(_controller.SearchText))
@@ -1394,9 +1398,16 @@ namespace Yedan.EagleTexturePicker
             _emptyLabel.EnableInClassList("is-hidden", !noResult && !_controller.IsCatalogLoading && snapshot != null);
             _emptyLabel.style.display = noResult || (_controller.IsCatalogLoading && snapshot == null) ? DisplayStyle.Flex : DisplayStyle.None;
             if (noResult)
-                _emptyLabel.text = string.IsNullOrEmpty(_controller.SearchText) && string.IsNullOrEmpty(_controller.FolderId) && string.IsNullOrEmpty(_controller.ExtensionFilter)
-                    ? "当前素材库没有可导入的纹理。"
-                    : "没有匹配当前搜索、目录与格式条件的纹理。";
+            {
+                if (_controller.CollectionScope != CatalogCollectionScope.All &&
+                    string.IsNullOrEmpty(_controller.SearchText) && string.IsNullOrEmpty(_controller.ExtensionFilter))
+                    _emptyLabel.text = _controller.CollectionScope == CatalogCollectionScope.Uncategorized
+                        ? "未分类集合中目前没有可导入的纹理。" : "未标签集合中目前没有可导入的纹理。";
+                else
+                    _emptyLabel.text = string.IsNullOrEmpty(_controller.SearchText) && string.IsNullOrEmpty(_controller.FolderId) && string.IsNullOrEmpty(_controller.ExtensionFilter)
+                        ? "当前素材库没有可导入的纹理。"
+                        : "没有匹配当前搜索、目录与格式条件的纹理。";
+            }
             else if (_controller.IsCatalogLoading && snapshot == null)
                 _emptyLabel.text = "正在读取 EAGLE 素材库…";
         }
@@ -1512,7 +1523,12 @@ namespace Yedan.EagleTexturePicker
             CatalogSnapshot snapshot = _controller.Snapshot;
             if (snapshot == null)
                 return;
-            AddCategoryRow(null, "全部素材", string.Empty, 0, _controller.GetFolderCount(null));
+            int allCount = _controller.CollectionScope == CatalogCollectionScope.All
+                ? _controller.GetFolderCount(null)
+                : _controller.GetCollectionCount(CatalogCollectionScope.All);
+            AddCategoryRow(null, "全部素材", string.Empty, 0, allCount);
+            AddCollectionRow("未分类", CatalogCollectionScope.Uncategorized);
+            AddCollectionRow("未标签", CatalogCollectionScope.Untagged);
             var section = new Label("文件夹 (" + snapshot.FolderCount + ")");
             section.AddToClassList("v2-category-section");
             _categoryHost.Add(section);
@@ -1533,7 +1549,8 @@ namespace Yedan.EagleTexturePicker
 
         private void AddCategoryRow(CatalogFolderNode node, string label, string folderId, int depth, int count)
         {
-            bool current = string.Equals(_controller.FolderId ?? string.Empty, folderId ?? string.Empty, StringComparison.Ordinal);
+            bool current = _controller.CollectionScope == CatalogCollectionScope.All &&
+                string.Equals(_controller.FolderId ?? string.Empty, folderId ?? string.Empty, StringComparison.Ordinal);
             var row = new VisualElement();
             row.AddToClassList("v2-category-row");
             if (current)
@@ -1574,6 +1591,33 @@ namespace Yedan.EagleTexturePicker
                 if (evt.button == 1)
                     OnFolderMenu(node, new Vector2(evt.position.x, evt.position.y));
             });
+        }
+
+        private void AddCollectionRow(string label, CatalogCollectionScope scope)
+        {
+            bool current = _controller.CollectionScope == scope;
+            var row = new VisualElement();
+            row.AddToClassList("v2-category-row");
+            if (current)
+                row.AddToClassList("is-current");
+            row.style.paddingLeft = 8f;
+            row.tooltip = scope == CatalogCollectionScope.Uncategorized
+                ? "查看不属于任何文件夹的素材" : "查看尚未添加标签的素材";
+            var mark = new Label(scope == CatalogCollectionScope.Uncategorized ? "▢" : "◇");
+            mark.AddToClassList("v2-scope-mark");
+            row.Add(mark);
+            var text = new Label(label);
+            text.AddToClassList("v2-category-label");
+            row.Add(text);
+            var count = new Label(_controller.GetCollectionCount(scope).ToString());
+            count.AddToClassList("v2-category-count");
+            row.Add(count);
+            row.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (evt.button == 0)
+                    _controller.SelectCollectionScope(scope);
+            });
+            _categoryHost.Add(row);
         }
 
         private void RefreshInfoPanel()

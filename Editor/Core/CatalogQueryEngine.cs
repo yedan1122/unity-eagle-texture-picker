@@ -14,6 +14,14 @@ namespace Yedan.EagleTexturePicker
         Size = 4
     }
 
+    /// <summary>Eagle-style library collections that cut across physical folders.</summary>
+    internal enum CatalogCollectionScope
+    {
+        All = 0,
+        Uncategorized = 1,
+        Untagged = 2
+    }
+
     /// <summary>
     /// Read-only query description. The engine never mutates it, so callers
     /// may reuse one instance for repeated or concurrent Execute calls.
@@ -42,6 +50,8 @@ namespace Yedan.EagleTexturePicker
             get { return _sortMode; }
             set { _sortMode = value; }
         }
+
+        public CatalogCollectionScope Scope { get; set; }
 
         public CatalogQuery()
         {
@@ -207,6 +217,10 @@ namespace Yedan.EagleTexturePicker
                     !string.Equals(entry.Extension, extension, StringComparison.Ordinal))
                     continue;
                 if (terms.Length > 0 && !MatchesTerms(entry, terms))
+                    continue;
+                if (query.Scope == CatalogCollectionScope.Uncategorized && entry.Folders.Count > 0)
+                    continue;
+                if (query.Scope == CatalogCollectionScope.Untagged && entry.Tags.Count > 0)
                     continue;
 
                 facetTotal++;

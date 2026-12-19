@@ -126,3 +126,10 @@
 - [18-v22-real-density-slider-bottom-status.png](./18-v22-real-density-slider-bottom-status.png) 为 TA_Work 最新真实重编译画面（DLL 已刷新，说明 Unity 前台刷新后可完成编译）：顶部可见 `− ●─────── ＋  排序  搜索` 形态滑轨；底部显示 `grad2b_blueslash6.png  256 × 128 · PNG`，证明上一轮底部状态扩展名/尺寸空格修改已进入真实画面；蓝框与蓝底文件名仍正常。
 - 自动回归：真实无图形全套 **72=63通过+9跳过，0失败**；真实图形 EditorWindow panel3/3；API桩0/0。
 - 本帧无材质绑定，因此材质目标竖分隔提示尚未由此图验证；Eagle 完整侧栏导航项仍未实现。
+
+## 2026-12-19 23:48 · 功能性 Eagle 集合导航：未分类 / 未标签
+
+- 新增跨文件夹集合语义 `CatalogCollectionScope.All/Uncategorized/Untagged`：未分类=不属于任何文件夹；未标签=没有任何标签。CatalogQueryEngine 在扩展名/搜索筛选后按集合过滤，并参与计数；文件夹节点选中会重置集合范围为 All；清空筛选也会归零。查询签名在非 All 时增加 scope，防止旧结果串用。
+- 左栏新增“未分类”“未标签”真实导航行（带符号与实时计数）；点击调用控制器 `SelectCollectionScope` 执行真实查询，不是假按钮。自动测试 `EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets` 覆盖2项未分类/2项未标签、搜索叠加、签名区分；真实无图形全套 **73=64通过+9跳过，0失败**，真实图形panel3/3，API桩0/0。
+- [19-v22-real-eagle-collection-nav-rows.png](./19-v22-real-eagle-collection-nav-rows.png) 为真实 TA_Work 旧一轮编译后的可见新增导航行（全部素材2707、未分类0、未标签2707，随后目录分区）。
+- 真屏点击“未分类”实际进入空集合并显示空态；自检发现第一版范围标题仍写“全部素材”、全部素材计数被范围 facet 变为0、空态文案固定为通用句。已修正 View：范围标题显示“未分类/未标签”、All计数在特殊集合下使用真实库可导入总数、空态文案区分集合；完整回归73=64后通过，但最后一次修正的 TA_Work 重编译截图尚未补取；点击“全部素材”已恢复正常截图，不将旧标题画面作为修正通过证据。

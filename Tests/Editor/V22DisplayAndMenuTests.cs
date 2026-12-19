@@ -181,6 +181,59 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void EagleCollectionScopes_FilterCrossFolderItemsWithoutChangingFolderFacets()
+        {
+            var library = new EagleLibraryData
+            {
+                library = new EagleLibraryDescriptor { path = "F:\\lib.library", name = "lib" },
+                folders = new[]
+                {
+                    new EagleFolder { id = "tex", name = "Texture2D", children = new EagleFolder[0] },
+                    new EagleFolder { id = "storm", name = "风暴", children = new EagleFolder[0] }
+                }
+            };
+            var items = new[]
+            {
+                new EagleItem { id = "inFolderTagged", name = "a", ext = "png", width = 8, height = 8,
+                    folders = new[] { "tex" }, tags = new[] { "hero" } },
+                new EagleItem { id = "unfiledTagged", name = "b", ext = "png", width = 8, height = 8,
+                    folders = new string[0], tags = new[] { "hero" } },
+                new EagleItem { id = "inFolderUntagged", name = "c", ext = "png", width = 8, height = 8,
+                    folders = new[] { "storm" }, tags = new string[0] },
+                new EagleItem { id = "unfiledUntagged", name = "d", ext = "png", width = 8, height = 8,
+                    folders = new string[0], tags = new string[0] }
+            };
+            var engine = new CatalogQueryEngine(CatalogSnapshot.Create(library, items));
+            CatalogQueryResult all = engine.Execute(new CatalogQuery());
+            Assert.AreEqual(4, all.TotalCount);
+            CatalogQueryResult uncat = engine.Execute(new CatalogQuery { Scope = CatalogCollectionScope.Uncategorized });
+            Assert.AreEqual(2, uncat.TotalCount, "No-folder items across folders.");
+            Assert.AreEqual(2, uncat.FacetTotal);
+            Assert.IsTrue(ContainsId(uncat.Items, "unfiledTagged"));
+            Assert.IsTrue(ContainsId(uncat.Items, "unfiledUntagged"));
+            CatalogQueryResult untagged = engine.Execute(new CatalogQuery { Scope = CatalogCollectionScope.Untagged });
+            Assert.AreEqual(2, untagged.TotalCount, "Untagged items across folders.");
+            Assert.IsTrue(ContainsId(untagged.Items, "inFolderUntagged"));
+            Assert.IsTrue(ContainsId(untagged.Items, "unfiledUntagged"));
+            CatalogQueryResult textAndScope = engine.Execute(new CatalogQuery
+            {
+                Search = "b", Scope = CatalogCollectionScope.Uncategorized
+            });
+            Assert.AreEqual(1, textAndScope.TotalCount, "Search combines with collection scope.");
+            string baseSig = PickerSessionController.ComputeQuerySignature("L", new CatalogQuery());
+            string untaggedSig = PickerSessionController.ComputeQuerySignature("L",
+                new CatalogQuery { Scope = CatalogCollectionScope.Untagged });
+            Assert.AreNotEqual(baseSig, untaggedSig,
+                "Scope must invalidate/separate the query signature even with same folder/text.");
+        }
+
+        private static bool ContainsId(IReadOnlyList<EagleItem> items, string id)
+        {
+            for (int i = 0; i < items.Count; i++) if (items[i].id == id) return true;
+            return false;
+        }
+
+        [Test]
         public void MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath()
         {
             Assert.IsNull(typeof(PickerMinimalView).GetMethod("ShowMaterialHeaderChooser",
