@@ -1,0 +1,8 @@
+unityVersion=2023.1.20f1c1
+project=UnityFieldTest/TA_Work_EagleTest
+test=PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce
+scenario=real controller saves Original -> Original,DraftTag (calls 1), state Idle, workspace lastTagUndo persisted with before [Original]/after [Original,DraftTag]; Dispose while clean Saved/Idle; second controller reopens same library/workspace
+result=Passed: restore is read-only (calls still 1), state Idle/IsEditingTags false, workspace pending null, LastTagUndo restored from JSON with correct before/after, gateway tags unchanged; explicit UndoLastTagSaveAsync sends exactly one write (calls 2), restores Original, clears undo/pending from controller/workspace, notice contains 已撤销上次标签保存
+scope=real Unity controller/TagEditSession/JsonUtility workspace with fake in-memory EAGLE gateway; NOT real EAGLE or GUI
+defaultSuite=29 total, 23 passed, 0 failed, 6 opt-in skipped
+evidenceXml=unity-2023.1.20f1c1-default-suite-results.xml

@@ -2053,6 +2053,101 @@ namespace Yedan.EagleTexturePicker.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PickerController_LastTagUndo_RestoresFromWorkspaceAfterReopen_ThenUndoesOnce()
+        {
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var gateway = new UiFakeGateway
+            {
+                LibraryRoot = "Z:/EagleLastUndoRestoreTestLibrary_" + token,
+                LibraryDisplayName = "Last Undo Restore Test Library"
+            };
+            gateway.CatalogItems = new[]
+            {
+                new EagleItem
+                {
+                    id = "tag-1", name = "last_undo_probe", ext = "png",
+                    size = 300, width = 16, height = 16,
+                    tags = new[] { "Original" }, folders = new[] { "fluid" },
+                    modificationTime = 100, lastModified = 100
+                }
+            };
+            PickerSessionController first = null;
+            PickerSessionController second = null;
+            try
+            {
+                first = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(first.InitializeAsync());
+                yield return WaitForTask(first.RequestSelectItemAsync("tag-1"));
+                yield return WaitForTask(first.BeginTagEditingAsync());
+                first.AddTagToDraft("DraftTag");
+                Task<bool> saving = first.SaveTagsAsync();
+                yield return WaitForTask(saving);
+                Assert.IsTrue(saving.Result);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, first.TagState);
+                Assert.IsFalse(first.IsEditingTags);
+                Assert.IsNotNull(first.LastTagUndo);
+                Assert.AreEqual("tag-1", first.LastTagUndo.itemId);
+                Assert.AreEqual(new[] { "Original" }, first.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, first.LastTagUndo.afterTags);
+                string libraryKey = first.LibraryKey;
+                WorkspaceStateData stored = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(stored.pendingTagEdit);
+                Assert.IsNotNull(stored.lastTagUndo);
+                Assert.AreEqual("tag-1", stored.lastTagUndo.itemId);
+
+                first.Dispose();
+                first = null;
+                second = new PickerSessionController(
+                    gateway,
+                    new ProjectSettingsStore(projectRoot),
+                    new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                yield return WaitForTask(second.InitializeAsync());
+                Assert.AreEqual(libraryKey, second.LibraryKey);
+                Assert.AreEqual(TagEditState.Idle, second.TagState,
+                    "Restoring an undo record must not reopen tag editing or create a draft.");
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.AreEqual(1, gateway.UpdateTagsCalls,
+                    "Restoring the undo record must be read-only.");
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, gateway.CatalogItems[0].tags);
+                Assert.IsNotNull(second.LastTagUndo,
+                    "The undo record must survive a clean Dispose/reopen through workspace JSON.");
+                Assert.AreEqual(new[] { "Original" }, second.LastTagUndo.beforeTags);
+                Assert.AreEqual(new[] { "Original", "DraftTag" }, second.LastTagUndo.afterTags);
+                WorkspaceStateData restored = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(restored.pendingTagEdit);
+                Assert.IsNotNull(restored.lastTagUndo);
+
+                yield return WaitForTask(second.UndoLastTagSaveAsync());
+                Assert.AreEqual(2, gateway.UpdateTagsCalls,
+                    "A manual undo after reopen must send exactly one write.");
+                Assert.AreEqual(new[] { "Original" }, gateway.CatalogItems[0].tags);
+                Assert.AreEqual(TagEditState.Idle, second.TagState);
+                Assert.IsFalse(second.IsEditingTags);
+                Assert.IsNull(second.LastTagUndo);
+                Assert.IsNotNull(second.Notice);
+                StringAssert.Contains("已撤销上次标签保存", second.Notice);
+                WorkspaceStateData undone = new WorkspaceStateStore(projectRoot).Load(libraryKey);
+                Assert.IsNull(undone.pendingTagEdit);
+                Assert.IsNull(undone.lastTagUndo);
+            }
+            finally
+            {
+                if (first != null)
+                    first.Dispose();
+                if (second != null)
+                    second.Dispose();
+            }
+        }
+
         private static IEnumerator WaitForTask(Task task)
         {
             while (!task.IsCompleted)
