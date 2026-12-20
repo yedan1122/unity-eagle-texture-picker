@@ -263,6 +263,32 @@ namespace Yedan.EagleTexturePicker.Tests
                 float hairline = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
                 Assert.AreEqual(hairline, doc.Q("v2-vdivider").style.width.value.value);
                 Assert.AreEqual(hairline, doc.Q("v2-inspector-divider").style.width.value.value);
+                VisualElement vDivider = doc.Q("v2-vdivider");
+                VisualElement iDivider = doc.Q("v2-inspector-divider");
+                VisualElement vGlow = doc.Q("v2-vdivider-glow");
+                VisualElement iGlow = doc.Q("v2-inspector-divider-glow");
+                Assert.IsNotNull(vGlow);
+                Assert.IsNotNull(iGlow);
+                Assert.AreEqual(DisplayStyle.None, vGlow.style.display.value);
+                Assert.AreEqual(DisplayStyle.None, iGlow.style.display.value);
+                f.View.SetRailDividerHighlightForTests(true, false);
+                Assert.AreEqual(hairline, vDivider.style.width.value.value, 0.0001f,
+                    "Hover highlight never changes divider layout width.");
+                Assert.AreEqual(0f, vDivider.style.marginLeft.value.value, 0.0001f,
+                    "Hover highlight never adds negative margins or reflows the gallery/names.");
+                Assert.AreEqual(0f, vDivider.style.marginRight.value.value, 0.0001f);
+                Assert.AreEqual(DisplayStyle.Flex, vGlow.style.display.value);
+                Assert.AreEqual(DisplayStyle.None, iGlow.style.display.value);
+                Assert.AreEqual((2f - hairline) * -0.5f, vGlow.style.left.value.value, 0.0001f,
+                    "The blue 2px overlay expands visually outside the fixed hairline footprint.");
+                f.View.SetRailDividerHighlightForTests(false, true);
+                Assert.AreEqual(hairline, iDivider.style.width.value.value, 0.0001f);
+                Assert.AreEqual(0f, iDivider.style.marginLeft.value.value, 0.0001f);
+                Assert.AreEqual(DisplayStyle.Flex, iGlow.style.display.value);
+                Assert.AreEqual(DisplayStyle.None, vGlow.style.display.value);
+                f.View.SetRailDividerHighlightForTests(false, false);
+                Assert.AreEqual(DisplayStyle.None, vGlow.style.display.value);
+                Assert.AreEqual(DisplayStyle.None, iGlow.style.display.value);
                 foreach (string dividerName in new[] { "v2-vdivider", "v2-inspector-divider" })
                 {
                     VisualElement divider = doc.Q(dividerName);

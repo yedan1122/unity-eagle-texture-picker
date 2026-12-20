@@ -1,5 +1,11 @@
 # 变更记录
 
+### 修复分割线高亮引起缩略图名称重排（2026-12-21）
+
+- 用户反馈“高亮时似乎会影响缩略图的名字”：旧高亮在悬停/拖动时把分割线自身 `width` 从 hairline 改成2px，再以 `-0.5px` 左右负 margin 试图抵消；Unity Yoga 布局的像素取整/重排仍会在该样式变化时重新计算图墙可用宽度，导致右缘卡片的文件名重新折行或截断。
+- 高亮改为**完全不参与布局的覆盖层**：分割线本体宽高、左右 margin、背景色始终保持原 hairline/0/#313134；构造时给两条分割线各加一个绝对定位、`pickingMode=Ignore`、默认隐藏的子元素 `v2-vdivider-glow` / `v2-inspector-divider-glow`。悬停/拖动仅把覆盖层显示为 2px 亮蓝 `#3297FF` 并向左右各溢出 `(2-hairline)/2`（不改变父级几何），离开则恢复 `DisplayStyle.None`；它不接收指针事件，命中/拖动仍由 `v2-main` 现有状态机负责。
+- 验证：`MinimalView_BuildsV2LayoutAndSynchronizesSelectionInfo` 新增断言——高亮左/右分割线时本体 `style.width` 仍等于 hairline、`marginLeft/marginRight` 均0，只有对应绝对覆盖层切到 `Flex` 且 left 为 `(2-hairline)*-0.5`，关闭后两层都回到 `None`。`PickerRailResize_HoverHitAndDragClamps...` 继续通过；Unity 2023.1.20f1c1 全套 **106 项 = 93 通过、13 跳过、0 失败**，接口桩 0 警告/0 错误。运行中 Unity 已刷新加载（窗口已显示改名后的 `Texture Bridge`），真实窗口高亮未在前台鼠标下重新截图取证，但布局不变由代码/测试保证。
+
 ### 产品与窗口改名：Eagle Texture Bridge / Texture Bridge（2026-12-21）
 
 - 产品全称改为 **Eagle Texture Bridge**：Unity 包清单 `package.json.displayName`、根 README 标题、旧版品牌标题、资源缺失提示与日志前缀统一更新；Unity Project 浏览器中包路径实测显示 `Packages > Eagle Texture Bridge > Documents`。

@@ -164,6 +164,8 @@ namespace Yedan.EagleTexturePicker
         private float _railResizeStartPointerX;
         private float _railResizeStartWidth;
         private float _lastRailPointerX;
+        private VisualElement _verticalDividerGlow;
+        private VisualElement _inspectorDividerGlow;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarFilterButton;
         private readonly VisualElement _filterBar;
@@ -454,6 +456,8 @@ namespace Yedan.EagleTexturePicker
             _inspectorDivider.style.marginBottom = 0f;
             _verticalDivider.style.backgroundColor = new StyleColor(new Color32(49, 49, 52, 255));
             _inspectorDivider.style.backgroundColor = new StyleColor(new Color32(49, 49, 52, 255));
+            _verticalDividerGlow = CreateRailDividerGlow(_verticalDivider, "v2-vdivider-glow");
+            _inspectorDividerGlow = CreateRailDividerGlow(_inspectorDivider, "v2-inspector-divider-glow");
             _frame.style.borderTopWidth = hairline;
             _frame.style.borderBottomWidth = hairline;
             _frame.style.borderTopColor = new StyleColor(new Color32(47, 47, 47, 255));
@@ -613,27 +617,42 @@ namespace Yedan.EagleTexturePicker
         {
             if (divider == null)
                 return;
-            float pp = Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
-            float hairline = 1f / pp;
+            VisualElement glow = divider == _verticalDivider
+                ? _verticalDividerGlow : _inspectorDividerGlow;
+            if (glow == null)
+                return;
             if (highlighted)
             {
-                // Expand into a 2 logical-pixel blue rule while negative
-                // margins keep its flex footprint exactly at the hairline,
-                // so highlighting never shifts the gallery or either rail.
-                float thickness = 2f;
-                float inset = (hairline - thickness) * 0.5f;
-                divider.style.width = thickness;
-                divider.style.marginLeft = inset;
-                divider.style.marginRight = inset;
-                divider.style.backgroundColor = new StyleColor(new Color32(50, 151, 255, 255));
+                // Draw the 2px blue rule in an absolutely positioned,
+                // picking-ignored child. The hairline divider itself keeps
+                // its exact width/margins, so hover cannot reflow the grid or
+                // change thumbnail widths/name wrapping.
+                float pp = Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+                float overhang = (2f - 1f / pp) * 0.5f;
+                glow.style.left = -overhang;
+                glow.style.right = -overhang;
+                glow.style.display = DisplayStyle.Flex;
             }
             else
             {
-                divider.style.width = hairline;
-                divider.style.marginLeft = 0f;
-                divider.style.marginRight = 0f;
-                divider.style.backgroundColor = new StyleColor(new Color32(49, 49, 52, 255));
+                glow.style.left = 0f;
+                glow.style.right = 0f;
+                glow.style.display = DisplayStyle.None;
             }
+        }
+
+        private static VisualElement CreateRailDividerGlow(VisualElement parent, string name)
+        {
+            var glow = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
+            glow.style.position = Position.Absolute;
+            glow.style.top = 0f;
+            glow.style.bottom = 0f;
+            glow.style.left = 0f;
+            glow.style.right = 0f;
+            glow.style.backgroundColor = new StyleColor(new Color32(50, 151, 255, 255));
+            glow.style.display = DisplayStyle.None;
+            parent.Add(glow);
+            return glow;
         }
 
         private void UpdateRailDividerVisuals()
@@ -651,6 +670,13 @@ namespace Yedan.EagleTexturePicker
             if (_hotRailDivider == divider)
                 return;
             _hotRailDivider = divider;
+            UpdateRailDividerVisuals();
+        }
+
+        internal void SetRailDividerHighlightForTests(bool left, bool right)
+        {
+            _hotRailDivider = left ? PickerRailDivider.Left :
+                (right ? PickerRailDivider.Right : PickerRailDivider.None);
             UpdateRailDividerVisuals();
         }
 
