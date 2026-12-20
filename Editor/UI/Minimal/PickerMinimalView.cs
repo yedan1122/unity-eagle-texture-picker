@@ -120,15 +120,16 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorFoldersTitle;
         private readonly Label _inspectorBasics;
         private readonly VisualElement _trialPanel;
+        private readonly Label _trialChannel;
         private readonly Label _trialState;
-        private readonly Label _trialTarget;
-        private readonly Label _trialSource;
-        private readonly Label _trialScope;
+        private readonly Label _trialMessage;
+        private readonly VisualElement _trialActions;
         private readonly Button _trialRestore;
         private readonly Button _trialPin;
         private readonly Button _trialCompare;
         private readonly Button _inspectorDetailsToggle;
         private readonly VisualElement _inspectorDetails;
+        private readonly Label _trialInspectorDetails;
         private bool _detailsOpen;
         private string _detailsSelectionId = string.Empty;
 
@@ -267,15 +268,16 @@ namespace Yedan.EagleTexturePicker
             _inspectorFoldersTitle = Required<Label>(documentRoot, "v2-inspector-folders-title");
             _inspectorBasics = Required<Label>(documentRoot, "v2-inspector-basics");
             _trialPanel = Required<VisualElement>(documentRoot, "v2-trial-panel");
+            _trialChannel = Required<Label>(documentRoot, "v2-trial-channel");
             _trialState = Required<Label>(documentRoot, "v2-trial-state");
-            _trialTarget = Required<Label>(documentRoot, "v2-trial-target");
-            _trialSource = Required<Label>(documentRoot, "v2-trial-source");
-            _trialScope = Required<Label>(documentRoot, "v2-trial-scope");
+            _trialMessage = Required<Label>(documentRoot, "v2-trial-message");
+            _trialActions = Required<VisualElement>(documentRoot, "v2-trial-actions");
             _trialRestore = Required<Button>(documentRoot, "v2-trial-restore");
             _trialPin = Required<Button>(documentRoot, "v2-trial-pin");
             _trialCompare = Required<Button>(documentRoot, "v2-trial-compare");
             _inspectorDetailsToggle = Required<Button>(documentRoot, "v2-inspector-details-toggle");
             _inspectorDetails = Required<VisualElement>(documentRoot, "v2-inspector-details");
+            _trialInspectorDetails = Required<Label>(documentRoot, "v2-inspector-trial-details");
 
             _tagPanel = Required<VisualElement>(documentRoot, "v2-tag-panel");
             _tagTitle = Required<Label>(documentRoot, "v2-tag-title");
@@ -2480,7 +2482,43 @@ namespace Yedan.EagleTexturePicker
             string assetPath = _controller.GetExistingImportAssetPath(item);
             bool imported = !string.IsNullOrEmpty(assetPath) &&
                             AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath) != null;
-            return imported ? "已正式导入" : "未正式导入（试贴不会生成项目资产）";
+            return imported ? "已正式导入" : "未正式导入";
+        }
+
+        private static string TrialChannelName(UnityTargetBinding binding)
+        {
+            string propertyName = binding != null && binding.snapshot != null
+                ? binding.snapshot.materialPropertyName ?? string.Empty : string.Empty;
+            if (string.IsNullOrEmpty(propertyName))
+                return "贴图通道";
+            Material material = binding.objects != null && binding.objects.Length > 0
+                ? binding.objects[0] as Material : null;
+            Shader shader = material != null ? material.shader : null;
+            if (shader != null)
+            {
+                int count = ShaderUtil.GetPropertyCount(shader);
+                for (int i = 0; i < count; i++)
+                {
+                    if (!string.Equals(ShaderUtil.GetPropertyName(shader, i), propertyName,
+                            StringComparison.Ordinal))
+                        continue;
+                    string description = ShaderUtil.GetPropertyDescription(shader, i);
+                    if (!string.IsNullOrEmpty(description) &&
+                        !string.Equals(description, propertyName, StringComparison.Ordinal))
+                        return description;
+                    break;
+                }
+            }
+            switch (propertyName)
+            {
+                case "_MainTex": return "主纹理";
+                case "_BumpMap": return "法线";
+                case "_EmissionMap": return "自发光";
+                case "_MetallicGlossMap": return "金属度";
+                case "_OcclusionMap": return "遮蔽";
+                case "_ParallaxMap": return "高度";
+                default: return MaterialHeaderEntryAdapter.HumanizeShaderProperty(propertyName);
+            }
         }
 
         private void RefreshTrialPanel(EagleItem selected)
@@ -2490,10 +2528,12 @@ namespace Yedan.EagleTexturePicker
             _trialPanel.RemoveFromClassList("is-trying");
             _trialPanel.RemoveFromClassList("is-warning");
             bool hasTarget = _controller.HasTarget;
-            _trialPin.SetEnabled(selected != null);
             bool pinned = selected != null &&
                           string.Equals(_controller.ReferenceItemId, selected.id, StringComparison.Ordinal);
-            _trialPin.text = pinned ? "已固定候选" : "固定候选";
+            _trialPin.text = pinned ? "已固定" : "固定";
+            _trialPin.tooltip = pinned
+                ? "已固定为 A；再次点击取消固定"
+                : "固定当前纹理为 A/B 对比的 A 候选";
             _trialCompare.SetEnabled(_controller.ReferenceItem != null && selected != null &&
                                      !string.Equals(_controller.ReferenceItemId, selected.id, StringComparison.Ordinal));
             _trialCompare.tooltip = _controller.ReferenceItem == null
@@ -2502,86 +2542,93 @@ namespace Yedan.EagleTexturePicker
             if (!hasTarget)
             {
                 _trialPanel.AddToClassList("is-browse");
-                _trialState.text = "仅浏览模式 · 未绑定材质目标";
-                _trialTarget.text = "实时试贴只用于材质贴图槽位；从材质标题栏 EAGLE 入口绑定目标，或从纹理字段入口打开。";
-                _trialSource.text = selected == null
-                    ? "选择纹理后可固定 A 候选并查看预览。"
-                    : "当前候选：" + (string.IsNullOrEmpty(selected.name) ? selected.id : selected.name) +
-                      (JustifiedGridWallView.FormatCardDimensions(selected) == "—"
-                          ? string.Empty : " · " + JustifiedGridWallView.FormatCardDimensions(selected)) +
-                      (string.IsNullOrEmpty(selected.ext) ? string.Empty : " · " + selected.ext.ToUpperInvariant()) +
-                      " · " + TrialImportStatusText(selected) + " · 试贴不可用，仅浏览。";
-                _trialScope.style.display = DisplayStyle.None;
+                _trialChannel.text = "未绑定";
+                _trialChannel.tooltip = "从材质标题栏 EAGLE 入口或纹理字段入口绑定材质通道";
+                _trialState.text = string.Empty;
+                _trialMessage.text = "选择材质通道即可试贴";
+                _trialMessage.style.display = DisplayStyle.Flex;
+                _trialActions.style.display = DisplayStyle.None;
+                _trialPin.SetEnabled(false);
                 _trialRestore.SetEnabled(false);
                 _trialRestore.tooltip = "当前未绑定材质目标，没有临时试贴覆盖需要还原。";
+                _trialCompare.SetEnabled(false);
+                _trialInspectorDetails.text = (selected == null ? "候选　尚未选择纹理" :
+                    "候选　" + (string.IsNullOrEmpty(selected.name) ? selected.id : selected.name) +
+                    " · " + JustifiedGridWallView.FormatCardDimensions(selected) +
+                    " · " + TrialImportStatusText(selected)) + "\n试贴　未绑定材质通道";
+                _trialPanel.tooltip = "实时试贴仅用于已绑定的材质贴图槽位。";
                 return;
             }
             _trialPanel.RemoveFromClassList("is-browse");
+            _trialActions.style.display = DisplayStyle.Flex;
+            _trialPin.SetEnabled(selected != null);
+            UnityTargetBinding target = _controller.CurrentTarget;
+            string propertyName = target != null && target.snapshot != null
+                ? target.snapshot.materialPropertyName ?? string.Empty : string.Empty;
+            string channelName = TrialChannelName(target);
+            _trialChannel.text = channelName;
             TextureTrialStatus status = _controller.TrialStatus;
             string stateText;
+            string message = string.Empty;
             switch (status.phase)
             {
                 case TextureTrialPhase.Decoding:
-                    stateText = "正在解码原图并准备 PropertyBlock 临时覆盖（不写 Assets）…";
+                    stateText = "解码中";
                     _trialPanel.AddToClassList("is-trying");
                     break;
                 case TextureTrialPhase.Active:
-                    stateText = "试贴中 · 仅内存临时纹理 / MaterialPropertyBlock，未写项目资产";
+                    stateText = "试贴中";
                     _trialPanel.AddToClassList("is-trying");
                     break;
                 case TextureTrialPhase.Restored:
-                    stateText = "已恢复原状态 · 候选保留可重新试贴，未写项目资产";
+                    stateText = "未试贴";
                     break;
                 case TextureTrialPhase.Conflict:
-                    stateText = "试贴冲突 · 外部材质/PropertyBlock 状态已保留，未覆盖";
+                    stateText = "目标冲突";
+                    message = "目标已被外部修改，试贴已停止";
                     _trialPanel.AddToClassList("is-warning");
                     break;
                 case TextureTrialPhase.Unsupported:
-                    stateText = "实时试贴已降级 · 正式导入/应用仍可用";
+                    stateText = "不支持试贴";
+                    message = "仍可浏览和正式导入";
                     _trialPanel.AddToClassList("is-warning");
                     break;
                 case TextureTrialPhase.Failed:
-                    stateText = "试贴未启动 · 原状态保留";
+                    stateText = "加载失败";
+                    message = "试贴未启动，原状态保留";
                     _trialPanel.AddToClassList("is-warning");
                     break;
                 default:
-                    stateText = "已绑定材质目标 · 选择纹理即开始实时试贴";
+                    stateText = "未试贴";
                     break;
             }
             _trialState.text = stateText;
-            UnityTargetBinding target = _controller.CurrentTarget;
-            _trialTarget.text = "目标：" + (target != null && target.snapshot != null ? target.snapshot.label : "材质贴图槽位");
+            _trialMessage.text = message;
+            _trialMessage.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
             string phaseDetail = status.phase == TextureTrialPhase.Failed ||
                                  status.phase == TextureTrialPhase.Unsupported ||
                                  status.phase == TextureTrialPhase.Conflict
                 ? status.message
                 : string.Empty;
-            if (selected == null)
-            {
-                _trialSource.text = string.IsNullOrEmpty(phaseDetail)
-                    ? "尚未选择候选纹理。"
-                    : phaseDetail;
-            }
-            else
-            {
-                string format = (selected.ext ?? string.Empty).Trim().TrimStart('.').ToUpperInvariant();
-                string size = JustifiedGridWallView.FormatCardDimensions(selected);
-                _trialSource.text = "候选：" + (string.IsNullOrEmpty(selected.name) ? selected.id : selected.name) +
-                                    (string.IsNullOrEmpty(size) || size == "—" ? string.Empty : " · " + size) +
-                                    (string.IsNullOrEmpty(format) ? string.Empty : " · " + format) +
-                                    " · " + TrialImportStatusText(selected) +
-                                    (string.IsNullOrEmpty(phaseDetail) ? string.Empty : "\n" + phaseDetail);
-            }
             string scopeText = status.previewScope ?? string.Empty;
             if (!string.IsNullOrEmpty(status.skippedScope))
                 scopeText += (scopeText.Length > 0 ? "；" : string.Empty) + status.skippedScope;
-            _trialScope.text = scopeText;
-            _trialScope.style.display = string.IsNullOrEmpty(scopeText) ? DisplayStyle.None : DisplayStyle.Flex;
             bool canRestore = status.canRestore || status.phase == TextureTrialPhase.Conflict;
             _trialRestore.SetEnabled(canRestore);
             _trialRestore.tooltip = canRestore
                 ? "清除 MaterialPropertyBlock 临时覆盖并释放临时纹理；保留当前候选"
                 : "当前没有需要还原的试贴覆盖。";
+            string fullSummary = "目标　" + (target != null && target.snapshot != null ? target.snapshot.label : "材质贴图槽位") +
+                                 "\nShader 属性　" + propertyName +
+                                 "\n候选　" + (selected == null ? "尚未选择纹理" :
+                                     (string.IsNullOrEmpty(selected.name) ? selected.id : selected.name) +
+                                     " · " + JustifiedGridWallView.FormatCardDimensions(selected) +
+                                     " · " + TrialImportStatusText(selected)) +
+                                 (string.IsNullOrEmpty(scopeText) ? string.Empty : "\n作用域　" + scopeText) +
+                                 (string.IsNullOrEmpty(phaseDetail) ? string.Empty : "\n状态　" + phaseDetail);
+            _trialChannel.tooltip = fullSummary;
+            _trialPanel.tooltip = fullSummary;
+            _trialInspectorDetails.text = fullSummary;
         }
 
         private void RefreshFolderInspector()

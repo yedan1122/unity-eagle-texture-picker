@@ -54,15 +54,15 @@
                     <ui:ScrollView name="v2-inspector-scroll" class="v2-inspector-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-inspector-content" class="v2-inspector-content">
                             <ui:VisualElement name="v2-trial-panel" class="v2-trial-panel">
-                                <ui:Label name="v2-trial-heading" class="v2-trial-heading" text="实时试贴" />
-                                <ui:Label name="v2-trial-state" class="v2-trial-state" text="未绑定材质目标" />
-                                <ui:Label name="v2-trial-target" class="v2-trial-target" text="" />
-                                <ui:Label name="v2-trial-source" class="v2-trial-source" text="" />
-                                <ui:Label name="v2-trial-scope" class="v2-trial-scope is-hidden" text="" />
+                                <ui:VisualElement name="v2-trial-header" class="v2-trial-header">
+                                    <ui:Label name="v2-trial-channel" class="v2-trial-channel" text="未绑定" />
+                                    <ui:Label name="v2-trial-state" class="v2-trial-state" text="" />
+                                </ui:VisualElement>
+                                <ui:Label name="v2-trial-message" class="v2-trial-message" text="选择材质通道即可试贴" />
                                 <ui:VisualElement name="v2-trial-actions" class="v2-trial-actions">
-                                    <ui:Button name="v2-trial-restore" class="v2-trial-action" text="恢复原样" tooltip="清除临时 PropertyBlock 试贴并还原原状态；保留当前候选" />
-                                    <ui:Button name="v2-trial-pin" class="v2-trial-action" text="固定候选" tooltip="把当前纹理固定为 A/B 对比的 A 候选" />
-                                    <ui:Button name="v2-trial-compare" class="v2-trial-action" text="A/B 对比" tooltip="在预览中对照固定候选 A 与当前试贴 B" />
+                                    <ui:Button name="v2-trial-restore" class="v2-trial-action" text="恢复" tooltip="恢复原样：清除临时试贴并保留当前候选" />
+                                    <ui:Button name="v2-trial-pin" class="v2-trial-action" text="固定" tooltip="把当前纹理固定为 A/B 对比的 A 候选" />
+                                    <ui:Button name="v2-trial-compare" class="v2-trial-action" text="A/B" tooltip="在预览中对照固定候选 A 与当前试贴 B" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
                             <ui:VisualElement name="v2-inspector-preview-frame" class="v2-inspector-preview-frame">
@@ -93,6 +93,8 @@
                             <ui:Label name="v2-inspector-folders" class="v2-inspector-field v2-inspector-placeholder" text="未分类" />
                             <ui:Label class="v2-inspector-section" text="基本信息" />
                             <ui:Label name="v2-inspector-basics" class="v2-inspector-basics" text="—" />
+                            <ui:Label class="v2-inspector-section" text="素材与试贴" />
+                            <ui:Label name="v2-inspector-trial-details" class="v2-inspector-basics" text="—" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:ScrollView>

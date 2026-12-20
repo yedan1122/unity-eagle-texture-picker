@@ -840,20 +840,32 @@ namespace Yedan.EagleTexturePicker.Tests
                 var doc = new VisualElement();
                 layout.CloneTree(doc);
                 view = new PickerMinimalView(controller, doc, null);
+                Label channel = doc.Q<Label>("v2-trial-channel");
                 Label state = doc.Q<Label>("v2-trial-state");
-                Label source = doc.Q<Label>("v2-trial-source");
+                Label message = doc.Q<Label>("v2-trial-message");
+                Label trialDetails = doc.Q<Label>("v2-inspector-trial-details");
+                VisualElement trialActions = doc.Q("v2-trial-actions");
                 VisualElement details = doc.Q("v2-inspector-details");
                 Button detailsToggle = doc.Q<Button>("v2-inspector-details-toggle");
                 Button restore = doc.Q<Button>("v2-trial-restore");
                 Button pin = doc.Q<Button>("v2-trial-pin");
                 Button compare = doc.Q<Button>("v2-trial-compare");
-                Assert.IsNotNull(state); Assert.IsNotNull(source); Assert.IsNotNull(details);
+                Assert.IsNotNull(channel); Assert.IsNotNull(state); Assert.IsNotNull(message);
+                Assert.IsNotNull(trialDetails); Assert.IsNotNull(trialActions); Assert.IsNotNull(details);
                 Assert.IsNotNull(detailsToggle); Assert.IsNotNull(restore);
                 Assert.IsNotNull(pin); Assert.IsNotNull(compare);
-                StringAssert.Contains("仅浏览模式", state.text,
-                    "No material binding means browse-only semantics; never fake trial feedback.");
+                Assert.IsNull(doc.Q("v2-trial-source"),
+                    "Long candidate metadata is no longer rendered in the compact card.");
+                Assert.IsNull(doc.Q("v2-trial-target"));
+                Assert.IsNull(doc.Q("v2-trial-scope"));
+                StringAssert.Contains("未绑定", channel.text);
+                StringAssert.Contains("选择材质通道", message.text);
+                Assert.AreEqual(string.Empty, state.text,
+                    "Unbound card uses one short channel message; no system report.");
                 Assert.IsFalse(restore.enabledSelf);
-                Assert.IsTrue(pin.enabledSelf, "A candidate can be pinned in independent browse mode.");
+                Assert.IsFalse(pin.enabledSelf, "Trial actions stay out of browse mode.");
+                Assert.AreEqual(DisplayStyle.None, trialActions.style.display.value,
+                    "Unbound browse mode hides trial actions and gives no fake controls.");
                 Assert.IsFalse(compare.enabledSelf, "A/B compare requires a fixed A and a distinct B.");
                 Assert.Greater(doc.Q("v2-inspector-content").IndexOf(doc.Q("v2-inspector-preview-frame")),
                     doc.Q("v2-inspector-content").IndexOf(doc.Q("v2-trial-panel")),
@@ -864,6 +876,7 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreSame(details, doc.Q("v2-inspector-url").parent);
                 Assert.AreSame(details, doc.Q("v2-inspector-basics").parent);
                 Assert.AreSame(details, doc.Q("v2-inspector-tags-title").parent);
+                Assert.AreSame(details, trialDetails.parent);
                 Assert.AreEqual(DisplayStyle.None, doc.Q("v2-inspector-palette").style.display.value,
                     "Palette follows on-demand details visibility.");
                 Assert.AreEqual(DisplayStyle.None, details.style.display.value);
@@ -879,8 +892,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual("详细信息", detailsToggle.text);
                 Assert.AreEqual(DisplayStyle.None, paletteElement.style.display.value,
                     "Collapsing again must hide the color palette, not leave it above the apply row.");
-                StringAssert.Contains("Alpha", source.text);
-                StringAssert.Contains("未正式导入", source.text);
+                StringAssert.Contains("Alpha", trialDetails.text);
+                StringAssert.Contains("未正式导入", trialDetails.text);
+                StringAssert.Contains("未绑定", trialDetails.text);
                 UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
                     new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
                 controller.SetTarget(binding);
@@ -889,11 +903,24 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return null;
                 Assert.AreEqual(TextureTrialPhase.Active, controller.Trial.Phase, controller.Trial.Status.message);
                 Assert.IsTrue(restore.enabledSelf, "Active trial exposes restore-original action.");
-                StringAssert.Contains("试贴中", state.text);
-                StringAssert.Contains("MeshRenderer", doc.Q<Label>("v2-trial-scope").text);
+                Assert.AreEqual(DisplayStyle.Flex, trialActions.style.display.value);
+                Assert.IsTrue(pin.enabledSelf);
+                Assert.AreEqual("试贴中", state.text);
+                Assert.AreNotEqual("未绑定", channel.text,
+                    "Primary text is the actual current material channel name.");
+                Assert.Less(channel.text.Length, 24, "Channel name stays compact.");
+                Assert.AreEqual(DisplayStyle.None, message.style.display.value,
+                    "Normal active trial shows only channel + short state, without explanatory paragraph.");
+                StringAssert.Contains("MeshRenderer", trialDetails.text);
+                StringAssert.Contains("_MainTex", trialDetails.text);
+                StringAssert.Contains("TrialMaterial", trialDetails.text);
+                StringAssert.Contains("Alpha", trialDetails.text);
+                Assert.IsTrue(trialDetails.text.Contains("未正式导入") ||
+                              trialDetails.text.Contains("已正式导入"));
                 controller.RestoreOriginalTrial();
                 Assert.AreEqual(TextureTrialPhase.Restored, controller.Trial.Phase);
                 Assert.IsFalse(restore.enabledSelf);
+                Assert.AreEqual("未试贴", state.text);
                 Assert.IsNotNull(controller.Trial.Candidate);
             }
             finally
