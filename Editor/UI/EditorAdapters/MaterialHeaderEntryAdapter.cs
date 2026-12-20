@@ -571,7 +571,11 @@ namespace Yedan.EagleTexturePicker
             int slotCount = 0;
             var rendererTypes = new HashSet<string>(StringComparer.Ordinal);
             Renderer[] renderers;
-            try { renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true); }
+            try
+            {
+                renderers = UnityEngine.Object.FindObjectsByType<Renderer>(
+                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+            }
             catch { renderers = new Renderer[0]; }
             for (int r = 0; r < renderers.Length; r++)
             {

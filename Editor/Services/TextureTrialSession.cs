@@ -388,7 +388,11 @@ namespace Yedan.EagleTexturePicker
                 return false;
             }
             Renderer[] renderers;
-            try { renderers = UnityEngine.Object.FindObjectsOfType<Renderer>(true); }
+            try
+            {
+                renderers = UnityEngine.Object.FindObjectsByType<Renderer>(
+                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+            }
             catch (Exception exception)
             {
                 failure = "无法枚举场景 Renderer：" + exception.Message;

@@ -9,7 +9,7 @@ namespace UnityEngine
         public string name { get; set; }
         public HideFlags hideFlags { get; set; }
         public static void DestroyImmediate(Object obj) { }
-        public static T[] FindObjectsOfType<T>(bool includeInactive) where T : Object { return new T[0]; }
+        public static T[] FindObjectsByType<T>(FindObjectsInactive inactive, FindObjectsSortMode sortMode) where T : Object { return new T[0]; }
         public int GetInstanceID() { return 0; }
     }
 
@@ -73,6 +73,8 @@ namespace UnityEngine
     public class PropertyAttribute : Attribute { }
 
     public enum HideFlags { None = 0, HideAndDontSave = 61 }
+    public enum FindObjectsInactive { Exclude = 0, Include = 1 }
+    public enum FindObjectsSortMode { None = 0, InstanceID = 1 }
     public enum TextureFormat { RGBA32 = 4 }
     public enum ScaleMode { StretchToFill = 0, ScaleAndCrop = 1, ScaleToFit = 2 }
     public enum TextClipping { Overflow = 0, Clip = 1 }
