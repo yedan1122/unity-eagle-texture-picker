@@ -159,7 +159,6 @@ namespace UnityEngine.UIElements
         public int pointerId { get; set; }
         public Vector3 position { get; set; }
     }
-
     public class PointerUpEvent : EventBase
     {
         public int button { get; set; }

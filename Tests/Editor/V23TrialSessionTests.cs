@@ -33,11 +33,15 @@ namespace Yedan.EagleTexturePicker.Tests
         {
             public string LibraryPath;
             public EagleItem[] Items = new EagleItem[0];
+            public EagleFolder[] Folders = new[]
+            {
+                new EagleFolder { id = "fluid", name = "Fluid", children = new EagleFolder[0] }
+            };
             public Task<EagleLibraryData> GetLibraryAsync(CancellationToken token) =>
                 Task.FromResult(new EagleLibraryData
                 {
                     library = new EagleLibraryDescriptor { path = LibraryPath, name = "V23 Commit Library" },
-                    folders = new[] { new EagleFolder { id = "fluid", name = "Fluid", children = new EagleFolder[0] } }
+                    folders = Folders
                 });
             public Task<EagleItemPage> GetItemsPageAsync(int limit, int offset, CancellationToken token) =>
                 Task.FromResult(new EagleItemPage { items = offset == 0 ? Items : new EagleItem[0], offset = offset, limit = limit });
@@ -300,6 +304,86 @@ namespace Yedan.EagleTexturePicker.Tests
                     "User-facing ascending means smallest-first for Size.");
                 Assert.IsFalse(PickerSessionController.EffectiveQueryDescending(CatalogSortMode.RelevanceOrNewest, true),
                     "Relevance direction is not reversed to worst-match-first.");
+            }
+            finally
+            {
+                if (view != null) view.Dispose();
+                if (controller != null) controller.Dispose();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator InteractionSemantics_RailFilterFiltersLeftDirectoriesOnlyAndDensitySliderIsPointerDriven()
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            EagleItem a = MakeItem("a", "Alpha", 3);
+            EagleItem b = MakeItem("b", "Beta", 4);
+            File.WriteAllBytes(Path.Combine(_library, "images", "a.info", "Alpha.png"), EncodeSolidPng(30, 150, 220));
+            File.WriteAllBytes(Path.Combine(_library, "images", "b.info", "Beta.png"), EncodeSolidPng(180, 60, 40));
+            var gateway = new CommitGateway
+            {
+                LibraryPath = _library,
+                Items = new[] { a, b },
+                Folders = new[]
+                {
+                    new EagleFolder { id = "fluid", name = "Fluid", children = new EagleFolder[0] },
+                    new EagleFolder { id = "flames", name = "Flames", children = new EagleFolder[0] }
+                }
+            };
+            PickerSessionController controller = null;
+            PickerMinimalView view = null;
+            try
+            {
+                controller = new PickerSessionController(gateway,
+                    new ProjectSettingsStore(projectRoot), new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                Task init = controller.InitializeAsync();
+                while (!init.IsCompleted) yield return null;
+                init.GetAwaiter().GetResult();
+                Task select = controller.RequestSelectItemAsync("a");
+                while (!select.IsCompleted) yield return null;
+                select.GetAwaiter().GetResult();
+                VisualTreeAsset layout = PickerUiAssets.LoadMinimalWorkbenchLayout();
+                Assert.IsNotNull(layout);
+                var doc = new VisualElement();
+                layout.CloneTree(doc);
+                view = new PickerMinimalView(controller, doc, null);
+                TextField railFilter = doc.Q<TextField>("v2-rail-filter-input");
+                Assert.IsNotNull(railFilter);
+                Assert.AreEqual("筛选", railFilter.textEdition.placeholder);
+                StringAssert.Contains("左侧目录", doc.Q<Button>("v2-rail-filter-button").tooltip);
+                VisualElement toolbar = doc.Q("v2-top-toolbar");
+                Assert.Less(toolbar.IndexOf(doc.Q("v2-density-control")),
+                    toolbar.IndexOf(doc.Q("v2-toolbar-spacer")),
+                    "Density slider sits after title (as native Eagle) rather than being pushed into the right icon group.");
+                Assert.Less(toolbar.IndexOf(doc.Q("v2-toolbar-spacer")),
+                    toolbar.IndexOf(doc.Q("v2-toolbar-sort")));
+
+                int resultCountBefore = controller.Result != null ? controller.Result.TotalCount : -1;
+                string folderBefore = controller.FolderId;
+                string searchBefore = controller.SearchText;
+                VisualElement categoryHost = doc.Q("v2-category-host");
+                Assert.IsTrue(CollectLabelTexts(categoryHost).Contains("Fluid"));
+                Assert.IsTrue(CollectLabelTexts(categoryHost).Contains("Flames"));
+                view.SetRailCategoryFilterForTests("Flames");
+                var filteredLabels = CollectLabelTexts(categoryHost);
+                Assert.IsTrue(filteredLabels.Contains("Flames"));
+                Assert.IsFalse(filteredLabels.Contains("Fluid"),
+                    "Bottom-left filter narrows the left directory list, not the item grid query.");
+                Assert.AreEqual(resultCountBefore, controller.Result.TotalCount);
+                Assert.AreEqual(folderBefore, controller.FolderId);
+                Assert.AreEqual(searchBefore, controller.SearchText);
+                Assert.AreEqual("", controller.ExtensionFilter);
+                view.SetRailCategoryFilterForTests(string.Empty);
+                Assert.IsTrue(CollectLabelTexts(categoryHost).Contains("Fluid"));
+                Assert.IsTrue(CollectLabelTexts(categoryHost).Contains("Flames"));
+
+                view.SetDensityFromPointerForTests(5.5f);
+                Assert.AreEqual(0, view.DensityForTests, "Pointer near left end selects compact density.");
+                view.SetDensityFromPointerForTests(44f);
+                Assert.AreEqual(1, view.DensityForTests, "Pointer near middle selects standard density.");
+                view.SetDensityFromPointerForTests(82.5f);
+                Assert.AreEqual(2, view.DensityForTests, "Pointer near right end selects large density.");
             }
             finally
             {

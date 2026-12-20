@@ -14,10 +14,12 @@
                     <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-category-host" class="v2-category-host" />
                     </ui:ScrollView>
-                    <ui:VisualElement name="v2-rail-filter-row" class="v2-rail-filter-row" tooltip="打开排序、格式与显示筛选">
+                    <ui:VisualElement name="v2-rail-filter-row" class="v2-rail-filter-row" tooltip="筛选左侧目录与分类">
                         <ui:VisualElement name="v2-rail-filter-icon" class="v2-rail-filter-icon" picking-mode="Ignore" />
                         <ui:Label name="v2-rail-filter-caption" class="v2-rail-filter-caption" text="筛选" picking-mode="Ignore" />
-                        <ui:Button name="v2-rail-filter-button" class="v2-rail-filter-hit" text="" tooltip="打开排序、格式与显示筛选" />
+                        <ui:TextField name="v2-rail-filter-input" class="v2-rail-filter-input" value="" tooltip="筛选左侧目录与分类（不改变作品结果或筛选条件）" />
+                        <ui:Button name="v2-rail-filter-clear" class="v2-rail-filter-clear is-hidden" text="×" tooltip="清空目录筛选" />
+                        <ui:Button name="v2-rail-filter-button" class="v2-rail-filter-hit" text="" tooltip="筛选左侧目录与分类" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="v2-vdivider" class="v2-vdivider" picking-mode="Ignore" />
@@ -27,7 +29,6 @@
                         <ui:Button name="v2-toolbar-forward" class="v2-toolbar-nav-button" text="›" tooltip="前进到下一个文件夹" />
                         <ui:Label name="v2-toolbar-title" class="v2-toolbar-title" text="全部素材" />
                         <ui:Label name="v2-toolbar-count" class="v2-toolbar-count" text="" />
-                        <ui:VisualElement name="v2-toolbar-spacer" class="v2-toolbar-spacer" />
                         <ui:VisualElement name="v2-density-control" class="v2-density-control">
                             <ui:Button name="v2-density-minus" class="v2-density-step" text="" tooltip="减小缩略图（更紧凑）" />
                             <ui:VisualElement name="v2-density-track" class="v2-density-track">
@@ -36,6 +37,7 @@
                             </ui:VisualElement>
                             <ui:Button name="v2-density-plus" class="v2-density-step" text="" tooltip="放大缩略图" />
                         </ui:VisualElement>
+                        <ui:VisualElement name="v2-toolbar-spacer" class="v2-toolbar-spacer" />
                         <ui:Button name="v2-toolbar-sort" class="v2-toolbar-icon-button" text="" tooltip="排列方式：布局、排序方向与显示选项" />
                         <ui:Button name="v2-toolbar-filter" class="v2-toolbar-icon-button" text="" tooltip="筛选工具（Ctrl+Shift+F）" />
                         <ui:VisualElement name="v2-toolbar-search-box" class="v2-toolbar-search-box">

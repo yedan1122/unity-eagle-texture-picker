@@ -272,6 +272,7 @@ namespace UnityEngine
         public static int Min(int a, int b) { return Math.Min(a, b); }
         public static float Clamp(float value, float min, float max) { return Math.Min(max, Math.Max(min, value)); }
         public static int Clamp(int value, int min, int max) { return Math.Min(max, Math.Max(min, value)); }
+        public static float Clamp01(float value) { return value < 0f ? 0f : value > 1f ? 1f : value; }
         public static int FloorToInt(float value) { return (int)Math.Floor(value); }
         public static int CeilToInt(float value) { return (int)Math.Ceiling(value); }
         public static float Round(float value) { return (float)Math.Round(value); }

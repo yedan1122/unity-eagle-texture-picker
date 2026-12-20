@@ -40,6 +40,9 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _densityPlusButton;
         private readonly VisualElement _densityFill;
         private readonly VisualElement _densityKnob;
+        private readonly VisualElement _densityTrack;
+        private bool _densityDragging;
+        private int _densityPointerId = -1;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarFilterButton;
         private readonly Button _toolbarSearchButton;
@@ -58,6 +61,9 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _categoryHost;
         private readonly Button _railFilterButton;
         private readonly VisualElement _railFilterIcon;
+        private readonly TextField _railFilterInput;
+        private readonly Button _railFilterClear;
+        private string _categoryFilterQuery = string.Empty;
         private readonly ScrollView _categoryScroll;
         private readonly JustifiedGridWallView _grid;
         private readonly PickerCommandMenu _commands;
@@ -199,6 +205,7 @@ namespace Yedan.EagleTexturePicker
             _densityPlusButton = Required<Button>(documentRoot, "v2-density-plus");
             _densityFill = Required<VisualElement>(documentRoot, "v2-density-fill");
             _densityKnob = Required<VisualElement>(documentRoot, "v2-density-knob");
+            _densityTrack = Required<VisualElement>(documentRoot, "v2-density-track");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
             _toolbarFilterButton = Required<Button>(documentRoot, "v2-toolbar-filter");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
@@ -213,6 +220,9 @@ namespace Yedan.EagleTexturePicker
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
             _railFilterButton = Required<Button>(documentRoot, "v2-rail-filter-button");
             _railFilterIcon = Required<VisualElement>(documentRoot, "v2-rail-filter-icon");
+            _railFilterInput = Required<TextField>(documentRoot, "v2-rail-filter-input");
+            _railFilterInput.textEdition.placeholder = "筛选";
+            _railFilterClear = Required<Button>(documentRoot, "v2-rail-filter-clear");
             _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
 
             _popupLayer = Required<VisualElement>(documentRoot, "v2-popup-layer");
@@ -457,9 +467,56 @@ namespace Yedan.EagleTexturePicker
                 _controller.SetDensity(Mathf.Clamp(_controller.Density - 1, 0, 2));
             _densityPlusButton.clicked += () =>
                 _controller.SetDensity(Mathf.Clamp(_controller.Density + 1, 0, 2));
+            _densityTrack.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0)
+                    return;
+                _densityDragging = true;
+                _densityPointerId = evt.pointerId;
+                _densityTrack.CapturePointer(evt.pointerId);
+                SetDensityFromPointer(evt.position.x);
+                evt.StopPropagation();
+            });
+            _densityTrack.RegisterCallback<PointerMoveEvent>(evt =>
+            {
+                if (!_densityDragging || evt.pointerId != _densityPointerId)
+                    return;
+                SetDensityFromPointer(evt.position.x);
+                evt.StopPropagation();
+            });
+            _densityTrack.RegisterCallback<PointerUpEvent>(evt =>
+            {
+                if (!_densityDragging || evt.pointerId != _densityPointerId)
+                    return;
+                SetDensityFromPointer(evt.position.x);
+                _densityDragging = false;
+                _densityTrack.ReleasePointer(evt.pointerId);
+                _densityPointerId = -1;
+                evt.StopPropagation();
+            });
             _toolbarBackButton.clicked += () => NavigateFolderHistory(-1);
             _toolbarForwardButton.clicked += () => NavigateFolderHistory(1);
-            _railFilterButton.clicked += ShowRailFilterMenu;
+            _railFilterButton.clicked += FocusRailCategoryFilter;
+            _railFilterInput.RegisterValueChangedCallback(evt =>
+            {
+                ApplyRailCategoryFilter(evt.newValue ?? string.Empty);
+            });
+            _railFilterInput.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode == KeyCode.Escape)
+                {
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                    _railFilterInput.SetValueWithoutNotify(string.Empty);
+                    ApplyRailCategoryFilter(string.Empty);
+                }
+            });
+            _railFilterClear.clicked += () =>
+            {
+                _railFilterInput.SetValueWithoutNotify(string.Empty);
+                ApplyRailCategoryFilter(string.Empty);
+                _railFilterInput.Focus();
+            };
             _noticeLabel.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); _controller.DismissNotice(); RefreshAll(); });
 
             _searchField.RegisterValueChangedCallback(evt => _controller.SetSearchText(evt.newValue ?? string.Empty));
@@ -2213,6 +2270,53 @@ namespace Yedan.EagleTexturePicker
             return RefreshApplyButtonState();
         }
 
+        private void SetDensityFromPointer(float panelX)
+        {
+            float trackWidth = _densityTrack.resolvedStyle.width;
+            float knobWidth = _densityKnob.resolvedStyle.width;
+            if (float.IsNaN(trackWidth) || trackWidth <= 0f)
+                trackWidth = 88f;
+            if (float.IsNaN(knobWidth) || knobWidth <= 0f)
+                knobWidth = 11f;
+            float travel = Mathf.Max(1f, trackWidth - knobWidth);
+            float localX = panelX - _densityTrack.worldBound.xMin - knobWidth * 0.5f;
+            int density = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(localX / travel) * 2f), 0, 2);
+            if (density != _controller.Density)
+                _controller.SetDensity(density);
+        }
+
+        private void FocusRailCategoryFilter()
+        {
+            _railFilterInput.Focus();
+            _railFilterInput.SelectAll();
+        }
+
+        private void ApplyRailCategoryFilter(string query)
+        {
+            string normalized = query ?? string.Empty;
+            _categoryFilterQuery = normalized;
+            bool hasQuery = normalized.Length > 0;
+            _railFilterClear.EnableInClassList("is-hidden", !hasQuery);
+            _railFilterClear.style.display = hasQuery ? DisplayStyle.Flex : DisplayStyle.None;
+            RefreshCategoryTree();
+        }
+
+        internal void SetRailCategoryFilterForTests(string query)
+        {
+            _railFilterInput.SetValueWithoutNotify(query ?? string.Empty);
+            ApplyRailCategoryFilter(query ?? string.Empty);
+        }
+
+        internal int DensityForTests
+        {
+            get { return _controller.Density; }
+        }
+
+        internal void SetDensityFromPointerForTests(float panelX)
+        {
+            SetDensityFromPointer(panelX);
+        }
+
         private void UpdateBusyAndButtons()
         {
             RefreshApplyButtonState();
@@ -2239,6 +2343,40 @@ namespace Yedan.EagleTexturePicker
             CatalogSnapshot snapshot = _controller.Snapshot;
             if (snapshot == null)
                 return;
+            string query = (_categoryFilterQuery ?? string.Empty).Trim();
+            if (query.Length > 0)
+            {
+                if ("全部".IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    int filteredAllCount = _controller.CollectionScope == CatalogCollectionScope.All
+                        ? _controller.GetFolderCount(null)
+                        : _controller.GetCollectionCount(CatalogCollectionScope.All);
+                    AddCategoryRow(null, "全部", string.Empty, 0, filteredAllCount);
+                }
+                if ("未分类".IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                    AddCollectionRow("未分类", CatalogCollectionScope.Uncategorized);
+                if ("未标签".IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                    AddCollectionRow("未标签", CatalogCollectionScope.Untagged);
+                bool anyFolder = false;
+                for (int i = 0; i < snapshot.FolderRoots.Count; i++)
+                    if (FolderMatchesText(snapshot.FolderRoots[i], query))
+                        anyFolder = true;
+                if (anyFolder)
+                {
+                    var filteredSection = new Label("文件夹");
+                    filteredSection.AddToClassList("v2-category-section");
+                    _categoryHost.Add(filteredSection);
+                    for (int i = 0; i < snapshot.FolderRoots.Count; i++)
+                        AddFilteredCategoryBranch(snapshot.FolderRoots[i], query);
+                }
+                if (_categoryHost.childCount == 0)
+                {
+                    var empty = new Label("没有匹配的目录");
+                    empty.AddToClassList("v2-category-section");
+                    _categoryHost.Add(empty);
+                }
+                return;
+            }
             int allCount = _controller.CollectionScope == CatalogCollectionScope.All
                 ? _controller.GetFolderCount(null)
                 : _controller.GetCollectionCount(CatalogCollectionScope.All);
@@ -2250,6 +2388,48 @@ namespace Yedan.EagleTexturePicker
             _categoryHost.Add(section);
             for (int i = 0; i < snapshot.FolderRoots.Count; i++)
                 AddCategoryBranch(snapshot.FolderRoots[i]);
+        }
+
+        private static bool ContainsDirectoryText(string text, string query)
+        {
+            return !string.IsNullOrEmpty(text) &&
+                   text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool FolderMatchesText(CatalogFolderNode node, string query)
+        {
+            if (node == null)
+                return false;
+            if (ContainsDirectoryText(node.Name, query) || ContainsDirectoryText(node.Path, query))
+                return true;
+            for (int i = 0; i < node.Children.Count; i++)
+                if (FolderMatchesText(node.Children[i], query))
+                    return true;
+            return false;
+        }
+
+        private void AddFilteredCategoryBranch(
+            CatalogFolderNode node, string query, List<bool> ancestorEndsHere = null)
+        {
+            if (node == null || !FolderMatchesText(node, query))
+                return;
+            var matchingChildren = new List<CatalogFolderNode>();
+            for (int i = 0; i < node.Children.Count; i++)
+                if (FolderMatchesText(node.Children[i], query))
+                    matchingChildren.Add(node.Children[i]);
+            bool forceExpanded = matchingChildren.Count > 0;
+            var endsHere = ancestorEndsHere ?? new List<bool>();
+            AddCategoryRow(node, node.Name, node.Id, node.Depth, _controller.GetFolderCount(node.Id),
+                endsHere, forceExpanded);
+            for (int i = 0; i < matchingChildren.Count; i++)
+            {
+                bool lastChild = i == matchingChildren.Count - 1;
+                var childEnds = new List<bool>(endsHere.Count + 1);
+                for (int p = 0; p < endsHere.Count; p++)
+                    childEnds.Add(endsHere[p] && lastChild);
+                childEnds.Add(lastChild);
+                AddFilteredCategoryBranch(matchingChildren[i], query, childEnds);
+            }
         }
 
         private void AddCategoryBranch(CatalogFolderNode node, List<bool> ancestorEndsHere = null)
@@ -2272,7 +2452,7 @@ namespace Yedan.EagleTexturePicker
         }
 
         private void AddCategoryRow(CatalogFolderNode node, string label, string folderId, int depth, int count,
-            List<bool> ancestorEndsHere = null)
+            List<bool> ancestorEndsHere = null, bool forceExpanded = false)
         {
             bool current = _controller.CollectionScope == CatalogCollectionScope.All &&
                 string.Equals(_controller.FolderId ?? string.Empty, folderId ?? string.Empty, StringComparison.Ordinal);
@@ -2297,7 +2477,7 @@ namespace Yedan.EagleTexturePicker
             if (node != null)
             {
                 float physicalPixel = 1f / Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
-                bool expanded = node.HasChildren && _controller.IsFolderExpanded(node.Id);
+                bool expanded = node.HasChildren && (forceExpanded || _controller.IsFolderExpanded(node.Id));
                 StyleColor lineColor = new StyleColor(new Color32(70, 72, 74, 255));
                 for (int p = 0; p < guides.Count; p++)
                 {
@@ -2343,9 +2523,10 @@ namespace Yedan.EagleTexturePicker
             else if (node.HasChildren)
             {
                 var arrow = new Button(() => { _controller.ToggleFolderExpanded(node.Id); });
-                arrow.text = _controller.IsFolderExpanded(node.Id) ? "▾" : "▸";
+                bool effectiveExpanded = forceExpanded || _controller.IsFolderExpanded(node.Id);
+                arrow.text = effectiveExpanded ? "▾" : "▸";
                 arrow.AddToClassList("v2-category-arrow-button");
-                arrow.tooltip = _controller.IsFolderExpanded(node.Id) ? "收起子目录" : "展开子目录";
+                arrow.tooltip = effectiveExpanded ? "收起子目录" : "展开子目录";
                 arrow.RegisterCallback<ClickEvent>(evt => evt.StopPropagation());
                 _categoryHost.Add(row);
                 row.Add(arrow);
@@ -2360,7 +2541,7 @@ namespace Yedan.EagleTexturePicker
             }
             if (node != null)
             {
-                bool expanded = node.HasChildren && _controller.IsFolderExpanded(node.Id);
+                bool expanded = node.HasChildren && (forceExpanded || _controller.IsFolderExpanded(node.Id));
                 row.Add(CreateCategoryIcon(expanded ? PickerIconKind.FolderOpen : PickerIconKind.FolderClose));
             }
             var text = new Label(label ?? string.Empty);

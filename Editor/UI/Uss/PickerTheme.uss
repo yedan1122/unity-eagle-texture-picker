@@ -28,9 +28,15 @@
 .v2-rail-filter-row { height: 28px; flex-shrink: 0; margin-left: 9px; margin-right: 10px; margin-top: 8px; margin-bottom: 9px; padding-left: 2px; flex-direction: row; align-items: center; border-width: 1px; border-color: #2B2C2E; border-radius: 4px; background-color: #191A1C; position: relative; }
 .v2-rail-filter-row:hover { background-color: #202226; border-color: #35383E; }
 .v2-rail-filter-icon { width: 28px; height: 28px; flex-shrink: 0; margin-right: -1px; background-color: transparent; -unity-background-scale-mode: scale-to-fit; opacity: 1; }
-.v2-rail-filter-caption { color: #A6A8AB; font-size: 12px; -unity-text-align: middle-left; }
+.v2-rail-filter-caption { display: none; color: #A6A8AB; font-size: 12px; -unity-text-align: middle-left; }
 .v2-rail-filter-row:hover .v2-rail-filter-caption { color: #FFFFFF; }
-.v2-rail-filter-hit { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; margin: 0px; padding: 0px; border-width: 0px; background-color: rgba(0, 0, 0, 0); }
+.v2-rail-filter-hit { display: none; position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; margin: 0px; padding: 0px; border-width: 0px; background-color: rgba(0, 0, 0, 0); }
+.v2-rail-filter-input { flex-grow: 1; flex-shrink: 1; height: 26px; margin: 0px; padding: 0px; border-width: 0px; background-color: transparent; color: #E1E3E5; font-size: 12px; }
+.v2-rail-filter-input .unity-text-field__input { margin: 0px; padding: 0px; border-width: 0px; background-color: transparent; color: #E1E3E5; font-size: 12px; -unity-text-align: middle-left; }
+.v2-rail-filter-input .unity-text-field__input:hover { border-width: 0px; background-color: transparent; }
+.v2-rail-filter-input .unity-text-field__input:focus { border-width: 0px; background-color: transparent; }
+.v2-rail-filter-clear { width: 20px; height: 20px; flex-shrink: 0; margin-right: 3px; padding: 0px; border-width: 0px; border-radius: 10px; background-color: transparent; color: #B8BBC0; font-size: 14px; -unity-text-align: middle-center; }
+.v2-rail-filter-clear:hover { background-color: #2A2C31; color: #FFFFFF; }
 .v2-category-row { height: 25px; flex-direction: row; align-items: center; padding-right: 6px; margin-left: 4px; margin-right: 4px; border-radius: 3px; }
 .v2-category-row:hover { background-color: #2A2C31; }
 .v2-category-row.is-current { background-color: #2A2B30; color: #E1E3E5; }
