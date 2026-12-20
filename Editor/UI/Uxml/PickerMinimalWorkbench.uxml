@@ -91,8 +91,14 @@
                                 <ui:Button name="apply-button" class="v2-inspector-apply-hit" text="" tooltip="导入并选中（Enter）" />
                             </ui:VisualElement>
                             <ui:Label name="v2-notice-label" class="v2-inspector-notice is-hidden" text="" tooltip="点击关闭提示" />
-                            <ui:Label name="v2-inspector-name" class="v2-inspector-field v2-inspector-name" text="未选择素材" />
-                            <ui:Button name="v2-inspector-details-toggle" class="v2-inspector-details-toggle" text="详细信息" tooltip="按需查看注释、URL、色板、标签高级编辑、文件夹与修改时间" />
+                            <ui:VisualElement name="v2-channel-section" class="v2-channel-section is-hidden">
+                                <ui:VisualElement class="v2-channel-head">
+                                    <ui:Label name="v2-channel-title" class="v2-channel-title" text="纹理通道" />
+                                    <ui:Label name="v2-channel-count" class="v2-channel-count" text="" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="v2-channel-list" class="v2-channel-list" />
+                                <ui:Label name="v2-channel-hint" class="v2-channel-hint is-hidden" text="" />
+                            </ui:VisualElement>
                             <ui:VisualElement name="v2-inspector-details" class="v2-inspector-details is-hidden">
                             <ui:Label name="v2-inspector-annotation" class="v2-inspector-field v2-inspector-placeholder" text="添加注释" />
                             <ui:Label name="v2-inspector-url" class="v2-inspector-field v2-inspector-placeholder" text="http://" />
@@ -109,14 +115,6 @@
                             <ui:Label name="v2-inspector-basics" class="v2-inspector-basics" text="—" />
                             <ui:Label class="v2-inspector-section" text="素材与试贴" />
                             <ui:Label name="v2-inspector-trial-details" class="v2-inspector-basics" text="—" />
-                            </ui:VisualElement>
-                            <ui:VisualElement name="v2-channel-section" class="v2-channel-section is-hidden">
-                                <ui:VisualElement class="v2-channel-head">
-                                    <ui:Label name="v2-channel-title" class="v2-channel-title" text="纹理通道" />
-                                    <ui:Label name="v2-channel-count" class="v2-channel-count" text="" />
-                                </ui:VisualElement>
-                                <ui:VisualElement name="v2-channel-list" class="v2-channel-list" />
-                                <ui:Label name="v2-channel-hint" class="v2-channel-hint is-hidden" text="" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:ScrollView>

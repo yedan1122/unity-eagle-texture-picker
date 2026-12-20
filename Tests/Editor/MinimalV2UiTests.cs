@@ -311,7 +311,10 @@ namespace Yedan.EagleTexturePicker.Tests
                     "Rebuilt UI uses native Eagle 239px left rail instead of old adjustable preference.");
                 Assert.IsNotNull(doc.Q("v2-inspector-rail"), "Eagle-style persistent right Inspector exists.");
                 Assert.IsNotNull(doc.Q("v2-inspector-preview"));
-                Assert.IsNotNull(doc.Q("v2-inspector-name"));
+                Assert.IsNull(doc.Q("v2-inspector-name"),
+                    "Candidate name box is removed from the compact rail.");
+                Assert.IsNull(doc.Q("v2-inspector-details-toggle"),
+                    "Details toggle is removed so channels can fill the rail.");
                 Assert.IsNotNull(doc.Q("v2-inspector-basics"));
                 VisualElement root = doc.Q("workbench-root");
                 Assert.IsTrue(root.ClassListContains("theme-dark"));
@@ -319,17 +322,17 @@ namespace Yedan.EagleTexturePicker.Tests
 
                 Label library = doc.Q<Label>("v2-library-label");
                 f.View.RefreshAll();
-                Assert.IsFalse(string.IsNullOrEmpty(doc.Q<Label>("v2-inspector-name").text));
-                Assert.AreNotEqual("未选择图片", doc.Q<Label>("v2-inspector-name").text,
-                    "With no selected material the Inspector shows the real folder scope, never a bottom duplicate.");
+                Assert.IsTrue(doc.Q("v2-inspector-details").ClassListContains("is-hidden"));
+                Assert.AreEqual(DisplayStyle.None, doc.Q("v2-inspector-details").style.display.value,
+                    "Removed name/details rows leave the rail to preview, actions and real texture channels.");
                 StringAssert.Contains("类型　文件夹", doc.Q<Label>("v2-inspector-basics").text);
                 StringAssert.Contains("文件数", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.AreEqual("V2 Test Library", library.text);
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
                 f.View.RefreshAll();
-                Assert.AreEqual("Alpha Texture", doc.Q<Label>("v2-inspector-name").text,
-                    "Persistent right Inspector follows the selected item.");
+                Assert.AreEqual("Alpha Texture", f.Controller.SelectedItem.name);
+                StringAssert.Contains("Alpha", doc.Q<Label>("v2-inspector-trial-details").text);
                 StringAssert.Contains("128 × 64", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.AreEqual(DisplayStyle.Flex, doc.Q("v2-inspector-apply-row").style.display.value,
                     "Import/apply CTA appears directly below the selected material preview.");
@@ -340,8 +343,8 @@ namespace Yedan.EagleTexturePicker.Tests
 
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 f.View.RefreshAll();
-                Assert.AreEqual("Beta Texture", doc.Q<Label>("v2-inspector-name").text,
-                    "Selecting another texture refreshes the single Inspector without bottom duplication.");
+                Assert.AreEqual("Beta Texture", f.Controller.SelectedItem.name);
+                StringAssert.Contains("Beta", doc.Q<Label>("v2-inspector-trial-details").text);
                 StringAssert.Contains("256 × 256", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.IsNotNull(f.Controller.SelectedItem);
 

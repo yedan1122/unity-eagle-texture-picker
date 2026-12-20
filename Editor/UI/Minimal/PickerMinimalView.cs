@@ -131,7 +131,6 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _inspectorPreviewBadge;
         private readonly VisualElement _inspectorPalette;
         private string _inspectorPaletteSignature = string.Empty;
-        private readonly Label _inspectorName;
         private readonly Label _inspectorAnnotation;
         private readonly Label _inspectorUrl;
         private readonly Label _inspectorTags;
@@ -150,7 +149,6 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _trialRestore;
         private readonly Button _trialPin;
         private readonly Button _trialCompare;
-        private readonly Button _inspectorDetailsToggle;
         private readonly VisualElement _inspectorDetails;
         private readonly Label _trialInspectorDetails;
         private readonly VisualElement _channelSection;
@@ -159,8 +157,6 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _channelHint;
         internal event Action<MaterialChannelEntry> ChannelSelected;
         internal event Action<MaterialChannelEntry> ChannelRemoveRequested;
-        private bool _detailsOpen;
-        private string _detailsSelectionId = string.Empty;
 
         private readonly VisualElement _tagPanel;
         private readonly Label _tagTitle;
@@ -301,7 +297,6 @@ namespace Yedan.EagleTexturePicker
             _inspectorPreviewFrame = Required<VisualElement>(documentRoot, "v2-inspector-preview-frame");
             _inspectorPreviewBadge = Required<Label>(documentRoot, "v2-inspector-preview-badge");
             _inspectorPalette = Required<VisualElement>(documentRoot, "v2-inspector-palette");
-            _inspectorName = Required<Label>(documentRoot, "v2-inspector-name");
             _inspectorAnnotation = Required<Label>(documentRoot, "v2-inspector-annotation");
             _inspectorUrl = Required<Label>(documentRoot, "v2-inspector-url");
             _inspectorTags = Required<Label>(documentRoot, "v2-inspector-tags");
@@ -320,7 +315,6 @@ namespace Yedan.EagleTexturePicker
             _trialRestore = Required<Button>(documentRoot, "v2-trial-restore");
             _trialPin = Required<Button>(documentRoot, "v2-trial-pin");
             _trialCompare = Required<Button>(documentRoot, "v2-trial-compare");
-            _inspectorDetailsToggle = Required<Button>(documentRoot, "v2-inspector-details-toggle");
             _inspectorDetails = Required<VisualElement>(documentRoot, "v2-inspector-details");
             _trialInspectorDetails = Required<Label>(documentRoot, "v2-inspector-trial-details");
             _channelSection = Required<VisualElement>(documentRoot, "v2-channel-section");
@@ -683,20 +677,6 @@ namespace Yedan.EagleTexturePicker
             };
             _trialPin.clicked += () => { _ = ToggleTrialPinAsync(); };
             _trialCompare.clicked += OpenTrialCompareAsync;
-            _inspectorDetailsToggle.clicked += ToggleInspectorDetails;
-        }
-
-        private void ToggleInspectorDetails()
-        {
-            if (_disposed || _controller.SelectedItem == null)
-                return;
-            _detailsOpen = !_detailsOpen;
-            ApplyInspectorDetailsVisibility(_controller.SelectedItem);
-        }
-
-        internal void ToggleInspectorDetailsForTests()
-        {
-            ToggleInspectorDetails();
         }
 
         private static VisualElement RootOf(VisualElement element)
@@ -2481,7 +2461,7 @@ namespace Yedan.EagleTexturePicker
             ClosePopup();
             if (_tagOpen)
                 CloseTagPanel();
-            RememberBackgroundFocus(_inspectorName);
+            RememberBackgroundFocus(_applyButtonRow);
             _tagOpen = false;
             _tagPanel.AddToClassList("is-hidden");
             _infoOpen = true;
@@ -3232,8 +3212,7 @@ namespace Yedan.EagleTexturePicker
                 _inspectorPalette.Add(dot);
             }
             _inspectorPalette.RemoveFromClassList("is-hidden");
-            _inspectorPalette.style.display = _detailsOpen && _detailsSelectionId.Length > 0
-                ? DisplayStyle.Flex : DisplayStyle.None;
+            _inspectorPalette.style.display = DisplayStyle.None;
         }
 
         private void RefreshInspectorRail(EagleItem selected)
@@ -3254,16 +3233,8 @@ namespace Yedan.EagleTexturePicker
                 _inspectorFolders.style.display = DisplayStyle.None;
                 _inspectorFoldersTitle.style.display = DisplayStyle.None;
                 RefreshFolderInspector();
-                _detailsSelectionId = string.Empty;
-                _detailsOpen = true;
                 ApplyInspectorDetailsVisibility(null);
                 return;
-            }
-            string selectionKey = selected.id ?? string.Empty;
-            if (!string.Equals(_detailsSelectionId, selectionKey, StringComparison.Ordinal))
-            {
-                _detailsSelectionId = selectionKey;
-                _detailsOpen = false;
             }
             _inspectorUrl.style.display = DisplayStyle.Flex;
             _applyButtonRow.style.display = DisplayStyle.Flex;
@@ -3282,7 +3253,6 @@ namespace Yedan.EagleTexturePicker
             _inspectorPreviewEmpty.style.display = preview != null ? DisplayStyle.None : DisplayStyle.Flex;
             _inspectorPreviewEmpty.text = "正在加载预览…";
             RefreshInspectorPalette(selected);
-            _inspectorName.text = string.IsNullOrEmpty(selected.name) ? "未命名素材" : selected.name;
             _inspectorAnnotation.text = string.IsNullOrEmpty(selected.annotation) ? "添加注释" : selected.annotation;
             _inspectorUrl.text = string.IsNullOrEmpty(selected.url) ? "http://" : selected.url;
             _inspectorAnnotation.EnableInClassList("v2-inspector-placeholder", string.IsNullOrEmpty(selected.annotation));
@@ -3332,19 +3302,14 @@ namespace Yedan.EagleTexturePicker
 
         private void ApplyInspectorDetailsVisibility(EagleItem selected)
         {
-            bool candidateSelected = selected != null;
-            _inspectorDetailsToggle.style.display = candidateSelected ? DisplayStyle.Flex : DisplayStyle.None;
-            _inspectorDetailsToggle.text = candidateSelected
-                ? (_detailsOpen ? "收起详细信息" : "详细信息")
-                : string.Empty;
-            _inspectorDetails.style.display = _detailsOpen ? DisplayStyle.Flex : DisplayStyle.None;
-            _inspectorDetails.EnableInClassList("is-hidden", !_detailsOpen);
+            // Candidate name and the "详细信息" entry were removed from the
+            // compact Inspector rail. The old details subtree stays inert in
+            // the cloned asset (its metadata controls still exist for the
+            // side panels), so it must never occupy rail space.
+            _inspectorDetails.style.display = DisplayStyle.None;
+            _inspectorDetails.AddToClassList("is-hidden");
             if (_inspectorPalette != null)
-            {
-                bool paletteHasColors = !_inspectorPalette.ClassListContains("is-hidden");
-                _inspectorPalette.style.display = _detailsOpen && paletteHasColors
-                    ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+                _inspectorPalette.style.display = DisplayStyle.None;
         }
 
         private async Task ToggleTrialPinAsync()
@@ -3664,14 +3629,6 @@ namespace Yedan.EagleTexturePicker
         private void RefreshFolderInspector()
         {
             CatalogSnapshot snapshot = _controller.Snapshot;
-            string title = "全部";
-            if (_controller.CollectionScope == CatalogCollectionScope.Uncategorized)
-                title = "未分类";
-            else if (_controller.CollectionScope == CatalogCollectionScope.Untagged)
-                title = "未标签";
-            else if (snapshot != null && !string.IsNullOrEmpty(_controller.FolderId) &&
-                     snapshot.TryGetFolder(_controller.FolderId, out CatalogFolderNode folder) && folder != null)
-                title = folder.Name;
             int count = 0;
             long totalBytes = 0;
             if (snapshot != null)
@@ -3710,7 +3667,6 @@ namespace Yedan.EagleTexturePicker
                     totalBytes += entry.Size;
                 }
             }
-            _inspectorName.text = title;
             _inspectorAnnotation.text = "描述";
             _inspectorAnnotation.EnableInClassList("v2-inspector-placeholder", true);
             _inspectorUrl.EnableInClassList("v2-inspector-placeholder", true);

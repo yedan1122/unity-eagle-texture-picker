@@ -75,9 +75,7 @@
 .v2-trial-action { height: 22px; min-width: 44px; margin-right: 4px; padding-left: 7px; padding-right: 7px; border-width: 1px; border-color: #303338; border-radius: 4px; background-color: #222429; color: #C9CCD0; font-size: 10px; -unity-text-align: middle-center; }
 .v2-trial-action:hover { background-color: #303237; border-color: #4A4E55; color: #FFFFFF; }
 .v2-trial-action:disabled { background-color: #1C1E21; border-color: #292B2F; color: #656970; }
-.v2-inspector-details-toggle { height: 26px; margin-top: 7px; margin-bottom: 1px; padding-left: 8px; padding-right: 8px; border-width: 1px; border-color: #2E3034; border-radius: 4px; background-color: #1D1E22; color: #B8BBC0; font-size: 11px; -unity-text-align: middle-left; }
-.v2-inspector-details-toggle:hover { background-color: #25272C; border-color: #3A3D42; color: #F7F8F8; }
-.v2-channel-section { flex-shrink: 0; margin-top: 8px; margin-bottom: 4px; }
+.v2-channel-section { flex-grow: 1; flex-shrink: 0; margin-top: 8px; margin-bottom: 0px; }
 .v2-channel-head { height: 22px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 2px; padding-right: 2px; }
 .v2-channel-title { flex-grow: 1; flex-shrink: 1; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-channel-count { flex-shrink: 0; margin-left: 8px; color: #7E858F; font-size: 10px; -unity-text-align: middle-right; }
@@ -103,7 +101,6 @@
 .v2-inspector-palette { width: 156px; height: 28px; flex-shrink: 0; align-self: center; margin-top: 4px; flex-direction: row; align-items: center; justify-content: center; border-width: 1px; border-color: #2B2C2E; border-radius: 14px; background-color: #19191C; overflow: hidden; }
 .v2-inspector-palette-dot { width: 14px; height: 14px; flex-shrink: 0; margin-left: 2px; margin-right: 2px; border-radius: 7px; }
 .v2-inspector-field { min-height: 32px; margin-top: 7px; padding-left: 8px; padding-right: 8px; padding-top: 7px; padding-bottom: 7px; background-color: #19191C; border-width: 1px; border-color: #2B2C2E; border-radius: 4px; color: #E1E3E5; font-size: 13px; white-space: normal; overflow: hidden; }
-.v2-inspector-name { color: #F7F8F8; font-size: 13px; -unity-font-style: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-inspector-placeholder { color: #A2A4A7; font-size: 12px; -unity-font-style: bold; }
 .v2-inspector-add-button { height: 28px; flex-shrink: 0; margin-top: 7px; flex-direction: row; align-items: center; justify-content: center; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #2A2C31; color: #E1E3E5; font-size: 12px; position: relative; }
 .v2-inspector-add-button:hover { background-color: #303237; border-color: #4A4E55; color: #FFFFFF; }

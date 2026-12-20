@@ -1296,14 +1296,19 @@ namespace Yedan.EagleTexturePicker.Tests
                 Label trialDetails = doc.Q<Label>("v2-inspector-trial-details");
                 VisualElement trialActions = doc.Q("v2-trial-actions");
                 VisualElement details = doc.Q("v2-inspector-details");
-                Button detailsToggle = doc.Q<Button>("v2-inspector-details-toggle");
                 Button restore = doc.Q<Button>("v2-trial-restore");
                 Button pin = doc.Q<Button>("v2-trial-pin");
                 Button compare = doc.Q<Button>("v2-trial-compare");
                 Assert.IsNotNull(channel); Assert.IsNotNull(state); Assert.IsNotNull(message);
                 Assert.IsNotNull(trialDetails); Assert.IsNotNull(trialActions); Assert.IsNotNull(details);
-                Assert.IsNotNull(detailsToggle); Assert.IsNotNull(restore);
+                Assert.IsNotNull(restore);
                 Assert.IsNotNull(pin); Assert.IsNotNull(compare);
+                Assert.IsNull(doc.Q("v2-inspector-name"),
+                    "The candidate-name field is removed from the compact rail.");
+                Assert.IsNull(doc.Q("v2-inspector-details-toggle"),
+                    "The details entry is removed; channel slots now take its place.");
+                Assert.IsNull(details.parent.Q("v2-inspector-name"));
+                Assert.IsNull(details.parent.Q("v2-inspector-details-toggle"));
                 Assert.IsNull(doc.Q("v2-trial-source"),
                     "Long candidate metadata is no longer rendered in the compact card.");
                 Assert.IsNull(doc.Q("v2-trial-target"));
@@ -1330,18 +1335,20 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual(DisplayStyle.None, doc.Q("v2-inspector-palette").style.display.value,
                     "Palette follows on-demand details visibility.");
                 Assert.AreEqual(DisplayStyle.None, details.style.display.value);
+                VisualElement railContent = doc.Q("v2-inspector-content");
+                Assert.Less(railContent.IndexOf(doc.Q("v2-inspector-apply-row")),
+                    railContent.IndexOf(doc.Q("v2-channel-section")),
+                    "Texture channels move immediately below the apply action.");
+                Assert.Less(railContent.IndexOf(doc.Q("v2-channel-section")),
+                    railContent.IndexOf(details),
+                    "Channels occupy the freed area ahead of the inert hidden metadata subtree.");
                 VisualElement paletteElement = doc.Q("v2-inspector-palette");
                 paletteElement.RemoveFromClassList("is-hidden");
-                view.ToggleInspectorDetailsForTests();
-                Assert.AreEqual(DisplayStyle.Flex, details.style.display.value);
-                Assert.AreEqual("收起详细信息", detailsToggle.text);
-                Assert.AreEqual(DisplayStyle.Flex, paletteElement.style.display.value,
-                    "Expanded details show the real palette when colors exist.");
-                view.ToggleInspectorDetailsForTests();
+                view.RefreshAll();
+                yield return null;
                 Assert.AreEqual(DisplayStyle.None, details.style.display.value);
-                Assert.AreEqual("详细信息", detailsToggle.text);
                 Assert.AreEqual(DisplayStyle.None, paletteElement.style.display.value,
-                    "Collapsing again must hide the color palette, not leave it above the apply row.");
+                    "Removed details entry leaves no hidden palette occupying the channel slot area.");
                 StringAssert.Contains("Alpha", trialDetails.text);
                 StringAssert.Contains("未正式导入", trialDetails.text);
                 StringAssert.Contains("未绑定", trialDetails.text);
