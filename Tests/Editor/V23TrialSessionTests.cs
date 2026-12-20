@@ -577,10 +577,16 @@ namespace Yedan.EagleTexturePicker.Tests
                     yield return null;
                     Assert.IsFalse(channelSection.ClassListContains("is-hidden"),
                         "Channel section is visible after selecting a material/object.");
-                    Assert.AreEqual(channelGroups[0].entries.Count, channelList.childCount);
+                    Button materialGroup = channelList.Q<Button>(className: "v2-channel-group");
+                    Assert.IsNotNull(materialGroup,
+                        "Even a single Material gets a named group header above its texture slots.");
+                    StringAssert.Contains("演示物体材质", materialGroup.text);
+                    VisualElement channelRows = channelList.Q(className: "v2-channel-rows");
+                    Assert.IsNotNull(channelRows);
+                    Assert.AreEqual(channelGroups[0].entries.Count, channelRows.childCount);
                     int activeRows = 0;
                     VisualElement activeRow = null;
-                    foreach (VisualElement child in channelList.Children())
+                    foreach (VisualElement child in channelRows.Children())
                     {
                         if (!child.ClassListContains("v2-channel-row"))
                             continue;
@@ -595,10 +601,26 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.IsTrue(CollectLabelTexts(activeRow).Contains("Albedo"),
                         "The active row uses the human-readable channel name.");
                     int initialRemoveButtons = 0;
-                    foreach (VisualElement rowChild in channelList.Children())
+                    int initialThumbnails = 0;
+                    foreach (VisualElement rowChild in channelRows.Children())
                         foreach (VisualElement cell in rowChild.Children())
+                        {
                             if (cell.ClassListContains("v2-channel-row-remove"))
                                 initialRemoveButtons++;
+                            var mainButton = cell as Button;
+                            if (mainButton == null)
+                                continue;
+                            foreach (VisualElement inner in mainButton.Children())
+                            {
+                                if (!inner.ClassListContains("v2-channel-row-thumb"))
+                                    continue;
+                                initialThumbnails++;
+                                Assert.IsTrue(inner.ClassListContains("is-empty"),
+                                    "An unassigned slot shows the neutral dark thumbnail placeholder.");
+                            }
+                        }
+                    Assert.AreEqual(channelGroups[0].entries.Count, initialThumbnails,
+                        "Every channel row carries a thumbnail cell.");
                     Assert.AreEqual(0, initialRemoveButtons,
                         "Slots without a texture do not show an irrelevant remove control.");
                     MaterialChannelEntry metallic = MaterialChannelInventory.FindEntry(
@@ -617,17 +639,33 @@ namespace Yedan.EagleTexturePicker.Tests
                         view.SetMaterialChannels(channelGroups, channelMaterial,
                             metallic.propertyName, string.Empty);
                         yield return null;
+                        channelRows = channelList.Q(className: "v2-channel-rows");
                         int removeButtons = 0;
+                        int thumbnailMatches = 0;
                         string removeTooltip = string.Empty;
-                        foreach (VisualElement rowChild in channelList.Children())
+                        foreach (VisualElement rowChild in channelRows.Children())
                             foreach (VisualElement cell in rowChild.Children())
+                            {
                                 if (cell.ClassListContains("v2-channel-row-remove"))
                                 {
                                     removeButtons++;
                                     removeTooltip = cell.tooltip ?? string.Empty;
                                 }
+                                var mainButton = cell as Button;
+                                if (mainButton == null)
+                                    continue;
+                                foreach (VisualElement inner in mainButton.Children())
+                                {
+                                    var thumbnail = inner as Image;
+                                    if (thumbnail != null && thumbnail.ClassListContains("v2-channel-row-thumb") &&
+                                        ReferenceEquals(thumbnail.image, slotTexture))
+                                        thumbnailMatches++;
+                                }
+                            }
                         Assert.AreEqual(1, removeButtons,
                             "Only the real slot with a texture gets a remove control.");
+                        Assert.AreEqual(1, thumbnailMatches,
+                            "The real assigned Texture2D is shown as that row's thumbnail.");
                         StringAssert.Contains("移除", removeTooltip);
                         StringAssert.Contains("撤销", removeTooltip);
                     }

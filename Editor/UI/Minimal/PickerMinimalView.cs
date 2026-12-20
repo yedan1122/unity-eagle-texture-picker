@@ -186,6 +186,7 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _channelList;
         private readonly Label _channelCount;
         private readonly Label _channelHint;
+        private readonly HashSet<int> _collapsedChannelMaterials = new HashSet<int>();
         internal event Action<MaterialChannelEntry> ChannelSelected;
         internal event Action<MaterialChannelEntry> ChannelRemoveRequested;
 
@@ -3349,15 +3350,36 @@ namespace Yedan.EagleTexturePicker
                     MaterialChannelGroup group = groups[g];
                     if (group == null)
                         continue;
-                    if (groups.Count > 1)
+                    string materialName = string.IsNullOrEmpty(group.materialName)
+                        ? "未命名材质" : group.materialName;
+                    int materialId = group.material != null ? group.material.GetInstanceID() : 0;
+                    bool collapsed = materialId != 0 && _collapsedChannelMaterials.Contains(materialId);
+                    var materialHeader = new Button();
+                    materialHeader.AddToClassList("v2-channel-group");
+                    materialHeader.text = (collapsed ? "▸  " : "▾  ") + materialName;
+                    materialHeader.tooltip = "材质：" + materialName + "（点击展开/折叠该材质的纹理槽位）";
+                    var groupRows = new VisualElement();
+                    groupRows.AddToClassList("v2-channel-rows");
+                    if (collapsed)
+                        groupRows.style.display = DisplayStyle.None;
+                    materialHeader.clicked += () =>
                     {
-                        var materialHeader = new Label(string.IsNullOrEmpty(group.materialName)
-                            ? "材质" : group.materialName);
-                        materialHeader.AddToClassList("v2-channel-group");
-                        materialHeader.tooltip = "这个物体的材质：" + (string.IsNullOrEmpty(group.materialName)
-                            ? "未命名材质" : group.materialName);
-                        _channelList.Add(materialHeader);
-                    }
+                        bool nowCollapsed;
+                        if (materialId != 0)
+                        {
+                            nowCollapsed = !_collapsedChannelMaterials.Contains(materialId);
+                            if (nowCollapsed)
+                                _collapsedChannelMaterials.Add(materialId);
+                            else
+                                _collapsedChannelMaterials.Remove(materialId);
+                        }
+                        else
+                            nowCollapsed = groupRows.style.display.value == DisplayStyle.Flex;
+                        materialHeader.text = (nowCollapsed ? "▸  " : "▾  ") + materialName;
+                        groupRows.style.display = nowCollapsed ? DisplayStyle.None : DisplayStyle.Flex;
+                    };
+                    _channelList.Add(materialHeader);
+                    _channelList.Add(groupRows);
                     for (int e = 0; e < group.entries.Count; e++)
                     {
                         MaterialChannelEntry entry = group.entries[e];
@@ -3373,6 +3395,19 @@ namespace Yedan.EagleTexturePicker
                             row.AddToClassList("is-active");
                         var main = new Button();
                         main.AddToClassList("v2-channel-row-main");
+                        var thumb = new Image();
+                        thumb.AddToClassList("v2-channel-row-thumb");
+                        thumb.pickingMode = PickingMode.Ignore;
+                        Texture currentTexture = entry.currentTexture;
+                        Texture2D texture2D = currentTexture as Texture2D;
+                        if (texture2D != null)
+                        {
+                            thumb.image = texture2D;
+                            thumb.scaleMode = ScaleMode.ScaleToFit;
+                        }
+                        else
+                            thumb.AddToClassList("is-empty");
+                        main.Add(thumb);
                         var name = new Label(entry.displayName);
                         name.AddToClassList("v2-channel-row-name");
                         main.Add(name);
@@ -3413,7 +3448,7 @@ namespace Yedan.EagleTexturePicker
                             };
                             row.Add(remove);
                         }
-                        _channelList.Add(row);
+                        groupRows.Add(row);
                         count++;
                     }
                 }

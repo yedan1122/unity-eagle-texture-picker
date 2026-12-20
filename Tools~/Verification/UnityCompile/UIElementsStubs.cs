@@ -221,8 +221,8 @@ namespace UnityEngine.UIElements
         public Scheduler schedule { get; } = new Scheduler();
         private readonly List<VisualElement> _children = new List<VisualElement>();
 
-        public T Q<T>(string name = null) where T : VisualElement { return null; }
-        public VisualElement Q(string name, string className = null) { return null; }
+        public T Q<T>(string name = null, string className = null) where T : VisualElement { return null; }
+        public VisualElement Q(string name = null, string className = null) { return null; }
         public void Add(VisualElement child) { _children.Add(child); child.parent = this; }
         public void Insert(int index, VisualElement child) { _children.Add(child); child.parent = this; }
         public bool Remove(VisualElement child) { return _children.Remove(child); }
