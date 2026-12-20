@@ -1,5 +1,7 @@
 # EAGLE 纹理工作台 v0.6.0（Unity Editor）
 
+> **新用户使用演示（2026-12-20）**：1 分 29 秒实机视频，用「给一颗还没贴图的小球换蓝色能量纹理」演示找图、按颜色筛选、试贴、恢复、导入并应用与 Ctrl+Z 撤销；全片无底层技术术语。观看 [1600×900 MP4](Documentation~/demo/user-onboarding/EAGLE纹理工作台_新用户使用演示_1600x900.mp4)，字幕与源截图见 [user-onboarding](Documentation~/demo/user-onboarding/README.md)。
+
 面向 Unity 美术、特效与 TA 的纹理选用工作台：从材质贴图槽进入，或独立打开，在同一个窗口内完成「缩小范围 → 查看候选 → 技术检查 → 导入应用 → 核对回执」。素材库管理仍由本机 EAGLE 负责，本插件负责连接素材与当前 Unity 制作任务。
 
 > **V2.3 实时试贴工作流（2026-12-20 实施状态）**：已接入独立 `TextureTrialSession`：原图异步解码为隐藏临时纹理，仅通过 `MaterialPropertyBlock` 临时覆盖使用目标材质的 `MeshRenderer` / `SkinnedMeshRenderer` / `ParticleSystemRenderer`；不调用 `AssetDatabase`、不改持久化 Material、不重启粒子。右侧已改为紧凑 EAGLE 风格试贴通道栏：主文案只显示当前通道名（如 Albedo / 主纹理）与短状态（未试贴 / 解码中 / 试贴中 / 目标冲突 / 不支持试贴），配短动作“恢复、固定、A/B”；完整目标、Shader 属性、候选尺寸/格式/导入状态与作用域移到“详细信息”和悬停提示。正式提交前强制清除试贴覆盖，`EagleTextureImporter` 校验同 ID 已导入资产与当前原图的 SHA-256，来源变化时拒绝复用/覆盖；Undo 恢复持久化纹理。真实 **Unity 2023.1.20f1c1** 回归：无图形全套 97 项（84 通过、13 跳过、0 失败），图形 RealPanel 3/3，V2.3 图形+真实 AssetDatabase 隔离套件 15/15；真实 Mesh 与粒子渲染像素变化/恢复、Unity 临时纹理对象实际释放、无项目资产变化、已有 PropertyBlock 贴图覆盖还原、试贴期间并发其它已知 Shader 属性修改保留、不支持 Renderer 显式降级、撤销、关闭三选项语义、重绑/切库/保存/PlayMode/重载/解除生命周期钩子及紧凑通道栏界面状态已实测。**Unity 2022.3.62f2c1 未安装，按用户决定延后至公司环境验收、不作为当前阻塞；桌面截图证据是简化前的浏览/详情开合，简化后的紧凑通道栏通过真实 Unity UI 自动化验证，未做新桌面截图或人工 A/B 视觉点击验收。** 详见 [V2.3 实时试贴验收](Documentation~/acceptance/v2.3-live-trial-acceptance.md)。
