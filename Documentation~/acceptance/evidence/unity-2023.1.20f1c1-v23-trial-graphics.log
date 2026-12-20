@@ -1,18 +1,18 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
-[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-yedan" at "2026-12-20T01:23:27.5532096Z"
+[Licensing::IpcConnector] Successfully connected to the License Client on channel: "LicenseClient-yedan" at "2026-12-20T02:09:37.1889139Z"
 [Licensing::Client] Error: Code 1 while verifying Licensing Client signature (process Id: 23736, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
 [Licensing::Module] Error: LicensingClient has failed validation; ignoring
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.13.1+ca5f299
-  Session Id:              93770d2a445d4491b53b827ffc6fff14
+  Session Id:              9c1f03aa4272499e9614afcb564c3a5e
   Correlation Id:          72fdb9f4de75cd6143d0c692b9293eaf
-  External correlation Id: 1381274527349064549
+  External correlation Id: 8583532507341668598
   Machine Id:              GlSVPurCY8D0LX2EIeezaJOdSM0=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-yedan" (connect: 0.00s, validation: 0.01s, handshake: 1.54s)
-[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-yedan-notifications" at "2026-12-20T01:23:29.1075255Z"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-yedan" (connect: 0.00s, validation: 0.01s, handshake: 1.62s)
+[Licensing::IpcConnector] Successfully connected to the License Notification on channel: "LicenseClient-yedan-notifications" at "2026-12-20T02:09:38.8215468Z"
 [Licensing::Module] Error: Access token is unavailable; failed to update
-[Licensing::Client] Error: Code 500 while processing request (status: Unable to update licenses. Errors: Request (POST https://license.unity3d.com/update/poll?cmd=2&tx_id=b2dd0736714343318b473701dd3750af) failed [400 Bad Request]: Bad ULF signature - suspect foul play,Token not found in cache)
-[Licensing::Client] Error: Code 500 while updating license in client (status: Unable to update licenses. Errors: Request (POST https://license.unity3d.com/update/poll?cmd=2&tx_id=b2dd0736714343318b473701dd3750af) failed [400 Bad Request]: Bad ULF signature - suspect foul play,Token not found in cache)
+[Licensing::Client] Error: Code 500 while processing request (status: Unable to update licenses. Errors: Request (POST https://license.unity3d.com/update/poll?cmd=2&tx_id=d7436d3bdeb344e38867ea54c72c1034) failed [400 Bad Request]: Bad ULF signature - suspect foul play,Token not found in cache)
+[Licensing::Client] Error: Code 500 while updating license in client (status: Unable to update licenses. Errors: Request (POST https://license.unity3d.com/update/poll?cmd=2&tx_id=d7436d3bdeb344e38867ea54c72c1034) failed [400 Bad Request]: Bad ULF signature - suspect foul play,Token not found in cache)
 Built from '2023.1/china_unity/20f1' branch; Version is '2023.1.20f1c1 (fa3cb5b92819) revision 16399541'; Using compiler version '192829333'; Build Type 'Release'
 OS: 'Windows 11  (10.0.26200) 64bit Professional' Language: 'zh' Physical Memory: 32680 MB
 [Licensing::Client] Successfully resolved entitlements
@@ -66,12 +66,12 @@ Q:/Products/DeepSeedWorkStatesion/UnityFieldTest/TA_Work_EagleTest
     "memorysetup-temp-allocator-size-cloud-worker=32768"
     "memorysetup-temp-allocator-size-gi-baking-worker=262144"
     "memorysetup-temp-allocator-size-gfx=262144"
-Player connection [55832] Host "[IP] 192.168.50.30 [Port] 55505 [Flags] 2 [Guid] 1706403905 [EditorId] 1706403905 [Version] 1048832 [Id] WindowsEditor(7,YedanPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined multi-casting on [225.0.0.222:54997]...
+Player connection [88752] Host "[IP] 192.168.50.30 [Port] 55505 [Flags] 2 [Guid] 2492493137 [EditorId] 2492493137 [Version] 1048832 [Id] WindowsEditor(7,YedanPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined multi-casting on [225.0.0.222:54997]...
 
-Player connection [55832] Host "[IP] 192.168.50.30 [Port] 55505 [Flags] 2 [Guid] 1706403905 [EditorId] 1706403905 [Version] 1048832 [Id] WindowsEditor(7,YedanPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [88752] Host "[IP] 192.168.50.30 [Port] 55505 [Flags] 2 [Guid] 2492493137 [EditorId] 2492493137 [Version] 1048832 [Id] WindowsEditor(7,YedanPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined alternative multi-casting on [225.0.0.222:34997]...
 
 [Physics::Module] Initialized MultithreadedJobDispatcher with 7 workers.
-[Package Manager] Connected to IPC stream "Upm-23328" after 0.4 seconds.
+[Package Manager] Connected to IPC stream "Upm-7208" after 0.4 seconds.
 Library Redirect Path: Library/[Licensing::Client] Successfully resolved entitlements
 [Package Manager] Restoring resolved packages state from cache
 [Licensing::Client] Successfully resolved entitlement details
@@ -130,7 +130,7 @@ Library Redirect Path: Library/[Licensing::Client] Successfully resolved entitle
 [Subsystems] No new subsystems found in resolved package list.
 Package Manager log level set to [2]
 [Package Manager] Done registering packages in 0.07 seconds
-Refreshing native plugins compatible for Editor in 7.13 ms, found 6 plugins.
+Refreshing native plugins compatible for Editor in 7.30 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 2023.1.20f1c1 (fa3cb5b92819)
 [Subsystems] Discovering subsystems at path C:/Program Files/Unity 2023.1.20f1c1/Editor/Data/Resources/UnitySubsystems
@@ -147,7 +147,7 @@ Initialize mono
 Mono path[0] = 'C:/Program Files/Unity 2023.1.20f1c1/Editor/Data/Managed'
 Mono path[1] = 'C:/Program Files/Unity 2023.1.20f1c1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity 2023.1.20f1c1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56328
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56208
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 ImportWorker Server TCP listen port: 0
@@ -155,39 +155,39 @@ AcceleratorClientConnectionCallback - disconnected - :0
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity 2023.1.20f1c1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.004281 seconds.
+Registered in 0.003938 seconds.
 - Loaded All Assemblies, in  0.387 seconds
 Native extension for WindowsStandalone target not found
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.276 seconds
-Domain Reload Profiling: 660ms
-	BeginReloadAssembly (126ms)
+- Finished resetting the current domain, in  0.288 seconds
+Domain Reload Profiling: 672ms
+	BeginReloadAssembly (131ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
 		CreateAndSetChildDomain (1ms)
 	RebuildCommonClasses (34ms)
-	RebuildNativeTypeToScriptingClass (12ms)
+	RebuildNativeTypeToScriptingClass (11ms)
 	initialDomainReloadingComplete (53ms)
-	LoadAllAssembliesAndSetupDomain (158ms)
-		LoadAssemblies (122ms)
+	LoadAllAssembliesAndSetupDomain (154ms)
+		LoadAssemblies (128ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (152ms)
-			TypeCache.Refresh (151ms)
-				TypeCache.ScanAssembly (139ms)
+		AnalyzeDomain (148ms)
+			TypeCache.Refresh (147ms)
+				TypeCache.ScanAssembly (135ms)
 			ScanForSourceGeneratedMonoScriptInfo (0ms)
 			ResolveRequiredComponents (0ms)
-	FinalizeReload (277ms)
+	FinalizeReload (288ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (232ms)
+		SetupLoadedEditorAssemblies (243ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (8ms)
+			InitializePlatformSupportModulesInManaged (9ms)
 			SetLoadedEditorAssemblies (4ms)
 			BeforeProcessingInitializeOnLoad (7ms)
-			ProcessInitializeOnLoadAttributes (161ms)
-			ProcessInitializeOnLoadMethodAttributes (52ms)
+			ProcessInitializeOnLoadAttributes (170ms)
+			ProcessInitializeOnLoadMethodAttributes (53ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -198,104 +198,104 @@ Application.AssetDatabase Initial Refresh Start
 Starting: C:\Program Files\Unity 2023.1.20f1c1\Editor\Data\bee_backend.exe --dont-print-to-structured-log --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: Q:/Products/DeepSeedWorkStatesion/UnityFieldTest/TA_Work_EagleTest
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 0s121ms
-*** Tundra build success (0.08 seconds), 0 items updated, 399 evaluated
-AssetDatabase: script compilation time: 0.529189s
+ExitCode: 0 Duration: 0s127ms
+*** Tundra build success (0.09 seconds), 0 items updated, 399 evaluated
+AssetDatabase: script compilation time: 0.565875s
 Begin MonoManager ReloadAssembly
-- Loaded All Assemblies, in  0.855 seconds
-Refreshing native plugins compatible for Editor in 2.31 ms, found 6 plugins.
+- Loaded All Assemblies, in  0.897 seconds
+Refreshing native plugins compatible for Editor in 2.72 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Refreshing native plugins compatible for Editor in 2.36 ms, found 6 plugins.
+Refreshing native plugins compatible for Editor in 3.19 ms, found 6 plugins.
 Native extension for WindowsStandalone target not found
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.596 seconds
-Domain Reload Profiling: 1448ms
-	BeginReloadAssembly (278ms)
+- Finished resetting the current domain, in  0.613 seconds
+Domain Reload Profiling: 1506ms
+	BeginReloadAssembly (299ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (5ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (30ms)
+		CreateAndSetChildDomain (34ms)
 	RebuildCommonClasses (36ms)
-	RebuildNativeTypeToScriptingClass (10ms)
+	RebuildNativeTypeToScriptingClass (11ms)
 	initialDomainReloadingComplete (27ms)
-	LoadAllAssembliesAndSetupDomain (500ms)
-		LoadAssemblies (288ms)
+	LoadAllAssembliesAndSetupDomain (520ms)
+		LoadAssemblies (299ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (307ms)
-			TypeCache.Refresh (288ms)
-				TypeCache.ScanAssembly (277ms)
+		AnalyzeDomain (323ms)
+			TypeCache.Refresh (305ms)
+				TypeCache.ScanAssembly (293ms)
 			ScanForSourceGeneratedMonoScriptInfo (14ms)
 			ResolveRequiredComponents (4ms)
-	FinalizeReload (596ms)
+	FinalizeReload (614ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (400ms)
+		SetupLoadedEditorAssemblies (415ms)
 			LogAssemblyErrors (0ms)
 			InitializePlatformSupportModulesInManaged (6ms)
 			SetLoadedEditorAssemblies (4ms)
-			BeforeProcessingInitializeOnLoad (73ms)
-			ProcessInitializeOnLoadAttributes (282ms)
-			ProcessInitializeOnLoadMethodAttributes (28ms)
+			BeforeProcessingInitializeOnLoad (71ms)
+			ProcessInitializeOnLoadAttributes (297ms)
+			ProcessInitializeOnLoadMethodAttributes (30ms)
 			AfterProcessingInitializeOnLoad (7ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (9ms)
-Asset Pipeline Refresh (id=c067f55d103432c41b6eb745a84f7e97): Total: 2.775 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+		AwakeInstancesAfterBackupRestoration (11ms)
+Asset Pipeline Refresh (id=0404a9559ee791c41a545efb4039cf8e): Total: 2.908 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=701 ms
+		Asset DB Process Time: managed=0 ms, native=733 ms
 		Asset DB Callback time: managed=21 ms, native=0 ms
-		Scripting: domain reloads=1, domain reload time=1490 ms, compile time=529 ms, other=31 ms
+		Scripting: domain reloads=1, domain reload time=1552 ms, compile time=566 ms, other=33 ms
 		Project Asset Count: scripts=4011, non-scripts=724
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
 	InvokeCustomDependenciesCallbacks: 0.000ms
-	InvokePackagesCallback: 1.509ms
-	ApplyChangesToAssetFolders: 0.275ms
-	Scan: 28.470ms
-	OnSourceAssetsModified: 0.003ms
-	GetAllGuidsForCategorization: 0.737ms
-	CategorizeAssets: 86.789ms
-	ImportOutOfDateAssets: 622.860ms (76.484ms without children)
-		CompileScripts: 529.284ms
+	InvokePackagesCallback: 1.515ms
+	ApplyChangesToAssetFolders: 0.627ms
+	Scan: 32.160ms
+	OnSourceAssetsModified: 0.002ms
+	GetAllGuidsForCategorization: 0.658ms
+	CategorizeAssets: 90.799ms
+	ImportOutOfDateAssets: 640.297ms (57.624ms without children)
+		CompileScripts: 565.975ms
 		ReloadNativeAssets: 0.000ms
-		UnloadImportedAssets: 14.097ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.273ms
-		InitializingProgressBar: 0.001ms
-		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
-		OnDemandSchedulerStart: 1.721ms
-	PostProcessAllAssets: 21.694ms
+		UnloadImportedAssets: 14.336ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.246ms
+		InitializingProgressBar: 0.000ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 1.115ms
+	PostProcessAllAssets: 21.327ms
 	GatherAllCurrentPrimaryArtifactRevisions: 0.000ms
-	UnloadStreamsBegin: 0.346ms
-	PersistCurrentRevisions: 0.147ms
+	UnloadStreamsBegin: 0.206ms
+	PersistCurrentRevisions: 0.142ms
 	UnloadStreamsEnd: 0.001ms
-	GenerateScriptTypeHashes: 0.311ms
-	Untracked: 2011.909ms
+	GenerateScriptTypeHashes: 0.296ms
+	Untracked: 2120.017ms
 Application.AssetDatabase Initial Refresh End
-Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
-Scanning for USB devices : 4.130ms
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Scanning for USB devices : 4.440ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-TA_Work
 Unloading 13 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 61 unused Assets / (0.7 MB). Loaded Objects now: 3915.
-Memory consumption went from 115.1 MB to 114.4 MB.
-Total: 5.385100 ms (FindLiveObjects: 0.481600 ms CreateObjectMapping: 0.306600 ms MarkObjects: 4.202700 ms  DeleteObjects: 0.393000 ms)
+Memory consumption went from 115.2 MB to 114.5 MB.
+Total: 4.129900 ms (FindLiveObjects: 0.236900 ms CreateObjectMapping: 0.203300 ms MarkObjects: 3.323100 ms  DeleteObjects: 0.365400 ms)
 
-[Project] Loading completed in 9.275 seconds
-	Project init time: 				4.714 seconds
+[Project] Loading completed in 9.879 seconds
+	Project init time: 				4.840 seconds
 		Template init time: 		0.000 seconds
-		Package Manager init time: 		0.370 seconds
-		Asset Database init time: 		0.153 seconds
+		Package Manager init time: 		0.360 seconds
+		Asset Database init time: 		0.160 seconds
 		Global illumination init time: 	0.002 seconds
-		Assemblies load time: 			0.672 seconds
-		Unity extensions init time: 	0.003 seconds
+		Assemblies load time: 			0.684 seconds
+		Unity extensions init time: 	0.002 seconds
 		Asset Database refresh time: 	0.000 seconds
-	Scene opening time: 			0.339 seconds
-##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797729816654,"processId":23328,"projectLoad":9.274908,"projectInit":4.7139308,"templateInit":0.0,"packageManagerInit":0.3702555,"assetDatabaseInit":0.1527401,"globalIlluminationInit":0.0022715,"assembliesLoad":0.6715206,"unityExtensionsInit":0.0029606,"assetDatabaseRefresh":0.0,"sceneOpening":0.3393196}
-##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797729816654,"processId":23328,"editorVersion":"2023.1.20f1c1 (fa3cb5b92819)","branch":"2023.1/china_unity/20f1","buildType":"Release","platform":"Windows"}
+	Scene opening time: 			0.364 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797732586506,"processId":7208,"projectLoad":9.878954199999999,"projectInit":4.8399623,"templateInit":0.0,"packageManagerInit":0.3601351,"assetDatabaseInit":0.1603495,"globalIlluminationInit":0.0021857,"assembliesLoad":0.6837981,"unityExtensionsInit":0.0023501,"assetDatabaseRefresh":0.0,"sceneOpening":0.3638041}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797732586506,"processId":7208,"editorVersion":"2023.1.20f1c1 (fa3cb5b92819)","branch":"2023.1/china_unity/20f1","buildType":"Release","platform":"Windows"}
 Running tests for ExecutionSettings with details:
 targetPlatform = 
 playerHeartbeatTimeout = 600
@@ -322,24 +322,24 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 (Filename: ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEditor.TestRunner/CommandLineTest/Executer.cs Line: 53)
 
 [UnityConnectServicesConfig] config is NOT valid, switching to default
-Created GICache directory at C:/Users/yedan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.019s, timestamps: [9.287 - 9.306]
+Created GICache directory at C:/Users/yedan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.025s, timestamps: [9.890 - 9.916]
 gi::BakeBackendSwitch: switching bake backend from 3 to 1.
 [00:00:00] Builtin Sky manager started.
 [00:00:00] Finished 1 Bake Ambient Probe job (0.00s execute, 0.00s integrate, 0.07s wallclock)
-[00:00:00] Finished 1 Bake Ambient Probe job (0.00s execute, 0.00s integrate, 0.05s wallclock)
+[00:00:00] Finished 1 Bake Ambient Probe job (0.00s execute, 0.00s integrate, 0.06s wallclock)
 Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 1 unused Assets / (0.5 KB). Loaded Objects now: 3935.
-Memory consumption went from 111.3 MB to 111.3 MB.
-Total: 4.301500 ms (FindLiveObjects: 0.119800 ms CreateObjectMapping: 0.134800 ms MarkObjects: 4.024400 ms  DeleteObjects: 0.021400 ms)
+Memory consumption went from 111.4 MB to 111.4 MB.
+Total: 4.694900 ms (FindLiveObjects: 0.173700 ms CreateObjectMapping: 0.174200 ms MarkObjects: 4.325100 ms  DeleteObjects: 0.020600 ms)
 
 [00:00:00] Finished 1 Bake Ambient Probe job (0.00s execute, 0.00s integrate, 0.06s wallclock)
-[V23-TRIAL-METRICS] selections=6 wallMs=60.8 lastRoundTripMs=2.36 peakRoundTripMs=9.39 tempBytesPeak=256 tempTexturesCreated=6 released=5 profilerCpuBefore=116520533 profilerCpuAfter=116527295 profilerGpuBefore=20792014 profilerGpuAfter=20137070
+[V23-TRIAL-METRICS] selections=6 wallMs=60.8 lastRoundTripMs=2.82 peakRoundTripMs=9.55 tempBytesPeak=256 tempTexturesCreated=6 released=5 profilerCpuBefore=116621303 profilerCpuAfter=116631337 profilerGpuBefore=20792014 profilerGpuAfter=20137070
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Yedan.EagleTexturePicker.Tests.V23TrialSessionTests/<TrialMetrics_TrackContinuousSamplingRoundTripAndOwnedTextureRelease>d__23:MoveNext () (at ./Packages/com.yedan.eagle-texture-picker/Tests/Editor/V23TrialSessionTests.cs:519)
+Yedan.EagleTexturePicker.Tests.V23TrialSessionTests/<TrialMetrics_TrackContinuousSamplingRoundTripAndOwnedTextureRelease>d__23:MoveNext () (at ./Packages/com.yedan.eagle-texture-picker/Tests/Editor/V23TrialSessionTests.cs:529)
 UnityEngine.TestTools.TestEnumerator/<Execute>d__7:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44)
 UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:78)
 UnityEngine.TestTools.EnumerableTestMethodCommand:AdvanceEnumerator (System.Collections.IEnumerator) (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:64)
@@ -375,7 +375,7 @@ UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:ExecuteStep () (at ./Libr
 UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner:ExecuteCallback () (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEditor.TestRunner/TestRun/TestJobRunner.cs:108)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: ./Packages/com.yedan.eagle-texture-picker/Tests/Editor/V23TrialSessionTests.cs Line: 519)
+(Filename: ./Packages/com.yedan.eagle-texture-picker/Tests/Editor/V23TrialSessionTests.cs Line: 529)
 
 [EAGLE 纹理工作台] 试贴还原检测到目标属性外部变化：ExternalToolTexture（原试贴 EAGLE Trial Fast）
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
@@ -383,32 +383,32 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:LogWarning (object)
-Yedan.EagleTexturePicker.TextureTrialSession:RestoreOverlaysAndRelease () (at ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs:673)
-Yedan.EagleTexturePicker.TextureTrialSession:PollExternalConflict () (at ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs:765)
-Yedan.EagleTexturePicker.TextureTrialSession:Tick () (at ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs:538)
+Yedan.EagleTexturePicker.TextureTrialSession:RestoreOverlaysAndRelease () (at ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs:675)
+Yedan.EagleTexturePicker.TextureTrialSession:PollExternalConflict () (at ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs:912)
+Yedan.EagleTexturePicker.TextureTrialSession:Tick () (at ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs:539)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs Line: 673)
+(Filename: ./Packages/com.yedan.eagle-texture-picker/Editor/Services/TextureTrialSession.cs Line: 675)
 
-Start importing Assets/EagleV23TrialCommitTest_75e0804c63 using Guid(b224dbd657815244fa2073ba8c2af1f7)  -> (artifact id: '0150fc3ffac866f74d65dfc2b5740ac2') in 0.005750 seconds
-Refreshing native plugins compatible for Editor in 2.39 ms, found 6 plugins.
+Start importing Assets/EagleV23TrialCommitTest_6cef819878 using Guid(4f559d2576a36fe4fbed81eee6bb90d2)  -> (artifact id: 'd67c6a589eafe039394645058487a230') in 0.006352 seconds
+Refreshing native plugins compatible for Editor in 2.33 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=8bdac1aab4ca98447bc6c95a5fb5f6b9): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/EagleV23TrialCommitTest_75e0804c63/CommitProbe__v23-commit-probe.png using Guid(3131a8847c8b37c4db94b8f9f7dd1fe6)  -> (artifact id: '5e7a7aeb85444b77102fc55877d21e63') in 0.010597 seconds
-Refreshing native plugins compatible for Editor in 2.25 ms, found 6 plugins.
+Asset Pipeline Refresh (id=bbe38d42b5fa38e43a3d6e4728dbeabe): Total: 0.103 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EagleV23TrialCommitTest_6cef819878/CommitProbe__v23-commit-probe.png using Guid(5440cac7feed7c44d9d20993cedd2c78)  -> (artifact id: '28ac8e3a85a0cff326cc9fe8ba4efb9f') in 0.012140 seconds
+Refreshing native plugins compatible for Editor in 2.77 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=5c4620f4bdc15b34a983af75ffd41ba7): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Refreshing native plugins compatible for Editor in 2.26 ms, found 6 plugins.
+Asset Pipeline Refresh (id=f27132de5a9447144aea957ba17721fc): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 2.50 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=f2bbe14efbe26fc46a5af080e28ece32): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/EagleV23CloseSave_e9870e0165 using Guid(90811c04972ab0344901848a16d47959)  -> (artifact id: '2170c1f712f35c16fbdd2bcd2ee5995e') in 0.001616 seconds
-Refreshing native plugins compatible for Editor in 2.26 ms, found 6 plugins.
+Asset Pipeline Refresh (id=0e9928ac2922707439bb3eb36a8ffbde): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EagleV23CloseSave_6297feeda8 using Guid(5f27b2915e08c5b42bdd6995c2968707)  -> (artifact id: 'db26240bed5dd93544ed4ff265db77ee') in 0.001920 seconds
+Refreshing native plugins compatible for Editor in 2.27 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=a97085d0afb6b344d9b73e35f21df53d): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/EagleV23CloseSave_e9870e0165/CloseSave__v23-close-save-probe.png using Guid(7e8bd40730c186746b4cc44e545e9209)  -> (artifact id: '30a7783eeada39d44c54b2b63bf95b7a') in 0.003883 seconds
+Asset Pipeline Refresh (id=103667edc008ec84cb423a393b4080ce): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/EagleV23CloseSave_6297feeda8/CloseSave__v23-close-save-probe.png using Guid(5608b2168fb0fcd43afc85c2e6a8c842)  -> (artifact id: 'd4f683b9051734679e9e183d2aee90ed') in 0.004498 seconds
 Refreshing native plugins compatible for Editor in 2.24 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=b935970f231cc6c47943328b52f345ce): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=467ceabadef947f409e7a74e4de579ba): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [EAGLE 纹理工作台] 关闭前确认导入试贴失败：System.NullReferenceException: Object reference not set to an instance of an object
   at UnityEditor.EditorWindow.Close () [0x00052] in <eddc73558f0f4b27a914009e8cfeb45a>:0 
   at Yedan.EagleTexturePicker.EagleTexturePickerWindow.SaveTrialForCloseAsync () [0x0017b] in .\Packages\com.yedan.eagle-texture-picker\Editor\UI\Windows\EagleTexturePickerWindow.cs:307 
@@ -421,7 +421,7 @@ Yedan.EagleTexturePicker.EagleTexturePickerWindow/<SaveTrialForCloseAsync>d__25:
 System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Yedan.EagleTexturePicker.EagleTexturePickerWindow/<SaveTrialForCloseAsync>d__25> (Yedan.EagleTexturePicker.EagleTexturePickerWindow/<SaveTrialForCloseAsync>d__25&)
 Yedan.EagleTexturePicker.EagleTexturePickerWindow:SaveTrialForCloseAsync ()
 Yedan.EagleTexturePicker.EagleTexturePickerWindow:SaveChanges () (at ./Packages/com.yedan.eagle-texture-picker/Editor/UI/Windows/EagleTexturePickerWindow.cs:237)
-Yedan.EagleTexturePicker.Tests.V23TrialSessionTests/<WindowSaveClose_ConfirmsImportAppliesAndReleasesTrialBeforeClosing>d__34:MoveNext () (at ./Packages/com.yedan.eagle-texture-picker/Tests/Editor/V23TrialSessionTests.cs:1045)
+Yedan.EagleTexturePicker.Tests.V23TrialSessionTests/<WindowSaveClose_ConfirmsImportAppliesAndReleasesTrialBeforeClosing>d__34:MoveNext () (at ./Packages/com.yedan.eagle-texture-picker/Tests/Editor/V23TrialSessionTests.cs:1055)
 UnityEngine.TestTools.TestEnumerator/<Execute>d__7:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44)
 UnityEngine.TestTools.EnumerableTestMethodCommand/<ExecuteEnumerableAndRecordExceptions>d__4:MoveNext () (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:78)
 UnityEngine.TestTools.EnumerableTestMethodCommand:AdvanceEnumerator (System.Collections.IEnumerator) (at ./Library/PackageCache/com.unity.test-framework@1.3.9/UnityEngine.TestRunner/NUnitExtensions/Commands/EnumerableTestMethodCommand.cs:64)
@@ -458,14 +458,14 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: ./Packages/com.yedan.eagle-texture-picker/Editor/UI/Windows/EagleTexturePickerWindow.cs Line: 311)
 
-Refreshing native plugins compatible for Editor in 2.57 ms, found 6 plugins.
+Refreshing native plugins compatible for Editor in 2.31 ms, found 6 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=7cbc462f76179994caa11aff780c6e4b): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6dd800bb0c450c04baeff38879c1a73d): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Saving results to: Q:\Products\DeepSeedWorkStatesion\UnityFieldTest\unity-v23-graphics.xml
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 27 unused Assets / (35.3 KB). Loaded Objects now: 3952.
-Memory consumption went from 186.6 MB to 186.5 MB.
-Total: 5.708400 ms (FindLiveObjects: 0.118700 ms CreateObjectMapping: 0.147300 ms MarkObjects: 5.333200 ms  DeleteObjects: 0.108000 ms)
+Unloading 27 unused Assets / (35.4 KB). Loaded Objects now: 3952.
+Memory consumption went from 186.6 MB to 186.6 MB.
+Total: 4.631900 ms (FindLiveObjects: 0.171200 ms CreateObjectMapping: 0.133900 ms MarkObjects: 4.243600 ms  DeleteObjects: 0.082400 ms)
 
 DisplayProgressbar: Undo
 Test run completed. Exiting with code 0 (Ok). Run completed.

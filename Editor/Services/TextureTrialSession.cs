@@ -79,6 +79,7 @@ namespace Yedan.EagleTexturePicker
             public MaterialPropertyBlock baseline;
             public bool baselineEmpty;
             public Texture baselineTexture;
+            public Shader shader;
         }
 
         private sealed class DecodeCompletion
@@ -615,7 +616,8 @@ namespace Yedan.EagleTexturePicker
                         materialIndex = entry.materialIndex,
                         baseline = baseline,
                         baselineEmpty = baseline.isEmpty,
-                        baselineTexture = baselineTexture
+                        baselineTexture = baselineTexture,
+                        shader = entry.material != null ? entry.material.shader : null
                     });
                 }
                 catch (Exception exception)
@@ -687,12 +689,37 @@ namespace Yedan.EagleTexturePicker
                     else
                     {
                         // MaterialPropertyBlock.SetTexture(name, null) is
-                        // rejected by Unity. Restore the captured original
-                        // block (or clear an originally empty block) so the
-                        // persisted material texture is visible again.
-                        overlay.renderer.SetPropertyBlock(
-                            overlay.baselineEmpty ? new MaterialPropertyBlock() : overlay.baseline,
-                            overlay.materialIndex);
+                        // rejected by Unity, so removing our target override
+                        // needs either the original block or a rebuilt block.
+                        // If another tool concurrently changed a known shader
+                        // property in this block, preserve those values while
+                        // dropping only our target instead of restoring the
+                        // stale baseline wholesale.
+                        Shader shader = overlay.shader;
+                        if (shader == null)
+                        {
+                            // Target material/shader changed externally. Avoid
+                            // pretending the restore is clean; report conflict
+                            // and still clear our own override before releasing
+                            // the temporary texture.
+                            overlay.renderer.SetPropertyBlock(
+                                overlay.baselineEmpty ? new MaterialPropertyBlock() : overlay.baseline,
+                                overlay.materialIndex);
+                            conflict = true;
+                        }
+                        else if (HasExternalOtherShaderChanges(
+                                     overlay.baseline, current, shader, propertyName))
+                        {
+                            MaterialPropertyBlock rebuilt = RebuildPreservingExternalOtherProperties(
+                                current, shader, propertyName);
+                            overlay.renderer.SetPropertyBlock(rebuilt, overlay.materialIndex);
+                        }
+                        else
+                        {
+                            overlay.renderer.SetPropertyBlock(
+                                overlay.baselineEmpty ? new MaterialPropertyBlock() : overlay.baseline,
+                                overlay.materialIndex);
+                        }
                     }
                 }
                 catch (Exception)
@@ -704,6 +731,126 @@ namespace Yedan.EagleTexturePicker
             ReleaseOwnedTexture(ref _trialTexture, _trialTexture != null
                 ? (long)_trialTexture.width * _trialTexture.height * 4L : 0L);
             return conflict;
+        }
+
+        private static bool BlockHasProperty(
+            MaterialPropertyBlock block, string name, ShaderUtil.ShaderPropertyType type)
+        {
+            switch (type)
+            {
+                case ShaderUtil.ShaderPropertyType.Color: return block.HasColor(name);
+                case ShaderUtil.ShaderPropertyType.Vector: return block.HasVector(name);
+                case ShaderUtil.ShaderPropertyType.Float:
+                case ShaderUtil.ShaderPropertyType.Range: return block.HasFloat(name);
+                case ShaderUtil.ShaderPropertyType.TexEnv: return block.HasTexture(name);
+                default: return block.HasProperty(name);
+            }
+        }
+
+        private static bool NearlyEqual(float a, float b)
+        {
+            return Math.Abs(a - b) <= 0.00001f;
+        }
+
+        private static bool BlockValuesEqual(
+            MaterialPropertyBlock a, MaterialPropertyBlock b, string name,
+            ShaderUtil.ShaderPropertyType type)
+        {
+            switch (type)
+            {
+                case ShaderUtil.ShaderPropertyType.Color:
+                {
+                    Color ca = a.GetColor(name);
+                    Color cb = b.GetColor(name);
+                    return NearlyEqual(ca.r, cb.r) && NearlyEqual(ca.g, cb.g) &&
+                           NearlyEqual(ca.b, cb.b) && NearlyEqual(ca.a, cb.a);
+                }
+                case ShaderUtil.ShaderPropertyType.Vector:
+                {
+                    Vector4 va = a.GetVector(name);
+                    Vector4 vb = b.GetVector(name);
+                    return NearlyEqual(va.x, vb.x) && NearlyEqual(va.y, vb.y) &&
+                           NearlyEqual(va.z, vb.z) && NearlyEqual(va.w, vb.w);
+                }
+                case ShaderUtil.ShaderPropertyType.Float:
+                case ShaderUtil.ShaderPropertyType.Range:
+                    return NearlyEqual(a.GetFloat(name), b.GetFloat(name));
+                case ShaderUtil.ShaderPropertyType.TexEnv:
+                    return ReferenceEquals(a.GetTexture(name), b.GetTexture(name));
+                default:
+                    return true;
+            }
+        }
+
+        private static bool HasExternalOtherShaderChanges(
+            MaterialPropertyBlock baseline, MaterialPropertyBlock current,
+            Shader shader, string targetProperty)
+        {
+            try
+            {
+                int count = ShaderUtil.GetPropertyCount(shader);
+                for (int i = 0; i < count; i++)
+                {
+                    string name = ShaderUtil.GetPropertyName(shader, i);
+                    if (string.IsNullOrEmpty(name) ||
+                        string.Equals(name, targetProperty, StringComparison.Ordinal))
+                        continue;
+                    ShaderUtil.ShaderPropertyType type = ShaderUtil.GetPropertyType(shader, i);
+                    bool baselineHas = BlockHasProperty(baseline, name, type);
+                    bool currentHas = BlockHasProperty(current, name, type);
+                    if (baselineHas != currentHas)
+                        return true;
+                    if (!baselineHas)
+                        continue;
+                    if (!BlockValuesEqual(baseline, current, name, type))
+                        return true;
+                }
+            }
+            catch { return true; }
+            return false;
+        }
+
+        private static void CopyPropertyValue(
+            MaterialPropertyBlock source, MaterialPropertyBlock target,
+            string name, ShaderUtil.ShaderPropertyType type)
+        {
+            switch (type)
+            {
+                case ShaderUtil.ShaderPropertyType.Color:
+                    target.SetColor(name, source.GetColor(name)); break;
+                case ShaderUtil.ShaderPropertyType.Vector:
+                    target.SetVector(name, source.GetVector(name)); break;
+                case ShaderUtil.ShaderPropertyType.Float:
+                case ShaderUtil.ShaderPropertyType.Range:
+                    target.SetFloat(name, source.GetFloat(name)); break;
+                case ShaderUtil.ShaderPropertyType.TexEnv:
+                    Texture texture = source.GetTexture(name);
+                    if (texture != null)
+                        target.SetTexture(name, texture);
+                    break;
+            }
+        }
+
+        private static MaterialPropertyBlock RebuildPreservingExternalOtherProperties(
+            MaterialPropertyBlock current, Shader shader, string targetProperty)
+        {
+            var rebuilt = new MaterialPropertyBlock();
+            try
+            {
+                int count = ShaderUtil.GetPropertyCount(shader);
+                for (int i = 0; i < count; i++)
+                {
+                    string name = ShaderUtil.GetPropertyName(shader, i);
+                    if (string.IsNullOrEmpty(name) ||
+                        string.Equals(name, targetProperty, StringComparison.Ordinal))
+                        continue;
+                    ShaderUtil.ShaderPropertyType type = ShaderUtil.GetPropertyType(shader, i);
+                    if (BlockHasProperty(current, name, type))
+                        CopyPropertyValue(current, rebuilt, name, type);
+                }
+            }
+            catch { }
+            return rebuilt;
         }
 
         private void ReleaseOwnedTexture(ref Texture2D texture, long textureBytes)

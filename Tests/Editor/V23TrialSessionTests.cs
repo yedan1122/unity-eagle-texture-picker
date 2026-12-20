@@ -379,6 +379,7 @@ namespace Yedan.EagleTexturePicker.Tests
             _session = new TextureTrialSession(decoder, _importer);
             var baseline = new MaterialPropertyBlock();
             baseline.SetColor("_Color", new Color(0.2f, 0.4f, 0.8f, 1f));
+            baseline.SetFloat("_Metallic", 0.2f);
             _renderer.SetPropertyBlock(baseline, 0);
             UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
                 new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
@@ -412,16 +413,25 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.AreNotSame(firstTexture, secondTexture, "Each candidate has its own temporary texture.");
             Assert.IsTrue(firstTexture == null, "Previous temporary texture is released when candidate changes.");
             Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
+            // Another tool concurrently changes other shader properties in this
+            // same block while the trial target override remains ours.
+            var concurrent = ReadBlock(_renderer);
+            concurrent.SetColor("_Color", new Color(0.9f, 0.1f, 0.3f, 1f));
+            concurrent.SetFloat("_Metallic", 0.77f);
+            _renderer.SetPropertyBlock(concurrent, 0);
+            Assert.AreSame(secondTexture, ReadBlock(_renderer).GetTexture("_MainTex"));
             status = _session.RestoreOriginal(true);
             Assert.AreEqual(TextureTrialPhase.Restored, status.phase);
             Assert.AreEqual("b", _session.Candidate.id, "Restore original keeps the selected candidate.");
             MaterialPropertyBlock after = ReadBlock(_renderer);
             Assert.IsNull(after.GetTexture("_MainTex"), "Restored original block had no _MainTex override.");
             Color restoredColor = after.GetColor("_Color");
-            Assert.AreEqual(0.2f, restoredColor.r, 0.0005f,
-                "Restore returns the pre-existing external PropertyBlock values.");
-            Assert.AreEqual(0.4f, restoredColor.g, 0.0005f);
-            Assert.AreEqual(0.8f, restoredColor.b, 0.0005f);
+            Assert.AreEqual(0.9f, restoredColor.r, 0.0005f,
+                "Restore removes only its target and preserves concurrent external color edits.");
+            Assert.AreEqual(0.1f, restoredColor.g, 0.0005f);
+            Assert.AreEqual(0.3f, restoredColor.b, 0.0005f);
+            Assert.AreEqual(0.77f, after.GetFloat("_Metallic"), 0.0005f,
+                "Concurrent external float property edits are preserved too.");
             Assert.AreSame(_oldTexture, _material.GetTexture("_MainTex"));
             Assert.IsTrue(secondTexture == null);
             TextureTrialMetrics metrics = _session.Metrics;

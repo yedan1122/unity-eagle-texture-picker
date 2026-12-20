@@ -42,6 +42,15 @@ namespace UnityEngine
         public Texture GetTexture(string name) { return null; }
         public void SetColor(string name, Color value) { }
         public Color GetColor(string name) { return new Color(); }
+        public void SetFloat(string name, float value) { }
+        public float GetFloat(string name) { return 0f; }
+        public void SetVector(string name, Vector4 value) { }
+        public Vector4 GetVector(string name) { return new Vector4(); }
+        public bool HasProperty(string name) { return false; }
+        public bool HasColor(string name) { return false; }
+        public bool HasVector(string name) { return false; }
+        public bool HasFloat(string name) { return false; }
+        public bool HasTexture(string name) { return false; }
     }
     public class GameObject : Object
     {
@@ -83,6 +92,10 @@ namespace UnityEngine
         public float z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public static Vector3 zero { get { return new Vector3(0f, 0f, 0f); } }
+    }
+    public struct Vector4
+    {
+        public float x, y, z, w;
     }
 
     public struct Rect
