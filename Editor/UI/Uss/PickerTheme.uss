@@ -193,6 +193,10 @@
 .v2-filter-option-row { height: 28px; flex-shrink: 0; margin: 0px 8px; padding: 0px 6px; border-width: 0px; border-radius: 4px; background-color: transparent; flex-direction: row; align-items: center; }
 .v2-filter-option-row:hover { background-color: #242528; }
 .v2-filter-option-label { flex-grow: 1; flex-shrink: 1; color: #F7F8F8; font-size: 13px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-filter-checkbox { width: 14px; height: 14px; flex-shrink: 0; margin-right: 8px; border-width: 1px; border-color: #4B4F57; border-radius: 2px; background-color: transparent; position: relative; }
+.v2-filter-checkbox.is-checked { background-color: #3297FF; border-color: #3297FF; }
+.v2-filter-checkbox-tick { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; color: #FFFFFF; font-size: 10px; -unity-text-align: middle-center; }
+.v2-filter-footer { height: 24px; margin-top: 4px; padding-left: 30px; padding-right: 10px; color: #858A92; font-size: 10px; -unity-text-align: middle-left; }
 .v2-filter-option-count { flex-shrink: 0; margin-left: 12px; color: #96999F; font-size: 11px; -unity-text-align: middle-right; }
 .v2-filter-option-check { width: 18px; flex-shrink: 0; color: #F7F8F8; font-size: 13px; -unity-text-align: middle-center; }
 .v2-filter-clear { height: 28px; flex-shrink: 0; margin: 3px 8px 0px 8px; padding: 0px 6px; border-width: 0px; border-radius: 4px; background-color: transparent; color: #AEB1B7; font-size: 12px; -unity-text-align: middle-left; }

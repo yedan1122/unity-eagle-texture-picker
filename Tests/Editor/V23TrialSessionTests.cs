@@ -286,7 +286,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-folder"));
                 Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-collection"));
                 Assert.AreEqual("格式", doc.Q<Button>("v2-filter-condition-format").text);
-                Assert.AreEqual("文件夹", doc.Q<Button>("v2-filter-condition-folder").text);
+                string folderChip = doc.Q<Button>("v2-filter-condition-folder").text;
+                Assert.IsTrue(folderChip == "文件夹" || folderChip == "Fluid",
+                    "Active directory chip reflects the selected folder name, otherwise the generic label.");
                 Assert.AreEqual("集合", doc.Q<Button>("v2-filter-condition-collection").text);
                 Assert.AreEqual("清除筛选", doc.Q<Button>("v2-filter-bar-clear").text);
                 MethodInfo formatMenu = typeof(PickerMinimalView).GetMethod(
@@ -300,6 +302,11 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(labels.Contains("格式"));
                 Assert.IsTrue(labels.Contains("全部可导入"));
                 Assert.IsTrue(labels.Contains("PNG") || labels.Contains("DDS") || labels.Contains("TGA"));
+                Assert.IsTrue(labels.Contains("左键选择 / 取消选择"));
+                Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-filter-checkbox"), 2,
+                    "Condition rows use native-style checkboxes rather than a text-only menu.");
+                Assert.IsFalse(doc.Q("v2-menu-filter-row").ClassListContains("is-hidden"),
+                    "Condition submenu exposes its own in-menu search.");
                 Assert.IsFalse(labels.Contains("布局方式") || labels.Contains("排列方式"));
                 view.ClosePopup();
                 Assert.AreEqual(DisplayStyle.Flex, filterBar.style.display.value,

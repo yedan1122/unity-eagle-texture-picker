@@ -70,6 +70,9 @@ namespace Yedan.EagleTexturePicker
         private readonly TextField _railFilterInput;
         private readonly Button _railFilterClear;
         private string _categoryFilterQuery = string.Empty;
+        private bool _filterMenuOpen;
+        private readonly List<VisualElement> _filterOptionRows = new List<VisualElement>();
+        private readonly List<string> _filterOptionTexts = new List<string>();
         private readonly ScrollView _categoryScroll;
         private readonly JustifiedGridWallView _grid;
         private readonly PickerCommandMenu _commands;
@@ -570,7 +573,10 @@ namespace Yedan.EagleTexturePicker
             _menuFilter.RegisterValueChangedCallback(evt =>
             {
                 _menuFilterHint.style.display = string.IsNullOrEmpty(evt.newValue) ? DisplayStyle.Flex : DisplayStyle.None;
-                FilterRenderedMenu(evt.newValue);
+                if (_filterMenuOpen)
+                    ApplyFilterMenuSearch(evt.newValue);
+                else
+                    FilterRenderedMenu(evt.newValue);
             });
             _searchApply.clicked += ApplySearch;
             _searchClear.clicked += () => { _controller.ClearSearch(); ClosePopup(); RefreshAll(); };
@@ -1175,9 +1181,14 @@ namespace Yedan.EagleTexturePicker
             _popupTitle.text = "筛选";
             _popupTitle.AddToClassList("is-hidden");
             _popupPanel.RemoveFromClassList("is-layout");
-            _searchRow.AddToClassList("is-hidden");
-            _menuFilterRow.AddToClassList("is-hidden");
+            _searchRow.RemoveFromClassList("is-hidden");
+            _menuFilterRow.RemoveFromClassList("is-hidden");
             _globalSearchRow.AddToClassList("is-hidden");
+            _menuFilter.SetValueWithoutNotify(string.Empty);
+            _menuFilterHint.style.display = DisplayStyle.Flex;
+            _filterMenuOpen = true;
+            _filterOptionRows.Clear();
+            _filterOptionTexts.Clear();
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
         }
@@ -1204,7 +1215,6 @@ namespace Yedan.EagleTexturePicker
         private void ShowFilterFormatMenu(VisualElement anchor)
         {
             BeginFilterMenu(anchor);
-            AddFilterBackRow(anchor);
             AddFilterHeading("格式");
             List<PickerExtensionOption> formats = _controller.GetExtensionMenuOptions();
             for (int i = 0; i < formats.Count; i++)
@@ -1214,18 +1224,18 @@ namespace Yedan.EagleTexturePicker
                     option.value ?? string.Empty, StringComparison.Ordinal);
                 AddFilterOption(option.label, option.count, active, () =>
                 {
-                    _controller.SetExtensionFilter(option.value);
+                    _controller.SetExtensionFilter(active ? string.Empty : option.value);
                     RefreshAll();
                     ShowFilterFormatMenu(anchor);
                 });
             }
+            AddFilterFooter("左键选择 / 取消选择");
             PresentFilterMenu();
         }
 
         private void ShowFilterFolderMenu(VisualElement anchor)
         {
             BeginFilterMenu(anchor);
-            AddFilterBackRow(anchor);
             AddFilterHeading("目录");
             AddFilterOption("全部目录", string.Empty,
                 string.IsNullOrEmpty(_controller.FolderId) &&
@@ -1241,16 +1251,22 @@ namespace Yedan.EagleTexturePicker
                     AddFilterOption(indent + node.Name, _controller.GetFolderCount(node.Id).ToString("N0"),
                         _controller.CollectionScope == CatalogCollectionScope.All &&
                         string.Equals(_controller.FolderId ?? string.Empty, node.Id, StringComparison.Ordinal),
-                        () => { _controller.SelectFolder(node.Id); RefreshAll(); ShowFilterFolderMenu(anchor); });
+                        () =>
+                        {
+                            _controller.SelectFolder(string.Equals(_controller.FolderId ?? string.Empty,
+                                node.Id, StringComparison.Ordinal) ? null : node.Id);
+                            RefreshAll();
+                            ShowFilterFolderMenu(anchor);
+                        });
                 }
             }
+            AddFilterFooter("左键选择 / 取消选择");
             PresentFilterMenu();
         }
 
         private void ShowFilterCollectionMenu(VisualElement anchor)
         {
             BeginFilterMenu(anchor);
-            AddFilterBackRow(anchor);
             AddLayoutSeparator();
             AddFilterHeading("集合");
             AddFilterOption("全部素材", _controller.Snapshot != null
@@ -1261,12 +1277,43 @@ namespace Yedan.EagleTexturePicker
             AddFilterOption("未分类", _controller.Snapshot != null
                 ? _controller.GetCollectionCount(CatalogCollectionScope.Uncategorized).ToString("N0") : string.Empty,
                 _controller.CollectionScope == CatalogCollectionScope.Uncategorized,
-                () => { _controller.SelectCollectionScope(CatalogCollectionScope.Uncategorized); RefreshAll(); ShowFilterCollectionMenu(anchor); });
+                () =>
+                {
+                    _controller.SelectCollectionScope(_controller.CollectionScope == CatalogCollectionScope.Uncategorized
+                        ? CatalogCollectionScope.All : CatalogCollectionScope.Uncategorized);
+                    RefreshAll();
+                    ShowFilterCollectionMenu(anchor);
+                });
             AddFilterOption("未标签", _controller.Snapshot != null
                 ? _controller.GetCollectionCount(CatalogCollectionScope.Untagged).ToString("N0") : string.Empty,
                 _controller.CollectionScope == CatalogCollectionScope.Untagged,
-                () => { _controller.SelectCollectionScope(CatalogCollectionScope.Untagged); RefreshAll(); ShowFilterCollectionMenu(anchor); });
+                () =>
+                {
+                    _controller.SelectCollectionScope(_controller.CollectionScope == CatalogCollectionScope.Untagged
+                        ? CatalogCollectionScope.All : CatalogCollectionScope.Untagged);
+                    RefreshAll();
+                    ShowFilterCollectionMenu(anchor);
+                });
+            AddFilterFooter("左键选择 / 取消选择");
             PresentFilterMenu();
+        }
+
+        private void AddFilterFooter(string text)
+        {
+            var footer = new Label(text);
+            footer.AddToClassList("v2-filter-footer");
+            _popupItems.Add(footer);
+        }
+
+        private void ApplyFilterMenuSearch(string rawQuery)
+        {
+            string query = (rawQuery ?? string.Empty).Trim();
+            for (int i = 0; i < _filterOptionRows.Count; i++)
+            {
+                bool visible = query.Length == 0 ||
+                    _filterOptionTexts[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                _filterOptionRows[i].style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         private void AddFilterBackRow(VisualElement anchor)
@@ -1319,6 +1366,14 @@ namespace Yedan.EagleTexturePicker
         {
             var row = new Button();
             row.AddToClassList("v2-filter-option-row");
+            var check = new VisualElement();
+            check.AddToClassList("v2-filter-checkbox");
+            if (active)
+                check.AddToClassList("is-checked");
+            var tick = new Label(active ? "✓" : string.Empty);
+            tick.AddToClassList("v2-filter-checkbox-tick");
+            check.Add(tick);
+            row.Add(check);
             var text = new Label(label);
             text.AddToClassList("v2-filter-option-label");
             row.Add(text);
@@ -1328,11 +1383,10 @@ namespace Yedan.EagleTexturePicker
                 countLabel.AddToClassList("v2-filter-option-count");
                 row.Add(countLabel);
             }
-            var check = new Label(active ? "✓" : string.Empty);
-            check.AddToClassList("v2-filter-option-check");
-            row.Add(check);
             row.clicked += onClick;
             _popupItems.Add(row);
+            _filterOptionRows.Add(row);
+            _filterOptionTexts.Add(label ?? string.Empty);
         }
 
         private void ShowMenuAt(
@@ -2193,6 +2247,7 @@ namespace Yedan.EagleTexturePicker
             _popupOpen = false;
             _menuModel = null;
             _menuInSubmenu = false;
+            _filterMenuOpen = false;
             _popupLayer.AddToClassList("is-hidden");
             if (wasOpen)
                 RestoreBackgroundFocus();
@@ -2265,6 +2320,19 @@ namespace Yedan.EagleTexturePicker
             _toolbarTitle.tooltip = scopeFolder != null ? scopeFolder.Path : toolbarTitle;
             _toolbarCount.text = _controller.HasResult && _controller.Result != null
                 ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
+            if (snapshot != null)
+            {
+                _filterConditionFormat.text = string.IsNullOrEmpty(_controller.ExtensionFilter)
+                    ? "格式" : _controller.ExtensionFilter.ToUpperInvariant();
+                CatalogFolderNode filterFolder = null;
+                bool hasFilterFolder = !string.IsNullOrEmpty(_controller.FolderId) &&
+                    _controller.CollectionScope == CatalogCollectionScope.All &&
+                    snapshot.TryGetFolder(_controller.FolderId, out filterFolder) && filterFolder != null;
+                _filterConditionFolder.text = hasFilterFolder ? filterFolder.Name : "文件夹";
+                _filterConditionCollection.text =
+                    _controller.CollectionScope == CatalogCollectionScope.Uncategorized ? "未分类" :
+                    (_controller.CollectionScope == CatalogCollectionScope.Untagged ? "未标签" : "集合");
+            }
             _toolbarSearchHint.style.display = DisplayStyle.None;
             if (!_inlineSearchActive)
             {
