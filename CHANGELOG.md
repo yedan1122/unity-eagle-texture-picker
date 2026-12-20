@@ -1,5 +1,11 @@
 # 变更记录
 
+### 清除材质标题栏 BrandE 图标残留底框（2026-12-21）
+
+- 用户截图显示 E 图标下方仍有一条深色底框/斜面。检查：上一轮只清了 `GUIStyle` 的 normal/hover/active/focused 背景，`EnsureStyle` 仍从 `EditorStyles.miniButton` 复制了 `onNormal/onHover/onActive/onFocused` 状态；按钮在启用/按下/焦点等 on 状态下仍会绘制 miniButton 的灰色底框。
+- `EnsureStyle` 改为从**空白 `new GUIStyle()`** 开始，仅设居中/裁剪/不换行，显式清空 `normal/hover/active/focused` 与 `onNormal/onHover/onActive/onFocused` 全部八个背景；不再复制 miniButton 的边框、渐变或按底图。透明按钮只处理命中，图标仍由 `DrawHeaderItem` 以 16×16 居中方形绘制。
+- 验证：`Version13MaterialEntry_MetadataAndOwnedBrandIconAreResolved` 扩展断言八个按钮状态背景全部为 null；Unity 2023.1.20f1c1 全套 **106 项 = 93 通过、13 跳过、0 失败**，接口桩 0 警告/0 错误。刷新运行中 Unity 后实拍 Material Inspector，E 图标保持 12×12（归一截图尺度）且周围/下方不再出现旧的整条灰色底框。
+
 ### 修复分割线高亮引起缩略图名称重排（2026-12-21）
 
 - 用户反馈“高亮时似乎会影响缩略图的名字”：旧高亮在悬停/拖动时把分割线自身 `width` 从 hairline 改成2px，再以 `-0.5px` 左右负 margin 试图抵消；Unity Yoga 布局的像素取整/重排仍会在该样式变化时重新计算图墙可用宽度，导致右缘卡片的文件名重新折行或截断。

@@ -1266,6 +1266,16 @@ namespace Yedan.EagleTexturePicker.Tests
             StringAssert.Contains("使用中", main.usageSummary);
             Assert.IsNull(MaterialHeaderEntryAdapter.EnsureStyle().normal.background,
                 "The button plate stays transparent; BrandE is drawn separately at 1:1.");
+            GUIStyle headerStyle = MaterialHeaderEntryAdapter.EnsureStyle();
+            Assert.IsNull(headerStyle.hover.background);
+            Assert.IsNull(headerStyle.active.background);
+            Assert.IsNull(headerStyle.focused.background);
+            Assert.IsNull(headerStyle.onNormal.background,
+                "No enabled-state miniButton plate may remain under the BrandE icon.");
+            Assert.IsNull(headerStyle.onHover.background);
+            Assert.IsNull(headerStyle.onActive.background,
+                "No pressed/enabled bottom bevel or frame may draw beneath the icon.");
+            Assert.IsNull(headerStyle.onFocused.background);
             Rect tallSlot = MaterialHeaderEntryAdapter.HeaderIconRect(new Rect(100f, 50f, 16f, 20f));
             Assert.AreEqual(100f, tallSlot.x, 0.001f);
             Assert.AreEqual(52f, tallSlot.y, 0.001f,

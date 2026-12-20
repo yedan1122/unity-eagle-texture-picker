@@ -1089,20 +1089,25 @@ namespace Yedan.EagleTexturePicker
             Texture2D icon = PickerIcons.Get(PickerIconKind.BrandE, EditorGUIUtility.pixelsPerPoint);
             if (_headerStyle == null)
             {
-                GUIStyle sourceStyle = null;
-                try { sourceStyle = EditorStyles.miniButton; } catch { }
-                _headerStyle = sourceStyle != null ? new GUIStyle(sourceStyle) : new GUIStyle();
+                // Start from a blank style rather than miniButton: every
+                // visual-state background (including on* states and the
+                // bottom bevel plate) must stay transparent; only the square
+                // BrandE texture is drawn below.
+                _headerStyle = new GUIStyle();
                 _headerStyle.alignment = TextAnchor.MiddleCenter;
+                _headerStyle.clipping = TextClipping.Clip;
+                _headerStyle.wordWrap = false;
                 _headerStyle.normal.textColor = Color.white;
                 _headerStyle.hover.textColor = Color.white;
                 _headerStyle.active.textColor = Color.white;
-                // BrandE is painted by DrawHeaderItem in a square fitted to
-                // this slot; clearing miniButton's background avoids both
-                // non-uniform stretching and a gray button plate behind it.
                 _headerStyle.normal.background = null;
                 _headerStyle.hover.background = null;
                 _headerStyle.active.background = null;
                 _headerStyle.focused.background = null;
+                _headerStyle.onNormal.background = null;
+                _headerStyle.onHover.background = null;
+                _headerStyle.onActive.background = null;
+                _headerStyle.onFocused.background = null;
             }
             if (!ReferenceEquals(_headerIcon, icon) && icon != null)
             {

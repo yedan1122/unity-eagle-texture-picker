@@ -375,6 +375,10 @@ namespace UnityEngine
         public GUIStyleState hover { get; } = new GUIStyleState();
         public GUIStyleState active { get; } = new GUIStyleState();
         public GUIStyleState focused { get; } = new GUIStyleState();
+        public GUIStyleState onNormal { get; } = new GUIStyleState();
+        public GUIStyleState onHover { get; } = new GUIStyleState();
+        public GUIStyleState onActive { get; } = new GUIStyleState();
+        public GUIStyleState onFocused { get; } = new GUIStyleState();
         public GUIStyle() { }
         public GUIStyle(GUIStyle other) { }
     }
