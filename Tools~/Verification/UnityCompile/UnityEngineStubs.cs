@@ -390,6 +390,7 @@ namespace UnityEngine
         public static void DrawTexture(Rect position, Texture image, ScaleMode scaleMode, bool alphaBlend) { }
         public static void SetNextControlName(string name) { }
         public static string GetNameOfFocusedControl() { return string.Empty; }
+        public static void DragWindow(Rect position) { }
     }
 
     public enum EventType { Repaint, Layout, MouseDown, MouseMove, MouseDrag, MouseUp, KeyDown, Ignore, Used }

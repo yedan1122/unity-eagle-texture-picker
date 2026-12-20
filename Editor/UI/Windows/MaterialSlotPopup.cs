@@ -244,7 +244,40 @@ namespace Yedan.EagleTexturePicker
         public override void OnGUI(Rect rect)
         {
             Event evt = Event.current;
-            if (HandleHeaderDrag(rect, evt))
+            Rect header = new Rect(rect.x, rect.y, Width, 29f);
+            if (evt != null && evt.type == EventType.MouseDown && evt.button == 0 &&
+                header.Contains(evt.mousePosition))
+                _dragging = true;
+            bool headerInteraction = _dragging && evt != null &&
+                (evt.type == EventType.MouseDown || evt.type == EventType.MouseDrag || evt.type == EventType.MouseUp);
+            Vector2 beforeDrag = editorWindow != null
+                ? new Vector2(editorWindow.position.x, editorWindow.position.y) : Vector2.zero;
+            // Let Unity drive the move from the OS drag loop. Reassigning
+            // EditorWindow.position from every MouseDrag fed the local event
+            // delta back into the next event and caused the cursor/window
+            // feedback jitter; GUI.DragWindow is the native smooth path.
+            GUI.DragWindow(header);
+            if (editorWindow != null)
+            {
+                Rect afterDrag = editorWindow.position;
+                if (Mathf.Abs(afterDrag.x - beforeDrag.x) > 0.01f ||
+                    Mathf.Abs(afterDrag.y - beforeDrag.y) > 0.01f)
+                {
+                    _lastWindowTopLeft = new Vector2(afterDrag.x, afterDrag.y);
+                    _hasWindowTopLeft = true;
+                    _dragMoved = true;
+                }
+            }
+            if (evt != null && evt.type == EventType.MouseUp && _dragging)
+            {
+                _dragging = false;
+                if (_dragMoved && _hasWindowTopLeft)
+                    MaterialSlotWindowPosition.Save(_lastWindowTopLeft);
+                editorWindow?.Repaint();
+            }
+            // Unity's native drag loop owns movement; don't run row drawing /
+            // AssetPreview lookups again for every drag event on the header.
+            if (headerInteraction)
                 return;
             if (evt != null && evt.type == EventType.KeyDown)
             {
@@ -290,8 +323,8 @@ namespace Yedan.EagleTexturePicker
                 _mutedStyle.normal.textColor = Hex(0x96999F);
             }
             float y = rect.y + 5f;
-            bool headerHover = evt != null &&
-                new Rect(rect.x, rect.y, Width, 29f).Contains(evt.mousePosition);
+            bool headerHover = evt != null && header.Contains(evt.mousePosition);
+            EditorGUIUtility.AddCursorRect(header, MouseCursor.MoveArrow);
             GUI.Label(new Rect(rect.x + 8f, y, Width - 82f, 22f),
                 new GUIContent("材质贴图槽位", "按住标题栏拖动窗口，位置会自动记住"), _headerStyle);
             GUI.Label(new Rect(rect.x + Width - 58f, y - 1f, 34f, 20f),
@@ -393,49 +426,6 @@ namespace Yedan.EagleTexturePicker
             // Validation and binding happen only for the confirmed leaf. Cancel,
             // hover and Escape never open a window or change the current target.
                 EagleTexturePickerInspectorEntry.ChooseMaterialHeaderCandidate(materials, chosen, _anchorScreen);
-        }
-
-        /// <summary>
-        /// The popup is hosted by Unity's native PopupWindow (no OS title bar),
-        /// so its own header is the drag surface. MouseDrag delta is in window
-        /// pixels and remains valid while the window follows the cursor.
-        /// </summary>
-        private bool HandleHeaderDrag(Rect rect, Event evt)
-        {
-            Rect header = new Rect(rect.x, rect.y, Width, 29f);
-            EditorGUIUtility.AddCursorRect(header, MouseCursor.MoveArrow);
-            if (evt == null)
-                return false;
-            if (evt.type == EventType.MouseDown && evt.button == 0 && header.Contains(evt.mousePosition))
-            {
-                _dragging = true;
-                _dragMoved = false;
-                evt.Use();
-                return true;
-            }
-            if (_dragging && evt.type == EventType.MouseDrag)
-            {
-                if (editorWindow != null && (evt.delta.x != 0f || evt.delta.y != 0f))
-                {
-                    Rect moved = MaterialSlotWindowPosition.MoveBy(editorWindow.position, evt.delta);
-                    editorWindow.position = moved;
-                    _lastWindowTopLeft = new Vector2(moved.x, moved.y);
-                    _hasWindowTopLeft = true;
-                    _dragMoved = true;
-                    editorWindow.Repaint();
-                }
-                evt.Use();
-                return true;
-            }
-            if (_dragging && evt.type == EventType.MouseUp)
-            {
-                _dragging = false;
-                evt.Use();
-                if (_dragMoved && _hasWindowTopLeft)
-                    MaterialSlotWindowPosition.Save(_lastWindowTopLeft);
-                return true;
-            }
-            return false;
         }
 
         private void Close()
