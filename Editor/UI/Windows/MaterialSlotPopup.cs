@@ -42,6 +42,23 @@ namespace Yedan.EagleTexturePicker
                 windowPosition.height);
         }
 
+        /// <summary>
+        /// Maps the pointer to a new window position from an absolute grab
+        /// offset captured on MouseDown. Recomputing from the last window
+        /// position we actually applied (not Event.delta, which is reported
+        /// relative to the moving window) avoids feedback between window
+        /// motion and the next event's local mouse position.
+        /// </summary>
+        public static Rect FollowPointer(
+            Rect appliedWindowPosition, Vector2 localMousePosition, Vector2 grabLocalOffset)
+        {
+            return new Rect(
+                appliedWindowPosition.x + localMousePosition.x - grabLocalOffset.x,
+                appliedWindowPosition.y + localMousePosition.y - grabLocalOffset.y,
+                appliedWindowPosition.width,
+                appliedWindowPosition.height);
+        }
+
         public static Rect ClampInto(Rect window, Rect workArea)
         {
             float maxX = Mathf.Max(workArea.xMin, workArea.xMax - window.width);
@@ -168,6 +185,8 @@ namespace Yedan.EagleTexturePicker
         private bool _dragMoved;
         private bool _hasWindowTopLeft;
         private Vector2 _lastWindowTopLeft;
+        private Vector2 _dragGrabLocalOffset;
+        private Rect _dragAppliedWindowPosition;
         private GUIStyle _labelStyle, _labelActiveStyle, _headerStyle, _mutedStyle, _rowSubStyle, _rowSubActiveStyle, _enterStyle;
         private GUIStyle _dragStyle, _dragActiveStyle;
 
@@ -245,38 +264,47 @@ namespace Yedan.EagleTexturePicker
         {
             Event evt = Event.current;
             Rect header = new Rect(rect.x, rect.y, Width, 29f);
+            bool headerInteraction = false;
             if (evt != null && evt.type == EventType.MouseDown && evt.button == 0 &&
-                header.Contains(evt.mousePosition))
+                header.Contains(evt.mousePosition) && editorWindow != null)
+            {
                 _dragging = true;
-            bool headerInteraction = _dragging && evt != null &&
-                (evt.type == EventType.MouseDown || evt.type == EventType.MouseDrag || evt.type == EventType.MouseUp);
-            Vector2 beforeDrag = editorWindow != null
-                ? new Vector2(editorWindow.position.x, editorWindow.position.y) : Vector2.zero;
-            // Let Unity drive the move from the OS drag loop. Reassigning
-            // EditorWindow.position from every MouseDrag fed the local event
-            // delta back into the next event and caused the cursor/window
-            // feedback jitter; GUI.DragWindow is the native smooth path.
-            GUI.DragWindow(header);
-            if (editorWindow != null)
+                _dragMoved = false;
+                _dragAppliedWindowPosition = editorWindow.position;
+                _dragGrabLocalOffset = evt.mousePosition;
+                headerInteraction = true;
+                evt.Use();
+            }
+            else if (_dragging && evt != null && (evt.type == EventType.MouseDrag || evt.type == EventType.MouseUp))
             {
-                Rect afterDrag = editorWindow.position;
-                if (Mathf.Abs(afterDrag.x - beforeDrag.x) > 0.01f ||
-                    Mathf.Abs(afterDrag.y - beforeDrag.y) > 0.01f)
+                headerInteraction = true;
+                if (evt.type == EventType.MouseDrag && editorWindow != null)
                 {
-                    _lastWindowTopLeft = new Vector2(afterDrag.x, afterDrag.y);
-                    _hasWindowTopLeft = true;
-                    _dragMoved = true;
+                    Rect moved = MaterialSlotWindowPosition.FollowPointer(
+                        _dragAppliedWindowPosition, evt.mousePosition, _dragGrabLocalOffset);
+                    if (moved.x != _dragAppliedWindowPosition.x ||
+                        moved.y != _dragAppliedWindowPosition.y)
+                    {
+                        // Position is the only thing touched during drag; no
+                        // extra Repaint and no row/AssetPreview work below.
+                        editorWindow.position = moved;
+                        _dragAppliedWindowPosition = moved;
+                        _lastWindowTopLeft = new Vector2(moved.x, moved.y);
+                        _hasWindowTopLeft = true;
+                        _dragMoved = true;
+                    }
                 }
+                else if (evt.type == EventType.MouseUp)
+                {
+                    _dragging = false;
+                    if (_dragMoved && _hasWindowTopLeft)
+                        MaterialSlotWindowPosition.Save(_lastWindowTopLeft);
+                    editorWindow?.Repaint();
+                }
+                evt.Use();
             }
-            if (evt != null && evt.type == EventType.MouseUp && _dragging)
-            {
-                _dragging = false;
-                if (_dragMoved && _hasWindowTopLeft)
-                    MaterialSlotWindowPosition.Save(_lastWindowTopLeft);
-                editorWindow?.Repaint();
-            }
-            // Unity's native drag loop owns movement; don't run row drawing /
-            // AssetPreview lookups again for every drag event on the header.
+            // Do not run candidate row drawing / AssetPreview lookups again
+            // while the pointer is dragging or releasing the header.
             if (headerInteraction)
                 return;
             if (evt != null && evt.type == EventType.KeyDown)

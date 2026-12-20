@@ -242,6 +242,36 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void MaterialSlotWindowPosition_FollowPointerTracksGrabOffsetWithoutFeedbackDrift()
+        {
+            Rect window = new Rect(100f, 100f, 308f, 420f);
+            Vector2 grabLocal = new Vector2(42f, 12f);
+            // Simulate successive OS pointer positions while each event reports
+            // mousePosition relative to the window position we last applied.
+            Vector2[] pointerScreens =
+            {
+                new Vector2(180f, 150f), new Vector2(215f, 168f),
+                new Vector2(280f, 195f), new Vector2(360f, 240f)
+            };
+            for (int i = 0; i < pointerScreens.Length; i++)
+            {
+                Vector2 pointer = pointerScreens[i];
+                Vector2 local = new Vector2(pointer.x - window.x, pointer.y - window.y);
+                Rect moved = MaterialSlotWindowPosition.FollowPointer(window, local, grabLocal);
+                Assert.AreEqual(pointer.x - grabLocal.x, moved.x, 0.001f,
+                    "Window follows the pointer one-to-one with no accumulated overshoot/feedback drift.");
+                Assert.AreEqual(pointer.y - grabLocal.y, moved.y, 0.001f);
+                Assert.AreEqual(308f, moved.width, 0.001f);
+                Assert.AreEqual(420f, moved.height, 0.001f);
+                window = moved;
+                Vector2 localAfterApply = new Vector2(pointer.x - window.x, pointer.y - window.y);
+                Assert.AreEqual(grabLocal.x, localAfterApply.x, 0.001f,
+                    "After applying a move, the pointer remains on the same grabbed header point.");
+                Assert.AreEqual(grabLocal.y, localAfterApply.y, 0.001f);
+            }
+        }
+
+        [Test]
         public void FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders()
         {
             const string libraryJson =

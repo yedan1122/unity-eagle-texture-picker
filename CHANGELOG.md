@@ -4,9 +4,9 @@
 
 - 材质贴图槽位弹窗新增自定义标题栏拖动：按住顶部标题栏（“材质贴图槽位”右侧“拖动”提示与握把点、移动箭头光标）即可移动整个弹窗；列表行点击、悬停、键盘上下与 Enter/Esc 行为不变。
 - 位置记忆仅来自用户实际拖动（未拖动不冻结自动锚定位置）：拖动过程更新窗口位置，松开鼠标及弹窗关闭时保存到本机 EditorPrefs，下一次在同机任意材质槽位重新打开时回到最后拖动的位置，不受不同弹出锚点影响。
-- 拖动改由 Unity 原生 `GUI.DragWindow` 接管：不再在每个 `MouseDrag` 里用局部 `Event.delta` 重设 `EditorWindow.position` 并额外 `Repaint`（局部坐标随窗口移动回灌使窗口追不上指针并抖动）；拖动事件期间跳过候选行绘制与 `AssetPreview` 查询，仅在松开/关闭时保存位置。
+- 修复拖动报错与抖动：实测 Unity 日志 `Dragwindow can only be called within a window callback`，`PopupWindowContent.OnGUI` 不允许调用 `GUI.DragWindow`，已移除该路径；改为在 MouseDown 记住抓取点与上次已应用窗口左上角，MouseDrag 用“上次已应用窗口位置 + 当前局部鼠标 − 抓取偏移”的绝对映射计算新位置，不再用会随窗口移动回灌的 `Event.delta`，也不在拖动中额外 `Repaint`，拖动事件期间跳过候选行/AssetPreview 绘制；仅在松开/关闭时持久化位置。
 - 记忆位置在恢复时按显示器工作区夹取：支持多显示器/负坐标并选重叠最多的屏幕；显示器被移除或坐标无效时回退到当前材质槽入口附近的自动定位，避免窗口出现在屏幕外。
-- 验证：Unity 2023.1.20f1c1 无图形全套 **106 项 = 93 通过、13 跳过、0 失败**；新增 `MaterialSlotWindowPosition_MovesAndReattachesInsideConnectedDisplays` 与 `MaterialSlotWindowPosition_RemembersFiniteCoordinatesAndCanForget`；接口桩 0 警告 / 0 错误。
+- 验证：Unity 2023.1.20f1c1 无图形全套 **107 项 = 94 通过、13 跳过、0 失败**；新增 `MaterialSlotWindowPosition_FollowPointerTracksGrabOffsetWithoutFeedbackDrift`（模拟多帧指针/移动后局部坐标，窗口与指针保持一抓取偏移、不积累漂移）、位置恢复/夹取与记忆有限值测试；接口桩 0 警告 / 0 错误；新日志无 Dragwindow/编译错误。全量初次运行有 1 项与改动无关的 FreeImage 缩略图超时，单项重跑及第二次全量均通过。
 
 ### 缩略图密度七档（2026-12-20）
 
