@@ -703,6 +703,17 @@ namespace Yedan.EagleTexturePicker
             GUIContent content = _headerContent ?? (_headerContent =
                 new GUIContent(string.Empty, "EAGLE：为材质选择贴图槽位并打开纹理工作台。"));
             bool clicked = GUI.Button(rect, content, style);
+            Texture2D icon = _headerIcon != null
+                ? _headerIcon
+                : PickerIcons.Get(PickerIconKind.BrandE, EditorGUIUtility.pixelsPerPoint);
+            if (icon != null)
+            {
+                // HeaderItemDelegate gives a narrow title-row slot (taller
+                // than wide). A GUIStyle background stretches the square
+                // BrandE asset to fill the whole slot, making the icon taller;
+                // draw it 1:1 inside a centered square instead.
+                GUI.DrawTexture(HeaderIconRect(rect), icon, ScaleMode.ScaleToFit, true);
+            }
             if (clicked)
             {
                 UnityEngine.Object[] captured = materials;
@@ -714,6 +725,15 @@ namespace Yedan.EagleTexturePicker
             }
             // Always reserve this title-row slot while showing the icon.
             return true;
+        }
+
+        internal static Rect HeaderIconRect(Rect buttonRect)
+        {
+            float side = Mathf.Min(buttonRect.width, buttonRect.height);
+            return new Rect(
+                buttonRect.x + (buttonRect.width - side) * 0.5f,
+                buttonRect.y + (buttonRect.height - side) * 0.5f,
+                side, side);
         }
 
         internal static bool IsMaterialTargetArray(UnityEngine.Object[] targets)
@@ -1076,14 +1096,17 @@ namespace Yedan.EagleTexturePicker
                 _headerStyle.normal.textColor = Color.white;
                 _headerStyle.hover.textColor = Color.white;
                 _headerStyle.active.textColor = Color.white;
+                // BrandE is painted by DrawHeaderItem in a square fitted to
+                // this slot; clearing miniButton's background avoids both
+                // non-uniform stretching and a gray button plate behind it.
+                _headerStyle.normal.background = null;
+                _headerStyle.hover.background = null;
+                _headerStyle.active.background = null;
+                _headerStyle.focused.background = null;
             }
             if (!ReferenceEquals(_headerIcon, icon) && icon != null)
             {
                 _headerIcon = icon;
-                _headerStyle.normal.background = icon;
-                _headerStyle.hover.background = icon;
-                _headerStyle.active.background = icon;
-                _headerStyle.focused.background = icon;
             }
             return _headerStyle;
         }

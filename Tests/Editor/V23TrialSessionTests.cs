@@ -1264,8 +1264,20 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.IsTrue(main.trialSupported,
                 "A Texture2D slot used by a scene MeshRenderer is trial-capable.");
             StringAssert.Contains("使用中", main.usageSummary);
-            Assert.AreSame(headerIcon, MaterialHeaderEntryAdapter.EnsureStyle().normal.background,
-                "Header button uses the blue frame white E asset, not the old orange E text.");
+            Assert.IsNull(MaterialHeaderEntryAdapter.EnsureStyle().normal.background,
+                "The button plate stays transparent; BrandE is drawn separately at 1:1.");
+            Rect tallSlot = MaterialHeaderEntryAdapter.HeaderIconRect(new Rect(100f, 50f, 16f, 20f));
+            Assert.AreEqual(100f, tallSlot.x, 0.001f);
+            Assert.AreEqual(52f, tallSlot.y, 0.001f,
+                "A tall header slot vertically centers the 16px icon with 2px above/below.");
+            Assert.AreEqual(16f, tallSlot.width, 0.001f);
+            Assert.AreEqual(16f, tallSlot.height, 0.001f,
+                "The native BrandE asset keeps equal width and height instead of stretching to 16x20.");
+            Rect wideSlot = MaterialHeaderEntryAdapter.HeaderIconRect(new Rect(10f, 20f, 20f, 16f));
+            Assert.AreEqual(12f, wideSlot.x, 0.001f);
+            Assert.AreEqual(20f, wideSlot.y, 0.001f);
+            Assert.AreEqual(16f, wideSlot.width, 0.001f);
+            Assert.AreEqual(16f, wideSlot.height, 0.001f);
             Assert.IsNotNull(typeof(ShaderUtil).GetMethod("IsShaderPropertyHidden",
                 BindingFlags.Public | BindingFlags.Static),
                 "Hidden shader properties can be identified on this Editor.");
