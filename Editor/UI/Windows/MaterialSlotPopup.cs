@@ -21,6 +21,139 @@ namespace Yedan.EagleTexturePicker
         }
     }
 
+    /// <summary>
+    /// Machine-local memory for the free-floating material slot chooser. Only
+    /// a user-dragged position is stored; the automatic anchor placement is
+    /// never frozen. Restored positions are clamped back into a connected
+    /// display's work area so unplugging/changing displays cannot strand it.
+    /// </summary>
+    internal static class MaterialSlotWindowPosition
+    {
+        public const string PositionXKey = "Yedan.EagleTexturePicker.MaterialSlotPopup.X";
+        public const string PositionYKey = "Yedan.EagleTexturePicker.MaterialSlotPopup.Y";
+        private const float MaxAbsPosition = 100000f;
+
+        public static Rect MoveBy(Rect windowPosition, Vector2 delta)
+        {
+            return new Rect(
+                windowPosition.x + delta.x,
+                windowPosition.y + delta.y,
+                windowPosition.width,
+                windowPosition.height);
+        }
+
+        public static Rect ClampInto(Rect window, Rect workArea)
+        {
+            float maxX = Mathf.Max(workArea.xMin, workArea.xMax - window.width);
+            float maxY = Mathf.Max(workArea.yMin, workArea.yMax - window.height);
+            return new Rect(
+                Mathf.Clamp(window.x, workArea.xMin, maxX),
+                Mathf.Clamp(window.y, workArea.yMin, maxY),
+                window.width,
+                window.height);
+        }
+
+        /// <summary>
+        /// Reattaches a remembered top-left to the display it overlaps most.
+        /// Completely off-screen/invalid coordinates return false so caller
+        /// falls back to normal placement near the Inspector slot.
+        /// </summary>
+        public static bool TryReattach(
+            Vector2 savedTopLeft, Vector2 size, Rect[] workAreas, out Rect placed)
+        {
+            placed = default(Rect);
+            if (workAreas == null || workAreas.Length == 0 ||
+                !IsFinite(savedTopLeft.x) || !IsFinite(savedTopLeft.y) ||
+                !IsFinite(size.x) || !IsFinite(size.y) || size.x <= 0f || size.y <= 0f)
+                return false;
+            Rect window = new Rect(savedTopLeft.x, savedTopLeft.y, size.x, size.y);
+            Rect best = default(Rect);
+            float bestOverlap = 0f;
+            for (int i = 0; i < workAreas.Length; i++)
+            {
+                Rect area = workAreas[i];
+                if (area.width <= 0f || area.height <= 0f)
+                    continue;
+                float overlapW = Mathf.Min(window.xMax, area.xMax) - Mathf.Max(window.xMin, area.xMin);
+                float overlapH = Mathf.Min(window.yMax, area.yMax) - Mathf.Max(window.yMin, area.yMin);
+                if (overlapW <= 0f || overlapH <= 0f)
+                    continue;
+                float overlap = overlapW * overlapH;
+                if (overlap > bestOverlap)
+                {
+                    bestOverlap = overlap;
+                    best = area;
+                }
+            }
+            if (bestOverlap <= 0f)
+                return false;
+            placed = ClampInto(window, best);
+            return true;
+        }
+
+        public static Rect[] GetWorkAreas()
+        {
+            try
+            {
+                var layout = new List<DisplayInfo>();
+                Screen.GetDisplayLayout(layout);
+                var areas = new List<Rect>(layout.Count);
+                for (int i = 0; i < layout.Count; i++)
+                {
+                    RectInt area = layout[i].workArea;
+                    if (area.width > 0 && area.height > 0)
+                        areas.Add(new Rect(area.x, area.y, area.width, area.height));
+                }
+                if (areas.Count > 0)
+                    return areas.ToArray();
+            }
+            catch
+            {
+                // Some Editor/headless configurations do not expose a display
+                // layout; fall back to the primary resolution below.
+            }
+            Resolution resolution = Screen.currentResolution;
+            return new[]
+            {
+                new Rect(0f, 0f, Mathf.Max(1, resolution.width), Mathf.Max(1, resolution.height))
+            };
+        }
+
+        public static bool TryLoad(out Vector2 position)
+        {
+            position = Vector2.zero;
+            if (!EditorPrefs.HasKey(PositionXKey) || !EditorPrefs.HasKey(PositionYKey))
+                return false;
+            float x = EditorPrefs.GetFloat(PositionXKey, 0f);
+            float y = EditorPrefs.GetFloat(PositionYKey, 0f);
+            if (!IsFinite(x) || !IsFinite(y) ||
+                Mathf.Abs(x) > MaxAbsPosition || Mathf.Abs(y) > MaxAbsPosition)
+                return false;
+            position = new Vector2(x, y);
+            return true;
+        }
+
+        public static void Save(Vector2 topLeft)
+        {
+            if (!IsFinite(topLeft.x) || !IsFinite(topLeft.y) ||
+                Mathf.Abs(topLeft.x) > MaxAbsPosition || Mathf.Abs(topLeft.y) > MaxAbsPosition)
+                return;
+            EditorPrefs.SetFloat(PositionXKey, topLeft.x);
+            EditorPrefs.SetFloat(PositionYKey, topLeft.y);
+        }
+
+        public static void Forget()
+        {
+            EditorPrefs.DeleteKey(PositionXKey);
+            EditorPrefs.DeleteKey(PositionYKey);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+    }
+
     internal sealed class MaterialSlotPopupContent : PopupWindowContent
     {
         private const float Width = 308f;
@@ -31,7 +164,12 @@ namespace Yedan.EagleTexturePicker
         private readonly Rect _anchorScreen;
         private int _selected;
         private int _hover = -1;
+        private bool _dragging;
+        private bool _dragMoved;
+        private bool _hasWindowTopLeft;
+        private Vector2 _lastWindowTopLeft;
         private GUIStyle _labelStyle, _labelActiveStyle, _headerStyle, _mutedStyle, _rowSubStyle, _rowSubActiveStyle, _enterStyle;
+        private GUIStyle _dragStyle, _dragActiveStyle;
 
         public MaterialSlotPopupContent(
             UnityEngine.Object[] materials, List<MaterialHeaderCandidate> candidates, string notice,
@@ -51,6 +189,52 @@ namespace Yedan.EagleTexturePicker
             return new Vector2(Width, Mathf.Clamp(height, 94f, 520f));
         }
 
+        public override void OnOpen()
+        {
+            EditorApplication.delayCall += ApplyInitialWindowPosition;
+        }
+
+        public override void OnClose()
+        {
+            EditorApplication.delayCall -= ApplyInitialWindowPosition;
+            if (_dragMoved && _hasWindowTopLeft)
+                MaterialSlotWindowPosition.Save(_lastWindowTopLeft);
+        }
+
+        private void ApplyInitialWindowPosition()
+        {
+            if (editorWindow == null)
+                return;
+            Rect current = editorWindow.position;
+            if (current.width <= 0f || current.height <= 0f ||
+                float.IsNaN(current.width) || float.IsNaN(current.height))
+            {
+                Vector2 desired = GetWindowSize();
+                current = new Rect(current.x, current.y, desired.x, desired.y);
+            }
+            Vector2 size = new Vector2(current.width, current.height);
+            Rect[] workAreas = MaterialSlotWindowPosition.GetWorkAreas();
+            Rect target = current;
+            Vector2 remembered;
+            if (MaterialSlotWindowPosition.TryLoad(out remembered) &&
+                MaterialSlotWindowPosition.TryReattach(remembered, size, workAreas, out target))
+            {
+                // Keep the remembered top-left, clamped on-screen by TryReattach.
+            }
+            else if (MaterialSlotWindowPosition.TryReattach(
+                         new Vector2(current.x, current.y), size, workAreas, out Rect clamped))
+            {
+                target = clamped;
+            }
+            if (Mathf.Abs(target.x - current.x) > 0.01f ||
+                Mathf.Abs(target.y - current.y) > 0.01f ||
+                Mathf.Abs(target.width - current.width) > 0.01f ||
+                Mathf.Abs(target.height - current.height) > 0.01f)
+                editorWindow.position = target;
+            _lastWindowTopLeft = new Vector2(target.x, target.y);
+            _hasWindowTopLeft = true;
+        }
+
         private static Color Hex(int rgb)
         {
             return new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f,
@@ -60,6 +244,8 @@ namespace Yedan.EagleTexturePicker
         public override void OnGUI(Rect rect)
         {
             Event evt = Event.current;
+            if (HandleHeaderDrag(rect, evt))
+                return;
             if (evt != null && evt.type == EventType.KeyDown)
             {
                 if (evt.keyCode == KeyCode.Escape)
@@ -94,13 +280,29 @@ namespace Yedan.EagleTexturePicker
                 _rowSubActiveStyle.normal.textColor = Hex(0xC9CCD2);
                 _enterStyle = new GUIStyle(_rowSubStyle) { alignment = TextAnchor.MiddleRight };
                 _enterStyle.normal.textColor = Hex(0x8E949D);
+                _dragStyle = new GUIStyle(_rowSubStyle) { alignment = TextAnchor.MiddleRight, fontSize = 10 };
+                _dragStyle.normal.textColor = Hex(0x7E858F);
+                _dragActiveStyle = new GUIStyle(_dragStyle);
+                _dragActiveStyle.normal.textColor = Hex(0x5B9BEA);
                 _headerStyle = new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleLeft, fontSize = 11 };
                 _headerStyle.normal.textColor = Hex(0x96999F);
                 _mutedStyle = new GUIStyle { alignment = TextAnchor.MiddleLeft, fontSize = 11, wordWrap = true };
                 _mutedStyle.normal.textColor = Hex(0x96999F);
             }
             float y = rect.y + 5f;
-            GUI.Label(new Rect(rect.x + 8f, y, Width - 16f, 22f), "材质贴图槽位", _headerStyle);
+            bool headerHover = evt != null &&
+                new Rect(rect.x, rect.y, Width, 29f).Contains(evt.mousePosition);
+            GUI.Label(new Rect(rect.x + 8f, y, Width - 82f, 22f),
+                new GUIContent("材质贴图槽位", "按住标题栏拖动窗口，位置会自动记住"), _headerStyle);
+            GUI.Label(new Rect(rect.x + Width - 58f, y - 1f, 34f, 20f),
+                new GUIContent("拖动", "按住标题栏拖动窗口，位置会自动记住"),
+                _dragging || headerHover ? _dragActiveStyle : _dragStyle);
+            Color gripColor = _dragging || headerHover ? Hex(0x5B9BEA) : Hex(0x7E858F);
+            for (int gx = 0; gx < 2; gx++)
+            {
+                for (int gy = 0; gy < 3; gy++)
+                    EditorGUI.DrawRect(new Rect(rect.x + Width - 19f + gx * 4f, y + 6f + gy * 4f, 2f, 2f), gripColor);
+            }
             y += 24f;
             if (_candidates.Count == 0)
             {
@@ -190,7 +392,50 @@ namespace Yedan.EagleTexturePicker
             Close();
             // Validation and binding happen only for the confirmed leaf. Cancel,
             // hover and Escape never open a window or change the current target.
-            EagleTexturePickerInspectorEntry.ChooseMaterialHeaderCandidate(materials, chosen, _anchorScreen);
+                EagleTexturePickerInspectorEntry.ChooseMaterialHeaderCandidate(materials, chosen, _anchorScreen);
+        }
+
+        /// <summary>
+        /// The popup is hosted by Unity's native PopupWindow (no OS title bar),
+        /// so its own header is the drag surface. MouseDrag delta is in window
+        /// pixels and remains valid while the window follows the cursor.
+        /// </summary>
+        private bool HandleHeaderDrag(Rect rect, Event evt)
+        {
+            Rect header = new Rect(rect.x, rect.y, Width, 29f);
+            EditorGUIUtility.AddCursorRect(header, MouseCursor.MoveArrow);
+            if (evt == null)
+                return false;
+            if (evt.type == EventType.MouseDown && evt.button == 0 && header.Contains(evt.mousePosition))
+            {
+                _dragging = true;
+                _dragMoved = false;
+                evt.Use();
+                return true;
+            }
+            if (_dragging && evt.type == EventType.MouseDrag)
+            {
+                if (editorWindow != null && (evt.delta.x != 0f || evt.delta.y != 0f))
+                {
+                    Rect moved = MaterialSlotWindowPosition.MoveBy(editorWindow.position, evt.delta);
+                    editorWindow.position = moved;
+                    _lastWindowTopLeft = new Vector2(moved.x, moved.y);
+                    _hasWindowTopLeft = true;
+                    _dragMoved = true;
+                    editorWindow.Repaint();
+                }
+                evt.Use();
+                return true;
+            }
+            if (_dragging && evt.type == EventType.MouseUp)
+            {
+                _dragging = false;
+                evt.Use();
+                if (_dragMoved && _hasWindowTopLeft)
+                    MaterialSlotWindowPosition.Save(_lastWindowTopLeft);
+                return true;
+            }
+            return false;
         }
 
         private void Close()

@@ -186,6 +186,62 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void MaterialSlotWindowPosition_MovesAndReattachesInsideConnectedDisplays()
+        {
+            Rect initial = new Rect(100f, 80f, 308f, 420f);
+            Rect moved = MaterialSlotWindowPosition.MoveBy(initial, new Vector2(24.5f, -10f));
+            Assert.AreEqual(124.5f, moved.x, 0.001f);
+            Assert.AreEqual(70f, moved.y, 0.001f);
+            Assert.AreEqual(308f, moved.width, 0.001f);
+            Assert.AreEqual(420f, moved.height, 0.001f,
+                "Dragging moves the popup only; candidate row size and state are untouched.");
+
+            Rect[] displays =
+            {
+                new Rect(0f, 0f, 1000f, 700f),
+                new Rect(1000f, 0f, 900f, 900f)
+            };
+            Vector2 size = new Vector2(308f, 420f);
+            Rect placed;
+            Assert.IsTrue(MaterialSlotWindowPosition.TryReattach(
+                new Vector2(1100f, 80f), size, displays, out placed));
+            Assert.AreEqual(1100f, placed.x, 0.001f,
+                "A remembered position on a secondary display is preserved, including negative/relative origins.");
+            Assert.AreEqual(80f, placed.y, 0.001f);
+
+            Assert.IsTrue(MaterialSlotWindowPosition.TryReattach(
+                new Vector2(1800f, 850f), size, displays, out placed));
+            Assert.AreEqual(1592f, placed.x, 0.001f,
+                "Partially off-screen remembered windows are clamped into the display they overlap most.");
+            Assert.AreEqual(480f, placed.y, 0.001f);
+
+            Assert.IsFalse(MaterialSlotWindowPosition.TryReattach(
+                new Vector2(5000f, 5000f), size, displays, out placed),
+                "A storage position on a removed monitor is rejected so normal anchor placement is used.");
+            Assert.IsFalse(MaterialSlotWindowPosition.TryReattach(
+                new Vector2(float.NaN, 80f), size, displays, out placed));
+        }
+
+        [Test]
+        public void MaterialSlotWindowPosition_RemembersFiniteCoordinatesAndCanForget()
+        {
+            MaterialSlotWindowPosition.Forget();
+            Vector2 position;
+            Assert.IsFalse(MaterialSlotWindowPosition.TryLoad(out position),
+                "No position is remembered until the user has actually dragged the popup.");
+            MaterialSlotWindowPosition.Save(new Vector2(124.5f, -20.25f));
+            Assert.IsTrue(MaterialSlotWindowPosition.TryLoad(out position));
+            Assert.AreEqual(124.5f, position.x, 0.001f);
+            Assert.AreEqual(-20.25f, position.y, 0.001f);
+            MaterialSlotWindowPosition.Save(new Vector2(float.NaN, 10f));
+            Assert.IsTrue(MaterialSlotWindowPosition.TryLoad(out position),
+                "Invalid drag coordinates must not overwrite the last valid remembered position.");
+            Assert.AreEqual(124.5f, position.x, 0.001f);
+            MaterialSlotWindowPosition.Forget();
+            Assert.IsFalse(MaterialSlotWindowPosition.TryLoad(out position));
+        }
+
+        [Test]
         public void FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders()
         {
             const string libraryJson =

@@ -95,7 +95,7 @@ namespace UnityEditor
         public static GUIContent IconContent(string name) { return new GUIContent(string.Empty); }
         public static void AddCursorRect(Rect position, MouseCursor cursor) { }
     }
-    public enum MouseCursor { Arrow = 0, Link = 4 }
+    public enum MouseCursor { Arrow = 0, Link = 4, MoveArrow = 6 }
 
     public static class EditorGUI
     {
@@ -120,6 +120,8 @@ namespace UnityEditor
         public EditorWindow editorWindow { get; } = new EditorWindow();
         public abstract Vector2 GetWindowSize();
         public abstract void OnGUI(Rect rect);
+        public virtual void OnOpen() { }
+        public virtual void OnClose() { }
     }
 
     public static class PopupWindow

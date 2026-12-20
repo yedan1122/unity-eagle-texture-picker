@@ -392,7 +392,7 @@ namespace UnityEngine
         public static string GetNameOfFocusedControl() { return string.Empty; }
     }
 
-    public enum EventType { Repaint, Layout, MouseDown, MouseMove, MouseUp, KeyDown, Ignore, Used }
+    public enum EventType { Repaint, Layout, MouseDown, MouseMove, MouseDrag, MouseUp, KeyDown, Ignore, Used }
 
     public sealed class Event
     {
@@ -401,15 +401,35 @@ namespace UnityEngine
         public KeyCode keyCode;
         public int button;
         public Vector2 mousePosition;
+        public Vector2 delta;
         public void Use() { }
     }
 
     public struct Resolution { public int width; public int height; }
+    public struct RectInt
+    {
+        public int x, y, width, height;
+    }
+    public struct DisplayInfo
+    {
+        public RectInt workArea;
+        public int width, height;
+    }
 
     public static class Screen
     {
         public static Resolution currentResolution { get; set; } =
             new Resolution { width = 1920, height = 1080 };
+        public static void GetDisplayLayout(List<DisplayInfo> displayLayout)
+        {
+            if (displayLayout == null) return;
+            displayLayout.Add(new DisplayInfo
+            {
+                workArea = new RectInt { x = 0, y = 0, width = currentResolution.width, height = currentResolution.height },
+                width = currentResolution.width,
+                height = currentResolution.height
+            });
+        }
     }
     public static class Resources
     {
