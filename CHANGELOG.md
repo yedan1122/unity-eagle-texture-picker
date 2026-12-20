@@ -1,5 +1,11 @@
 # 变更记录
 
+### 产品与窗口改名：Eagle Texture Bridge / Texture Bridge（2026-12-21）
+
+- 产品全称改为 **Eagle Texture Bridge**：Unity 包清单 `package.json.displayName`、根 README 标题、旧版品牌标题、资源缺失提示与日志前缀统一更新；Unity Project 浏览器中包路径实测显示 `Packages > Eagle Texture Bridge > Documents`。
+- 窗口标题改为 **Texture Bridge**：`EagleTexturePickerWindow.WindowTitle` 从旧名称改为 `"Texture Bridge"`，所有 `GetWindow`、`titleContent`（Unity 标签页标题与 BrandE 图标）及对应模态对话框标题随之更新；`ProductName` 常量固定为 `"Eagle Texture Bridge"`。Unity 菜单路径 `Eagle/纹理选择器`、`Eagle/设置导入目录…` 与内部类型/命名空间保持兼容不变。
+- 验证：新增 `Branding_UsesEagleTextureBridgeAndTextureBridgeWindowTitle` 与既有菜单路径测试通过；全量 **106 项 = 93 通过、13 跳过、0 失败**，接口桩 0 警告/0 错误。运行中的 Unity 已刷新；Project 浏览器实际显示新包名，窗口标签标题由已编译的 `titleContent = new GUIContent(WindowTitle, brandIcon)` 提供。
+
 ### 材质栏标题 E 图标恢复 1:1 方形（2026-12-21）
 
 - 材质 Inspector 标题栏的 BrandE 按钮此前把 16×16 蓝色 E 图标作为 `EditorStyles.miniButton` 背景直接铺满标题槽位；槽位为窄高矩形（16×20），导致实际可见图标变成约 14×18 的纵向拉伸。

@@ -3,7 +3,7 @@
     <Style src="../Uss/PickerWorkbench.uss" />
 
     <!--
-        EAGLE 纹理工作台 v0.6.0 · 静态布局骨架
+        Eagle Texture Bridge v0.6.0 · 静态布局骨架
         目标：Unity 2022.3 UI Toolkit（Editor）。
         根元素 class 只含 workbench theme-dark；主代理按断点添加 layout-wide/layout-medium/layout-narrow，
         并可在根元素上切换 theme-light、drawer-open、details-open。
@@ -17,7 +17,7 @@
                     <ui:Label class="brand-mark-letter" text="E" />
                 </ui:VisualElement>
                 <ui:VisualElement class="brand-copy">
-                    <ui:Label class="brand-title" text="EAGLE 纹理工作台" />
+                    <ui:Label class="brand-title" text="Eagle Texture Bridge" />
                     <ui:Label class="brand-subtitle" text="纹理选用工作台" />
                 </ui:VisualElement>
             </ui:VisualElement>

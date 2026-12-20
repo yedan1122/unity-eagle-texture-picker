@@ -54,7 +54,7 @@ Editor/UI/Uss/PickerWorkbench.uss      # 深浅主题与响应式样式
 
 1. 确认 Unity Console 无编译错误、无重复类型（尤其 `EagleTexturePickerWindow`、`EagleTextureAttribute`、`EagleTextureFiles` 等）。
 2. 打开 `Eagle > 纹理选择器`，确认加载的是新 UI Toolkit 工作台，而不是旧 IMGUI 三栏窗。
-3. 若显示「EAGLE 纹理工作台资源缺失」，说明 UXML/USS 或 `.meta` 未完整安装；按上面两种方式重新完整安装，不要只复制 C#。
+3. 若显示「Eagle Texture Bridge 资源缺失」，说明 UXML/USS 或 `.meta` 未完整安装；按上面两种方式重新完整安装，不要只复制 C#。
 
 ## 3. 从 v0.5.0 升级
 

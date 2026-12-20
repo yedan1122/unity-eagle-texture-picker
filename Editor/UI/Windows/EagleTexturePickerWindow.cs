@@ -14,7 +14,8 @@ namespace Yedan.EagleTexturePicker
     /// </summary>
     public sealed class EagleTexturePickerWindow : EditorWindow
     {
-        private const string WindowTitle = "EAGLE 纹理工作台";
+        internal const string ProductName = "Eagle Texture Bridge";
+        internal const string WindowTitle = "Texture Bridge";
         private const float WindowMinWidth = 520f;
         private const float WindowMinHeight = 420f;
 
@@ -189,7 +190,7 @@ namespace Yedan.EagleTexturePicker
             if (layout == null)
             {
                 var error = new Label(
-                    "EAGLE 纹理工作台资源缺失。请完整安装插件（UXML/USS 与 Runtime、Editor 一起），不要只复制 .cs 文件。")
+                    "Eagle Texture Bridge 资源缺失。请完整安装插件（UXML/USS 与 Runtime、Editor 一起），不要只复制 .cs 文件。")
                 {
                     name = "eagle-ui-install-error"
                 };
@@ -510,7 +511,7 @@ namespace Yedan.EagleTexturePicker
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[EAGLE 纹理工作台] 关闭前保存标签失败：" + exception);
+                Debug.LogWarning("[Eagle Texture Bridge] 关闭前保存标签失败：" + exception);
                 if (_controller != null)
                 {
                     _closeSaveInProgress = false;
@@ -554,7 +555,7 @@ namespace Yedan.EagleTexturePicker
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[EAGLE 纹理工作台] 关闭前确认导入试贴失败：" + exception);
+                Debug.LogWarning("[Eagle Texture Bridge] 关闭前确认导入试贴失败：" + exception);
                 if (_controller != null)
                 {
                     _closeSaveInProgress = false;

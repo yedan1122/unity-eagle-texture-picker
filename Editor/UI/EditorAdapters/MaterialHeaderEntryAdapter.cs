@@ -701,7 +701,7 @@ namespace Yedan.EagleTexturePicker
                 materials[i] = targets[i];
             GUIStyle style = EnsureStyle();
             GUIContent content = _headerContent ?? (_headerContent =
-                new GUIContent(string.Empty, "EAGLE：为材质选择贴图槽位并打开纹理工作台。"));
+                new GUIContent(string.Empty, "Eagle Texture Bridge：为材质选择贴图槽位并打开纹理工作台。"));
             bool clicked = GUI.Button(rect, content, style);
             Texture2D icon = _headerIcon != null
                 ? _headerIcon

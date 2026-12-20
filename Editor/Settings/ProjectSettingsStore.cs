@@ -128,7 +128,7 @@ namespace Yedan.EagleTexturePicker
             catch (Exception exception)
             {
                 LastNotice = "保存项目设置失败：" + exception.Message;
-                Debug.LogWarning("[EAGLE 纹理工作台] " + LastNotice);
+                Debug.LogWarning("[Eagle Texture Bridge] " + LastNotice);
                 return false;
             }
         }

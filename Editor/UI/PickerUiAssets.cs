@@ -21,13 +21,13 @@ namespace Yedan.EagleTexturePicker
             string path = AssetDatabase.GUIDToAssetPath(MinimalWorkbenchUxmlGuid);
             if (string.IsNullOrEmpty(path))
             {
-                Debug.LogError("[EAGLE 纹理工作台] 找不到极简工作台 UXML 资源 GUID " +
+                Debug.LogError("[Eagle Texture Bridge] 找不到极简工作台 UXML 资源 GUID " +
                                MinimalWorkbenchUxmlGuid + "。请完整安装插件。");
                 return null;
             }
             VisualTreeAsset asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path);
             if (asset == null)
-                Debug.LogError("[EAGLE 纹理工作台] 无法加载极简工作台 UXML 资源：" + path);
+                Debug.LogError("[Eagle Texture Bridge] 无法加载极简工作台 UXML 资源：" + path);
             return asset;
         }
 
@@ -36,14 +36,14 @@ namespace Yedan.EagleTexturePicker
             string path = AssetDatabase.GUIDToAssetPath(WorkbenchUxmlGuid);
             if (string.IsNullOrEmpty(path))
             {
-                Debug.LogError("[EAGLE 纹理工作台] 找不到 UXML 资源 GUID " + WorkbenchUxmlGuid +
+                Debug.LogError("[Eagle Texture Bridge] 找不到 UXML 资源 GUID " + WorkbenchUxmlGuid +
                                "。请完整安装插件，不要只复制 .cs 文件。");
                 return null;
             }
             VisualTreeAsset asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path);
             if (asset == null)
             {
-                Debug.LogError("[EAGLE 纹理工作台] 无法加载 UXML 资源：" + path);
+                Debug.LogError("[Eagle Texture Bridge] 无法加载 UXML 资源：" + path);
             }
             return asset;
         }

@@ -441,6 +441,15 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void Branding_UsesEagleTextureBridgeAndTextureBridgeWindowTitle()
+        {
+            Assert.AreEqual("Eagle Texture Bridge", EagleTexturePickerWindow.ProductName,
+                "The full product name is Eagle Texture Bridge.");
+            Assert.AreEqual("Texture Bridge", EagleTexturePickerWindow.WindowTitle,
+                "The EditorWindow title/tab name is Texture Bridge.");
+        }
+
+        [Test]
         public void PickerRailResize_HoverHitAndDragClampsKeepBothRailsAndCenterUsable()
         {
             Assert.AreEqual(PickerRailDivider.Left,

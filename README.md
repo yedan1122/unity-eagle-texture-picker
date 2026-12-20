@@ -1,4 +1,4 @@
-# EAGLE 纹理工作台 v0.6.0（Unity Editor）
+# Eagle Texture Bridge v0.6.0（Unity Editor）
 
 > **新用户使用演示（2026-12-20）**：1 分 29 秒实机视频，用「给一颗还没贴图的小球换蓝色能量纹理」演示找图、按颜色筛选、试贴、恢复、导入并应用与 Ctrl+Z 撤销；全片无底层技术术语。观看 [1600×900 MP4](Documentation~/demo/user-onboarding/EAGLE纹理工作台_新用户使用演示_1600x900.mp4)，字幕与源截图见 [user-onboarding](Documentation~/demo/user-onboarding/README.md)。
 

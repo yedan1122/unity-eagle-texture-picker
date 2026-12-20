@@ -676,7 +676,7 @@ namespace Yedan.EagleTexturePicker
                     {
                         // Another tool changed the target property. Do not write
                         // over its state or later claim our restore fixed it.
-                        Debug.LogWarning("[EAGLE 纹理工作台] 试贴还原检测到目标属性外部变化：" +
+                        Debug.LogWarning("[Eagle Texture Bridge] 试贴还原检测到目标属性外部变化：" +
                                          (currentTexture != null ? currentTexture.name : "<null>") +
                                          "（原试贴 " + (_trialTexture != null ? _trialTexture.name : "<null>") + "）");
                         conflict = true;

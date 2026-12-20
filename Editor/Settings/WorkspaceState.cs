@@ -157,7 +157,7 @@ namespace Yedan.EagleTexturePicker
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[EAGLE 纹理工作台] 无法读取工作状态，将使用空状态：" + exception.Message);
+                Debug.LogWarning("[Eagle Texture Bridge] 无法读取工作状态，将使用空状态：" + exception.Message);
             }
             var empty = new WorkspaceStateData();
             empty.Normalize(libraryKey);
@@ -184,7 +184,7 @@ namespace Yedan.EagleTexturePicker
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[EAGLE 纹理工作台] 无法保存工作状态：" + exception.Message);
+                Debug.LogWarning("[Eagle Texture Bridge] 无法保存工作状态：" + exception.Message);
                 return false;
             }
         }

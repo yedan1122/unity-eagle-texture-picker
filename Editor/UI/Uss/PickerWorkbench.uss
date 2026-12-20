@@ -1,5 +1,5 @@
 /*
- * EAGLE 纹理工作台 v0.6.0 · UI Toolkit 2022.3 样式
+ * Eagle Texture Bridge v0.6.0 · UI Toolkit 2022.3 样式
  * 目标：Unity 2022.3 内置 UIElements / EditorWindow；不依赖 UI Builder 运行时。
  *
  * 使用约定（详见 Documentation~/development/ui-contract.md）：

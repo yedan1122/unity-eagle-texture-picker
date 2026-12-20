@@ -368,7 +368,7 @@ namespace Yedan.EagleTexturePicker
                               "）：" + _connectionError);
                 else
                     SetNotice(_connectionError);
-                Debug.LogWarning("[EAGLE 纹理工作台] " + _connectionError);
+                Debug.LogWarning("[Eagle Texture Bridge] " + _connectionError);
             }
             finally
             {
@@ -696,7 +696,7 @@ namespace Yedan.EagleTexturePicker
                 if (!_disposed && sequence == _querySequence)
                 {
                     SetNotice("查询失败：" + exception.Message);
-                    Debug.LogWarning("[EAGLE 纹理工作台] 查询失败：" + exception);
+                    Debug.LogWarning("[Eagle Texture Bridge] 查询失败：" + exception);
                 }
             }
             finally
@@ -2650,7 +2650,8 @@ namespace Yedan.EagleTexturePicker
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             if (!pickedFull.StartsWith(assetsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             {
-                EditorUtility.DisplayDialog("EAGLE 纹理工作台", "请选择当前 Unity 项目 Assets 目录内的子目录。", "好");
+                EditorUtility.DisplayDialog(EagleTexturePickerWindow.WindowTitle,
+                    "请选择当前 Unity 项目 Assets 目录内的子目录。", "好");
                 return;
             }
             string relative = "Assets" + pickedFull.Substring(assetsRoot.Length).Replace('\\', '/');

@@ -1313,7 +1313,7 @@ namespace Yedan.EagleTexturePicker
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[EAGLE 纹理工作台] 关闭界面时清理失败：" + exception);
+                Debug.LogWarning("[Eagle Texture Bridge] 关闭界面时清理失败：" + exception);
             }
         }
     }
