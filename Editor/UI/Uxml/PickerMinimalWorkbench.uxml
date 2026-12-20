@@ -49,9 +49,12 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="v2-filter-bar" class="v2-filter-bar is-hidden">
+                        <ui:Button name="v2-filter-condition-color" class="v2-filter-chip" text="颜色" tooltip="按素材调色板颜色筛选" />
+                        <ui:Button name="v2-filter-condition-tag" class="v2-filter-chip" text="标签" tooltip="按标签包含 / 排除筛选" />
+                        <ui:Button name="v2-filter-condition-folder" class="v2-filter-chip" text="文件夹" tooltip="按目录包含 / 排除筛选" />
+                        <ui:Button name="v2-filter-condition-shape" class="v2-filter-chip" text="形状" tooltip="按宽高比形状筛选" />
+                        <ui:Button name="v2-filter-condition-rating" class="v2-filter-chip" text="评分" tooltip="按评分筛选" />
                         <ui:Button name="v2-filter-condition-format" class="v2-filter-chip" text="格式" tooltip="按真实导入格式筛选" />
-                        <ui:Button name="v2-filter-condition-folder" class="v2-filter-chip" text="文件夹" tooltip="按左侧目录筛选当前文件夹" />
-                        <ui:Button name="v2-filter-condition-collection" class="v2-filter-chip" text="集合" tooltip="按全部 / 未分类 / 未标签集合筛选" />
                         <ui:VisualElement class="v2-filter-bar-spacer" picking-mode="Ignore" />
                         <ui:Button name="v2-filter-bar-clear" class="v2-filter-bar-clear" text="清除筛选" tooltip="清除格式、文件夹与集合筛选；不修改顶部搜索文字" />
                     </ui:VisualElement>

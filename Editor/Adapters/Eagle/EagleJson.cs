@@ -451,8 +451,42 @@ namespace Yedan.EagleTexturePicker
                 url = GetString(source, "url"),
                 annotation = GetString(source, "annotation"),
                 modificationTime = GetLong(source, "modificationTime"),
-                lastModified = GetLong(source, "lastModified")
+                lastModified = GetLong(source, "lastModified"),
+                rating = (int)Math.Max(0L, Math.Min(5L, GetLong(source, "rating"))),
+                palettes = ParsePalettes(source)
             };
+        }
+
+        private static EaglePaletteColor[] ParsePalettes(Dictionary<string, object> source)
+        {
+            List<object> list = GetArray(source, "palettes");
+            if (list == null || list.Count == 0)
+                return null;
+            var result = new List<EaglePaletteColor>(list.Count);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var obj = list[i] as Dictionary<string, object>;
+                List<object> channels = obj != null ? GetArray(obj, "color") : null;
+                if (channels == null || channels.Count < 3)
+                    continue;
+                object ratioValue = Get(obj, "ratio");
+                float ratio = ratioValue is double ? (float)(double)ratioValue :
+                    (ratioValue is long ? (float)(long)ratioValue : 0f);
+                var rgb = new int[3];
+                for (int c = 0; c < 3; c++)
+                {
+                    object channel = channels[c];
+                    long raw = channel is double ? (long)(double)channel :
+                        (channel is long ? (long)channel : 0L);
+                    rgb[c] = (int)Math.Max(0L, Math.Min(255L, raw));
+                }
+                result.Add(new EaglePaletteColor
+                {
+                    color = rgb,
+                    ratio = ratio
+                });
+            }
+            return result.Count == 0 ? null : result.ToArray();
         }
 
         private static Dictionary<string, object> AsObject(object value)

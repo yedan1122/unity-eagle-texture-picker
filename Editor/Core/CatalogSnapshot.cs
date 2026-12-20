@@ -208,6 +208,7 @@ namespace Yedan.EagleTexturePicker
         private readonly string[] _tags;
         private readonly string[] _folders;
         private readonly string[] _indexedFolderIds;
+        private readonly EaglePaletteColor[] _palettes;
         private readonly ReadOnlyCollection<string> _tagsView;
         private readonly ReadOnlyCollection<string> _foldersView;
         private readonly ReadOnlyCollection<string> _indexedFolderIdsView;
@@ -226,6 +227,8 @@ namespace Yedan.EagleTexturePicker
             Annotation = source.annotation;
             ModificationTime = source.modificationTime;
             LastModified = source.lastModified;
+            Rating = source.rating;
+            _palettes = ClonePalettes(source.palettes);
             IsImportable = CatalogFileFormats.IsImportableExtension(Extension);
             _indexedFolderIds = BuildIndexedFolderIds(_folders);
 
@@ -264,6 +267,13 @@ namespace Yedan.EagleTexturePicker
 
         public long LastModified { get; }
 
+        public int Rating { get; }
+
+        public IReadOnlyList<EaglePaletteColor> Palettes
+        {
+            get { return _palettes; }
+        }
+
         public bool IsImportable { get; }
 
         /// <summary>Distinct, non-empty folder ids used for facet counting and folder filtering.</summary>
@@ -293,8 +303,25 @@ namespace Yedan.EagleTexturePicker
                 url = Url,
                 annotation = Annotation,
                 modificationTime = ModificationTime,
-                lastModified = LastModified
+                lastModified = LastModified,
+                rating = Rating,
+                palettes = ClonePalettes(_palettes)
             };
+        }
+
+        private static EaglePaletteColor[] ClonePalettes(EaglePaletteColor[] source)
+        {
+            if (source == null)
+                return null;
+            var clone = new EaglePaletteColor[source.Length];
+            for (int i = 0; i < source.Length; i++)
+            {
+                if (source[i] == null)
+                    continue;
+                int[] rgb = source[i].color == null ? new int[0] : (int[])source[i].color.Clone();
+                clone[i] = new EaglePaletteColor { color = rgb, ratio = source[i].ratio };
+            }
+            return clone;
         }
 
         private static string[] CloneStringArray(string[] source)

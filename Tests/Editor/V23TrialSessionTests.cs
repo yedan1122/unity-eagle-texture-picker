@@ -29,6 +29,109 @@ namespace Yedan.EagleTexturePicker.Tests
                 Task.FromResult<EagleItem>(null);
         }
 
+        [UnityTest]
+        public IEnumerator Filters_AllSixOfficialConditionsUseRealMetadataAndQueryResults()
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            EagleItem a = MakeItem("a", "FireWide", 5);
+            a.tags = new[] { "fire", "red" };
+            a.folders = new[] { "fluid" };
+            a.width = 1024; a.height = 512; a.rating = 5; a.ext = "png";
+            a.palettes = new[] { new EaglePaletteColor { color = new[] { 255, 0, 0 }, ratio = 80f } };
+            EagleItem b = MakeItem("b", "IceSquare", 4);
+            b.tags = new[] { "ice" };
+            b.folders = new[] { "flames" };
+            b.width = 512; b.height = 512; b.rating = 2; b.ext = "dds";
+            b.palettes = new[] { new EaglePaletteColor { color = new[] { 0, 0, 255 }, ratio = 90f } };
+            EagleItem c = MakeItem("c", "FireTall", 3);
+            c.tags = new[] { "fire", "ice" };
+            c.folders = new[] { "flames" };
+            c.width = 512; c.height = 1024; c.rating = 0; c.ext = "png";
+            c.palettes = new[] { new EaglePaletteColor { color = new[] { 0, 255, 0 }, ratio = 90f } };
+            EagleItem d = MakeItem("d", "TgaWide", 2);
+            d.tags = new string[0];
+            d.folders = new[] { "fluid" };
+            d.width = 256; d.height = 128; d.rating = 3; d.ext = "tga";
+            d.palettes = new[] { new EaglePaletteColor { color = new[] { 255, 255, 0 }, ratio = 90f } };
+            var gateway = new CommitGateway
+            {
+                LibraryPath = _library,
+                Items = new[] { a, b, c, d },
+                Folders = new[]
+                {
+                    new EagleFolder { id = "fluid", name = "Fluid", children = new EagleFolder[0] },
+                    new EagleFolder { id = "flames", name = "Flames", children = new EagleFolder[0] }
+                }
+            };
+            PickerSessionController controller = null;
+            try
+            {
+                controller = new PickerSessionController(gateway,
+                    new ProjectSettingsStore(projectRoot), new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                Task init = controller.InitializeAsync();
+                while (!init.IsCompleted) yield return null;
+                init.GetAwaiter().GetResult();
+                controller.ClearAllQueryFilters();
+                yield return WaitForFilterCount(controller, 4);
+                controller.ToggleTagFilter("fire");
+                for (int i = 0; i < 160 && controller.Result.TotalCount != 2; i++) yield return null;
+                Assert.AreEqual(2, controller.Result.TotalCount);
+                controller.SetTagMatchAll(true);
+                controller.ToggleTagFilter("ice");
+                for (int i = 0; i < 160 && controller.Result.TotalCount != 1; i++) yield return null;
+                Assert.AreEqual(1, controller.Result.TotalCount);
+                Assert.AreEqual("c", controller.Result.Items[0].id);
+                controller.ClearConditionFilters();
+                yield return WaitForFilterCount(controller, 4);
+
+                controller.ToggleFolderCondition("fluid");
+                yield return WaitForFilterCount(controller, 2);
+                controller.ToggleShapeFilter(CatalogShape.LongHorizontal);
+                yield return WaitForFilterCount(controller, 2);
+                controller.ClearConditionFilters();
+                yield return WaitForFilterCount(controller, 4);
+
+                controller.ToggleRatingFilter(5);
+                yield return WaitForFilterCount(controller, 1);
+                controller.ClearConditionFilters();
+                yield return WaitForFilterCount(controller, 4);
+                controller.ToggleUnratedFilter();
+                yield return WaitForFilterCount(controller, 1);
+                Assert.AreEqual("c", controller.Result.Items[0].id);
+                controller.ClearConditionFilters();
+                yield return WaitForFilterCount(controller, 4);
+
+                controller.ToggleExtensionFilter("dds");
+                yield return WaitForFilterCount(controller, 1);
+                Assert.AreEqual("b", controller.Result.Items[0].id);
+                controller.ClearConditionFilters();
+                yield return WaitForFilterCount(controller, 4);
+
+                controller.SetColorFilter("FF0000", 92f);
+                yield return WaitForFilterCount(controller, 1);
+                Assert.AreEqual("a", controller.Result.Items[0].id);
+                controller.ClearConditionFilters();
+                yield return WaitForFilterCount(controller, 4);
+                Assert.AreEqual("Shape", CatalogQueryEngine.ClassifyShape(256, 128) == CatalogShape.LongHorizontal
+                    ? "Shape" : "failed");
+            }
+            finally
+            {
+                if (controller != null) controller.Dispose();
+            }
+        }
+
+        private static IEnumerator WaitForFilterCount(PickerSessionController controller, int expected)
+        {
+            for (int i = 0; i < 160 &&
+                 (controller.Result == null || controller.Result.TotalCount != expected); i++)
+                yield return null;
+            Assert.IsNotNull(controller.Result);
+            Assert.AreEqual(expected, controller.Result.TotalCount,
+                "Unexpected filtered result count; query=" + controller.ActiveQuerySignature);
+        }
+
         private sealed class CommitGateway : IEagleGateway
         {
             public string LibraryPath;
@@ -282,14 +385,14 @@ namespace Yedan.EagleTexturePicker.Tests
                 VisualElement filterBar = doc.Q("v2-filter-bar");
                 Assert.IsNotNull(filterBar);
                 Assert.AreEqual(DisplayStyle.Flex, filterBar.style.display.value);
-                Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-format"));
-                Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-folder"));
-                Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-collection"));
+                Assert.AreEqual("颜色", doc.Q<Button>("v2-filter-condition-color").text);
+                Assert.AreEqual("标签", doc.Q<Button>("v2-filter-condition-tag").text);
+                Assert.AreEqual("形状", doc.Q<Button>("v2-filter-condition-shape").text);
+                Assert.AreEqual("评分", doc.Q<Button>("v2-filter-condition-rating").text);
                 Assert.AreEqual("格式", doc.Q<Button>("v2-filter-condition-format").text);
                 string folderChip = doc.Q<Button>("v2-filter-condition-folder").text;
-                Assert.IsTrue(folderChip == "文件夹" || folderChip == "Fluid",
-                    "Active directory chip reflects the selected folder name, otherwise the generic label.");
-                Assert.AreEqual("集合", doc.Q<Button>("v2-filter-condition-collection").text);
+                Assert.AreEqual("文件夹", folderChip,
+                    "Sidebar directory navigation is not a top filter condition chip.");
                 Assert.AreEqual("清除筛选", doc.Q<Button>("v2-filter-bar-clear").text);
                 MethodInfo formatMenu = typeof(PickerMinimalView).GetMethod(
                     "ShowFilterFormatMenu", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -302,7 +405,7 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(labels.Contains("格式"));
                 Assert.IsTrue(labels.Contains("全部可导入"));
                 Assert.IsTrue(labels.Contains("PNG") || labels.Contains("DDS") || labels.Contains("TGA"));
-                Assert.IsTrue(labels.Contains("左键选择 / 取消选择"));
+                Assert.IsTrue(labels.Contains("选择 左键  排除 右键"));
                 Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-filter-checkbox"), 2,
                     "Condition rows use native-style checkboxes rather than a text-only menu.");
                 Assert.IsFalse(doc.Q("v2-menu-filter-row").ClassListContains("is-hidden"),

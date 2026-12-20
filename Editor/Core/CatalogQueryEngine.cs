@@ -22,6 +22,15 @@ namespace Yedan.EagleTexturePicker
         Untagged = 2
     }
 
+    internal enum CatalogShape
+    {
+        Horizontal = 0,
+        Vertical = 1,
+        Square = 2,
+        LongHorizontal = 3,
+        LongVertical = 4
+    }
+
     /// <summary>
     /// Read-only query description. The engine never mutates it, so callers
     /// may reuse one instance for repeated or concurrent Execute calls.
@@ -54,6 +63,20 @@ namespace Yedan.EagleTexturePicker
         public CatalogCollectionScope Scope { get; set; }
 
         public bool Descending { get; set; }
+
+        // Official-style multi-condition filters. Empty/null means no condition.
+        public string[] Extensions { get; set; }
+        public string[] ExcludedExtensions { get; set; }
+        public string[] IncludedTags { get; set; }
+        public string[] ExcludedTags { get; set; }
+        public bool MatchAllTags { get; set; }
+        public string[] IncludedFolderIds { get; set; }
+        public string[] ExcludedFolderIds { get; set; }
+        public CatalogShape[] Shapes { get; set; }
+        public int[] Ratings { get; set; }
+        public bool IncludeUnrated { get; set; }
+        public string ColorHex { get; set; }
+        public float ColorAccuracy { get; set; } = 70f;
 
         public CatalogQuery()
         {
@@ -190,6 +213,19 @@ namespace Yedan.EagleTexturePicker
             string extension = CatalogFileFormats.NormalizeExtension(query.Extension);
             CatalogSortMode requestedSort = NormalizeSortMode(query.SortMode);
             string[] terms = SplitTerms(rawSearch);
+            HashSet<string> includeExtensions = NormalizeExtensionSet(query.Extensions);
+            HashSet<string> excludeExtensions = NormalizeExtensionSet(query.ExcludedExtensions);
+            HashSet<string> includeTags = NormalizeTextSet(query.IncludedTags);
+            HashSet<string> excludeTags = NormalizeTextSet(query.ExcludedTags);
+            HashSet<string> includeTagAll = includeTags;
+            HashSet<string> includeFolders = CollectFilterSubtreeIds(query.IncludedFolderIds);
+            HashSet<string> excludeFolders = CollectFilterSubtreeIds(query.ExcludedFolderIds);
+            HashSet<int> includeRatings = new HashSet<int>(query.Ratings ?? new int[0]);
+            CatalogShape[] shapes = query.Shapes ?? new CatalogShape[0];
+            bool ratingFilter = query.IncludeUnrated || includeRatings.Count > 0;
+            int[] targetColor = ParseColor(query.ColorHex);
+            bool colorFilter = targetColor != null;
+            float maxColorDistance = 170f * (1f - Math.Max(0f, Math.Min(100f, query.ColorAccuracy)) / 100f) + 8f;
 
             CatalogFolderNode selectedFolder = null;
             if (!string.IsNullOrEmpty(folderId))
@@ -217,6 +253,48 @@ namespace Yedan.EagleTexturePicker
                     continue;
                 if (extension.Length > 0 &&
                     !string.Equals(entry.Extension, extension, StringComparison.Ordinal))
+                    continue;
+                if (includeExtensions.Count > 0 && !includeExtensions.Contains(entry.Extension ?? string.Empty))
+                    continue;
+                if (excludeExtensions.Contains(entry.Extension ?? string.Empty))
+                    continue;
+                if (includeTags.Count > 0)
+                {
+                    int matchedTags = 0;
+                    bool excluded = false;
+                    for (int t = 0; t < entry.Tags.Count; t++)
+                    {
+                        string tag = (entry.Tags[t] ?? string.Empty).Trim();
+                        if (includeTags.Contains(tag))
+                            matchedTags++;
+                        if (excludeTags.Contains(tag))
+                            excluded = true;
+                    }
+                    if (excluded)
+                        continue;
+                    if (query.MatchAllTags ? matchedTags < includeTags.Count : matchedTags == 0)
+                        continue;
+                }
+                else if (excludeTags.Count > 0 && AnyTagIn(entry, excludeTags))
+                    continue;
+                if (includeFolders != null && (entry.IndexedFolderIds == null || !AnyIdIn(entry.IndexedFolderIds, includeFolders)))
+                    continue;
+                if (excludeFolders != null && entry.IndexedFolderIds != null && AnyIdIn(entry.IndexedFolderIds, excludeFolders))
+                    continue;
+                if (shapes.Length > 0 && !ContainsShape(shapes, ClassifyShape(entry.Width, entry.Height)))
+                    continue;
+                if (ratingFilter)
+                {
+                    int rating = Math.Max(0, Math.Min(5, entry.Rating));
+                    if (rating == 0)
+                    {
+                        if (!query.IncludeUnrated)
+                            continue;
+                    }
+                    else if (includeRatings.Count == 0 || !includeRatings.Contains(rating))
+                        continue;
+                }
+                if (colorFilter && !MatchesColor(entry, targetColor, maxColorDistance))
                     continue;
                 if (terms.Length > 0 && !MatchesTerms(entry, terms))
                     continue;
@@ -277,6 +355,116 @@ namespace Yedan.EagleTexturePicker
                 extension.Length > 0 ? extension : null,
                 requestedSort,
                 usedRelevance);
+        }
+
+        internal static CatalogShape ClassifyShape(int width, int height)
+        {
+            if (width <= 0 || height <= 0)
+                return CatalogShape.Square;
+            int min = Math.Min(width, height);
+            int max = Math.Max(width, height);
+            float ratio = (float)max / min;
+            if (ratio < 1.08f)
+                return CatalogShape.Square;
+            bool wide = width > height;
+            if (ratio >= 2f)
+                return wide ? CatalogShape.LongHorizontal : CatalogShape.LongVertical;
+            return wide ? CatalogShape.Horizontal : CatalogShape.Vertical;
+        }
+
+        private static HashSet<string> NormalizeExtensionSet(string[] values)
+        {
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            if (values == null)
+                return set;
+            for (int i = 0; i < values.Length; i++)
+            {
+                string normalized = CatalogFileFormats.NormalizeExtension(values[i]);
+                if (normalized.Length > 0)
+                    set.Add(normalized);
+            }
+            return set;
+        }
+
+        private static HashSet<string> NormalizeTextSet(string[] values)
+        {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (values == null)
+                return set;
+            for (int i = 0; i < values.Length; i++)
+                if (!string.IsNullOrWhiteSpace(values[i]))
+                    set.Add(values[i].Trim());
+            return set;
+        }
+
+        private HashSet<string> CollectFilterSubtreeIds(string[] folderIds)
+        {
+            if (folderIds == null || folderIds.Length == 0)
+                return null;
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < folderIds.Length; i++)
+            {
+                CatalogFolderNode node;
+                if (!string.IsNullOrEmpty(folderIds[i]) && _snapshot.TryGetFolder(folderIds[i], out node) && node != null)
+                    CollectSubtreeIds(node, result);
+            }
+            return result;
+        }
+
+        private static bool AnyTagIn(CatalogEntry entry, HashSet<string> tags)
+        {
+            for (int i = 0; i < entry.Tags.Count; i++)
+                if (tags.Contains((entry.Tags[i] ?? string.Empty).Trim()))
+                    return true;
+            return false;
+        }
+
+        private static bool AnyIdIn(IReadOnlyList<string> ids, HashSet<string> selected)
+        {
+            for (int i = 0; i < ids.Count; i++)
+                if (selected.Contains(ids[i]))
+                    return true;
+            return false;
+        }
+
+        private static bool ContainsShape(CatalogShape[] shapes, CatalogShape shape)
+        {
+            for (int i = 0; i < shapes.Length; i++)
+                if (shapes[i] == shape)
+                    return true;
+            return false;
+        }
+
+        private static int[] ParseColor(string hex)
+        {
+            if (string.IsNullOrWhiteSpace(hex))
+                return null;
+            string value = hex.Trim().TrimStart('#');
+            if (value.Length != 6)
+                return null;
+            int rgb;
+            if (!int.TryParse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out rgb))
+                return null;
+            return new[] { (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255 };
+        }
+
+        private static bool MatchesColor(CatalogEntry entry, int[] target, float maxDistance)
+        {
+            if (entry.Palettes == null)
+                return false;
+            float maxDistanceSq = maxDistance * maxDistance;
+            for (int i = 0; i < entry.Palettes.Count; i++)
+            {
+                EaglePaletteColor palette = entry.Palettes[i];
+                if (palette == null || palette.color == null || palette.color.Length < 3)
+                    continue;
+                int dr = palette.color[0] - target[0];
+                int dg = palette.color[1] - target[1];
+                int db = palette.color[2] - target[2];
+                if (dr * dr + dg * dg + db * db <= maxDistanceSq)
+                    return true;
+            }
+            return false;
         }
 
         private static void SortEntries(

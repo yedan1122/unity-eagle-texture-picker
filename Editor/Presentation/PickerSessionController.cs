@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -64,6 +65,18 @@ namespace Yedan.EagleTexturePicker
         private string _folderId;
         private CatalogCollectionScope _collectionScope = CatalogCollectionScope.All;
         private string _extension = string.Empty;
+        private readonly List<string> _includedExtensions = new List<string>();
+        private readonly List<string> _excludedExtensions = new List<string>();
+        private readonly List<string> _includedTags = new List<string>();
+        private readonly List<string> _excludedTags = new List<string>();
+        private bool _matchAllTags;
+        private readonly List<string> _includedFolderIds = new List<string>();
+        private readonly List<string> _excludedFolderIds = new List<string>();
+        private readonly List<CatalogShape> _shapes = new List<CatalogShape>();
+        private readonly List<int> _ratings = new List<int>();
+        private bool _includeUnrated;
+        private string _colorHex = string.Empty;
+        private float _colorAccuracy = 70f;
         private CatalogSortMode _sortMode = CatalogSortMode.RelevanceOrNewest;
         private string _selectedItemId = string.Empty;
 
@@ -139,6 +152,18 @@ namespace Yedan.EagleTexturePicker
         public string FolderId { get { return _folderId ?? string.Empty; } }
         public CatalogCollectionScope CollectionScope { get { return _collectionScope; } }
         public string ExtensionFilter { get { return _extension ?? string.Empty; } }
+        public IReadOnlyList<string> IncludedExtensions { get { return _includedExtensions; } }
+        public IReadOnlyList<string> ExcludedExtensions { get { return _excludedExtensions; } }
+        public IReadOnlyList<string> IncludedTags { get { return _includedTags; } }
+        public IReadOnlyList<string> ExcludedTags { get { return _excludedTags; } }
+        public bool MatchAllTags { get { return _matchAllTags; } }
+        public IReadOnlyList<string> IncludedFolderIds { get { return _includedFolderIds; } }
+        public IReadOnlyList<string> ExcludedFolderIds { get { return _excludedFolderIds; } }
+        public IReadOnlyList<CatalogShape> Shapes { get { return _shapes; } }
+        public IReadOnlyList<int> Ratings { get { return _ratings; } }
+        public bool IncludeUnrated { get { return _includeUnrated; } }
+        public string ColorHex { get { return _colorHex ?? string.Empty; } }
+        public float ColorAccuracy { get { return _colorAccuracy; } }
         public CatalogSortMode SortMode { get { return _sortMode; } }
         public string SelectedItemId { get { return _selectedItemId ?? string.Empty; } }
         public string ImportFolder { get { return _projectSettings.ImportFolder; } }
@@ -528,7 +553,19 @@ namespace Yedan.EagleTexturePicker
                 Extension = string.IsNullOrEmpty(_extension) ? null : _extension,
                 SortMode = _sortMode,
                 Scope = _collectionScope,
-                Descending = EffectiveQueryDescending(_sortMode, _preferences.Data.sortDescending)
+                Descending = EffectiveQueryDescending(_sortMode, _preferences.Data.sortDescending),
+                Extensions = _includedExtensions.Count == 0 ? null : _includedExtensions.ToArray(),
+                ExcludedExtensions = _excludedExtensions.Count == 0 ? null : _excludedExtensions.ToArray(),
+                IncludedTags = _includedTags.Count == 0 ? null : _includedTags.ToArray(),
+                ExcludedTags = _excludedTags.Count == 0 ? null : _excludedTags.ToArray(),
+                MatchAllTags = _matchAllTags,
+                IncludedFolderIds = _includedFolderIds.Count == 0 ? null : _includedFolderIds.ToArray(),
+                ExcludedFolderIds = _excludedFolderIds.Count == 0 ? null : _excludedFolderIds.ToArray(),
+                Shapes = _shapes.Count == 0 ? null : _shapes.ToArray(),
+                Ratings = _ratings.Count == 0 ? null : _ratings.ToArray(),
+                IncludeUnrated = _includeUnrated,
+                ColorHex = _colorHex,
+                ColorAccuracy = _colorAccuracy
             };
         }
 
@@ -542,7 +579,30 @@ namespace Yedan.EagleTexturePicker
             return (libraryKey ?? string.Empty) + "\n" + search + "\n" + folder + "\n" +
                    extension + "\n" + (int)query.SortMode +
                    (query.Scope == CatalogCollectionScope.All ? string.Empty : "\nscope:" + (int)query.Scope) +
-                   (query.Descending ? "\ndesc:1" : string.Empty);
+                   (query.Descending ? "\ndesc:1" : string.Empty) +
+                   SignatureFilterPart("ext", query.Extensions) +
+                   SignatureFilterPart("xext", query.ExcludedExtensions) +
+                   SignatureFilterPart("tag", query.IncludedTags) +
+                   SignatureFilterPart("xtag", query.ExcludedTags) +
+                   (query.MatchAllTags ? "\ntagAll:1" : string.Empty) +
+                   SignatureFilterPart("dir", query.IncludedFolderIds) +
+                   SignatureFilterPart("xdir", query.ExcludedFolderIds) +
+                   SignatureFilterPart("shape", query.Shapes == null ? null : Array.ConvertAll(query.Shapes, v => ((int)v).ToString())) +
+                   SignatureFilterPart("rating", query.Ratings == null ? null : Array.ConvertAll(query.Ratings, v => v.ToString())) +
+                   (query.IncludeUnrated ? "\nunrated:1" : string.Empty) +
+                   (string.IsNullOrWhiteSpace(query.ColorHex) ? string.Empty :
+                       "\ncolor:" + query.ColorHex.Trim().ToLowerInvariant() + ":" + query.ColorAccuracy.ToString("0.#", CultureInfo.InvariantCulture));
+        }
+
+        private static string SignatureFilterPart(string name, IEnumerable<string> values)
+        {
+            if (values == null)
+                return string.Empty;
+            var list = new List<string>(values);
+            if (list.Count == 0)
+                return string.Empty;
+            list.Sort(StringComparer.Ordinal);
+            return "\n" + name + ":" + string.Join(",", list);
         }
 
         public static string ComputeQuerySignature(string libraryKey, string search, string folderId,
@@ -859,12 +919,143 @@ namespace Yedan.EagleTexturePicker
             if (normalized.Length > 0 && _snapshot != null &&
                 !_snapshot.ExtensionCounts.ContainsKey(normalized))
                 return;
-            if (string.Equals(_extension ?? string.Empty, normalized, StringComparison.Ordinal))
+            if (string.Equals(_extension ?? string.Empty, normalized, StringComparison.Ordinal) &&
+                _includedExtensions.Count == (normalized.Length == 0 ? 0 : 1) &&
+                _excludedExtensions.Count == 0 &&
+                (normalized.Length == 0 || string.Equals(_includedExtensions[0], normalized, StringComparison.Ordinal)))
                 return;
             _extension = normalized;
+            _includedExtensions.Clear();
+            _excludedExtensions.Clear();
+            if (normalized.Length > 0)
+                _includedExtensions.Add(normalized);
             if (_workspace != null)
                 _workspace.extension = normalized;
             MarkWorkspaceDirty();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ToggleExtensionFilter(string extension, bool exclude = false)
+        {
+            string normalized = CatalogFileFormats.NormalizeExtension(extension);
+            if (normalized.Length == 0)
+                return;
+            List<string> target = exclude ? _excludedExtensions : _includedExtensions;
+            List<string> opposite = exclude ? _includedExtensions : _excludedExtensions;
+            if (target.Contains(normalized))
+                target.Remove(normalized);
+            else
+            {
+                target.Add(normalized);
+                opposite.Remove(normalized);
+            }
+            target.Sort(StringComparer.Ordinal);
+            _extension = _includedExtensions.Count == 1 && _excludedExtensions.Count == 0
+                ? _includedExtensions[0] : string.Empty;
+            if (_workspace != null)
+                _workspace.extension = _extension;
+            MarkWorkspaceDirty();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ToggleTagFilter(string tag, bool exclude = false)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+                return;
+            string normalized = tag.Trim();
+            List<string> target = exclude ? _excludedTags : _includedTags;
+            List<string> opposite = exclude ? _includedTags : _excludedTags;
+            string existing = target.Find(t => string.Equals(t, normalized, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+                target.Remove(existing);
+            else
+            {
+                target.Add(normalized);
+                opposite.RemoveAll(t => string.Equals(t, normalized, StringComparison.OrdinalIgnoreCase));
+            }
+            target.Sort(StringComparer.OrdinalIgnoreCase);
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void SetTagMatchAll(bool matchAll)
+        {
+            if (_matchAllTags == matchAll)
+                return;
+            _matchAllTags = matchAll;
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ToggleFolderCondition(string folderId, bool exclude = false)
+        {
+            if (string.IsNullOrEmpty(folderId))
+                return;
+            CatalogFolderNode ignored;
+            if (_snapshot == null || !_snapshot.TryGetFolder(folderId, out ignored))
+                return;
+            List<string> target = exclude ? _excludedFolderIds : _includedFolderIds;
+            List<string> opposite = exclude ? _includedFolderIds : _excludedFolderIds;
+            if (target.Contains(folderId))
+                target.Remove(folderId);
+            else
+            {
+                target.Add(folderId);
+                opposite.Remove(folderId);
+            }
+            target.Sort(StringComparer.Ordinal);
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ClearFolderConditions()
+        {
+            if (_includedFolderIds.Count == 0 && _excludedFolderIds.Count == 0)
+                return;
+            _includedFolderIds.Clear();
+            _excludedFolderIds.Clear();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ToggleShapeFilter(CatalogShape shape)
+        {
+            if (_shapes.Contains(shape))
+                _shapes.Remove(shape);
+            else
+                _shapes.Add(shape);
+            _shapes.Sort();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ToggleRatingFilter(int rating)
+        {
+            if (rating < 1 || rating > 5)
+                return;
+            if (_ratings.Contains(rating))
+                _ratings.Remove(rating);
+            else
+                _ratings.Add(rating);
+            _ratings.Sort();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ToggleUnratedFilter()
+        {
+            _includeUnrated = !_includeUnrated;
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void SetColorFilter(string hex, float accuracy)
+        {
+            string normalized = string.IsNullOrWhiteSpace(hex) ? string.Empty : hex.Trim().TrimStart('#').ToUpperInvariant();
+            _colorHex = normalized;
+            _colorAccuracy = Mathf.Clamp(accuracy, 0f, 100f);
             StartQuery();
             Changed?.Invoke();
         }
@@ -911,6 +1102,17 @@ namespace Yedan.EagleTexturePicker
             _folderId = null;
             _collectionScope = CatalogCollectionScope.All;
             _extension = string.Empty;
+            _includedExtensions.Clear();
+            _excludedExtensions.Clear();
+            _includedTags.Clear();
+            _excludedTags.Clear();
+            _matchAllTags = false;
+            _includedFolderIds.Clear();
+            _excludedFolderIds.Clear();
+            _shapes.Clear();
+            _ratings.Clear();
+            _includeUnrated = false;
+            _colorHex = string.Empty;
             if (_workspace != null)
             {
                 _workspace.searchText = string.Empty;
@@ -918,6 +1120,28 @@ namespace Yedan.EagleTexturePicker
                 _workspace.folderId = string.Empty;
                 _workspace.extension = string.Empty;
             }
+            MarkWorkspaceDirty();
+            StartQuery();
+            Changed?.Invoke();
+        }
+
+        public void ClearConditionFilters()
+        {
+            _extension = string.Empty;
+            _includedExtensions.Clear();
+            _excludedExtensions.Clear();
+            _includedTags.Clear();
+            _excludedTags.Clear();
+            _matchAllTags = false;
+            _includedFolderIds.Clear();
+            _excludedFolderIds.Clear();
+            _shapes.Clear();
+            _ratings.Clear();
+            _includeUnrated = false;
+            _colorHex = string.Empty;
+            _collectionScope = CatalogCollectionScope.All;
+            if (_workspace != null)
+                _workspace.extension = string.Empty;
             MarkWorkspaceDirty();
             StartQuery();
             Changed?.Invoke();

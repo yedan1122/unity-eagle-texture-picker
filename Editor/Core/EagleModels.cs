@@ -3,6 +3,13 @@ using System;
 namespace Yedan.EagleTexturePicker
 {
     [Serializable]
+    internal sealed class EaglePaletteColor
+    {
+        public int[] color;
+        public float ratio;
+    }
+
+    [Serializable]
     internal sealed class EagleItem
     {
         public string id;
@@ -18,6 +25,8 @@ namespace Yedan.EagleTexturePicker
         public string annotation;
         public long modificationTime;
         public long lastModified;
+        public int rating;
+        public EaglePaletteColor[] palettes;
     }
 
     [Serializable]
