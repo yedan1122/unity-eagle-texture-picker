@@ -173,6 +173,10 @@ namespace UnityEditor
                 group = s_Group
             });
         }
+        public static void RecordObject(UnityEngine.Object target, string name)
+        {
+            RegisterCompleteObjectUndo(target, name);
+        }
         public static void RegisterCompleteObjectUndo(UnityEngine.Object[] targets, string name)
         {
             if (targets == null) return;

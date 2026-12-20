@@ -23,6 +23,10 @@ namespace Yedan.EagleTexturePicker
         private UnityTargetBinding _pendingBinding;
         private Material[] _pendingChannelMaterials;
         private readonly List<MaterialChannelGroup> _channelGroups = new List<MaterialChannelGroup>();
+        private Material[] _channelMaterials = new Material[0];
+        private string _channelFingerprint = string.Empty;
+        private bool _followSelection;
+        private double _nextChannelPollAt;
         private bool _channelContextActive;
         private bool _pendingChooseFolder;
         private bool _pendingClearTarget;
@@ -39,6 +43,9 @@ namespace Yedan.EagleTexturePicker
             window.Focus();
             window._pendingChannelMaterials = null;
             window._channelGroups.Clear();
+            window._channelMaterials = new Material[0];
+            window._channelFingerprint = string.Empty;
+            window._followSelection = false;
             window._channelContextActive = false;
             if (window._controller != null)
             {
@@ -107,6 +114,9 @@ namespace Yedan.EagleTexturePicker
             window._pendingClearTarget = false;
             window._pendingChannelMaterials = null;
             window._channelGroups.Clear();
+            window._channelMaterials = new Material[0];
+            window._channelFingerprint = string.Empty;
+            window._followSelection = false;
             window._channelContextActive = false;
             window._view?.ClearMaterialChannels();
             window.BindTarget(binding);
@@ -128,6 +138,7 @@ namespace Yedan.EagleTexturePicker
             window.Focus();
             window._pendingClearTarget = false;
             window._pendingBinding = null;
+            window._followSelection = false;
             window.ApplyChannelContext(filtered);
         }
 
@@ -142,6 +153,9 @@ namespace Yedan.EagleTexturePicker
         {
             _pendingChannelMaterials = null;
             _channelGroups.Clear();
+            _channelMaterials = new Material[0];
+            _channelFingerprint = string.Empty;
+            _followSelection = false;
             _channelContextActive = false;
             _view?.ClearMaterialChannels();
             if (_controller != null)
@@ -203,6 +217,9 @@ namespace Yedan.EagleTexturePicker
             var locator = new EagleLocator(gateway);
             _view = new PickerMinimalView(_controller, documentRoot, locator);
             _view.ChannelSelected += OnChannelSelected;
+            _view.ChannelRemoveRequested += OnChannelRemoveRequested;
+            EditorApplication.update -= PollChannelMaterialChanges;
+            EditorApplication.update += PollChannelMaterialChanges;
 
             if (_pendingBinding != null)
             {
@@ -247,8 +264,10 @@ namespace Yedan.EagleTexturePicker
             if (_view != null)
             {
                 _view.ChannelSelected -= OnChannelSelected;
+                _view.ChannelRemoveRequested -= OnChannelRemoveRequested;
                 _view.Dispose();
             }
+            EditorApplication.update -= PollChannelMaterialChanges;
             if (_controller != null)
                 _controller.Dispose();
             _view = null;
@@ -256,6 +275,9 @@ namespace Yedan.EagleTexturePicker
             _closeSaveInProgress = false;
             hasUnsavedChanges = false;
             _channelGroups.Clear();
+            _channelMaterials = new Material[0];
+            _channelFingerprint = string.Empty;
+            _followSelection = false;
             _channelContextActive = false;
         }
 
@@ -263,17 +285,11 @@ namespace Yedan.EagleTexturePicker
         {
             if (_controller == null)
                 return;
-            GameObject[] gameObjects = Selection.gameObjects;
-            Material[] sceneMaterials = MaterialChannelInventory.CollectSceneMaterials(gameObjects);
-            if (sceneMaterials.Length > 0)
+            _followSelection = true;
+            Material[] observed = ObserveSelectionMaterials();
+            if (observed.Length > 0)
             {
-                ApplyChannelContext(sceneMaterials);
-                return;
-            }
-            Material materialAsset = Selection.activeObject as Material;
-            if (materialAsset != null)
-            {
-                ApplyChannelContext(new UnityEngine.Object[] { materialAsset });
+                ApplyChannelContext(observed);
                 return;
             }
             // Other asset selections (for example the texture just imported
@@ -282,7 +298,52 @@ namespace Yedan.EagleTexturePicker
                 ApplyChannelContext(new UnityEngine.Object[0]);
         }
 
-        private void ApplyChannelContext(UnityEngine.Object[] rawMaterials)
+        private static Material[] ObserveSelectionMaterials()
+        {
+            Material[] scene = MaterialChannelInventory.CollectSceneMaterials(Selection.gameObjects);
+            if (scene.Length > 0)
+                return scene;
+            Material materialAsset = Selection.activeObject as Material;
+            return materialAsset != null ? new Material[] { materialAsset } : new Material[0];
+        }
+
+        /// <summary>
+        /// Material Inspector Shader switches and texture assignments do not
+        /// raise Selection.selectionChanged. Poll a lightweight identity at
+        /// ~4 Hz while the workbench is open, then rebuild slots/binding only
+        /// when the real Shader/slots/textures changed.
+        /// </summary>
+        private void PollChannelMaterialChanges()
+        {
+            if (_controller == null || _channelMaterials == null || _channelMaterials.Length == 0)
+                return;
+            double now = EditorApplication.timeSinceStartup;
+            if (now < _nextChannelPollAt)
+                return;
+            _nextChannelPollAt = now + 0.25;
+            if (_followSelection)
+            {
+                Material[] observed = ObserveSelectionMaterials();
+                if (observed.Length > 0 &&
+                    !MaterialChannelInventory.SameMaterialReferences(observed, _channelMaterials))
+                {
+                    ApplyChannelContext(observed);
+                    return;
+                }
+            }
+            string fingerprint = MaterialChannelInventory.ComputeFingerprint(_channelMaterials);
+            if (string.Equals(fingerprint, _channelFingerprint, StringComparison.Ordinal))
+                return;
+            MaterialChannelEntry previous = MaterialChannelInventory.FindCurrentTarget(
+                _channelGroups, _controller.CurrentTarget);
+            ApplyChannelContext(_channelMaterials,
+                previous != null ? previous.material : null,
+                previous != null ? previous.propertyName : null, true);
+        }
+
+        private void ApplyChannelContext(
+            UnityEngine.Object[] rawMaterials, Material preferredMaterial = null,
+            string preferredPropertyName = null, bool forceRebind = false)
         {
             Material[] materials = MaterialChannelInventory.FilterMaterials(rawMaterials);
             if (_controller == null)
@@ -290,6 +351,9 @@ namespace Yedan.EagleTexturePicker
                 _pendingChannelMaterials = materials;
                 return;
             }
+            _channelMaterials = materials;
+            _channelFingerprint = MaterialChannelInventory.ComputeFingerprint(_channelMaterials);
+            _nextChannelPollAt = EditorApplication.timeSinceStartup + 0.2;
             string failure;
             List<MaterialChannelGroup> groups = MaterialChannelInventory.BuildGroups(materials, out failure);
             _channelGroups.Clear();
@@ -302,15 +366,54 @@ namespace Yedan.EagleTexturePicker
                     string.IsNullOrEmpty(failure) ? "当前选择没有可用的材质贴图通道。" : failure);
                 return;
             }
-            MaterialChannelEntry active = MaterialChannelInventory.FindCurrentTarget(
+            MaterialChannelEntry current = MaterialChannelInventory.FindCurrentTarget(
                 _channelGroups, _controller.CurrentTarget);
-            if (active == null)
+            MaterialChannelEntry preferred = MaterialChannelInventory.FindEntry(
+                _channelGroups, preferredMaterial, preferredPropertyName);
+            MaterialChannelEntry active;
+            if (forceRebind)
+                active = preferred != null ? preferred : MaterialChannelInventory.PickPreferred(_channelGroups);
+            else if (preferred != null)
+                active = preferred;
+            else if (current != null)
+                active = current;
+            else
                 active = MaterialChannelInventory.PickPreferred(_channelGroups);
-            if (active != null && MaterialChannelInventory.FindCurrentTarget(
-                    _channelGroups, _controller.CurrentTarget) == null)
+            if (active != null && (forceRebind || current == null || !ReferenceEquals(active, current)))
                 BindChannel(active);
             else
                 RefreshChannelList(active);
+        }
+
+        private void OnChannelRemoveRequested(MaterialChannelEntry entry)
+        {
+            if (_controller == null || entry == null || entry.material == null || entry.candidate == null)
+                return;
+            if (_controller.IsApplying)
+            {
+                _controller.ShowNotice("正在导入/应用，完成后再移除槽位贴图。");
+                return;
+            }
+            MaterialChannelEntry current = MaterialChannelInventory.FindCurrentTarget(
+                _channelGroups, _controller.CurrentTarget);
+            bool affectsCurrentTarget = current != null &&
+                ReferenceEquals(current.material, entry.material);
+            Material preferredMaterial = current != null ? current.material : null;
+            string preferredProperty = current != null ? current.propertyName : string.Empty;
+            if (affectsCurrentTarget)
+                _controller.ClearTarget();
+            string failure;
+            if (!MaterialChannelInventory.ClearSlotTexture(entry.material, entry.propertyName, out failure))
+            {
+                _controller.ShowNotice(failure);
+                if (affectsCurrentTarget)
+                    ApplyChannelContext(_channelMaterials, preferredMaterial, preferredProperty, true);
+                return;
+            }
+            string removedName = entry.displayName;
+            _controller.ShowNotice("已移除 " + removedName + " 的贴图；可用 Ctrl+Z 撤销。");
+            ApplyChannelContext(_channelMaterials, preferredMaterial, preferredProperty,
+                affectsCurrentTarget);
         }
 
         private void OnChannelSelected(MaterialChannelEntry entry)

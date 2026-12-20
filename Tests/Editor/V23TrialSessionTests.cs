@@ -586,6 +586,13 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.IsNotNull(activeRow);
                     Assert.IsTrue(CollectLabelTexts(activeRow).Contains("Albedo"),
                         "The active row uses the human-readable channel name.");
+                    int initialRemoveButtons = 0;
+                    foreach (VisualElement rowChild in channelList.Children())
+                        foreach (VisualElement cell in rowChild.Children())
+                            if (cell.ClassListContains("v2-channel-row-remove"))
+                                initialRemoveButtons++;
+                    Assert.AreEqual(0, initialRemoveButtons,
+                        "Slots without a texture do not show an irrelevant remove control.");
                     MaterialChannelEntry metallic = MaterialChannelInventory.FindEntry(
                         channelGroups, channelMaterial, "_MetallicGlossMap");
                     Assert.IsNotNull(metallic);
@@ -593,6 +600,33 @@ namespace Yedan.EagleTexturePicker.Tests
                         metallic.propertyName, string.Empty);
                     yield return null;
                     Assert.AreEqual("Metallic", metallic.displayName);
+                    var slotTexture = new Texture2D(4, 4, TextureFormat.RGBA32, false) { name = "移除入口测试" };
+                    try
+                    {
+                        channelMaterial.SetTexture("_MainTex", slotTexture);
+                        channelGroups = MaterialChannelInventory.BuildGroups(
+                            new[] { channelMaterial }, out channelFailure);
+                        view.SetMaterialChannels(channelGroups, channelMaterial,
+                            metallic.propertyName, string.Empty);
+                        yield return null;
+                        int removeButtons = 0;
+                        string removeTooltip = string.Empty;
+                        foreach (VisualElement rowChild in channelList.Children())
+                            foreach (VisualElement cell in rowChild.Children())
+                                if (cell.ClassListContains("v2-channel-row-remove"))
+                                {
+                                    removeButtons++;
+                                    removeTooltip = cell.tooltip ?? string.Empty;
+                                }
+                        Assert.AreEqual(1, removeButtons,
+                            "Only the real slot with a texture gets a remove control.");
+                        StringAssert.Contains("移除", removeTooltip);
+                        StringAssert.Contains("撤销", removeTooltip);
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(slotTexture);
+                    }
                     view.ClearMaterialChannels();
                     Assert.IsTrue(channelSection.ClassListContains("is-hidden"),
                         "Property-field entry can hide channel section again.");

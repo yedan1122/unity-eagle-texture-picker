@@ -82,9 +82,13 @@
 .v2-channel-title { flex-grow: 1; flex-shrink: 1; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
 .v2-channel-count { flex-shrink: 0; margin-left: 8px; color: #7E858F; font-size: 10px; -unity-text-align: middle-right; }
 .v2-channel-list { flex-direction: column; flex-shrink: 0; }
-.v2-channel-row { height: 28px; flex-shrink: 0; margin-top: 0px; margin-bottom: 4px; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; border-width: 1px; border-color: #30343B; border-radius: 4px; background-color: #1D1F24; flex-direction: row; align-items: center; }
+.v2-channel-row { height: 28px; flex-shrink: 0; margin-top: 0px; margin-bottom: 4px; margin-left: 1px; margin-right: 1px; padding-left: 0px; padding-right: 0px; border-width: 1px; border-color: #30343B; border-radius: 4px; background-color: #1D1F24; flex-direction: row; align-items: center; }
 .v2-channel-row:hover { background-color: #282C33; border-color: #454B56; }
 .v2-channel-row.is-active { background-color: #2B241C; border-color: #FF8200; }
+.v2-channel-row-main { flex-grow: 1; flex-shrink: 1; min-width: 0px; height: 26px; margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; padding-left: 8px; padding-right: 4px; border-width: 0px; border-radius: 0px; background-color: transparent; flex-direction: row; align-items: center; }
+.v2-channel-row-main:hover { background-color: transparent; }
+.v2-channel-row-remove { width: 24px; height: 22px; flex-shrink: 0; margin-left: 0px; margin-right: 3px; padding-left: 0px; padding-right: 0px; padding-top: 0px; padding-bottom: 0px; border-width: 0px; border-radius: 3px; background-color: transparent; color: #9AA2AD; font-size: 14px; -unity-text-align: middle-center; }
+.v2-channel-row-remove:hover { background-color: #3A2E2A; color: #FFB36B; }
 .v2-channel-row-name { flex-grow: 1; flex-shrink: 1; min-width: 0px; color: #E1E3E5; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-channel-row.is-active .v2-channel-row-name { color: #FFFFFF; -unity-font-style: bold; }
 .v2-channel-row-meta { flex-shrink: 0; margin-left: 8px; color: #8F96A0; font-size: 10px; -unity-text-align: middle-right; }

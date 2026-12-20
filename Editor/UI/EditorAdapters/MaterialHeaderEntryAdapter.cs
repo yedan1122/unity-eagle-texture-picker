@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using UnityEditor;
 using UnityEngine;
 
@@ -201,6 +202,107 @@ namespace Yedan.EagleTexturePicker
                 }
             }
             return first;
+        }
+
+        public static MaterialChannelEntry FindEntryByProperty(
+            List<MaterialChannelGroup> groups, string propertyName)
+        {
+            if (groups == null || string.IsNullOrEmpty(propertyName))
+                return null;
+            for (int g = 0; g < groups.Count; g++)
+                for (int e = 0; e < groups[g].entries.Count; e++)
+                    if (string.Equals(groups[g].entries[e].propertyName, propertyName,
+                            StringComparison.Ordinal))
+                        return groups[g].entries[e];
+            return null;
+        }
+
+        /// <summary>
+        /// Cheap material/shader/slot/texture identity used by the workbench
+        /// rail to notice Shader switches and assigned/removed textures even
+        /// when Editor selection itself did not change.
+        /// </summary>
+        public static string ComputeFingerprint(Material[] materials)
+        {
+            var sb = new StringBuilder();
+            if (materials == null)
+                return string.Empty;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material material = materials[i];
+                sb.Append("m:");
+                if (material == null)
+                {
+                    sb.Append("<null>;");
+                    continue;
+                }
+                sb.Append(material.GetInstanceID()).Append(';');
+                Shader shader = material.shader;
+                sb.Append("s:").Append(shader != null ? shader.GetInstanceID() : 0)
+                    .Append(':').Append(shader != null ? shader.name : "<none>").Append(';');
+                string failure;
+                List<MaterialHeaderCandidate> candidates =
+                    MaterialHeaderEntryAdapter.CollectMaterialCandidates(
+                        new UnityEngine.Object[] { material }, out failure);
+                if (candidates.Count == 0)
+                {
+                    sb.Append("empty:").Append(failure).Append(';');
+                    continue;
+                }
+                for (int c = 0; c < candidates.Count; c++)
+                {
+                    MaterialHeaderCandidate candidate = candidates[c];
+                    Texture texture = material.GetTexture(candidate.propertyName);
+                    sb.Append(candidate.propertyName).Append('^')
+                        .Append(candidate.friendlyName).Append('^')
+                        .Append(texture != null ? texture.GetInstanceID() : 0).Append('^')
+                        .Append(texture != null ? texture.name : string.Empty).Append('^')
+                        .Append(candidate.currentTextureName).Append('^')
+                        .Append(candidate.currentTextureDimensions).Append('|');
+                }
+            }
+            return sb.ToString();
+        }
+
+        public static bool SameMaterialReferences(Material[] left, Material[] right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+            if (left == null || right == null || left.Length != right.Length)
+                return false;
+            for (int i = 0; i < left.Length; i++)
+                if (!ReferenceEquals(left[i], right[i]))
+                    return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Clears only the texture reference of one real Material slot, with
+        /// Unity Undo. Trial overlays are restored by the caller before this.
+        /// </summary>
+        public static bool ClearSlotTexture(
+            Material material, string propertyName, out string failure)
+        {
+            failure = string.Empty;
+            if (material == null)
+            {
+                failure = "材质已不存在，无法移除贴图。";
+                return false;
+            }
+            if (string.IsNullOrEmpty(propertyName) || !material.HasProperty(propertyName))
+            {
+                failure = "当前 Shader 已不包含该贴图槽位。";
+                return false;
+            }
+            if (material.GetTexture(propertyName) == null)
+            {
+                failure = "当前通道没有可移除的贴图。";
+                return false;
+            }
+            Undo.RecordObject(material, "移除纹理通道贴图");
+            material.SetTexture(propertyName, null);
+            EditorUtility.SetDirty(material);
+            return true;
         }
     }
 

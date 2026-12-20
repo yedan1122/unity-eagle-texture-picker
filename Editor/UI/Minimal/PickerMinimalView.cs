@@ -158,6 +158,7 @@ namespace Yedan.EagleTexturePicker
         private readonly Label _channelCount;
         private readonly Label _channelHint;
         internal event Action<MaterialChannelEntry> ChannelSelected;
+        internal event Action<MaterialChannelEntry> ChannelRemoveRequested;
         private bool _detailsOpen;
         private string _detailsSelectionId = string.Empty;
 
@@ -3593,19 +3594,21 @@ namespace Yedan.EagleTexturePicker
                             ReferenceEquals(entry.material, activeMaterial) &&
                             string.Equals(entry.propertyName, activePropertyName ?? string.Empty,
                                 StringComparison.Ordinal);
-                        var row = new Button();
+                        var row = new VisualElement();
                         row.AddToClassList("v2-channel-row");
                         if (active)
                             row.AddToClassList("is-active");
+                        var main = new Button();
+                        main.AddToClassList("v2-channel-row-main");
                         var name = new Label(entry.displayName);
                         name.AddToClassList("v2-channel-row-name");
-                        row.Add(name);
+                        main.Add(name);
                         var meta = new Label(entry.HasCurrentTexture
                             ? (entry.candidate != null && !string.IsNullOrEmpty(entry.candidate.currentTextureDimensions)
                                 ? entry.candidate.currentTextureDimensions : "已设置")
                             : "未设置");
                         meta.AddToClassList("v2-channel-row-meta");
-                        row.Add(meta);
+                        main.Add(meta);
                         string tooltip = (active ? "当前预览 / 导入通道：" : "点击切换为预览 / 导入通道：") +
                                          entry.displayName + "（" + entry.propertyName + "）\n材质：" +
                                          (entry.material != null ? entry.material.name : "未知材质") +
@@ -3613,14 +3616,30 @@ namespace Yedan.EagleTexturePicker
                                              ? (string.IsNullOrEmpty(entry.currentTextureName)
                                                  ? "已设置" : entry.currentTextureName)
                                              : "未设置");
-                        row.tooltip = tooltip;
+                        main.tooltip = tooltip;
                         MaterialChannelEntry captured = entry;
-                        row.clicked += () =>
+                        main.clicked += () =>
                         {
                             Action<MaterialChannelEntry> handler = ChannelSelected;
                             if (handler != null)
                                 handler(captured);
                         };
+                        row.Add(main);
+                        if (entry.HasCurrentTexture)
+                        {
+                            var remove = new Button();
+                            remove.AddToClassList("v2-channel-row-remove");
+                            remove.text = "×";
+                            remove.tooltip = "移除 " + entry.displayName +
+                                " 通道的贴图（写入材质；影响使用此材质的对象，可用 Ctrl+Z 撤销）";
+                            remove.clicked += () =>
+                            {
+                                Action<MaterialChannelEntry> handler = ChannelRemoveRequested;
+                                if (handler != null)
+                                    handler(captured);
+                            };
+                            row.Add(remove);
+                        }
                         _channelList.Add(row);
                         count++;
                     }

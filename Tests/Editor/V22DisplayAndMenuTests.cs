@@ -379,6 +379,47 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(groups[0].entries.Count >= 3,
                     "Standard exposes Albedo, Metallic, Normal and the other real texture slots.");
 
+                var testTexture = new Texture2D(4, 4, TextureFormat.RGBA32, false) { name = "槽位测试贴图" };
+                try
+                {
+                    string emptyFingerprint = MaterialChannelInventory.ComputeFingerprint(new[] { material });
+                    material.SetTexture("_MainTex", testTexture);
+                    string assignedFingerprint = MaterialChannelInventory.ComputeFingerprint(new[] { material });
+                    Assert.AreNotEqual(emptyFingerprint, assignedFingerprint,
+                        "Assigning a real slot texture changes the polling fingerprint.");
+                    groups = MaterialChannelInventory.BuildGroups(new[] { material }, out failure);
+                    Assert.IsTrue(MaterialChannelInventory.FindEntry(groups, material, "_MainTex").HasCurrentTexture);
+                    Assert.IsTrue(MaterialChannelInventory.ClearSlotTexture(
+                        material, "_MainTex", out failure), failure);
+                    Assert.IsNull(material.GetTexture("_MainTex"));
+                    string clearedFingerprint = MaterialChannelInventory.ComputeFingerprint(new[] { material });
+                    Assert.AreNotEqual(assignedFingerprint, clearedFingerprint,
+                        "Removing a slot texture changes the polling fingerprint.");
+                    groups = MaterialChannelInventory.BuildGroups(new[] { material }, out failure);
+                    Assert.IsFalse(MaterialChannelInventory.FindEntry(groups, material, "_MainTex").HasCurrentTexture);
+                    Undo.PerformUndo();
+                    Assert.AreSame(testTexture, material.GetTexture("_MainTex"),
+                        "Ctrl+Z/Undo restores the removed slot texture reference.");
+                    Assert.AreEqual(assignedFingerprint,
+                        MaterialChannelInventory.ComputeFingerprint(new[] { material }),
+                        "The next poll sees the undone texture and refreshes the row/remove button.");
+
+                    Shader unlit = Shader.Find("Unlit/Texture");
+                    Assert.IsNotNull(unlit);
+                    material.shader = unlit;
+                    string switchedFingerprint = MaterialChannelInventory.ComputeFingerprint(new[] { material });
+                    Assert.AreNotEqual(assignedFingerprint, switchedFingerprint,
+                        "Switching Shader must change the fingerprint so slots auto-refresh.");
+                    groups = MaterialChannelInventory.BuildGroups(new[] { material }, out failure);
+                    Assert.AreEqual(1, groups[0].entries.Count,
+                        "Unlit/Texture exposes only its real texture slot after the Shader switch.");
+                    Assert.AreEqual("_MainTex", groups[0].entries[0].propertyName);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(testTexture);
+                }
+
                 var orb = new GameObject("演示物体");
                 try
                 {
