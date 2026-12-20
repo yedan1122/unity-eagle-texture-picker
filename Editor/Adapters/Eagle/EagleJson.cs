@@ -302,8 +302,11 @@ namespace Yedan.EagleTexturePicker
 
     internal static class EagleJson
     {
+        // Palette metadata is required by the real color filter. Keeping it
+        // means item/list and item/info both carry colors used by the query
+        // engine; rating is a scalar and was never skipped.
         private static readonly HashSet<string> ItemSkipKeys =
-            new HashSet<string>(StringComparer.Ordinal) { "palettes" };
+            new HashSet<string>(StringComparer.Ordinal);
 
         public static EagleLibraryResponse ParseLibraryResponse(string json)
         {

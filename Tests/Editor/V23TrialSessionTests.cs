@@ -33,6 +33,18 @@ namespace Yedan.EagleTexturePicker.Tests
         public IEnumerator Filters_AllSixOfficialConditionsUseRealMetadataAndQueryResults()
         {
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            EagleItemListResponse parsedPalette = EagleJson.ParseItemListResponse(
+                "{\"status\":\"success\",\"data\":[{\"id\":\"px\",\"name\":\"Pink\",\"ext\":\"png\",\"width\":64,\"height\":64,\"rating\":4," +
+                "\"palettes\":[{\"color\":[216,27,96],\"ratio\":88.5},{\"color\":[10,20,30],\"ratio\":4}]}]}");
+            Assert.IsNotNull(parsedPalette.data);
+            Assert.AreEqual(1, parsedPalette.data.Length);
+            Assert.AreEqual(4, parsedPalette.data[0].rating);
+            Assert.IsNotNull(parsedPalette.data[0].palettes,
+                "Gateway item/list JSON must retain palettes for real color filtering.");
+            Assert.AreEqual(2, parsedPalette.data[0].palettes.Length);
+            Assert.AreEqual(216, parsedPalette.data[0].palettes[0].color[0]);
+            Assert.AreEqual(27, parsedPalette.data[0].palettes[0].color[1]);
+            Assert.AreEqual(96, parsedPalette.data[0].palettes[0].color[2]);
             EagleItem a = MakeItem("a", "FireWide", 5);
             a.tags = new[] { "fire", "red" };
             a.folders = new[] { "fluid" };
