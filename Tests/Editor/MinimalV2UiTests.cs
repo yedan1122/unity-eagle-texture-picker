@@ -989,7 +989,7 @@ namespace Yedan.EagleTexturePicker.Tests
                 f.View = new PickerMinimalView(f.Controller, f.Document);
                 VisualElement root = f.Document.Q("workbench-root");
                 VisualElement popupItems = f.Document.Q("v2-popup-items");
-                TextField searchField = f.Document.Q<TextField>("search-field");
+                TextField searchField = f.Document.Q<TextField>("v2-toolbar-search-input");
                 Assert.IsNotNull(root);
                 Assert.IsNotNull(popupItems);
                 Assert.IsNotNull(searchField);
@@ -1049,14 +1049,11 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual("b", f.Controller.SelectedItemId);
 
                 f.View.ShowSearch();
-                Assert.IsTrue(f.View.IsPopupOpen);
-                Assert.IsFalse(f.View.HandleRootKeyDown(
-                    Key(KeyCode.Return), searchField));
-                Assert.IsTrue(f.View.HandleRootKeyDown(
-                    Key(KeyCode.Return), root));
-                Assert.IsTrue(f.View.IsPopupOpen);
-                Assert.IsTrue(f.View.HandleRootKeyDown(
-                    Key(KeyCode.Escape), searchField));
+                Assert.IsFalse(f.View.IsPopupOpen,
+                    "Search focuses the inline top-bar field; it must not open a modal popup.");
+                Assert.AreEqual("搜索", searchField.textEdition.placeholder,
+                    "Inline search stays in the toolbar with EAGLE's 搜索 placeholder.");
+                searchField.SendEvent(Key(KeyCode.Escape));
                 Assert.IsFalse(f.View.IsPopupOpen);
                 Assert.IsFalse(f.Controller.IsApplying);
                 Assert.AreEqual("b", f.Controller.SelectedItemId);
@@ -1418,10 +1415,10 @@ namespace Yedan.EagleTexturePicker.Tests
                     // Closing search must reacquire the current attached card.
                     cardB.Focus();
                     f.View.ShowSearch();
-                    Assert.IsTrue(f.View.IsPopupOpen);
-                    TextField searchField = f.Document.Q<TextField>("search-field");
+                    Assert.IsFalse(f.View.IsPopupOpen);
+                    TextField searchField = f.Document.Q<TextField>("v2-toolbar-search-input");
                     Assert.IsNotNull(searchField);
-                    Assert.AreSame(searchField, root.focusController.focusedElement);
+                    Assert.AreEqual("搜索", searchField.textEdition.placeholder);
                     f.Controller.SetSearchText("Beta");
                     f.Controller.CommitSearchNow();
                     VisualElement newCard = null;

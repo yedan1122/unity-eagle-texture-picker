@@ -151,6 +151,7 @@ namespace UnityEngine.UIElements
         public int pointerId { get; set; }
         public Vector3 position { get; set; }
     }
+    public class FocusOutEvent : EventBase { }
 
     public class PointerMoveEvent : EventBase
     {
@@ -236,6 +237,7 @@ namespace UnityEngine.UIElements
         public void RemoveFromClassList(string className) { }
         public void EnableInClassList(string className, bool enable) { }
         public void Focus() { }
+        public void Blur() { }
         public void SetEnabled(bool value) { }
         public void CapturePointer(int pointerId) { }
         public void ReleasePointer(int pointerId) { }
@@ -272,10 +274,12 @@ namespace UnityEngine.UIElements
     {
         public string value { get; set; } = string.Empty;
         public string placeholderText { get; set; } = string.Empty;
+        public TextEdition textEdition { get; } = new TextEdition();
         public void SetValueWithoutNotify(string newValue) { value = newValue; }
         public void RegisterValueChangedCallback(EventCallback<ChangeEvent<string>> callback) { }
         public void SelectAll() { }
     }
+    public class TextEdition { public string placeholder { get; set; } = string.Empty; }
 
     public class ScrollView : VisualElement
     {

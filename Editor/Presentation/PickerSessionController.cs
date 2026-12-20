@@ -528,7 +528,7 @@ namespace Yedan.EagleTexturePicker
                 Extension = string.IsNullOrEmpty(_extension) ? null : _extension,
                 SortMode = _sortMode,
                 Scope = _collectionScope,
-                Descending = _preferences.Data.sortDescending
+                Descending = EffectiveQueryDescending(_sortMode, _preferences.Data.sortDescending)
             };
         }
 
@@ -879,6 +879,28 @@ namespace Yedan.EagleTexturePicker
             MarkWorkspaceDirty();
             StartQuery();
             Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// UI direction is user-facing: descending means larger/newer/Z→A
+        /// priority; ascending means smaller/older/A→Z priority. The engine's
+        /// Descending flag reverses each mode's natural comparator, so map it
+        /// explicitly instead of conflating the two meanings. Relevance is
+        /// always best-match-first (newest on ties), so direction does not apply.
+        /// </summary>
+        internal static bool EffectiveQueryDescending(CatalogSortMode mode, bool userDescending)
+        {
+            switch (mode)
+            {
+                case CatalogSortMode.Name:
+                    return userDescending;
+                case CatalogSortMode.Modified:
+                case CatalogSortMode.Resolution:
+                case CatalogSortMode.Size:
+                    return !userDescending;
+                default:
+                    return false;
+            }
         }
 
         public void ClearAllQueryFilters()

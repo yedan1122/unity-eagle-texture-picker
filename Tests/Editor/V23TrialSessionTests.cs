@@ -203,6 +203,111 @@ namespace Yedan.EagleTexturePicker.Tests
             return mesh;
         }
 
+        private static int CountDescendantsWithClass(VisualElement root, string className)
+        {
+            int count = 0;
+            foreach (VisualElement child in root.Children())
+            {
+                if (child.ClassListContains(className))
+                    count++;
+                count += CountDescendantsWithClass(child, className);
+            }
+            return count;
+        }
+
+        private static List<string> CollectLabelTexts(VisualElement root)
+        {
+            var texts = new List<string>();
+            foreach (VisualElement child in root.Children())
+            {
+                if (child is Label label && label.text != null)
+                    texts.Add(label.text);
+                if (child is Button button && !string.IsNullOrEmpty(button.text))
+                    texts.Add(button.text);
+                texts.AddRange(CollectLabelTexts(child));
+            }
+            return texts;
+        }
+
+        [UnityTest]
+        public IEnumerator InteractionSemantics_LayoutUsesRealDropdownsFilterIsDedicatedAndSearchIsInline()
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            EagleItem a = MakeItem("a", "Alpha", 3);
+            File.WriteAllBytes(Path.Combine(_library, "images", "a.info", "Alpha.png"), EncodeSolidPng(30, 150, 220));
+            var gateway = new CommitGateway { LibraryPath = _library, Items = new[] { a } };
+            PickerSessionController controller = null;
+            PickerMinimalView view = null;
+            try
+            {
+                controller = new PickerSessionController(gateway,
+                    new ProjectSettingsStore(projectRoot), new PickerPreferencesStore(),
+                    new WorkspaceStateStore(projectRoot));
+                Task init = controller.InitializeAsync();
+                while (!init.IsCompleted) yield return null;
+                init.GetAwaiter().GetResult();
+                Task select = controller.RequestSelectItemAsync("a");
+                while (!select.IsCompleted) yield return null;
+                select.GetAwaiter().GetResult();
+                VisualTreeAsset layout = PickerUiAssets.LoadMinimalWorkbenchLayout();
+                Assert.IsNotNull(layout);
+                var doc = new VisualElement();
+                layout.CloneTree(doc);
+                view = new PickerMinimalView(controller, doc, null);
+                MethodInfo arrangement = typeof(PickerMinimalView).GetMethod(
+                    "ShowToolbarArrangementPanel", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(arrangement);
+                arrangement.Invoke(view, null);
+                VisualElement popupItems = doc.Q("v2-popup-items");
+                Assert.IsNotNull(popupItems);
+                Assert.AreEqual(0, CountDescendantsWithClass(popupItems, "v2-layout-choice-group"),
+                    "Arrangement must not use wrapping choice grids that overlap rows.");
+                Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-layout-dropdown"), 2,
+                    "Density and sort field each use one real disclosure dropdown.");
+                var labels = CollectLabelTexts(popupItems);
+                Assert.IsTrue(labels.Exists(l => l.StartsWith("自适应 · ") && l.EndsWith(" ▾")));
+                Assert.IsTrue(labels.Contains("排列方式"));
+                view.ClosePopup();
+
+                MethodInfo filter = typeof(PickerMinimalView).GetMethod(
+                    "ShowToolbarFilterMenu", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(filter);
+                filter.Invoke(view, null);
+                Assert.IsTrue(view.IsPopupOpen);
+                Assert.AreEqual(0, CountDescendantsWithClass(popupItems, "v2-layout-toggle-row"),
+                    "Filter panel must not contain arrangement/display switches.");
+                Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-filter-option-row"), 2);
+                labels = CollectLabelTexts(popupItems);
+                Assert.IsTrue(labels.Contains("格式"));
+                Assert.IsTrue(labels.Contains("集合"));
+                Assert.IsTrue(labels.Contains("全部可导入"));
+                Assert.IsFalse(labels.Contains("布局方式") || labels.Contains("排列方式"));
+                view.ClosePopup();
+
+                view.ShowSearch();
+                Assert.IsFalse(view.IsPopupOpen,
+                    "Search is inline in the top bar, matching EAGLE, not a modal overlay.");
+                TextField inlineInput = doc.Q<TextField>("v2-toolbar-search-input");
+                Assert.AreEqual("搜索", inlineInput.textEdition.placeholder,
+                    "Inline search is always present with EAGLE's 搜索 placeholder.");
+                Assert.AreEqual(DisplayStyle.None,
+                    doc.Q<Label>("v2-toolbar-search-hint").style.display.value);
+                Assert.IsFalse(string.IsNullOrEmpty(doc.Q<TextField>("v2-toolbar-search-input").tooltip));
+                Assert.IsTrue(PickerSessionController.EffectiveQueryDescending(CatalogSortMode.Name, true));
+                Assert.IsFalse(PickerSessionController.EffectiveQueryDescending(CatalogSortMode.Size, true),
+                    "User-facing descending means largest-first, which reverses the engine natural Size comparator.");
+                Assert.IsTrue(PickerSessionController.EffectiveQueryDescending(CatalogSortMode.Size, false),
+                    "User-facing ascending means smallest-first for Size.");
+                Assert.IsFalse(PickerSessionController.EffectiveQueryDescending(CatalogSortMode.RelevanceOrNewest, true),
+                    "Relevance direction is not reversed to worst-match-first.");
+            }
+            finally
+            {
+                if (view != null) view.Dispose();
+                if (controller != null) controller.Dispose();
+            }
+        }
+
         [UnityTest]
         public IEnumerator TrialSession_MeshRendererActuallyChangesPixelsAndRestoreNeverTouchesMaterial()
         {

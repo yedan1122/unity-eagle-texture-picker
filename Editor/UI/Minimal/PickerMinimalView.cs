@@ -45,6 +45,10 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _toolbarSearchButton;
         private readonly VisualElement _toolbarSearchBox;
         private readonly Label _toolbarSearchCaret;
+        private readonly Label _toolbarSearchHint;
+        private readonly TextField _toolbarSearchInput;
+        private readonly Button _toolbarSearchClear;
+        private bool _inlineSearchActive;
         private readonly Button _toolbarBackButton;
         private readonly Button _toolbarForwardButton;
         private readonly List<string> _folderHistory = new List<string>();
@@ -200,6 +204,10 @@ namespace Yedan.EagleTexturePicker
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
             _toolbarSearchBox = Required<VisualElement>(documentRoot, "v2-toolbar-search-box");
             _toolbarSearchCaret = Required<Label>(documentRoot, "v2-toolbar-search-caret");
+            _toolbarSearchHint = Required<Label>(documentRoot, "v2-toolbar-search-hint");
+            _toolbarSearchInput = Required<TextField>(documentRoot, "v2-toolbar-search-input");
+            _toolbarSearchClear = Required<Button>(documentRoot, "v2-toolbar-search-clear");
+            _toolbarSearchInput.textEdition.placeholder = "搜索";
             _toolbarBackButton = Required<Button>(documentRoot, "v2-toolbar-back");
             _toolbarForwardButton = Required<Button>(documentRoot, "v2-toolbar-forward");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
@@ -456,6 +464,33 @@ namespace Yedan.EagleTexturePicker
 
             _searchField.RegisterValueChangedCallback(evt => _controller.SetSearchText(evt.newValue ?? string.Empty));
             _searchField.RegisterCallback<KeyDownEvent>(OnSearchKeyDown);
+            _toolbarSearchInput.RegisterValueChangedCallback(evt =>
+            {
+                if (!_inlineSearchActive)
+                    return;
+                _controller.SetSearchText(evt.newValue ?? string.Empty);
+                bool hasText = !string.IsNullOrEmpty(evt.newValue);
+                _toolbarSearchClear.EnableInClassList("is-hidden", !hasText);
+                _toolbarSearchClear.style.display = hasText ? DisplayStyle.Flex : DisplayStyle.None;
+            });
+            _toolbarSearchInput.RegisterCallback<KeyDownEvent>(OnInlineSearchKeyDown);
+            _toolbarSearchInput.RegisterCallback<FocusOutEvent>(evt =>
+            {
+                if (!_inlineSearchActive)
+                    return;
+                _controller.CommitSearchNow();
+                EndInlineSearch(false);
+                RefreshAll();
+            });
+            _toolbarSearchClear.clicked += () =>
+            {
+                _controller.ClearSearch();
+                _toolbarSearchInput.SetValueWithoutNotify(string.Empty);
+                _toolbarSearchClear.AddToClassList("is-hidden");
+                _toolbarSearchClear.style.display = DisplayStyle.None;
+                _toolbarSearchInput.Focus();
+                RefreshAll();
+            };
             _menuFilter.RegisterValueChangedCallback(evt =>
             {
                 _menuFilterHint.style.display = string.IsNullOrEmpty(evt.newValue) ? DisplayStyle.Flex : DisplayStyle.None;
@@ -663,6 +698,17 @@ namespace Yedan.EagleTexturePicker
             object target = targetOverride ?? evt.target;
             bool modalOpen = _popupOpen || _previewOpen || _tagOpen || _infoOpen;
             bool control = evt.ctrlKey || evt.commandKey;
+            if (_inlineSearchActive && IsInsideToolbarSearch(target))
+                return false;
+            if (_inlineSearchActive && evt.keyCode == KeyCode.Escape)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _controller.CommitSearchNow();
+                EndInlineSearch(true);
+                RefreshAll();
+                return true;
+            }
             if (evt.keyCode == KeyCode.Escape)
             {
                 evt.StopPropagation();
@@ -920,22 +966,59 @@ namespace Yedan.EagleTexturePicker
         {
             if (_disposed)
                 return;
+            if (_popupOpen)
+                ClosePopup();
             CloseSidePanels();
             RememberBackgroundFocus(_toolbarSearchButton);
-            _menuModel = null;
-            _popupOpen = true;
-            _popupTitle.text = "搜索素材";
-            _popupTitle.RemoveFromClassList("is-hidden");
-            _searchRow.RemoveFromClassList("is-hidden");
-            _menuFilterRow.AddToClassList("is-hidden");
-            _globalSearchRow.RemoveFromClassList("is-hidden");
-            _popupPanel.RemoveFromClassList("is-layout");
-            _popupItems.Clear();
-            _popupScroll.scrollOffset = Vector2.zero;
-            _searchField.SetValueWithoutNotify(_controller.SearchText ?? string.Empty);
-            _popupLayer.RemoveFromClassList("is-hidden");
-            _searchField.Focus();
-            _searchField.SelectAll();
+            _inlineSearchActive = true;
+            _toolbarSearchHint.style.display = DisplayStyle.None;
+            _toolbarSearchInput.SetValueWithoutNotify(_controller.SearchText ?? string.Empty);
+            _toolbarSearchClear.EnableInClassList("is-hidden",
+                string.IsNullOrEmpty(_controller.SearchText));
+            _toolbarSearchClear.style.display = string.IsNullOrEmpty(_controller.SearchText)
+                ? DisplayStyle.None : DisplayStyle.Flex;
+            _toolbarSearchInput.Focus();
+            _toolbarSearchInput.SelectAll();
+        }
+
+        private void OnInlineSearchKeyDown(KeyDownEvent evt)
+        {
+            if (!_inlineSearchActive)
+                return;
+            if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter ||
+                evt.keyCode == KeyCode.Escape)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                _controller.CommitSearchNow();
+                EndInlineSearch(true);
+                RefreshAll();
+            }
+        }
+
+        private void EndInlineSearch(bool restoreFocus)
+        {
+            if (!_inlineSearchActive)
+                return;
+            _inlineSearchActive = false;
+            _toolbarSearchInput.Blur();
+            _toolbarSearchClear.AddToClassList("is-hidden");
+            _toolbarSearchClear.style.display = DisplayStyle.None;
+            _toolbarSearchHint.style.display = DisplayStyle.None;
+            if (restoreFocus)
+                RestoreBackgroundFocus();
+        }
+
+        private bool IsInsideToolbarSearch(object target)
+        {
+            VisualElement element = target as VisualElement;
+            while (element != null)
+            {
+                if (ReferenceEquals(element, _toolbarSearchBox))
+                    return true;
+                element = element.parent;
+            }
+            return false;
         }
 
         private PickerMenuModel _menuModel;
@@ -965,19 +1048,117 @@ namespace Yedan.EagleTexturePicker
 
         private void ShowRailFilterMenu()
         {
-            if (_disposed)
-                return;
-            PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
-            ShowMenuAt(model, new Vector2(-1f, -1f), _railFilterButton);
+            ShowFilterPanel(_railFilterButton);
         }
 
         private void ShowToolbarFilterMenu()
         {
+            ShowFilterPanel(_toolbarFilterButton);
+        }
+
+        /// <summary>
+        /// Filter is a dedicated condition surface (format / collection scope),
+        /// not the sort/layout preference menu. Only real, supported conditions
+        /// are listed; sorting and display settings stay in Arrangement.
+        /// </summary>
+        private void ShowFilterPanel(VisualElement anchor)
+        {
             if (_disposed)
                 return;
-            PickerMenuModel model = _commands.Build(PickerMenuSurface.More);
-            model.title = "筛选工具";
-            ShowMenuAt(model, new Vector2(-1f, -1f), _toolbarFilterButton);
+            CloseSidePanels();
+            RememberBackgroundFocus(anchor);
+            _popupOpen = true;
+            _menuModel = null;
+            _menuInSubmenu = false;
+            _popupTitle.text = "筛选";
+            _popupTitle.AddToClassList("is-hidden");
+            _popupPanel.RemoveFromClassList("is-layout");
+            _searchRow.AddToClassList("is-hidden");
+            _menuFilterRow.AddToClassList("is-hidden");
+            _globalSearchRow.AddToClassList("is-hidden");
+            _popupItems.Clear();
+            _popupScroll.scrollOffset = Vector2.zero;
+
+            AddFilterHeading("格式");
+            List<PickerExtensionOption> formats = _controller.GetExtensionMenuOptions();
+            for (int i = 0; i < formats.Count; i++)
+            {
+                PickerExtensionOption option = formats[i];
+                bool active = string.Equals(_controller.ExtensionFilter ?? string.Empty,
+                    option.value ?? string.Empty, StringComparison.Ordinal);
+                AddFilterOption(option.label, option.count, active, () =>
+                {
+                    _controller.SetExtensionFilter(option.value);
+                    RefreshAll();
+                    ShowFilterPanel(anchor);
+                });
+            }
+            AddLayoutSeparator();
+            AddFilterHeading("集合");
+            AddFilterOption("全部素材", _controller.Snapshot != null
+                ? _controller.GetCollectionCount(CatalogCollectionScope.All).ToString("N0") : string.Empty,
+                _controller.CollectionScope == CatalogCollectionScope.All &&
+                string.IsNullOrEmpty(_controller.FolderId),
+                () => { _controller.SelectFolder(null); RefreshAll(); ShowFilterPanel(anchor); });
+            AddFilterOption("未分类", _controller.Snapshot != null
+                ? _controller.GetCollectionCount(CatalogCollectionScope.Uncategorized).ToString("N0") : string.Empty,
+                _controller.CollectionScope == CatalogCollectionScope.Uncategorized,
+                () => { _controller.SelectCollectionScope(CatalogCollectionScope.Uncategorized); RefreshAll(); ShowFilterPanel(anchor); });
+            AddFilterOption("未标签", _controller.Snapshot != null
+                ? _controller.GetCollectionCount(CatalogCollectionScope.Untagged).ToString("N0") : string.Empty,
+                _controller.CollectionScope == CatalogCollectionScope.Untagged,
+                () => { _controller.SelectCollectionScope(CatalogCollectionScope.Untagged); RefreshAll(); ShowFilterPanel(anchor); });
+            AddLayoutSeparator();
+            var clear = new Button();
+            clear.AddToClassList("v2-filter-clear");
+            clear.text = "清除筛选条件";
+            clear.tooltip = "清除格式、集合与目录筛选；不修改顶部搜索文字";
+            clear.clicked += () =>
+            {
+                _controller.SetExtensionFilter(string.Empty);
+                _controller.SelectCollectionScope(CatalogCollectionScope.All);
+                _controller.SelectFolder(null);
+                RefreshAll();
+                ShowFilterPanel(anchor);
+            };
+            _popupItems.Add(clear);
+
+            _popupLayer.RemoveFromClassList("is-hidden");
+            float rootWidth = _root.resolvedStyle.width;
+            float rootHeight = _root.resolvedStyle.height;
+            if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
+            if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
+            _popupPanel.style.left = Mathf.Max(8f, rootWidth - 273f - 8f);
+            _popupPanel.style.top = Mathf.Max(8f, Mathf.Min(rootHeight * 0.28f, rootHeight - 420f));
+            if (_popupItems.childCount > 1)
+                _popupItems[1].Focus();
+        }
+
+        private void AddFilterHeading(string text)
+        {
+            var heading = new Label(text);
+            heading.AddToClassList("v2-filter-heading");
+            _popupItems.Add(heading);
+        }
+
+        private void AddFilterOption(string label, string count, bool active, Action onClick)
+        {
+            var row = new Button();
+            row.AddToClassList("v2-filter-option-row");
+            var text = new Label(label);
+            text.AddToClassList("v2-filter-option-label");
+            row.Add(text);
+            if (!string.IsNullOrEmpty(count))
+            {
+                var countLabel = new Label(count);
+                countLabel.AddToClassList("v2-filter-option-count");
+                row.Add(countLabel);
+            }
+            var check = new Label(active ? "✓" : string.Empty);
+            check.AddToClassList("v2-filter-option-check");
+            row.Add(check);
+            row.clicked += onClick;
+            _popupItems.Add(row);
         }
 
         private void ShowMenuAt(
@@ -1332,11 +1513,12 @@ namespace Yedan.EagleTexturePicker
             _popupScroll.scrollOffset = Vector2.zero;
             _popupLayer.RemoveFromClassList("is-hidden");
             string[] densityLabels = { "紧凑", "标准", "大图" };
-            // Explicit choices: a control that looks like a dropdown must not
-            // silently cycle values. Each choice is a direct density setting.
-            AddLayoutControlRow("布局方式", CreateLayoutChoiceGroup(
-                densityLabels, Mathf.Clamp(_controller.Density, 0, 2), index => _controller.SetDensity(index),
-                "选择自适应布局密度（等效于顶部密度滑轨）"));
+            int densityIndex = Mathf.Clamp(_controller.Density, 0, 2);
+            AddLayoutControlRow("布局方式", CreateLayoutDropdown(
+                "自适应 · " + densityLabels[densityIndex] + " ▾",
+                "选择布局密度（等效于顶部密度滑轨）",
+                () => ShowLayoutSelectSubmenu("布局方式", densityLabels, densityIndex,
+                    index => _controller.SetDensity(index), position)));
             var qualityGroup = new VisualElement();
             qualityGroup.AddToClassList("v2-layout-segment");
             var performanceSegment = new Button();
@@ -1368,21 +1550,42 @@ namespace Yedan.EagleTexturePicker
             AddLayoutControlRow("缩略图", qualityGroup);
             AddLayoutSeparator();
             string[] sortLabels = { "相关度 / 最新", "名称", "最近修改", "分辨率", "文件大小" };
-            var directionButton = new Button();
+            int sortIndex = Mathf.Clamp((int)_controller.SortMode, 0, 4);
+            Button directionButton = null;
+            System.Action syncDirection = () =>
+            {
+                if (directionButton == null)
+                    return;
+                bool applies = _controller.SortMode != CatalogSortMode.RelevanceOrNewest;
+                directionButton.SetEnabled(applies);
+                directionButton.text = !applies ? "—" : (_controller.Preferences.sortDescending ? "↓" : "↑");
+                directionButton.tooltip = !applies
+                    ? "相关度 / 最新：匹配优先，最新优先，方向不适用"
+                    : (_controller.Preferences.sortDescending
+                        ? "降序：新 / 大 / Z→A 优先；点击切换升序"
+                        : "升序：旧 / 小 / A→Z 优先；点击切换降序");
+            };
+            Button sortButton = CreateLayoutDropdown(
+                sortLabels[sortIndex] + " ▾",
+                "选择排序依据（单选，不自动循环；保留当前排序方向）",
+                () => ShowLayoutSelectSubmenu("排列方式", sortLabels, sortIndex,
+                    index =>
+                    {
+                        _controller.SetSortMode((CatalogSortMode)index);
+                        syncDirection();
+                    }, position));
+            directionButton = new Button();
             directionButton.AddToClassList("v2-layout-sort-direction");
-            directionButton.text = _controller.Preferences.sortDescending ? "↓" : "↑";
-            directionButton.tooltip = "切换当前排序方向";
             directionButton.clicked += () =>
             {
                 bool next = !_controller.Preferences.sortDescending;
                 _controller.SetSortDirection(next);
-                directionButton.text = next ? "↓" : "↑";
+                syncDirection();
             };
+            syncDirection();
             var sortGroup = new VisualElement();
             sortGroup.AddToClassList("v2-layout-control-group");
-            sortGroup.Add(CreateLayoutChoiceGroup(
-                sortLabels, Mathf.Clamp((int)_controller.SortMode, 0, 4),
-                index => _controller.SetSortMode((CatalogSortMode)index), "直接选择排序依据"));
+            sortGroup.Add(sortButton);
             sortGroup.Add(directionButton);
             AddLayoutControlRow("排列方式", sortGroup);
             AddLayoutSeparator();
@@ -1435,32 +1638,45 @@ namespace Yedan.EagleTexturePicker
             _popupItems.Add(row);
         }
 
-        private VisualElement CreateLayoutChoiceGroup(
-            string[] labels, int selectedIndex, Action<int> choose, string tooltip)
+        /// <summary>
+        /// A real disclosure for native-style select rows: choosing an option
+        /// applies it and returns to the layout panel; Back returns without a
+        /// change. Unlike a cycling button, every value is listed and visible.
+        /// </summary>
+        private void ShowLayoutSelectSubmenu(
+            string title, string[] options, int selectedIndex, Action<int> choose, Vector2 panelPosition)
         {
-            var group = new VisualElement();
-            group.AddToClassList("v2-layout-choice-group");
-            group.tooltip = tooltip;
-            var buttons = new List<Button>();
-            for (int i = 0; i < labels.Length; i++)
+            if (_disposed || options == null)
+                return;
+            _popupItems.Clear();
+            var heading = new Label(title);
+            heading.AddToClassList("v2-layout-subtitle");
+            _popupItems.Add(heading);
+            for (int i = 0; i < options.Length; i++)
             {
                 int index = i;
-                var choice = new Button();
-                choice.AddToClassList("v2-layout-choice-button");
-                choice.text = labels[i];
-                choice.tooltip = tooltip + "：" + labels[i];
-                if (i == selectedIndex)
-                    choice.AddToClassList("is-active");
-                choice.clicked += () =>
+                var row = new Button();
+                row.AddToClassList("v2-layout-option-row");
+                var text = new Label(options[i]);
+                text.AddToClassList("v2-layout-option-label");
+                row.Add(text);
+                var check = new Label(i == selectedIndex ? "✓" : string.Empty);
+                check.AddToClassList("v2-layout-option-check");
+                row.Add(check);
+                row.clicked += () =>
                 {
                     choose(index);
-                    for (int b = 0; b < buttons.Count; b++)
-                        buttons[b].EnableInClassList("is-active", b == index);
+                    ShowEagleCanvasLayoutMenu(panelPosition, false);
                 };
-                buttons.Add(choice);
-                group.Add(choice);
+                _popupItems.Add(row);
             }
-            return group;
+            var back = new Button();
+            back.AddToClassList("v2-layout-back");
+            back.text = "‹ 返回";
+            back.clicked += () => ShowEagleCanvasLayoutMenu(panelPosition, false);
+            _popupItems.Add(back);
+            if (_popupItems.childCount > 1)
+                _popupItems[1].Focus();
         }
 
         private void AddLayoutSeparator()
@@ -1875,6 +2091,14 @@ namespace Yedan.EagleTexturePicker
             _toolbarTitle.tooltip = scopeFolder != null ? scopeFolder.Path : toolbarTitle;
             _toolbarCount.text = _controller.HasResult && _controller.Result != null
                 ? _controller.Result.TotalCount.ToString("N0") : string.Empty;
+            _toolbarSearchHint.style.display = DisplayStyle.None;
+            if (!_inlineSearchActive)
+            {
+                _toolbarSearchInput.SetValueWithoutNotify(_controller.SearchText ?? string.Empty);
+                bool hasQuery = !string.IsNullOrEmpty(_controller.SearchText);
+                _toolbarSearchClear.EnableInClassList("is-hidden", !hasQuery);
+                _toolbarSearchClear.style.display = hasQuery ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             int density = Mathf.Clamp(_controller.Density, 0, 2);
             // Native 88px track with an 11px knob: travel = 77px across three density stops.
             _densityKnob.style.left = Mathf.Round(density * 38.5f);

@@ -42,6 +42,8 @@
                             <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button v2-toolbar-search-icon" text="" tooltip="搜索素材（Ctrl+F）" />
                             <ui:Label name="v2-toolbar-search-caret" class="v2-toolbar-search-caret" text="⌄" picking-mode="Ignore" />
                             <ui:Label name="v2-toolbar-search-hint" class="v2-toolbar-search-hint" text="搜索" picking-mode="Ignore" />
+                            <ui:TextField name="v2-toolbar-search-input" class="v2-toolbar-search-input" value="" tooltip="搜索名称、ID、标签或备注；Enter 确认，Esc 退出" />
+                            <ui:Button name="v2-toolbar-search-clear" class="v2-toolbar-search-clear is-hidden" text="×" tooltip="清空搜索" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="v2-wall-region" class="v2-wall-region">
