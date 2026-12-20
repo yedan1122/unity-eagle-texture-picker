@@ -11,6 +11,76 @@ using UnityEngine.UIElements;
 
 namespace Yedan.EagleTexturePicker
 {
+    internal enum PickerRailDivider
+    {
+        None,
+        Left,
+        Right
+    }
+
+    /// <summary>
+    /// Pure geometry for the two horizontal module dividers: generous hover
+    /// hit area, and drag clamps that preserve both rails and a usable center
+    /// gallery. Widths are logical pixels matching EditorWindow coordinates.
+    /// </summary>
+    internal static class PickerRailResize
+    {
+        public const float HitHalfWidth = 5f;
+        public const float MinLeftWidth = 150f;
+        public const float MaxLeftWidth = 460f;
+        public const float MinRightWidth = 200f;
+        public const float MaxRightWidth = 480f;
+        public const float MinCenterWidth = 160f;
+
+        public static PickerRailDivider Hit(
+            float pointerX, float leftDividerCenterX, bool leftVisible,
+            float rightDividerCenterX, bool rightVisible)
+        {
+            PickerRailDivider result = PickerRailDivider.None;
+            float best = HitHalfWidth + 0.001f;
+            if (leftVisible)
+            {
+                float distance = Mathf.Abs(pointerX - leftDividerCenterX);
+                if (distance <= HitHalfWidth && distance < best)
+                {
+                    best = distance;
+                    result = PickerRailDivider.Left;
+                }
+            }
+            if (rightVisible)
+            {
+                float distance = Mathf.Abs(pointerX - rightDividerCenterX);
+                if (distance <= HitHalfWidth && distance < best)
+                {
+                    best = distance;
+                    result = PickerRailDivider.Right;
+                }
+            }
+            return result;
+        }
+
+        private static float MaxAllowed(float configuredMax, float availableWidth,
+            float otherRailWidth, float minimum)
+        {
+            float byCenter = availableWidth - otherRailWidth - MinCenterWidth;
+            return Mathf.Min(configuredMax, Mathf.Max(minimum, byCenter));
+        }
+
+        public static float ResizeLeft(
+            float startWidth, float pointerDeltaX, float availableWidth, float rightRailWidth)
+        {
+            float max = MaxAllowed(MaxLeftWidth, availableWidth, rightRailWidth, MinLeftWidth);
+            return Mathf.Clamp(startWidth + pointerDeltaX, MinLeftWidth, max);
+        }
+
+        public static float ResizeRight(
+            float startWidth, float pointerDeltaX, float availableWidth, float leftRailWidth)
+        {
+            float max = MaxAllowed(MaxRightWidth, availableWidth, leftRailWidth, MinRightWidth);
+            return Mathf.Clamp(startWidth - pointerDeltaX, MinRightWidth, max);
+        }
+    }
+
     /// <summary>
     /// Marks workbench ScrollViews for the native EAGLE scrollbar styling and
     /// keeps the slim thumb visible while its drag is captured (even if the
@@ -63,6 +133,7 @@ namespace Yedan.EagleTexturePicker
         private readonly PickerSessionController _controller;
         private readonly VisualElement _root;
         private readonly VisualElement _frame;
+        private readonly VisualElement _main;
         private readonly VisualElement _leftRail;
         private readonly VisualElement _wallRegion;
         private readonly VisualElement _verticalDivider;
@@ -84,6 +155,15 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _densityTrack;
         private bool _densityDragging;
         private int _densityPointerId = -1;
+        private const float DefaultRailWidth = 239f;
+        private float _leftRailWidth = DefaultRailWidth;
+        private float _rightRailWidth = DefaultRailWidth;
+        private PickerRailDivider _hotRailDivider = PickerRailDivider.None;
+        private PickerRailDivider _resizingRailDivider = PickerRailDivider.None;
+        private int _railResizePointerId = -1;
+        private float _railResizeStartPointerX;
+        private float _railResizeStartWidth;
+        private float _lastRailPointerX;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarFilterButton;
         private readonly VisualElement _filterBar;
@@ -232,6 +312,7 @@ namespace Yedan.EagleTexturePicker
             EagleScrollViewStyler.AttachAll(documentRoot);
             _root = Required<VisualElement>(documentRoot, "workbench-root");
             _frame = Required<VisualElement>(documentRoot, "v2-frame");
+            _main = Required<VisualElement>(documentRoot, "v2-main");
             _leftRail = Required<VisualElement>(documentRoot, "v2-left-rail");
             _wallRegion = Required<VisualElement>(documentRoot, "v2-wall-region");
             _verticalDivider = Required<VisualElement>(documentRoot, "v2-vdivider");
@@ -379,8 +460,14 @@ namespace Yedan.EagleTexturePicker
             _frame.style.borderBottomColor = new StyleColor(new Color32(47, 47, 47, 255));
             // Native Eagle current content window uses 239px side rails.
             // Old adjustable-rail preference is intentionally not preserved.
-            _leftRail.style.width = 239f;
+            _leftRail.style.width = _leftRailWidth;
+            _inspectorRail.style.width = _rightRailWidth;
             _root.RemoveFromClassList("theme-light");
+            _main.RegisterCallback<PointerMoveEvent>(OnRailDividerPointerMove, TrickleDown.TrickleDown);
+            _main.RegisterCallback<PointerDownEvent>(OnRailDividerPointerDown, TrickleDown.TrickleDown);
+            _main.RegisterCallback<PointerUpEvent>(OnRailDividerPointerUp, TrickleDown.TrickleDown);
+            _main.RegisterCallback<PointerCancelEvent>(OnRailDividerPointerCancel, TrickleDown.TrickleDown);
+            _main.RegisterCallback<PointerLeaveEvent>(OnRailDividerPointerLeave, TrickleDown.TrickleDown);
             _inspectorPreviewFrame.tooltip = "点击打开大图预览（Space）";
             _inspectorPreviewFrame.RegisterCallback<ClickEvent>(evt =>
             {
@@ -486,6 +573,202 @@ namespace Yedan.EagleTexturePicker
             if (element == null)
                 throw new InvalidOperationException("极简工作台 UXML 缺少必需元素：" + name);
             return element;
+        }
+
+        private bool RailDividerAvailable(PickerRailDivider divider)
+        {
+            if (_controller == null || _controller.Preferences == null)
+                return false;
+            if (divider == PickerRailDivider.Left)
+                return _controller.Preferences.showLeftSidebar;
+            if (divider == PickerRailDivider.Right)
+                return _controller.Preferences.showInspector;
+            return false;
+        }
+
+        private static float DividerCenterX(VisualElement divider)
+        {
+            if (divider == null)
+                return float.NaN;
+            Rect bounds = divider.worldBound;
+            if (bounds.width <= 0f)
+                return float.NaN;
+            return bounds.x + bounds.width * 0.5f;
+        }
+
+        private PickerRailDivider RailDividerAt(float pointerX)
+        {
+            bool leftVisible = RailDividerAvailable(PickerRailDivider.Left);
+            bool rightVisible = RailDividerAvailable(PickerRailDivider.Right);
+            float leftX = leftVisible ? DividerCenterX(_verticalDivider) : float.NaN;
+            float rightX = rightVisible ? DividerCenterX(_inspectorDivider) : float.NaN;
+            leftVisible = leftVisible && !float.IsNaN(leftX);
+            rightVisible = rightVisible && !float.IsNaN(rightX);
+            return PickerRailResize.Hit(
+                pointerX, leftVisible ? leftX : 0f, leftVisible,
+                rightVisible ? rightX : 0f, rightVisible);
+        }
+
+        private void PaintRailDivider(VisualElement divider, bool highlighted)
+        {
+            if (divider == null)
+                return;
+            float pp = Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+            float hairline = 1f / pp;
+            if (highlighted)
+            {
+                // Expand into a 2 logical-pixel blue rule while negative
+                // margins keep its flex footprint exactly at the hairline,
+                // so highlighting never shifts the gallery or either rail.
+                float thickness = 2f;
+                float inset = (hairline - thickness) * 0.5f;
+                divider.style.width = thickness;
+                divider.style.marginLeft = inset;
+                divider.style.marginRight = inset;
+                divider.style.backgroundColor = new StyleColor(new Color32(50, 151, 255, 255));
+            }
+            else
+            {
+                divider.style.width = hairline;
+                divider.style.marginLeft = 0f;
+                divider.style.marginRight = 0f;
+                divider.style.backgroundColor = new StyleColor(new Color32(49, 49, 52, 255));
+            }
+        }
+
+        private void UpdateRailDividerVisuals()
+        {
+            PaintRailDivider(_verticalDivider,
+                _resizingRailDivider == PickerRailDivider.Left ||
+                _hotRailDivider == PickerRailDivider.Left);
+            PaintRailDivider(_inspectorDivider,
+                _resizingRailDivider == PickerRailDivider.Right ||
+                _hotRailDivider == PickerRailDivider.Right);
+        }
+
+        private void SetHotRailDivider(PickerRailDivider divider)
+        {
+            if (_hotRailDivider == divider)
+                return;
+            _hotRailDivider = divider;
+            UpdateRailDividerVisuals();
+        }
+
+        private void OnRailDividerPointerMove(PointerMoveEvent evt)
+        {
+            if (_disposed)
+                return;
+            _lastRailPointerX = evt.position.x;
+            if (_resizingRailDivider == PickerRailDivider.None)
+            {
+                SetHotRailDivider(RailDividerAt(evt.position.x));
+                return;
+            }
+            if (evt.pointerId != _railResizePointerId)
+                return;
+            float delta = evt.position.x - _railResizeStartPointerX;
+            SetHotRailDivider(_resizingRailDivider);
+            ApplyRailDividerResize(delta);
+            evt.StopPropagation();
+            evt.PreventDefault();
+        }
+
+        private void OnRailDividerPointerDown(PointerDownEvent evt)
+        {
+            if (_disposed || evt.button != 0 || _resizingRailDivider != PickerRailDivider.None)
+                return;
+            PickerRailDivider divider = RailDividerAt(evt.position.x);
+            if (divider == PickerRailDivider.None)
+                return;
+            _resizingRailDivider = divider;
+            _hotRailDivider = divider;
+            _railResizePointerId = evt.pointerId;
+            _railResizeStartPointerX = evt.position.x;
+            _lastRailPointerX = evt.position.x;
+            _railResizeStartWidth = divider == PickerRailDivider.Left
+                ? _leftRailWidth : _rightRailWidth;
+            _main.CapturePointer(evt.pointerId);
+            UpdateRailDividerVisuals();
+            evt.StopPropagation();
+            evt.PreventDefault();
+        }
+
+        private void OnRailDividerPointerUp(PointerUpEvent evt)
+        {
+            if (_disposed || _resizingRailDivider == PickerRailDivider.None ||
+                evt.pointerId != _railResizePointerId)
+                return;
+            PickerRailDivider finished = _resizingRailDivider;
+            _lastRailPointerX = evt.position.x;
+            EndRailDividerDrag(evt.pointerId);
+            // Keep the just-resized rule blue through the pointer-up frame;
+            // worldBound catches up with the new rail width on the next
+            // editor tick, then re-hit-tests the resting pointer.
+            _hotRailDivider = finished;
+            UpdateRailDividerVisuals();
+            EditorApplication.delayCall -= RefreshRailHoverAfterDrag;
+            EditorApplication.delayCall += RefreshRailHoverAfterDrag;
+            evt.StopPropagation();
+            evt.PreventDefault();
+        }
+
+        private void RefreshRailHoverAfterDrag()
+        {
+            if (_disposed || _resizingRailDivider != PickerRailDivider.None)
+                return;
+            SetHotRailDivider(RailDividerAt(_lastRailPointerX));
+        }
+
+        private void OnRailDividerPointerCancel(PointerCancelEvent evt)
+        {
+            if (_disposed || _resizingRailDivider == PickerRailDivider.None ||
+                evt.pointerId != _railResizePointerId)
+                return;
+            EndRailDividerDrag(evt.pointerId);
+            UpdateRailDividerVisuals();
+        }
+
+        private void OnRailDividerPointerLeave(PointerLeaveEvent evt)
+        {
+            if (_disposed || _resizingRailDivider != PickerRailDivider.None)
+                return;
+            SetHotRailDivider(PickerRailDivider.None);
+        }
+
+        private void EndRailDividerDrag(int pointerId)
+        {
+            if (_main.HasPointerCapture(pointerId))
+                _main.ReleasePointer(pointerId);
+            _resizingRailDivider = PickerRailDivider.None;
+            _railResizePointerId = -1;
+        }
+
+        private void ApplyRailDividerResize(float pointerDeltaX)
+        {
+            if (_controller == null || _controller.Preferences == null)
+                return;
+            float pp = Mathf.Max(1f, EditorGUIUtility.pixelsPerPoint);
+            float hairline = 1f / pp;
+            bool leftVisible = RailDividerAvailable(PickerRailDivider.Left);
+            bool rightVisible = RailDividerAvailable(PickerRailDivider.Right);
+            float available = _main.resolvedStyle.width;
+            if (float.IsNaN(available) || available <= 0f)
+                available = _main.worldBound.width;
+            available -= (leftVisible ? hairline : 0f) + (rightVisible ? hairline : 0f);
+            if (_resizingRailDivider == PickerRailDivider.Left)
+            {
+                _leftRailWidth = PickerRailResize.ResizeLeft(
+                    _railResizeStartWidth, pointerDeltaX, available,
+                    rightVisible ? _rightRailWidth : 0f);
+                _leftRail.style.width = _leftRailWidth;
+            }
+            else if (_resizingRailDivider == PickerRailDivider.Right)
+            {
+                _rightRailWidth = PickerRailResize.ResizeRight(
+                    _railResizeStartWidth, pointerDeltaX, available,
+                    leftVisible ? _leftRailWidth : 0f);
+                _inspectorRail.style.width = _rightRailWidth;
+            }
         }
 
         private void WireControls()

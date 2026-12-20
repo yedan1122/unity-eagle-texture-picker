@@ -172,6 +172,7 @@ namespace UnityEngine.UIElements
         public int pointerId { get; set; }
         public Vector3 position { get; set; }
     }
+    public class PointerLeaveEvent : EventBase { }
 
     public class WheelEvent : EventBase { }
 

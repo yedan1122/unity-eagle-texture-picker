@@ -441,6 +441,46 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void PickerRailResize_HoverHitAndDragClampsKeepBothRailsAndCenterUsable()
+        {
+            Assert.AreEqual(PickerRailDivider.Left,
+                PickerRailResize.Hit(243.9f, 239f, true, 889f, true));
+            Assert.AreEqual(PickerRailDivider.Right,
+                PickerRailResize.Hit(884.1f, 239f, true, 889f, true));
+            Assert.AreEqual(PickerRailDivider.None,
+                PickerRailResize.Hit(500f, 239f, true, 889f, true),
+                "Only the narrow divider band is a drag target, not the gallery.");
+            Assert.AreEqual(PickerRailDivider.None,
+                PickerRailResize.Hit(239f, 239f, false, 889f, true),
+                "A hidden left rail exposes no divider hit target.");
+            Assert.AreEqual(PickerRailDivider.None,
+                PickerRailResize.Hit(889f, 239f, true, 889f, false));
+
+            Assert.AreEqual(279f,
+                PickerRailResize.ResizeLeft(239f, 40f, 1100f, 239f), 0.001f,
+                "Dragging the left divider right widens the sidebar one-to-one.");
+            Assert.AreEqual(460f,
+                PickerRailResize.ResizeLeft(239f, 1000f, 1100f, 239f), 0.001f,
+                "The sidebar stops at its maximum width.");
+            Assert.AreEqual(150f,
+                PickerRailResize.ResizeLeft(239f, -1000f, 1100f, 239f), 0.001f);
+            Assert.AreEqual(401f,
+                PickerRailResize.ResizeLeft(239f, 500f, 800f, 239f), 0.001f,
+                "The center gallery keeps its 160px minimum before the configured max wins.");
+
+            Assert.AreEqual(279f,
+                PickerRailResize.ResizeRight(239f, -40f, 1100f, 239f), 0.001f,
+                "Dragging the right divider left widens the Inspector one-to-one.");
+            Assert.AreEqual(401f,
+                PickerRailResize.ResizeRight(239f, -1000f, 800f, 239f), 0.001f);
+            Assert.AreEqual(200f,
+                PickerRailResize.ResizeRight(239f, 1000f, 1100f, 239f), 0.001f);
+            Assert.AreEqual(440f,
+                PickerRailResize.ResizeRight(239f, -1000f, 600f, 0f), 0.001f,
+                "A hidden opposite rail releases its width to the available center/drag budget.");
+        }
+
+        [Test]
         public void PickerIcons_AreDpiAwareAntialiasedOwnMarksForBottomBar()
         {
             const int size = 48; // 24 logical @2px sampling
