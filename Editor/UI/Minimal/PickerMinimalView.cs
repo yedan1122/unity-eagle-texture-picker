@@ -12,6 +12,47 @@ using UnityEngine.UIElements;
 namespace Yedan.EagleTexturePicker
 {
     /// <summary>
+    /// Marks workbench ScrollViews for the native EAGLE scrollbar styling and
+    /// keeps the slim thumb visible while its drag is captured (even if the
+    /// pointer leaves the content area while dragging).
+    /// </summary>
+    internal static class EagleScrollViewStyler
+    {
+        public static void Attach(ScrollView scroll)
+        {
+            if (scroll == null || scroll.ClassListContains("eagle-scroll-attached"))
+                return;
+            scroll.AddToClassList("eagle-scroll");
+            scroll.AddToClassList("eagle-scroll-attached");
+            scroll.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0)
+                    return;
+                Scroller scroller = scroll.verticalScroller;
+                if (scroller == null)
+                    return;
+                if (scroller.worldBound.Contains(new Vector2(evt.position.x, evt.position.y)))
+                    scroll.AddToClassList("is-dragging");
+            }, TrickleDown.TrickleDown);
+            scroll.RegisterCallback<PointerUpEvent>(
+                evt => scroll.RemoveFromClassList("is-dragging"), TrickleDown.TrickleDown);
+            scroll.RegisterCallback<PointerCancelEvent>(
+                evt => scroll.RemoveFromClassList("is-dragging"), TrickleDown.TrickleDown);
+        }
+
+        public static void AttachAll(VisualElement root)
+        {
+            if (root == null)
+                return;
+            ScrollView scroll = root as ScrollView;
+            if (scroll != null)
+                Attach(scroll);
+            foreach (VisualElement child in root.Children())
+                AttachAll(child);
+        }
+    }
+
+    /// <summary>
     /// v2 presentational shell. It owns no business state: catalog, selection,
     /// import/apply, thumbnails, previews, tag drafts and workspace persistence
     /// stay in the existing controller/services. Closing preview, info, tag or
@@ -197,6 +238,7 @@ namespace Yedan.EagleTexturePicker
             _controller = controller ?? throw new ArgumentNullException(nameof(controller));
             if (documentRoot == null)
                 throw new ArgumentNullException(nameof(documentRoot));
+            EagleScrollViewStyler.AttachAll(documentRoot);
             _root = Required<VisualElement>(documentRoot, "workbench-root");
             _frame = Required<VisualElement>(documentRoot, "v2-frame");
             _leftRail = Required<VisualElement>(documentRoot, "v2-left-rail");

@@ -551,6 +551,14 @@ namespace Yedan.EagleTexturePicker.Tests
                 yield return null;
                 Assert.AreEqual(PickerDensityScale.MaxIndex, view.DensityForTests,
                     "Pointer right of the track clamps to the largest stop.");
+                ScrollView inspectorScroll = doc.Q<ScrollView>("v2-inspector-scroll");
+                Assert.IsNotNull(inspectorScroll);
+                Assert.IsTrue(inspectorScroll.ClassListContains("eagle-scroll"),
+                    "Inspector rail uses the native-Eagle slim scrollbar skin.");
+                VisualElement gridScroll = doc.Q("eagle-grid-scroll");
+                Assert.IsNotNull(gridScroll);
+                Assert.IsTrue(gridScroll.ClassListContains("eagle-scroll"),
+                    "Image wall uses the same native-Eagle slim scrollbar skin.");
 
                 // Right rail texture entries: one compact row per real slot;
                 // exactly the controller's active channel is highlighted.

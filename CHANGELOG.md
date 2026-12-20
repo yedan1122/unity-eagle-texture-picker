@@ -1,5 +1,11 @@
 # 变更记录
 
+### 滚动条统一为 EAGLE 原版深色细圆角样式（2026-12-21）
+
+- 读取本机 Eagle 原版 `app.asar` 内的 `app/style/components/_box-container.scss`、`app/css/components/_scrollbar.scss` 与深色主题 token：主网格滑块为 10px 透明槽内居中的 6px 圆角胶囊（最小高 18px、圆角 20px），常态白色 25%、悬停/拖动白色 50%，无箭头按钮、无可见轨道；未悬停时渐隐，悬停所在滚动面或拖动时显示。
+- 工作台 `v2-category-scroll`、`v2-inspector-scroll`、`v2-popup-scroll`、两个 `v2-side-scroll`，以及动态 `JustifiedGridWallView`、`GridWallView`、`PreviewPanelView` 统一套用 `eagle-scroll` 皮肤：隐藏 Unity 默认上下箭头按钮、透明轨道、6px 圆角滑块、100ms 淡入淡出与悬停/拖动提亮；`EagleScrollViewStyler` 在捕获拖动时保持滑块可见。
+- 验证：Unity 2023.1.20f1c1 全套 **104 项 = 91 通过、13 跳过、0 失败**（新增断言确认网格与右栏 ScrollView 均带 `eagle-scroll`）；接口桩 0 警告/0 错误；日志无 USS 解析/未知属性错误。运行中的工作台实际截图确认默认箭头与粗轨道被替换为 6px 灰色圆角胶囊；最终自动隐藏规则已重新载入。
+
 ### 精简右侧栏：移除非当前通道的素材名与“详细信息”，纹理通道上移补位（2026-12-21）
 
 - 从 `PickerMinimalWorkbench.uxml` 移除候选名称框 `v2-inspector-name` 与“详细信息”入口 `v2-inspector-details-toggle`；素材选择/预览/导入、试贴、通道绑定、移除槽位贴图等行为不变，所选素材名仍保存在控制器与预览/提示中。

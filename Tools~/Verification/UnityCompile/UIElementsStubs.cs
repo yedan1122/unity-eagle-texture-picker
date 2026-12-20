@@ -287,7 +287,10 @@ namespace UnityEngine.UIElements
         public Vector2 scrollOffset { get; set; }
         public ScrollerVisibility horizontalScrollerVisibility { get; set; }
         public ScrollerVisibility verticalScrollerVisibility { get; set; }
+        public Scroller verticalScroller { get; } = new Scroller();
     }
+
+    public class Scroller : VisualElement { }
 
     public class Foldout : TextElement
     {

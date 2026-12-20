@@ -524,6 +524,7 @@ namespace Yedan.EagleTexturePicker
                     scroll.style.flexShrink = 1f;
                     scroll.style.width = Length.Percent(100f);
                     scroll.style.height = Length.Percent(100f);
+                    EagleScrollViewStyler.Attach(scroll);
                     scroll.Add(image);
                     pane.scroll = scroll;
                     root.Add(title);

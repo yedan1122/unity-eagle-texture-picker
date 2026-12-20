@@ -93,6 +93,74 @@
 .v2-channel-row.is-active .v2-channel-row-meta { color: #FFB36B; }
 .v2-channel-group { height: 20px; flex-shrink: 0; margin-top: 3px; padding-left: 2px; color: #7E858F; font-size: 10px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-channel-hint { flex-shrink: 0; margin-top: 2px; margin-bottom: 4px; margin-left: 2px; margin-right: 2px; color: #7E858F; font-size: 11px; -unity-text-align: upper-left; white-space: normal; }
+
+/* Eagle dark-theme scrollbars: 10px transparent gutter, a 6px pill thumb
+   (white 25% idle, white 50% hover/drag), no arrow buttons or track. Like
+   Eagle's content-panel/inspector, the thumb fades in when the scrolling
+   surface is hovered and remains visible while its drag is captured. */
+.eagle-scroll .unity-scroll-view__vertical-scroller {
+    width: 10px;
+    min-width: 10px;
+    max-width: 10px;
+    margin: 0px;
+    padding: 0px;
+    border-width: 0px;
+    background-color: transparent;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.1s;
+}
+.eagle-scroll:hover .unity-scroll-view__vertical-scroller,
+.eagle-scroll.is-dragging .unity-scroll-view__vertical-scroller { opacity: 1; }
+.eagle-scroll .unity-scroll-view__vertical-scroller #unity-low-button,
+.eagle-scroll .unity-scroll-view__vertical-scroller #unity-high-button {
+    display: none;
+    width: 0px;
+    height: 0px;
+    min-width: 0px;
+    min-height: 0px;
+    margin: 0px;
+    padding: 0px;
+    border-width: 0px;
+}
+.eagle-scroll .unity-scroll-view__vertical-scroller .unity-scroller__slider {
+    margin: 0px;
+    padding: 0px;
+    border-width: 0px;
+    background-color: transparent;
+    flex-grow: 1;
+}
+.eagle-scroll .unity-scroll-view__vertical-scroller .unity-base-slider__input {
+    margin: 0px;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    padding-left: 0px;
+    padding-right: 0px;
+    border-width: 0px;
+    background-color: transparent;
+}
+.eagle-scroll .unity-scroll-view__vertical-scroller #unity-tracker,
+.eagle-scroll .unity-scroll-view__vertical-scroller #unity-dragger-border {
+    background-color: transparent;
+    border-width: 0px;
+    border-color: transparent;
+}
+.eagle-scroll .unity-scroll-view__vertical-scroller #unity-dragger {
+    width: 6px;
+    min-width: 6px;
+    min-height: 18px;
+    margin-left: 1px;
+    margin-right: 1px;
+    border-width: 0px;
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.25);
+    transition-property: background-color;
+    transition-duration: 0.1s;
+}
+.eagle-scroll .unity-scroll-view__vertical-scroller #unity-dragger:hover,
+.eagle-scroll.is-dragging .unity-scroll-view__vertical-scroller #unity-dragger {
+    background-color: rgba(255, 255, 255, 0.5);
+}
 .v2-inspector-details { flex-shrink: 0; }
 .v2-inspector-preview-frame { width: 100%; height: 200px; flex-shrink: 0; margin-top: 8px; border-width: 1px; border-color: #1C1D1F; border-radius: 6px; background-color: #1F2023; position: relative; overflow: hidden; }
 .v2-inspector-preview { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; -unity-background-scale-mode: scale-to-fit; }

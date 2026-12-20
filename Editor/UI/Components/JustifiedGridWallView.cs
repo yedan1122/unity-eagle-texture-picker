@@ -120,6 +120,7 @@ namespace Yedan.EagleTexturePicker
             _scrollView.style.width = Length.Percent(100f);
             _scrollView.style.height = Length.Percent(100f);
             _scrollView.AddToClassList("eagle-grid-scroll");
+            EagleScrollViewStyler.Attach(_scrollView);
             _host.Add(_scrollView);
 
             _canvas = new VisualElement { name = "eagle-grid-rows-canvas" };

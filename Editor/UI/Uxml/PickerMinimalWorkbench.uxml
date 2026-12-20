@@ -11,7 +11,7 @@
                         <ui:Label name="v2-library-caret" class="v2-library-caret" text="▾" picking-mode="Ignore" />
                         <ui:Button name="v2-library-collapse" class="v2-library-collapse" text="" tooltip="隐藏侧栏（可在排列方式的显示侧栏中恢复）" />
                     </ui:VisualElement>
-                    <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                    <ui:ScrollView name="v2-category-scroll" class="v2-category-scroll eagle-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-category-host" class="v2-category-host" />
                     </ui:ScrollView>
                     <ui:VisualElement name="v2-rail-filter-row" class="v2-rail-filter-row" tooltip="筛选左侧目录与分类">
@@ -65,7 +65,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="v2-inspector-divider" class="v2-inspector-divider" picking-mode="Ignore" />
                 <ui:VisualElement name="v2-inspector-rail" class="v2-inspector-rail">
-                    <ui:ScrollView name="v2-inspector-scroll" class="v2-inspector-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                    <ui:ScrollView name="v2-inspector-scroll" class="v2-inspector-scroll eagle-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-inspector-content" class="v2-inspector-content">
                             <ui:VisualElement name="v2-trial-panel" class="v2-trial-panel">
                                 <ui:VisualElement name="v2-trial-header" class="v2-trial-header">
@@ -137,7 +137,7 @@
                         <ui:Button name="v2-search-clear" class="v2-icon-button" text="清空" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:ScrollView name="v2-popup-scroll" class="v2-popup-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                <ui:ScrollView name="v2-popup-scroll" class="v2-popup-scroll eagle-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                     <ui:VisualElement name="v2-popup-items" class="v2-popup-items" />
                 </ui:ScrollView>
             </ui:VisualElement>
@@ -171,7 +171,7 @@
                 <ui:Label name="v2-info-title" class="v2-overlay-title" text="详情与回执" />
                 <ui:Button name="v2-info-close" class="v2-icon-button" text="关闭" />
             </ui:VisualElement>
-            <ui:ScrollView class="v2-side-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+            <ui:ScrollView class="v2-side-scroll eagle-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                 <ui:VisualElement class="v2-side-content">
                     <ui:Label name="v2-info-name" class="v2-info-name" text="未选择图片" />
                     <ui:Label name="v2-info-meta" class="v2-info-meta" text="—" />
@@ -197,7 +197,7 @@
                 <ui:Button name="v2-tag-close" class="v2-icon-button" text="关闭" />
             </ui:VisualElement>
             <ui:Label name="v2-tag-status" class="v2-tag-status" text="" />
-            <ui:ScrollView class="v2-side-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+            <ui:ScrollView class="v2-side-scroll eagle-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                 <ui:VisualElement name="v2-tag-items" class="v2-tag-items" />
             </ui:ScrollView>
             <ui:VisualElement class="v2-search-row">
