@@ -1,5 +1,11 @@
 # 变更记录
 
+### 移除右侧试贴模块与固定参考功能（2026-12-21）
+
+- 从 `PickerMinimalWorkbench.uxml` 完整删除 `v2-trial-panel`（通道名/状态、恢复、固定、A/B、试贴提示）、隐藏的 `v2-inspector-trial-details` 以及预览层 `v2-preview-reference`（固定为参考/切到参考）；清理对应 View 字段、事件、`RefreshTrialPanel/ToggleTrialPinAsync/OpenTrialCompareAsync` 与 `.v2-trial-*` CSS。右侧栏现为：候选预览 → 导入并应用 → 纹理通道 → 隐藏元数据。
+- 选图不再自动启动场景实时试贴：`PickerSessionController.RequestSelectItemAsync` 移除了绑定材质时的 `_trial.RequestTrial`；选择/浏览只更新右栏预览，Material 与 Renderer PropertyBlock 在点击“导入并应用”之前保持不变。正式应用仍先 `StopForCommit()` 清理任何临时状态再执行导入写入，空闲时安全无副作用。
+- 验证：Unity 2023.1.20f1c1 无图形全套 **104 项 = 91 通过、13 跳过、0 失败**；新增/替换 `RetiredTrialPanel_IsAbsentAndSelectingTextureNeverTouchesMaterial`：断言所有试贴与参考控件均不存在、通道紧跟应用行、绑定材质后选择另一张纹理仍 `IsTrialActive=false` 且 Material/PropertyBlock 无写入。接口桩 0 警告/0 错误。
+
 ### 滚动条统一为 EAGLE 原版深色细圆角样式（2026-12-21）
 
 - 读取本机 Eagle 原版 `app.asar` 内的 `app/style/components/_box-container.scss`、`app/css/components/_scrollbar.scss` 与深色主题 token：主网格滑块为 10px 透明槽内居中的 6px 圆角胶囊（最小高 18px、圆角 20px），常态白色 25%、悬停/拖动白色 50%，无箭头按钮、无可见轨道；未悬停时渐隐，悬停所在滚动面或拖动时显示。

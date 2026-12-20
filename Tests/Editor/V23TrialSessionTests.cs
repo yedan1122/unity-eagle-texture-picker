@@ -1274,7 +1274,7 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [UnityTest]
-        public IEnumerator TrialPanel_ShowsBindingModeAndMovesMetadataIntoOnDemandDetails()
+        public IEnumerator RetiredTrialPanel_IsAbsentAndSelectingTextureNeverTouchesMaterial()
         {
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             EagleItem a = MakeItem("a", "Alpha", 3);
@@ -1298,95 +1298,50 @@ namespace Yedan.EagleTexturePicker.Tests
                 var doc = new VisualElement();
                 layout.CloneTree(doc);
                 view = new PickerMinimalView(controller, doc, null);
-                Label channel = doc.Q<Label>("v2-trial-channel");
-                Label state = doc.Q<Label>("v2-trial-state");
-                Label message = doc.Q<Label>("v2-trial-message");
-                Label trialDetails = doc.Q<Label>("v2-inspector-trial-details");
-                VisualElement trialActions = doc.Q("v2-trial-actions");
+
+                // The realtime-trial module (status + restore/pin/A-B) and the
+                // preview fixed-reference entry are retired from the UI.
+                foreach (string retired in new[]
+                {
+                    "v2-trial-panel", "v2-trial-header", "v2-trial-channel", "v2-trial-state",
+                    "v2-trial-message", "v2-trial-actions", "v2-trial-restore", "v2-trial-pin",
+                    "v2-trial-compare", "v2-preview-reference", "v2-inspector-trial-details"
+                })
+                    Assert.IsNull(doc.Q(retired), retired + " must be removed from the workbench.");
+                Assert.IsNull(doc.Q("v2-inspector-name"));
+                Assert.IsNull(doc.Q("v2-inspector-details-toggle"));
+
                 VisualElement details = doc.Q("v2-inspector-details");
-                Button restore = doc.Q<Button>("v2-trial-restore");
-                Button pin = doc.Q<Button>("v2-trial-pin");
-                Button compare = doc.Q<Button>("v2-trial-compare");
-                Assert.IsNotNull(channel); Assert.IsNotNull(state); Assert.IsNotNull(message);
-                Assert.IsNotNull(trialDetails); Assert.IsNotNull(trialActions); Assert.IsNotNull(details);
-                Assert.IsNotNull(restore);
-                Assert.IsNotNull(pin); Assert.IsNotNull(compare);
-                Assert.IsNull(doc.Q("v2-inspector-name"),
-                    "The candidate-name field is removed from the compact rail.");
-                Assert.IsNull(doc.Q("v2-inspector-details-toggle"),
-                    "The details entry is removed; channel slots now take its place.");
-                Assert.IsNull(details.parent.Q("v2-inspector-name"));
-                Assert.IsNull(details.parent.Q("v2-inspector-details-toggle"));
-                Assert.IsNull(doc.Q("v2-trial-source"),
-                    "Long candidate metadata is no longer rendered in the compact card.");
-                Assert.IsNull(doc.Q("v2-trial-target"));
-                Assert.IsNull(doc.Q("v2-trial-scope"));
-                StringAssert.Contains("未绑定", channel.text);
-                StringAssert.Contains("选择材质通道", message.text);
-                Assert.AreEqual(string.Empty, state.text,
-                    "Unbound card uses one short channel message; no system report.");
-                Assert.IsFalse(restore.enabledSelf);
-                Assert.IsFalse(pin.enabledSelf, "Trial actions stay out of browse mode.");
-                Assert.AreEqual(DisplayStyle.None, trialActions.style.display.value,
-                    "Unbound browse mode hides trial actions and gives no fake controls.");
-                Assert.IsFalse(compare.enabledSelf, "A/B compare requires a fixed A and a distinct B.");
-                Assert.Greater(doc.Q("v2-inspector-content").IndexOf(doc.Q("v2-inspector-preview-frame")),
-                    doc.Q("v2-inspector-content").IndexOf(doc.Q("v2-trial-panel")),
-                    "Trial panel leads before the large preview; details are not prior real selection metadata.");
-                Assert.IsTrue(details.ClassListContains("is-hidden"),
-                    "Annotation/URL/palette/tags/basics start folded on demand.");
-                Assert.AreSame(details, doc.Q("v2-inspector-annotation").parent);
-                Assert.AreSame(details, doc.Q("v2-inspector-url").parent);
-                Assert.AreSame(details, doc.Q("v2-inspector-basics").parent);
-                Assert.AreSame(details, doc.Q("v2-inspector-tags-title").parent);
-                Assert.AreSame(details, trialDetails.parent);
-                Assert.AreEqual(DisplayStyle.None, doc.Q("v2-inspector-palette").style.display.value,
-                    "Palette follows on-demand details visibility.");
+                Assert.IsNotNull(details);
+                Assert.IsTrue(details.ClassListContains("is-hidden"));
                 Assert.AreEqual(DisplayStyle.None, details.style.display.value);
+                Assert.IsNotNull(doc.Q("v2-inspector-preview-frame"));
                 VisualElement railContent = doc.Q("v2-inspector-content");
                 Assert.Less(railContent.IndexOf(doc.Q("v2-inspector-apply-row")),
                     railContent.IndexOf(doc.Q("v2-channel-section")),
-                    "Texture channels move immediately below the apply action.");
+                    "Texture channels move up directly below the apply action after removing the module.");
                 Assert.Less(railContent.IndexOf(doc.Q("v2-channel-section")),
-                    railContent.IndexOf(details),
-                    "Channels occupy the freed area ahead of the inert hidden metadata subtree.");
-                VisualElement paletteElement = doc.Q("v2-inspector-palette");
-                paletteElement.RemoveFromClassList("is-hidden");
+                    railContent.IndexOf(details));
                 view.RefreshAll();
                 yield return null;
                 Assert.AreEqual(DisplayStyle.None, details.style.display.value);
-                Assert.AreEqual(DisplayStyle.None, paletteElement.style.display.value,
-                    "Removed details entry leaves no hidden palette occupying the channel slot area.");
-                StringAssert.Contains("Alpha", trialDetails.text);
-                StringAssert.Contains("未正式导入", trialDetails.text);
-                StringAssert.Contains("未绑定", trialDetails.text);
+
+                Texture original = _material.GetTexture("_MainTex");
                 UnityTargetBinding binding = UnityTargetAdapter.CreateMaterialBinding(
-                    new UnityEngine.Object[] { _material }, "_MainTex", "TrialMaterial · _MainTex");
+                    new UnityEngine.Object[] { _material }, "_MainTex", "RetiredTrial · _MainTex");
                 controller.SetTarget(binding);
-                controller.RetryTrialForSelection();
-                for (int i = 0; i < 300 && controller.Trial.Phase != TextureTrialPhase.Active; i++)
-                    yield return null;
-                Assert.AreEqual(TextureTrialPhase.Active, controller.Trial.Phase, controller.Trial.Status.message);
-                Assert.IsTrue(restore.enabledSelf, "Active trial exposes restore-original action.");
-                Assert.AreEqual(DisplayStyle.Flex, trialActions.style.display.value);
-                Assert.IsTrue(pin.enabledSelf);
-                Assert.AreEqual("试贴中", state.text);
-                Assert.AreNotEqual("未绑定", channel.text,
-                    "Primary text is the actual current material channel name.");
-                Assert.Less(channel.text.Length, 24, "Channel name stays compact.");
-                Assert.AreEqual(DisplayStyle.None, message.style.display.value,
-                    "Normal active trial shows only channel + short state, without explanatory paragraph.");
-                StringAssert.Contains("MeshRenderer", trialDetails.text);
-                StringAssert.Contains("_MainTex", trialDetails.text);
-                StringAssert.Contains("TrialMaterial", trialDetails.text);
-                StringAssert.Contains("Alpha", trialDetails.text);
-                Assert.IsTrue(trialDetails.text.Contains("未正式导入") ||
-                              trialDetails.text.Contains("已正式导入"));
-                controller.RestoreOriginalTrial();
-                Assert.AreEqual(TextureTrialPhase.Restored, controller.Trial.Phase);
-                Assert.IsFalse(restore.enabledSelf);
-                Assert.AreEqual("未试贴", state.text);
-                Assert.IsNotNull(controller.Trial.Candidate);
+                Task reselect = controller.RequestSelectItemAsync("b");
+                while (!reselect.IsCompleted) yield return null;
+                reselect.GetAwaiter().GetResult();
+                for (int i = 0; i < 12; i++) yield return null;
+                Assert.IsFalse(controller.IsTrialActive,
+                    "Selecting a texture with a bound Material must not start a realtime scene trial.");
+                Assert.AreEqual(TextureTrialPhase.Idle, controller.Trial.Phase);
+                Assert.IsNull(controller.Trial.Candidate);
+                Assert.AreSame(original, _material.GetTexture("_MainTex"),
+                    "Selection/preview alone must not write the Material.");
+                Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"),
+                    "No temporary MaterialPropertyBlock overlay is installed anymore.");
             }
             finally
             {
@@ -1394,7 +1349,6 @@ namespace Yedan.EagleTexturePicker.Tests
                 if (controller != null) controller.Dispose();
             }
         }
-
         [UnityTest]
         public IEnumerator WindowUnsavedPrompt_OffersConfirmImportRestoreCandidateOrContinueAndDiscardRestores()
         {

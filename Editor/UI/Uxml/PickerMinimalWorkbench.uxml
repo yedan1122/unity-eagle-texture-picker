@@ -67,18 +67,6 @@
                 <ui:VisualElement name="v2-inspector-rail" class="v2-inspector-rail">
                     <ui:ScrollView name="v2-inspector-scroll" class="v2-inspector-scroll eagle-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                         <ui:VisualElement name="v2-inspector-content" class="v2-inspector-content">
-                            <ui:VisualElement name="v2-trial-panel" class="v2-trial-panel">
-                                <ui:VisualElement name="v2-trial-header" class="v2-trial-header">
-                                    <ui:Label name="v2-trial-channel" class="v2-trial-channel" text="未绑定" />
-                                    <ui:Label name="v2-trial-state" class="v2-trial-state" text="" />
-                                </ui:VisualElement>
-                                <ui:Label name="v2-trial-message" class="v2-trial-message" text="选择材质通道即可试贴" />
-                                <ui:VisualElement name="v2-trial-actions" class="v2-trial-actions">
-                                    <ui:Button name="v2-trial-restore" class="v2-trial-action" text="恢复" tooltip="恢复原样：清除临时试贴并保留当前候选" />
-                                    <ui:Button name="v2-trial-pin" class="v2-trial-action" text="固定" tooltip="把当前纹理固定为 A/B 对比的 A 候选" />
-                                    <ui:Button name="v2-trial-compare" class="v2-trial-action" text="A/B" tooltip="在预览中对照固定候选 A 与当前试贴 B" />
-                                </ui:VisualElement>
-                            </ui:VisualElement>
                             <ui:VisualElement name="v2-inspector-preview-frame" class="v2-inspector-preview-frame">
                                 <ui:Image name="v2-inspector-preview" class="v2-inspector-preview" picking-mode="Ignore" />
                                 <ui:Label name="v2-inspector-preview-badge" class="v2-inspector-preview-badge" text="" picking-mode="Ignore" />
@@ -114,7 +102,6 @@
                             <ui:Label class="v2-inspector-section" text="基本信息" />
                             <ui:Label name="v2-inspector-basics" class="v2-inspector-basics" text="—" />
                             <ui:Label class="v2-inspector-section" text="素材与试贴" />
-                            <ui:Label name="v2-inspector-trial-details" class="v2-inspector-basics" text="—" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:ScrollView>
@@ -161,7 +148,6 @@
                     <ui:Button name="v2-preview-background" class="v2-chip" text="底色" tooltip="切换预览底色" />
                     <ui:Button name="v2-preview-fit" class="v2-chip" text="适合" tooltip="适合窗口" />
                     <ui:Button name="v2-preview-original" class="v2-chip" text="原图" tooltip="原图 100%" />
-                    <ui:Button name="v2-preview-reference" class="v2-chip" text="参考" tooltip="查看或固定参考" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

@@ -332,7 +332,6 @@ namespace Yedan.EagleTexturePicker.Tests
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("a"));
                 f.View.RefreshAll();
                 Assert.AreEqual("Alpha Texture", f.Controller.SelectedItem.name);
-                StringAssert.Contains("Alpha", doc.Q<Label>("v2-inspector-trial-details").text);
                 StringAssert.Contains("128 × 64", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.AreEqual(DisplayStyle.Flex, doc.Q("v2-inspector-apply-row").style.display.value,
                     "Import/apply CTA appears directly below the selected material preview.");
@@ -344,7 +343,6 @@ namespace Yedan.EagleTexturePicker.Tests
                 yield return WaitFor(f.Controller.RequestSelectItemAsync("b"));
                 f.View.RefreshAll();
                 Assert.AreEqual("Beta Texture", f.Controller.SelectedItem.name);
-                StringAssert.Contains("Beta", doc.Q<Label>("v2-inspector-trial-details").text);
                 StringAssert.Contains("256 × 256", doc.Q<Label>("v2-inspector-basics").text);
                 Assert.IsNotNull(f.Controller.SelectedItem);
 
