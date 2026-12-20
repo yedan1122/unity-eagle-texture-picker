@@ -1443,10 +1443,12 @@ namespace Yedan.EagleTexturePicker
             if (_workspace != null)
                 _workspace.selectedItemId = itemId;
             SyncPreviewItems();
-            // Real-time scene trial, restore, fixed-reference and A/B were
-            // retired from the workbench. Selecting a texture only refreshes
-            // the right-rail preview; the Material is untouched until the
-            // explicit import/apply action commits it.
+            // Selecting a texture still previews it on the bound scene
+            // Material as a temporary PropertyBlock overlay. Only the
+            // right-rail trial control module (restore / fixed reference /
+            // A-B buttons) was retired; the preview itself is required.
+            if (_targetBinding != null && _snapshot != null)
+                _trial.RequestTrial(SelectedItem, _snapshot.LibraryKey, _snapshot.LibraryPath);
             MarkWorkspaceDirty();
             Changed?.Invoke();
         }

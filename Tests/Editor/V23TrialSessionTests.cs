@@ -1274,12 +1274,14 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [UnityTest]
-        public IEnumerator RetiredTrialPanel_IsAbsentAndSelectingTextureNeverTouchesMaterial()
+        public IEnumerator RetiredTrialPanel_IsAbsentButSelectingTextureStillPreviewsOnMaterial()
         {
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             EagleItem a = MakeItem("a", "Alpha", 3);
+            EagleItem b = MakeItem("b", "Beta", 4);
             File.WriteAllBytes(Path.Combine(_library, "images", "a.info", "Alpha.png"), EncodeSolidPng(30, 150, 220));
-            var gateway = new CommitGateway { LibraryPath = _library, Items = new[] { a } };
+            File.WriteAllBytes(Path.Combine(_library, "images", "b.info", "Beta.png"), EncodeSolidPng(180, 60, 40));
+            var gateway = new CommitGateway { LibraryPath = _library, Items = new[] { a, b } };
             PickerSessionController controller = null;
             PickerMinimalView view = null;
             try
@@ -1333,15 +1335,21 @@ namespace Yedan.EagleTexturePicker.Tests
                 Task reselect = controller.RequestSelectItemAsync("b");
                 while (!reselect.IsCompleted) yield return null;
                 reselect.GetAwaiter().GetResult();
-                for (int i = 0; i < 12; i++) yield return null;
-                Assert.IsFalse(controller.IsTrialActive,
-                    "Selecting a texture with a bound Material must not start a realtime scene trial.");
-                Assert.AreEqual(TextureTrialPhase.Idle, controller.Trial.Phase);
-                Assert.IsNull(controller.Trial.Candidate);
+                for (int i = 0; i < 300 && controller.Trial.Phase != TextureTrialPhase.Active; i++)
+                    yield return null;
+                Assert.IsTrue(controller.IsTrialActive,
+                    "Selecting a texture with a bound Material must still preview it in the scene.");
+                Assert.AreEqual(TextureTrialPhase.Active, controller.Trial.Phase, controller.Trial.Status.message);
+                Assert.IsNotNull(controller.Trial.Candidate);
                 Assert.AreSame(original, _material.GetTexture("_MainTex"),
-                    "Selection/preview alone must not write the Material.");
+                    "Scene preview remains temporary and must never overwrite the persisted Material.");
+                Assert.IsNotNull(ReadBlock(_renderer).GetTexture("_MainTex"),
+                    "Automatic preview is installed as a temporary Renderer PropertyBlock overlay.");
+                controller.RestoreOriginalTrial();
+                Assert.IsFalse(controller.IsTrialActive);
                 Assert.IsNull(ReadBlock(_renderer).GetTexture("_MainTex"),
-                    "No temporary MaterialPropertyBlock overlay is installed anymore.");
+                    "Safety restore still clears the temporary preview overlay after the UI module is retired.");
+                Assert.AreSame(original, _material.GetTexture("_MainTex"));
             }
             finally
             {

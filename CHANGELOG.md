@@ -1,5 +1,11 @@
 # 变更记录
 
+### 修复移除试贴模块后选图无法预览场景（2026-12-21）
+
+- 用户反馈“选择纹理预览失效了”：移除右侧模块时误把选图后的自动临时预览也关闭了。现恢复 `PickerSessionController.RequestSelectItemAsync` 在已绑定材质时调用 `_trial.RequestTrial`：点击纹理立即以临时 PropertyBlock 在场景材质上预览，持久化 Material 不变。
+- 仅 UI 模块（状态、恢复/固定/A/B 按钮）与固定参考入口保持移除；选图自动场景预览与内部安全还原继续工作，正式导入/应用仍通过 `StopForCommit → ApplyService` 写入材质，退出/换目标的安全恢复仍有效。
+- 测试更新为 `RetiredTrialPanel_IsAbsentButSelectingTextureStillPreviewsOnMaterial`：确认控件均已删除，同时绑定材质后选择第二张纹理会自动进入 Active、PropertyBlock 获得临时贴图且 Material 原贴图不变；还原后 PropertyBlock 清除。全套 **104 项 = 91 通过、13 跳过、0 失败**，接口桩 0/0。
+
 ### 纹理通道卡片配色对齐 EAGLE 原版筛选框与蓝色选中态（2026-12-21）
 
 - 右侧纹理通道行内底色改为原版筛选框的 `#191A1C`，常规边框 `#2B2C2E`；悬停 `#232427` / `#3A3C3F`。去掉原先的蓝灰填充 `#1D1F24` 与橙色激活配色。
@@ -10,8 +16,8 @@
 ### 移除右侧试贴模块与固定参考功能（2026-12-21）
 
 - 从 `PickerMinimalWorkbench.uxml` 完整删除 `v2-trial-panel`（通道名/状态、恢复、固定、A/B、试贴提示）、隐藏的 `v2-inspector-trial-details` 以及预览层 `v2-preview-reference`（固定为参考/切到参考）；清理对应 View 字段、事件、`RefreshTrialPanel/ToggleTrialPinAsync/OpenTrialCompareAsync` 与 `.v2-trial-*` CSS。右侧栏现为：候选预览 → 导入并应用 → 纹理通道 → 隐藏元数据。
-- 选图不再自动启动场景实时试贴：`PickerSessionController.RequestSelectItemAsync` 移除了绑定材质时的 `_trial.RequestTrial`；选择/浏览只更新右栏预览，Material 与 Renderer PropertyBlock 在点击“导入并应用”之前保持不变。正式应用仍先 `StopForCommit()` 清理任何临时状态再执行导入写入，空闲时安全无副作用。
-- 验证：Unity 2023.1.20f1c1 无图形全套 **104 项 = 91 通过、13 跳过、0 失败**；新增/替换 `RetiredTrialPanel_IsAbsentAndSelectingTextureNeverTouchesMaterial`：断言所有试贴与参考控件均不存在、通道紧跟应用行、绑定材质后选择另一张纹理仍 `IsTrialActive=false` 且 Material/PropertyBlock 无写入。接口桩 0 警告/0 错误。
+- 只移除右侧模块控件；选图仍会自动以临时预览应用到场景材质（该行为在顶部修复记录中恢复），持久化 Material 直到正式应用前保持不变。
+- 验证：界面控件删除、通道紧跟应用行、自动场景预览与还原由更新后的 `RetiredTrialPanel_IsAbsentButSelectingTextureStillPreviewsOnMaterial` 覆盖；全套 **104 项 = 91 通过、13 跳过、0 失败**，接口桩 0 警告/0 错误。
 
 ### 滚动条统一为 EAGLE 原版深色细圆角样式（2026-12-21）
 
