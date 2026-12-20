@@ -93,7 +93,9 @@ namespace UnityEditor
         public static float pixelsPerPoint { get { return 1f; } }
         public static void PingObject(UnityEngine.Object obj) { }
         public static GUIContent IconContent(string name) { return new GUIContent(string.Empty); }
+        public static void AddCursorRect(Rect position, MouseCursor cursor) { }
     }
+    public enum MouseCursor { Arrow = 0, Link = 4 }
 
     public static class EditorGUI
     {

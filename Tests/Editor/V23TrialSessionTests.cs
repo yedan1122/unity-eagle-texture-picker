@@ -280,12 +280,22 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(view.IsPopupOpen);
                 Assert.AreEqual(0, CountDescendantsWithClass(popupItems, "v2-layout-toggle-row"),
                     "Filter panel must not contain arrangement/display switches.");
-                Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-filter-option-row"), 2);
+                Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-filter-option-row"), 3);
                 labels = CollectLabelTexts(popupItems);
                 Assert.IsTrue(labels.Contains("格式"));
+                Assert.IsTrue(labels.Contains("目录"));
                 Assert.IsTrue(labels.Contains("集合"));
-                Assert.IsTrue(labels.Contains("全部可导入"));
+                Assert.IsFalse(labels.Contains("全部可导入"),
+                    "A second-level condition list opens only after choosing a condition menu row.");
                 Assert.IsFalse(labels.Contains("布局方式") || labels.Contains("排列方式"));
+                MethodInfo formatMenu = typeof(PickerMinimalView).GetMethod(
+                    "ShowFilterFormatMenu", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(formatMenu);
+                formatMenu.Invoke(view, new object[] { doc.Q<Button>("v2-toolbar-filter") });
+                labels = CollectLabelTexts(popupItems);
+                Assert.IsTrue(labels.Contains("格式"));
+                Assert.IsTrue(labels.Contains("全部可导入"));
+                Assert.IsTrue(labels.Contains("PNG") || labels.Contains("DDS") || labels.Contains("TGA"));
                 view.ClosePopup();
 
                 view.ShowSearch();
