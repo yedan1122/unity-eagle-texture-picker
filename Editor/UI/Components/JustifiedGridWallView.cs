@@ -22,7 +22,6 @@ namespace Yedan.EagleTexturePicker
         // bottom and the next row's frame top (filename + dimensions strip).
         private const float CardMetaBandHeight = 64f;
         private const int PrefetchRows = 2;
-        private static readonly float[] TargetRowHeights = { 96f, 126f, 168f };
 
         private sealed class CardView
         {
@@ -68,7 +67,7 @@ namespace Yedan.EagleTexturePicker
         private string _displaySignature = string.Empty;
         private bool _hasResult;
         private int _density = -1;
-        private float _targetRowHeight = 126f;
+        private float _targetRowHeight = PickerDensityScale.TargetRowHeight(PickerDensityScale.DefaultIndex);
         private float _availableWidth;
         private float _viewportWidth;
         private float _viewportHeight;
@@ -170,8 +169,8 @@ namespace Yedan.EagleTexturePicker
                 return;
             _backdrop.Update(_viewportWidth, _viewportHeight,
                 EditorGUIUtility.pixelsPerPoint, _controller.PreviewBackground);
-            int desiredDensity = Mathf.Clamp(_controller.Density, 0, 2);
-            float desiredTarget = TargetRowHeights[desiredDensity];
+            int desiredDensity = PickerDensityScale.Clamp(_controller.Density);
+            float desiredTarget = PickerDensityScale.TargetRowHeight(desiredDensity);
             float available = Mathf.Max(80f, _viewportWidth - HorizontalPadding * 2f);
             bool layoutChanged = _initialized &&
                 (desiredDensity != _density ||

@@ -1093,7 +1093,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(data.migratedFromLegacy);
                 Assert.AreEqual(5, data.previewChannel, "ShowColor=false must map to Luminance channel.");
                 Assert.IsFalse(data.showTransparency);
-                Assert.AreEqual(2, data.density);
+                Assert.AreEqual(5, data.density,
+                    "Legacy density 2 (168 px) maps to the seven-stop level with the same ~5-column rhythm.");
+                Assert.AreEqual(PickerDensityScale.CurrentRevision, data.densityRevision);
                 Assert.AreEqual(PickerPreferencesStore.MinLeftWidth, data.leftRailWidth);
                 Assert.AreEqual(PickerPreferencesStore.MaxRightWidth, data.rightRailWidth);
                 Assert.AreEqual(EagleGateway.NormalizeEndpoint("http://localhost:42000/"), data.endpoint);
@@ -1104,6 +1106,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(persisted);
                 Assert.AreEqual(PickerPreferencesStore.CurrentSchemaVersion, persisted.schemaVersion);
                 Assert.AreEqual(5, persisted.previewChannel);
+                Assert.AreEqual(5, persisted.density);
+                Assert.AreEqual(PickerDensityScale.CurrentRevision, persisted.densityRevision);
                 Assert.AreEqual(EagleGateway.NormalizeEndpoint("http://localhost:42000/"), persisted.endpoint);
 
                 Assert.IsTrue(EditorPrefs.HasKey(EagleGateway.LegacyEndpointPrefKey));
@@ -1156,7 +1160,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual(260f, PickerPreferencesStore.MaxLeftWidth);
                 Assert.AreEqual(360f, migrated.rightRailWidth,
                     "Dormant right-rail width stays in old data but new UI ignores it.");
-                Assert.AreEqual(2, migrated.density);
+                Assert.AreEqual(5, migrated.density);
+                Assert.AreEqual(PickerDensityScale.CurrentRevision, migrated.densityRevision);
                 Assert.AreEqual(4, migrated.previewChannel);
                 Assert.AreEqual(2, migrated.previewBackground);
                 Assert.IsFalse(migrated.showTransparency);
@@ -1172,6 +1177,8 @@ namespace Yedan.EagleTexturePicker.Tests
                 var persisted = JsonUtility.FromJson<PickerPreferencesData>(v3Json);
                 Assert.AreEqual(3, persisted.schemaVersion);
                 Assert.AreEqual(160f, persisted.leftRailWidth);
+                Assert.AreEqual(5, persisted.density);
+                Assert.AreEqual(PickerDensityScale.CurrentRevision, persisted.densityRevision);
 
                 // A later change to the dormant v2 key must not overwrite the
                 // already-saved v3 preferences.
@@ -1183,6 +1190,42 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.AreEqual("http://127.0.0.1:41599", second.Data.endpoint);
                 Assert.IsFalse(second.Data.showTransparency);
                 Assert.AreEqual(v3Json, EditorPrefs.GetString(PickerPreferencesStore.PreferencesKey, string.Empty));
+            }
+            finally
+            {
+                for (int i = 0; i < snapshots.Length; i++)
+                    snapshots[i].Restore();
+            }
+        }
+
+        [Test]
+        public void PreferenceStore_ExistingV3JsonWithoutDensityRevision_MapsLegacyDensityOnce()
+        {
+            EditorPrefSnapshot[] snapshots = CaptureLegacyPreferenceAndImportKeys();
+            try
+            {
+                DeletePreferenceSnapshots(snapshots);
+                // The shape already on disk before this change: schema v3,
+                // density 0/1/2, and no densityRevision field yet.
+                EditorPrefs.SetString(PickerPreferencesStore.PreferencesKey,
+                    "{\"schemaVersion\":3,\"leftRailWidth\":160.0,\"rightRailWidth\":320.0," +
+                    "\"density\":2,\"densityRevision\":0,\"previewChannel\":4," +
+                    "\"displayDefaultsInitialized\":true,\"qualityDefaultsInitialized\":true}");
+                var store = new PickerPreferencesStore();
+                Assert.AreEqual(5, store.Data.density,
+                    "An existing v3 preference with density 2 must migrate to the large seven-stop index.");
+                Assert.AreEqual(PickerDensityScale.CurrentRevision, store.Data.densityRevision);
+                Assert.AreEqual(4, store.Data.previewChannel, "Other existing preferences must be preserved.");
+
+                store.Save();
+                var persisted = JsonUtility.FromJson<PickerPreferencesData>(
+                    EditorPrefs.GetString(PickerPreferencesStore.PreferencesKey, string.Empty));
+                Assert.AreEqual(5, persisted.density);
+                Assert.AreEqual(PickerDensityScale.CurrentRevision, persisted.densityRevision);
+
+                var reloaded = new PickerPreferencesStore();
+                Assert.AreEqual(5, reloaded.Data.density,
+                    "After the revision is saved, loading the new index must not remap it as a legacy value.");
             }
             finally
             {

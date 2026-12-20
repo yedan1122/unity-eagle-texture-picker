@@ -19,7 +19,6 @@ namespace Yedan.EagleTexturePicker
         private const float RowHeightExtra = 0f;
         private const float MinCellWidthExtra = 0f;
         private const int PrefetchRows = 2;
-        private static readonly float[] ThumbnailSizes = { 96f, 126f, 168f };
 
         private sealed class CardView
         {
@@ -62,8 +61,8 @@ namespace Yedan.EagleTexturePicker
         private bool _hasResult;
         private int _density = -1;
         private int _columns = 1;
-        private float _thumbSize = 126f;
-        private float _rowHeight = 126f;
+        private float _thumbSize = PickerDensityScale.TargetRowHeight(PickerDensityScale.DefaultIndex);
+        private float _rowHeight = PickerDensityScale.TargetRowHeight(PickerDensityScale.DefaultIndex);
         private float _stride = 182f;
         private float _availableWidth;
         private float _viewportWidth;
@@ -151,8 +150,8 @@ namespace Yedan.EagleTexturePicker
             _viewportHeight = SafeDimension(_scrollView.resolvedStyle.height);
             if (_viewportWidth <= 0f || _viewportHeight <= 0f)
                 return;
-            int desiredDensity = Mathf.Clamp(_controller.Density, 0, 2);
-            float desiredThumb = ThumbnailSizes[desiredDensity];
+            int desiredDensity = PickerDensityScale.Clamp(_controller.Density);
+            float desiredThumb = PickerDensityScale.TargetRowHeight(desiredDensity);
             float available = Mathf.Max(120f, _viewportWidth - 22f);
             int desiredColumns = Mathf.Max(1, Mathf.FloorToInt(
                 (available + GridGap) / (desiredThumb + MinCellWidthExtra + GridGap)));

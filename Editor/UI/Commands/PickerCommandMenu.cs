@@ -262,7 +262,10 @@ namespace Yedan.EagleTexturePicker
                         formatChildren.Add(node);
                     }
                 }
-                AddChildren(model, "缩略图", "density-0", "density-1", "density-2");
+                string[] densityPrefixes = new string[PickerDensityScale.Count];
+                for (int i = 0; i < densityPrefixes.Length; i++)
+                    densityPrefixes[i] = "density-" + i;
+                AddChildren(model, "缩略图", densityPrefixes);
                 AddLeaf(model, "preview");
                 AddLeaf(model, "locate");
                 AddChildren(model, "更多操作", "tags", "info", "folder-import", "refresh", "clear-search", "clear-filters");
@@ -396,10 +399,9 @@ namespace Yedan.EagleTexturePicker
             }
 
             string densityGroup = "缩略图";
-            string[] densityNames = { "紧凑", "舒适", "大图" };
-            for (int i = 0; i < densityNames.Length; i++)
+            for (int i = 0; i < PickerDensityScale.Count; i++)
             {
-                Add(model, densityGroup, "density-" + i, densityNames[i], string.Empty, false, true,
+                Add(model, densityGroup, "density-" + i, PickerDensityScale.MenuLabel(i), string.Empty, false, true,
                     PickerCommandKind.SetDensity, i.ToString(), true, string.Empty,
                     _controller.Density == i ? "●" : string.Empty);
             }

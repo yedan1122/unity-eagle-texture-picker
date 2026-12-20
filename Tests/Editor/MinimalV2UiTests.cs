@@ -400,8 +400,11 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsNotNull(Find(image, PickerCommandKind.SetChannel, "4"));
                 Assert.IsNotNull(Find(image, PickerCommandKind.SetSort, "0"));
                 Assert.IsNotNull(Find(image, PickerCommandKind.SetSort, "4"));
-                Assert.IsNotNull(Find(image, PickerCommandKind.SetDensity, "0"));
-                Assert.IsNotNull(Find(image, PickerCommandKind.SetDensity, "2"));
+                for (int i = 0; i < PickerDensityScale.Count; i++)
+                    Assert.IsNotNull(Find(image, PickerCommandKind.SetDensity, i.ToString()),
+                        "Image context menu must expose density stop " + i + ".");
+                Assert.IsNull(Find(image, PickerCommandKind.SetDensity, PickerDensityScale.Count.ToString()),
+                    "No density item may exist past the shared seven-stop scale.");
                 Assert.IsNotNull(Find(image, PickerCommandKind.LocateInEagle));
                 Assert.IsNotNull(Find(image, PickerCommandKind.OpenTagEditor));
                 Assert.IsNotNull(Find(image, PickerCommandKind.OpenInfo));
@@ -451,6 +454,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 PickerMenuItem densityCompact = Find(fresh, PickerCommandKind.SetDensity, "0");
                 Assert.AreEqual(PickerCommandResult.Executed, menu.ExecuteAsync(densityCompact).GetAwaiter().GetResult().result);
                 Assert.AreEqual(0, controller.Density);
+                PickerMenuItem densitySix = Find(fresh, PickerCommandKind.SetDensity, "6");
+                Assert.AreEqual(PickerCommandResult.Executed, menu.ExecuteAsync(densitySix).GetAwaiter().GetResult().result);
+                Assert.AreEqual(6, controller.Density, "The right-click menu reaches the new largest density stop.");
 
                 // Folder mutation commands use the same context check.
                 bool expandedBefore = controller.IsFolderExpanded("fluid");

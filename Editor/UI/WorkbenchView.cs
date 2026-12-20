@@ -247,9 +247,9 @@ namespace Yedan.EagleTexturePicker
                 ApplyLayoutClasses();
                 RefreshAll();
             });
-            _densityCompactButton.clicked += () => _controller.SetDensity(0);
-            _densityComfortableButton.clicked += () => _controller.SetDensity(1);
-            _densityLargeButton.clicked += () => _controller.SetDensity(2);
+            _densityCompactButton.clicked += () => _controller.SetDensity(PickerDensityScale.MinIndex);
+            _densityComfortableButton.clicked += () => _controller.SetDensity(PickerDensityScale.DefaultIndex);
+            _densityLargeButton.clicked += () => _controller.SetDensity(PickerDensityScale.MaxIndex);
             Required<Button>("narrow-back-button").clicked += CloseDetails;
         }
 
@@ -568,9 +568,9 @@ namespace Yedan.EagleTexturePicker
             _sortButton.SetEnabled(_controller.Snapshot != null);
             _viewButton.EnableInClassList("is-hidden", _layoutMode == LayoutMode.Narrow);
             _moreButton.EnableInClassList("is-hidden", _layoutMode != LayoutMode.Narrow);
-            _densityCompactButton.EnableInClassList("is-selected", _controller.Density == 0);
-            _densityComfortableButton.EnableInClassList("is-selected", _controller.Density == 1);
-            _densityLargeButton.EnableInClassList("is-selected", _controller.Density == 2);
+            _densityCompactButton.EnableInClassList("is-selected", _controller.Density == PickerDensityScale.MinIndex);
+            _densityComfortableButton.EnableInClassList("is-selected", _controller.Density == PickerDensityScale.DefaultIndex);
+            _densityLargeButton.EnableInClassList("is-selected", _controller.Density == PickerDensityScale.MaxIndex);
         }
 
         private static string SortShortLabel(CatalogSortMode mode)
@@ -634,11 +634,10 @@ namespace Yedan.EagleTexturePicker
         {
             var menu = new GenericMenu();
             PickerPreferencesData prefs = _controller.Preferences;
-            string[] densityLabels = { "紧凑", "舒适", "大图" };
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < PickerDensityScale.Count; i++)
             {
                 int index = i;
-                menu.AddItem(new GUIContent("密度 / " + densityLabels[i]),
+                menu.AddItem(new GUIContent("密度 / " + PickerDensityScale.MenuLabel(i)),
                     prefs.density == i, () => _controller.SetDensity(index));
             }
             string[] channelLabels = { "RGB", "R", "G", "B", "A", "明度灰度" };

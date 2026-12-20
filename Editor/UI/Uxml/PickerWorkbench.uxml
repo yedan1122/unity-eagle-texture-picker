@@ -190,9 +190,9 @@
                         <ui:VisualElement class="grid-toolbar-right">
                             <ui:Label class="density-label" text="密度" />
                             <ui:VisualElement class="density-group">
-                                <ui:Button name="density-compact-button" class="segmented-button" text="紧凑" tooltip="紧凑缩略图" />
-                                <ui:Button name="density-comfortable-button" class="segmented-button is-selected" text="舒适" tooltip="舒适缩略图" />
-                                <ui:Button name="density-large-button" class="segmented-button" text="大图" tooltip="大尺寸缩略图" />
+                                <ui:Button name="density-compact-button" class="segmented-button" text="极小" tooltip="最小缩略图密度" />
+                                <ui:Button name="density-comfortable-button" class="segmented-button is-selected" text="标准" tooltip="标准缩略图密度" />
+                                <ui:Button name="density-large-button" class="segmented-button" text="极大" tooltip="最大缩略图密度" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>

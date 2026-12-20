@@ -12,6 +12,7 @@ namespace Yedan.EagleTexturePicker
         public float leftRailWidth = 160f;
         public float rightRailWidth = 320f;
         public int density = 1;
+        public int densityRevision;
         public int previewChannel = 0;
         public int previewBackground = 0;
         public bool showTransparency = true;
@@ -166,7 +167,14 @@ namespace Yedan.EagleTexturePicker
             data.rightRailWidth = Mathf.Clamp(
                 data.rightRailWidth > 0f ? data.rightRailWidth : DefaultRightWidth,
                 MinRightWidth, MaxRightWidth);
-            data.density = Mathf.Clamp(data.density, 0, 2);
+            if (data.densityRevision < PickerDensityScale.CurrentRevision)
+            {
+                // v0.6.0 stored 0/1/2 for 96/126/168 px. Keep the same visual
+                // density when the scale grows to seven stops.
+                data.density = PickerDensityScale.FromLegacy(data.density);
+                data.densityRevision = PickerDensityScale.CurrentRevision;
+            }
+            data.density = PickerDensityScale.Clamp(data.density);
             data.previewChannel = Mathf.Clamp(data.previewChannel, 0, 5);
             data.previewBackground = Mathf.Clamp(data.previewBackground, 0, 3);
             data.endpoint = EagleGateway.NormalizeEndpoint(data.endpoint);
@@ -207,7 +215,8 @@ namespace Yedan.EagleTexturePicker
         {
             Data.leftRailWidth = DefaultLeftWidth;
             Data.rightRailWidth = DefaultRightWidth;
-            Data.density = 1;
+            Data.density = PickerDensityScale.DefaultIndex;
+            Data.densityRevision = PickerDensityScale.CurrentRevision;
             Data.previewChannel = 0;
             Data.previewBackground = 0;
             Data.showTransparency = true;

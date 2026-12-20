@@ -242,7 +242,7 @@ namespace Yedan.EagleTexturePicker
         public PreviewChannel PreviewChannel { get { return (PreviewChannel)_preferences.Data.previewChannel; } }
         public PreviewBackground PreviewBackground { get { return (PreviewBackground)_preferences.Data.previewBackground; } }
         public bool ShowTransparency { get { return _preferences.Data.showTransparency; } }
-        public int Density { get { return _preferences.Data.density; } }
+        public int Density { get { return PickerDensityScale.Clamp(_preferences.Data.density); } }
         public float LeftRailWidth { get { return _preferences.Data.leftRailWidth; } }
         public float RightRailWidth { get { return _preferences.Data.rightRailWidth; } }
         public UnityTargetBinding CurrentTarget { get { return _targetBinding; } }
@@ -1207,7 +1207,7 @@ namespace Yedan.EagleTexturePicker
 
         public void SetDensity(int density)
         {
-            density = Mathf.Clamp(density, 0, 2);
+            density = PickerDensityScale.Clamp(density);
             if (_preferences.Data.density == density)
                 return;
             _preferences.Data.density = density;

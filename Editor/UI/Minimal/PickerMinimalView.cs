@@ -496,9 +496,9 @@ namespace Yedan.EagleTexturePicker
                 _controller.SaveDisplayPreferences();
             };
             _densityMinusButton.clicked += () =>
-                _controller.SetDensity(Mathf.Clamp(_controller.Density - 1, 0, 2));
+                _controller.SetDensity(PickerDensityScale.Clamp(_controller.Density - 1));
             _densityPlusButton.clicked += () =>
-                _controller.SetDensity(Mathf.Clamp(_controller.Density + 1, 0, 2));
+                _controller.SetDensity(PickerDensityScale.Clamp(_controller.Density + 1));
             _densityTrack.RegisterCallback<PointerDownEvent>(evt =>
             {
                 if (evt.button != 0)
@@ -2028,11 +2028,13 @@ namespace Yedan.EagleTexturePicker
             _popupItems.Clear();
             _popupScroll.scrollOffset = Vector2.zero;
             _popupLayer.RemoveFromClassList("is-hidden");
-            string[] densityLabels = { "紧凑", "标准", "大图" };
-            int densityIndex = Mathf.Clamp(_controller.Density, 0, 2);
+            int densityIndex = PickerDensityScale.Clamp(_controller.Density);
+            string[] densityLabels = new string[PickerDensityScale.Count];
+            for (int i = 0; i < densityLabels.Length; i++)
+                densityLabels[i] = PickerDensityScale.MenuLabel(i);
             AddLayoutControlRow("布局方式", CreateLayoutDropdown(
-                "自适应 · " + densityLabels[densityIndex] + " ▾",
-                "选择布局密度（等效于顶部密度滑轨）",
+                "自适应 · " + PickerDensityScale.Label(densityIndex) + " ▾",
+                PickerDensityScale.Tooltip(densityIndex) + "；等效于顶部密度滑轨",
                 () => ShowLayoutSelectSubmenu("布局方式", densityLabels, densityIndex,
                     index => _controller.SetDensity(index), position)));
             var qualityGroup = new VisualElement();
@@ -2640,14 +2642,20 @@ namespace Yedan.EagleTexturePicker
                 _toolbarSearchClear.EnableInClassList("is-hidden", !hasQuery);
                 _toolbarSearchClear.style.display = hasQuery ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            int density = Mathf.Clamp(_controller.Density, 0, 2);
-            // Native 88px track with an 11px knob: travel = 77px across three density stops.
-            _densityKnob.style.left = Mathf.Round(density * 38.5f);
-            _densityFill.style.width = Mathf.Round(5.5f + density * 38.5f);
-            _densityMinusButton.SetEnabled(density > 0);
-            _densityPlusButton.SetEnabled(density < 2);
-            _densityMinusButton.tooltip = density > 0 ? "减小缩略图（更紧凑）" : "已是紧凑密度";
-            _densityPlusButton.tooltip = density < 2 ? "放大缩略图" : "已是大图密度";
+            int density = PickerDensityScale.Clamp(_controller.Density);
+            // Native 88px track with an 11px knob: 77px of travel shared by every stop.
+            float knobLeft = Mathf.Round(density * 77f / (PickerDensityScale.Count - 1));
+            _densityKnob.style.left = knobLeft;
+            _densityFill.style.width = Mathf.Round(5.5f + knobLeft);
+            _densityMinusButton.SetEnabled(density > PickerDensityScale.MinIndex);
+            _densityPlusButton.SetEnabled(density < PickerDensityScale.MaxIndex);
+            _densityMinusButton.tooltip = density > PickerDensityScale.MinIndex
+                ? "缩小一档（当前：" + PickerDensityScale.Label(density) + "）"
+                : "已是极小尺寸";
+            _densityPlusButton.tooltip = density < PickerDensityScale.MaxIndex
+                ? "放大一档（当前：" + PickerDensityScale.Label(density) + "）"
+                : "已是极大尺寸";
+            _densityTrack.tooltip = PickerDensityScale.Tooltip(density);
             UpdateFolderHistory(snapshot);
             string notice = _controller.Notice ?? string.Empty;
             if (notice != _lastControllerNotice)
@@ -2764,7 +2772,9 @@ namespace Yedan.EagleTexturePicker
                 knobWidth = 11f;
             float travel = Mathf.Max(1f, trackWidth - knobWidth);
             float localX = panelX - _densityTrack.worldBound.xMin - knobWidth * 0.5f;
-            int density = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(localX / travel) * 2f), 0, 2);
+            int lastIndex = PickerDensityScale.Count - 1;
+            int density = PickerDensityScale.Clamp(
+                Mathf.RoundToInt(Mathf.Clamp01(localX / travel) * lastIndex));
             if (density != _controller.Density)
                 _controller.SetDensity(density);
         }

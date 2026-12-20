@@ -520,12 +520,37 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.IsTrue(CollectLabelTexts(categoryHost).Contains("Fluid"));
                 Assert.IsTrue(CollectLabelTexts(categoryHost).Contains("Flames"));
 
-                view.SetDensityFromPointerForTests(5.5f);
-                Assert.AreEqual(0, view.DensityForTests, "Pointer near left end selects compact density.");
-                view.SetDensityFromPointerForTests(44f);
-                Assert.AreEqual(1, view.DensityForTests, "Pointer near middle selects standard density.");
-                view.SetDensityFromPointerForTests(82.5f);
-                Assert.AreEqual(2, view.DensityForTests, "Pointer near right end selects large density.");
+                // Seven stops on the native 88px track / 11px knob: every stop
+                // must be reachable by a real pointer position, across the full travel.
+                VisualElement densityKnob = doc.Q("v2-density-knob");
+                Button densityMinus = doc.Q<Button>("v2-density-minus");
+                Button densityPlus = doc.Q<Button>("v2-density-plus");
+                Assert.IsNotNull(densityKnob);
+                Assert.IsNotNull(densityMinus);
+                Assert.IsNotNull(densityPlus);
+                for (int i = 0; i < PickerDensityScale.Count; i++)
+                {
+                    float panelX = 5.5f + i * (77f / (PickerDensityScale.Count - 1));
+                    view.SetDensityFromPointerForTests(panelX);
+                    yield return null;
+                    Assert.AreEqual(i, view.DensityForTests,
+                        "Pointer at stop " + i + " must select density " + i + " (panelX=" + panelX + ").");
+                    Assert.AreEqual(Mathf.Round(i * 77f / (PickerDensityScale.Count - 1)),
+                        densityKnob.style.left.value.value, 0.01f,
+                        "The knob must move to the pointer-selected stop " + i + ".");
+                    Assert.AreEqual(i > PickerDensityScale.MinIndex, densityMinus.enabledSelf,
+                        "Minus is enabled except at the smallest stop.");
+                    Assert.AreEqual(i < PickerDensityScale.MaxIndex, densityPlus.enabledSelf,
+                        "Plus is enabled except at the largest stop.");
+                }
+                view.SetDensityFromPointerForTests(0f);
+                yield return null;
+                Assert.AreEqual(PickerDensityScale.MinIndex, view.DensityForTests,
+                    "Pointer left of the track clamps to the smallest stop.");
+                view.SetDensityFromPointerForTests(120f);
+                yield return null;
+                Assert.AreEqual(PickerDensityScale.MaxIndex, view.DensityForTests,
+                    "Pointer right of the track clamps to the largest stop.");
             }
             finally
             {
