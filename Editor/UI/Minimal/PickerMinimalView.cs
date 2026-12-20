@@ -45,6 +45,12 @@ namespace Yedan.EagleTexturePicker
         private int _densityPointerId = -1;
         private readonly Button _toolbarSortButton;
         private readonly Button _toolbarFilterButton;
+        private readonly VisualElement _filterBar;
+        private readonly Button _filterConditionFormat;
+        private readonly Button _filterConditionFolder;
+        private readonly Button _filterConditionCollection;
+        private readonly Button _filterBarClear;
+        private bool _filterBarOpen;
         private readonly Button _toolbarSearchButton;
         private readonly VisualElement _toolbarSearchBox;
         private readonly Label _toolbarSearchCaret;
@@ -208,6 +214,11 @@ namespace Yedan.EagleTexturePicker
             _densityTrack = Required<VisualElement>(documentRoot, "v2-density-track");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
             _toolbarFilterButton = Required<Button>(documentRoot, "v2-toolbar-filter");
+            _filterBar = Required<VisualElement>(documentRoot, "v2-filter-bar");
+            _filterConditionFormat = Required<Button>(documentRoot, "v2-filter-condition-format");
+            _filterConditionFolder = Required<Button>(documentRoot, "v2-filter-condition-folder");
+            _filterConditionCollection = Required<Button>(documentRoot, "v2-filter-condition-collection");
+            _filterBarClear = Required<Button>(documentRoot, "v2-filter-bar-clear");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
             _toolbarSearchBox = Required<VisualElement>(documentRoot, "v2-toolbar-search-box");
             _toolbarSearchCaret = Required<Label>(documentRoot, "v2-toolbar-search-caret");
@@ -456,6 +467,14 @@ namespace Yedan.EagleTexturePicker
             });
             _toolbarSortButton.clicked += ShowToolbarArrangementPanel;
             _toolbarFilterButton.clicked += ShowToolbarFilterMenu;
+            _filterConditionFormat.clicked += () => ShowFilterFormatMenu(_filterConditionFormat);
+            _filterConditionFolder.clicked += () => ShowFilterFolderMenu(_filterConditionFolder);
+            _filterConditionCollection.clicked += () => ShowFilterCollectionMenu(_filterConditionCollection);
+            _filterBarClear.clicked += () =>
+            {
+                ClearFilterConditions();
+                RefreshAll();
+            };
             _libraryCollapseButton.clicked += () =>
             {
                 if (_disposed)
@@ -778,6 +797,7 @@ namespace Yedan.EagleTexturePicker
                 else if (_previewOpen) ClosePreview();
                 else if (_tagOpen) CloseTagPanel();
                 else if (_infoOpen) CloseInfoPanel();
+                else if (_filterBarOpen) SetFilterBarOpen(false);
                 return modalOpen;
             }
             if (modalOpen)
@@ -1114,20 +1134,35 @@ namespace Yedan.EagleTexturePicker
         }
 
         /// <summary>
-        /// Filter is a dedicated condition surface (format / collection scope),
-        /// not the sort/layout preference menu. Only real, supported conditions
-        /// are listed; sorting and display settings stay in Arrangement.
+        /// Toolbar funnel and Ctrl+Shift+F toggle the native-style horizontal
+        /// filter condition bar below the toolbar. It is never the layout or
+        /// display menu. Each chip opens its own condition list.
         /// </summary>
         private void ShowFilterPanel(VisualElement anchor)
         {
             if (_disposed)
                 return;
-            BeginFilterMenu(anchor);
-            AddFilterMenuOption("格式", () => ShowFilterFormatMenu(anchor));
-            AddFilterMenuOption("目录", () => ShowFilterFolderMenu(anchor));
-            AddFilterMenuOption("集合", () => ShowFilterCollectionMenu(anchor));
-            AddFilterRootClear(anchor);
-            PresentFilterMenu();
+            if (_popupOpen)
+                ClosePopup();
+            SetFilterBarOpen(!_filterBarOpen);
+            if (_filterBarOpen)
+                RememberBackgroundFocus(anchor);
+        }
+
+        private void SetFilterBarOpen(bool open)
+        {
+            _filterBarOpen = open;
+            _filterBar.EnableInClassList("is-hidden", !open);
+            _filterBar.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!open && _popupOpen)
+                ClosePopup();
+        }
+
+        private void ClearFilterConditions()
+        {
+            _controller.SetExtensionFilter(string.Empty);
+            _controller.SelectCollectionScope(CatalogCollectionScope.All);
+            _controller.SelectFolder(null);
         }
 
         private void BeginFilterMenu(VisualElement anchor)
@@ -1154,8 +1189,8 @@ namespace Yedan.EagleTexturePicker
             float rootHeight = _root.resolvedStyle.height;
             if (float.IsNaN(rootWidth) || rootWidth <= 0f) rootWidth = 640f;
             if (float.IsNaN(rootHeight) || rootHeight <= 0f) rootHeight = 480f;
-            _popupPanel.style.left = Mathf.Max(8f, rootWidth - 273f - 8f);
-            _popupPanel.style.top = Mathf.Max(8f, Mathf.Min(rootHeight * 0.28f, rootHeight - 420f));
+            _popupPanel.style.left = Mathf.Max(8f, Mathf.Min(245f, rootWidth - 273f - 8f));
+            _popupPanel.style.top = Mathf.Max(8f, Mathf.Min(78f, rootHeight - 100f));
             for (int i = 0; i < _popupItems.childCount; i++)
             {
                 if (_popupItems[i] is Button)
@@ -1239,7 +1274,7 @@ namespace Yedan.EagleTexturePicker
             var back = new Button();
             back.AddToClassList("v2-filter-clear");
             back.text = "‹ 返回";
-            back.clicked += () => ShowFilterPanel(anchor);
+            back.clicked += () => ClosePopup();
             _popupItems.Add(back);
         }
 
@@ -1266,9 +1301,7 @@ namespace Yedan.EagleTexturePicker
             clear.tooltip = "清除格式、集合与目录筛选；不修改顶部搜索文字";
             clear.clicked += () =>
             {
-                _controller.SetExtensionFilter(string.Empty);
-                _controller.SelectCollectionScope(CatalogCollectionScope.All);
-                _controller.SelectFolder(null);
+                ClearFilterConditions();
                 RefreshAll();
                 ShowFilterPanel(anchor);
             };

@@ -48,6 +48,13 @@
                             <ui:Button name="v2-toolbar-search-clear" class="v2-toolbar-search-clear is-hidden" text="×" tooltip="清空搜索" />
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <ui:VisualElement name="v2-filter-bar" class="v2-filter-bar is-hidden">
+                        <ui:Button name="v2-filter-condition-format" class="v2-filter-chip" text="格式" tooltip="按真实导入格式筛选" />
+                        <ui:Button name="v2-filter-condition-folder" class="v2-filter-chip" text="文件夹" tooltip="按左侧目录筛选当前文件夹" />
+                        <ui:Button name="v2-filter-condition-collection" class="v2-filter-chip" text="集合" tooltip="按全部 / 未分类 / 未标签集合筛选" />
+                        <ui:VisualElement class="v2-filter-bar-spacer" picking-mode="Ignore" />
+                        <ui:Button name="v2-filter-bar-clear" class="v2-filter-bar-clear" text="清除筛选" tooltip="清除格式、文件夹与集合筛选；不修改顶部搜索文字" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="v2-wall-region" class="v2-wall-region">
                         <ui:VisualElement name="grid-list-host" class="v2-grid-host" />
                         <ui:Label name="v2-empty-label" class="v2-empty-label is-hidden" text="" />

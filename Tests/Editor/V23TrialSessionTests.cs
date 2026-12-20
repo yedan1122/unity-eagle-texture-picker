@@ -277,26 +277,36 @@ namespace Yedan.EagleTexturePicker.Tests
                     "ShowToolbarFilterMenu", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.IsNotNull(filter);
                 filter.Invoke(view, null);
-                Assert.IsTrue(view.IsPopupOpen);
-                Assert.AreEqual(0, CountDescendantsWithClass(popupItems, "v2-layout-toggle-row"),
-                    "Filter panel must not contain arrangement/display switches.");
-                Assert.GreaterOrEqual(CountDescendantsWithClass(popupItems, "v2-filter-option-row"), 3);
-                labels = CollectLabelTexts(popupItems);
-                Assert.IsTrue(labels.Contains("格式"));
-                Assert.IsTrue(labels.Contains("目录"));
-                Assert.IsTrue(labels.Contains("集合"));
-                Assert.IsFalse(labels.Contains("全部可导入"),
-                    "A second-level condition list opens only after choosing a condition menu row.");
-                Assert.IsFalse(labels.Contains("布局方式") || labels.Contains("排列方式"));
+                Assert.IsFalse(view.IsPopupOpen,
+                    "The funnel shows an inline horizontal condition bar, not a modal popup.");
+                VisualElement filterBar = doc.Q("v2-filter-bar");
+                Assert.IsNotNull(filterBar);
+                Assert.AreEqual(DisplayStyle.Flex, filterBar.style.display.value);
+                Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-format"));
+                Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-folder"));
+                Assert.IsNotNull(doc.Q<Button>("v2-filter-condition-collection"));
+                Assert.AreEqual("格式", doc.Q<Button>("v2-filter-condition-format").text);
+                Assert.AreEqual("文件夹", doc.Q<Button>("v2-filter-condition-folder").text);
+                Assert.AreEqual("集合", doc.Q<Button>("v2-filter-condition-collection").text);
+                Assert.AreEqual("清除筛选", doc.Q<Button>("v2-filter-bar-clear").text);
                 MethodInfo formatMenu = typeof(PickerMinimalView).GetMethod(
                     "ShowFilterFormatMenu", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.IsNotNull(formatMenu);
-                formatMenu.Invoke(view, new object[] { doc.Q<Button>("v2-toolbar-filter") });
+                formatMenu.Invoke(view, new object[] { doc.Q<Button>("v2-filter-condition-format") });
+                Assert.IsTrue(view.IsPopupOpen);
+                Assert.AreEqual(0, CountDescendantsWithClass(popupItems, "v2-layout-toggle-row"),
+                    "Filter condition menus must not contain arrangement/display switches.");
                 labels = CollectLabelTexts(popupItems);
                 Assert.IsTrue(labels.Contains("格式"));
                 Assert.IsTrue(labels.Contains("全部可导入"));
                 Assert.IsTrue(labels.Contains("PNG") || labels.Contains("DDS") || labels.Contains("TGA"));
+                Assert.IsFalse(labels.Contains("布局方式") || labels.Contains("排列方式"));
                 view.ClosePopup();
+                Assert.AreEqual(DisplayStyle.Flex, filterBar.style.display.value,
+                    "Closing a condition menu leaves the filter bar visible.");
+                filter.Invoke(view, null);
+                Assert.AreEqual(DisplayStyle.None, filterBar.style.display.value,
+                    "The same funnel toggles the filter bar closed.");
 
                 view.ShowSearch();
                 Assert.IsFalse(view.IsPopupOpen,
