@@ -169,109 +169,6 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
-        public void MaterialSlotPlacement_RightAlignsFlipsAndClampsInsideScreen()
-        {
-            Rect screen = new Rect(0f, 0f, 1000f, 700f);
-            Vector2 size = new Vector2(260f, 150f);
-            Rect mid = MaterialSlotPlacement.Place(new Rect(900f, 200f, 16f, 16f), size, screen);
-            Assert.AreEqual(656f, mid.x, 0.01f, "Right aligned to icon right edge (916-260).");
-            Assert.AreEqual(219f, mid.y, 0.01f, "Below icon.");
-            Rect bottom = MaterialSlotPlacement.Place(new Rect(900f, 620f, 16f, 16f), size, screen);
-            Assert.AreEqual(467f, bottom.y, 0.01f, "Flips above icon when below would overflow.");
-            Rect left = MaterialSlotPlacement.Place(new Rect(5f, 120f, 16f, 16f), size, screen);
-            Assert.AreEqual(5f, left.x, 0.01f, "Falls back to left alignment at left edge.");
-            Rect corner = MaterialSlotPlacement.Place(new Rect(995f, 695f, 8f, 8f), size, screen);
-            Assert.LessOrEqual(corner.xMax, screen.xMax + 0.01f);
-            Assert.LessOrEqual(corner.yMax, screen.yMax + 0.01f);
-        }
-
-        [Test]
-        public void MaterialSlotWindowPosition_MovesAndReattachesInsideConnectedDisplays()
-        {
-            Rect initial = new Rect(100f, 80f, 308f, 420f);
-            Rect moved = MaterialSlotWindowPosition.MoveBy(initial, new Vector2(24.5f, -10f));
-            Assert.AreEqual(124.5f, moved.x, 0.001f);
-            Assert.AreEqual(70f, moved.y, 0.001f);
-            Assert.AreEqual(308f, moved.width, 0.001f);
-            Assert.AreEqual(420f, moved.height, 0.001f,
-                "Dragging moves the popup only; candidate row size and state are untouched.");
-
-            Rect[] displays =
-            {
-                new Rect(0f, 0f, 1000f, 700f),
-                new Rect(1000f, 0f, 900f, 900f)
-            };
-            Vector2 size = new Vector2(308f, 420f);
-            Rect placed;
-            Assert.IsTrue(MaterialSlotWindowPosition.TryReattach(
-                new Vector2(1100f, 80f), size, displays, out placed));
-            Assert.AreEqual(1100f, placed.x, 0.001f,
-                "A remembered position on a secondary display is preserved, including negative/relative origins.");
-            Assert.AreEqual(80f, placed.y, 0.001f);
-
-            Assert.IsTrue(MaterialSlotWindowPosition.TryReattach(
-                new Vector2(1800f, 850f), size, displays, out placed));
-            Assert.AreEqual(1592f, placed.x, 0.001f,
-                "Partially off-screen remembered windows are clamped into the display they overlap most.");
-            Assert.AreEqual(480f, placed.y, 0.001f);
-
-            Assert.IsFalse(MaterialSlotWindowPosition.TryReattach(
-                new Vector2(5000f, 5000f), size, displays, out placed),
-                "A storage position on a removed monitor is rejected so normal anchor placement is used.");
-            Assert.IsFalse(MaterialSlotWindowPosition.TryReattach(
-                new Vector2(float.NaN, 80f), size, displays, out placed));
-        }
-
-        [Test]
-        public void MaterialSlotWindowPosition_RemembersFiniteCoordinatesAndCanForget()
-        {
-            MaterialSlotWindowPosition.Forget();
-            Vector2 position;
-            Assert.IsFalse(MaterialSlotWindowPosition.TryLoad(out position),
-                "No position is remembered until the user has actually dragged the popup.");
-            MaterialSlotWindowPosition.Save(new Vector2(124.5f, -20.25f));
-            Assert.IsTrue(MaterialSlotWindowPosition.TryLoad(out position));
-            Assert.AreEqual(124.5f, position.x, 0.001f);
-            Assert.AreEqual(-20.25f, position.y, 0.001f);
-            MaterialSlotWindowPosition.Save(new Vector2(float.NaN, 10f));
-            Assert.IsTrue(MaterialSlotWindowPosition.TryLoad(out position),
-                "Invalid drag coordinates must not overwrite the last valid remembered position.");
-            Assert.AreEqual(124.5f, position.x, 0.001f);
-            MaterialSlotWindowPosition.Forget();
-            Assert.IsFalse(MaterialSlotWindowPosition.TryLoad(out position));
-        }
-
-        [Test]
-        public void MaterialSlotWindowPosition_FollowPointerTracksGrabOffsetWithoutFeedbackDrift()
-        {
-            Rect window = new Rect(100f, 100f, 308f, 420f);
-            Vector2 grabLocal = new Vector2(42f, 12f);
-            // Simulate successive OS pointer positions while each event reports
-            // mousePosition relative to the window position we last applied.
-            Vector2[] pointerScreens =
-            {
-                new Vector2(180f, 150f), new Vector2(215f, 168f),
-                new Vector2(280f, 195f), new Vector2(360f, 240f)
-            };
-            for (int i = 0; i < pointerScreens.Length; i++)
-            {
-                Vector2 pointer = pointerScreens[i];
-                Vector2 local = new Vector2(pointer.x - window.x, pointer.y - window.y);
-                Rect moved = MaterialSlotWindowPosition.FollowPointer(window, local, grabLocal);
-                Assert.AreEqual(pointer.x - grabLocal.x, moved.x, 0.001f,
-                    "Window follows the pointer one-to-one with no accumulated overshoot/feedback drift.");
-                Assert.AreEqual(pointer.y - grabLocal.y, moved.y, 0.001f);
-                Assert.AreEqual(308f, moved.width, 0.001f);
-                Assert.AreEqual(420f, moved.height, 0.001f);
-                window = moved;
-                Vector2 localAfterApply = new Vector2(pointer.x - window.x, pointer.y - window.y);
-                Assert.AreEqual(grabLocal.x, localAfterApply.x, 0.001f,
-                    "After applying a move, the pointer remains on the same grabbed header point.");
-                Assert.AreEqual(grabLocal.y, localAfterApply.y, 0.001f);
-            }
-        }
-
-        [Test]
         public void FolderList_IsAuthoritativeComparedWithStaleLibraryInfoFolders()
         {
             const string libraryJson =
@@ -439,15 +336,67 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
-        public void MaterialFlow_RemovesOldMainWindowChooserAndKeepsVersionedAnchoredPath()
+        public void MaterialFlow_OpensWorkbenchDirectlyAndRemovesSlotPopup()
         {
             Assert.IsNull(typeof(PickerMinimalView).GetMethod("ShowMaterialHeaderChooser",
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
             Assert.IsNull(typeof(EagleTexturePickerWindow).GetMethod("OpenForMaterialHeaderChooser",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic));
-            Assert.IsNotNull(typeof(MaterialSlotPopup));
-            Assert.IsNotNull(typeof(MaterialSlotPopupContent).GetMethod("OnGUI"));
+            Assert.IsNull(Type.GetType("Yedan.EagleTexturePicker.MaterialSlotPopup"));
+            Assert.IsNull(Type.GetType("Yedan.EagleTexturePicker.MaterialSlotPopupContent"));
+            Assert.IsNotNull(typeof(EagleTexturePickerInspectorEntry).GetMethod(
+                "OpenMaterialHeaderChooser", BindingFlags.Static | BindingFlags.NonPublic));
+            Assert.IsNotNull(typeof(EagleTexturePickerWindow).GetMethod(
+                "OpenForMaterialChannels", BindingFlags.Static | BindingFlags.NonPublic));
+            Assert.IsNotNull(typeof(MaterialChannelInventory).GetMethod(
+                "CollectSceneMaterials", BindingFlags.Static | BindingFlags.Public));
             Assert.IsNotNull(typeof(PickerIcons).GetMethod("Get"));
+        }
+
+        [Test]
+        public void MaterialChannelInventory_BuildsRealGroupsAndPrefersMainTexture()
+        {
+            Shader shader = Shader.Find("Standard");
+            Assert.IsNotNull(shader);
+            var material = new Material(shader) { name = "通道测试材质" };
+            try
+            {
+                string failure;
+                List<MaterialChannelGroup> groups = MaterialChannelInventory.BuildGroups(
+                    new[] { material, material }, out failure);
+                Assert.AreEqual(1, groups.Count, "The same Material must not be duplicated in the rail.");
+                Assert.AreEqual("通道测试材质", groups[0].materialName);
+                MaterialChannelEntry main = MaterialChannelInventory.FindEntry(groups, material, "_MainTex");
+                Assert.IsNotNull(main, "Standard must expose its real main texture slot.");
+                Assert.AreEqual("Albedo", main.displayName);
+                Assert.IsFalse(main.HasCurrentTexture);
+                Assert.AreEqual("_MainTex", MaterialChannelInventory.PickPreferred(groups).propertyName,
+                    "A material with _MainTex opens on its primary texture channel by default.");
+                UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                    new UnityEngine.Object[] { material }, main.candidate, out failure);
+                Assert.IsNotNull(binding, failure);
+                Assert.AreSame(main, MaterialChannelInventory.FindCurrentTarget(groups, binding));
+                Assert.IsTrue(groups[0].entries.Count >= 3,
+                    "Standard exposes Albedo, Metallic, Normal and the other real texture slots.");
+
+                var orb = new GameObject("演示物体");
+                try
+                {
+                    orb.AddComponent<MeshRenderer>().sharedMaterials = new[] { material, null, material };
+                    Material[] found = MaterialChannelInventory.CollectSceneMaterials(new[] { orb });
+                    Assert.AreEqual(1, found.Length,
+                        "Scene selection collects each real Material once and tolerates empty slots.");
+                    Assert.AreSame(material, found[0]);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(orb);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(material);
+            }
         }
 
         [Test]

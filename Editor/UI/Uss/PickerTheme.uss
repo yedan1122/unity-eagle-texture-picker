@@ -77,6 +77,20 @@
 .v2-trial-action:disabled { background-color: #1C1E21; border-color: #292B2F; color: #656970; }
 .v2-inspector-details-toggle { height: 26px; margin-top: 7px; margin-bottom: 1px; padding-left: 8px; padding-right: 8px; border-width: 1px; border-color: #2E3034; border-radius: 4px; background-color: #1D1E22; color: #B8BBC0; font-size: 11px; -unity-text-align: middle-left; }
 .v2-inspector-details-toggle:hover { background-color: #25272C; border-color: #3A3D42; color: #F7F8F8; }
+.v2-channel-section { flex-shrink: 0; margin-top: 8px; margin-bottom: 4px; }
+.v2-channel-head { height: 22px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 2px; padding-right: 2px; }
+.v2-channel-title { flex-grow: 1; flex-shrink: 1; color: #96999F; font-size: 11px; -unity-text-align: middle-left; }
+.v2-channel-count { flex-shrink: 0; margin-left: 8px; color: #7E858F; font-size: 10px; -unity-text-align: middle-right; }
+.v2-channel-list { flex-direction: column; flex-shrink: 0; }
+.v2-channel-row { height: 28px; flex-shrink: 0; margin-top: 0px; margin-bottom: 4px; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; border-width: 1px; border-color: #30343B; border-radius: 4px; background-color: #1D1F24; flex-direction: row; align-items: center; }
+.v2-channel-row:hover { background-color: #282C33; border-color: #454B56; }
+.v2-channel-row.is-active { background-color: #2B241C; border-color: #FF8200; }
+.v2-channel-row-name { flex-grow: 1; flex-shrink: 1; min-width: 0px; color: #E1E3E5; font-size: 11px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-channel-row.is-active .v2-channel-row-name { color: #FFFFFF; -unity-font-style: bold; }
+.v2-channel-row-meta { flex-shrink: 0; margin-left: 8px; color: #8F96A0; font-size: 10px; -unity-text-align: middle-right; }
+.v2-channel-row.is-active .v2-channel-row-meta { color: #FFB36B; }
+.v2-channel-group { height: 20px; flex-shrink: 0; margin-top: 3px; padding-left: 2px; color: #7E858F; font-size: 10px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-channel-hint { flex-shrink: 0; margin-top: 2px; margin-bottom: 4px; margin-left: 2px; margin-right: 2px; color: #7E858F; font-size: 11px; -unity-text-align: upper-left; white-space: normal; }
 .v2-inspector-details { flex-shrink: 0; }
 .v2-inspector-preview-frame { width: 100%; height: 200px; flex-shrink: 0; margin-top: 8px; border-width: 1px; border-color: #1C1D1F; border-radius: 6px; background-color: #1F2023; position: relative; overflow: hidden; }
 .v2-inspector-preview { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; -unity-background-scale-mode: scale-to-fit; }

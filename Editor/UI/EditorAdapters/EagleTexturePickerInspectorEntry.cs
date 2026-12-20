@@ -81,40 +81,13 @@ namespace Yedan.EagleTexturePicker
         {
             if (targets == null || targets.Length == 0)
                 return;
-            string failure;
-            List<MaterialHeaderCandidate> candidates =
-                MaterialHeaderEntryAdapter.CollectMaterialCandidates(targets, out failure);
-            if (candidates.Count == 0)
-            {
-                MaterialSlotPopup.Show(targets, candidates, anchor, failure);
+            Material[] materials = MaterialChannelInventory.FilterMaterials(targets);
+            if (materials.Length == 0)
                 return;
-            }
-            if (candidates.Count == 1)
-            {
-                ChooseMaterialHeaderCandidate(targets, candidates[0], anchor);
-                return;
-            }
-            // Slot selection is its own anchored Inspector popup. The main
-            // workbench is neither opened nor focused until a valid slot is
-            // confirmed by ChooseMaterialHeaderCandidate below.
-            MaterialSlotPopup.Show(targets, candidates, anchor);
-        }
-
-        internal static void ChooseMaterialHeaderCandidate(
-            UnityEngine.Object[] materials, MaterialHeaderCandidate candidate, Rect anchorScreen = default(Rect))
-        {
-            if (materials == null || materials.Length == 0 || candidate == null ||
-                string.IsNullOrEmpty(candidate.propertyName))
-                return;
-            string failure;
-            UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
-                materials, candidate, out failure);
-            if (binding == null)
-            {
-                MaterialSlotPopup.Show(materials, new List<MaterialHeaderCandidate>(), anchorScreen, failure);
-                return;
-            }
-            EagleTexturePickerWindow.OpenForMaterialHeaderBinding(binding);
+            // The E header entry opens the workbench directly. Channel choice
+            // belongs to the workbench's right rail; no intermediate popup is
+            // shown before the user can browse textures.
+            EagleTexturePickerWindow.OpenForMaterialChannels(materials);
         }
 
         private static void OpenForTargets(UnityEngine.Object[] targets)

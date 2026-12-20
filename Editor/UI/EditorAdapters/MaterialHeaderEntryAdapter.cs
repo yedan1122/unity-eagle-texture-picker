@@ -23,6 +23,187 @@ namespace Yedan.EagleTexturePicker
         public int totalCount;
     }
 
+    /// <summary>One real texture slot of one Material, shown as an entry in the workbench rail.</summary>
+    internal sealed class MaterialChannelEntry
+    {
+        public Material material;
+        public MaterialHeaderCandidate candidate;
+
+        public string propertyName
+        {
+            get { return candidate != null ? candidate.propertyName : string.Empty; }
+        }
+
+        public string displayName
+        {
+            get
+            {
+                if (candidate == null)
+                    return string.Empty;
+                return string.IsNullOrEmpty(candidate.friendlyName)
+                    ? candidate.propertyName : candidate.friendlyName;
+            }
+        }
+
+        public string currentTextureName
+        {
+            get { return candidate != null ? candidate.currentTextureName : string.Empty; }
+        }
+
+        public Texture currentTexture
+        {
+            get { return candidate != null ? candidate.currentTexture : null; }
+        }
+
+        public bool HasCurrentTexture
+        {
+            get { return currentTexture != null; }
+        }
+    }
+
+    internal sealed class MaterialChannelGroup
+    {
+        public Material material;
+        public string materialName = string.Empty;
+        public readonly List<MaterialChannelEntry> entries = new List<MaterialChannelEntry>();
+    }
+
+    /// <summary>
+    /// Read-only inventory of selectable texture slots. It does not bind or
+    /// mutate any Material; PickerSessionController keeps the single active
+    /// binding and TextureTrialSession keeps all trial/write protections.
+    /// </summary>
+    internal static class MaterialChannelInventory
+    {
+        public static Material[] FilterMaterials(UnityEngine.Object[] targets)
+        {
+            var result = new List<Material>();
+            var seen = new HashSet<int>();
+            if (targets == null)
+                return result.ToArray();
+            for (int i = 0; i < targets.Length; i++)
+            {
+                Material material = targets[i] as Material;
+                if (material == null || !seen.Add(material.GetInstanceID()))
+                    continue;
+                result.Add(material);
+            }
+            return result.ToArray();
+        }
+
+        public static Material[] CollectSceneMaterials(GameObject[] objects)
+        {
+            var result = new List<Material>();
+            var seen = new HashSet<int>();
+            if (objects == null)
+                return result.ToArray();
+            for (int o = 0; o < objects.Length; o++)
+            {
+                GameObject go = objects[o];
+                if (go == null)
+                    continue;
+                Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
+                for (int r = 0; r < renderers.Length; r++)
+                {
+                    Renderer renderer = renderers[r];
+                    if (renderer == null)
+                        continue;
+                    Material[] shared = renderer.sharedMaterials;
+                    if (shared == null)
+                        continue;
+                    for (int m = 0; m < shared.Length; m++)
+                    {
+                        Material material = shared[m];
+                        if (material == null || !seen.Add(material.GetInstanceID()))
+                            continue;
+                        result.Add(material);
+                    }
+                }
+            }
+            return result.ToArray();
+        }
+
+        public static List<MaterialChannelGroup> BuildGroups(Material[] materials, out string failure)
+        {
+            failure = string.Empty;
+            var groups = new List<MaterialChannelGroup>();
+            var seen = new HashSet<int>();
+            if (materials == null)
+                return groups;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material material = materials[i];
+                if (material == null || !seen.Add(material.GetInstanceID()))
+                    continue;
+                string materialFailure;
+                List<MaterialHeaderCandidate> candidates =
+                    MaterialHeaderEntryAdapter.CollectMaterialCandidates(
+                        new UnityEngine.Object[] { material }, out materialFailure);
+                if (candidates.Count == 0)
+                {
+                    if (string.IsNullOrEmpty(failure))
+                        failure = materialFailure;
+                    continue;
+                }
+                var group = new MaterialChannelGroup { material = material, materialName = material.name };
+                for (int c = 0; c < candidates.Count; c++)
+                    group.entries.Add(new MaterialChannelEntry { material = material, candidate = candidates[c] });
+                groups.Add(group);
+            }
+            if (groups.Count == 0 && string.IsNullOrEmpty(failure))
+                failure = "当前选择没有可用的材质贴图通道。";
+            return groups;
+        }
+
+        public static MaterialChannelEntry FindEntry(
+            List<MaterialChannelGroup> groups, Material material, string propertyName)
+        {
+            if (groups == null || material == null || string.IsNullOrEmpty(propertyName))
+                return null;
+            for (int g = 0; g < groups.Count; g++)
+            {
+                if (!ReferenceEquals(groups[g].material, material))
+                    continue;
+                for (int e = 0; e < groups[g].entries.Count; e++)
+                    if (string.Equals(groups[g].entries[e].propertyName, propertyName,
+                            StringComparison.Ordinal))
+                        return groups[g].entries[e];
+            }
+            return null;
+        }
+
+        public static MaterialChannelEntry FindCurrentTarget(
+            List<MaterialChannelGroup> groups, UnityTargetBinding binding)
+        {
+            if (groups == null || binding == null || binding.snapshot == null ||
+                binding.objects == null || binding.objects.Length == 0)
+                return null;
+            Material material = binding.objects[0] as Material;
+            return FindEntry(groups, material, binding.snapshot.materialPropertyName);
+        }
+
+        public static MaterialChannelEntry PickPreferred(List<MaterialChannelGroup> groups)
+        {
+            if (groups == null || groups.Count == 0)
+                return null;
+            MaterialChannelEntry first = null;
+            for (int g = 0; g < groups.Count; g++)
+            {
+                for (int e = 0; e < groups[g].entries.Count; e++)
+                {
+                    MaterialChannelEntry entry = groups[g].entries[e];
+                    if (first == null)
+                        first = entry;
+                    if (string.Equals(entry.propertyName, "_MainTex", StringComparison.Ordinal) ||
+                        string.Equals(entry.propertyName, "_BaseMap", StringComparison.Ordinal) ||
+                        string.Equals(entry.displayName, "Albedo", StringComparison.OrdinalIgnoreCase))
+                        return entry;
+                }
+            }
+            return first;
+        }
+    }
+
     /// <summary>
     /// Opt-in candidate adapter for Unity's own EditorHeaderItems list. Only
     /// the verified 2023.1.20f1c1 contract is accepted. It never replaces the

@@ -153,6 +153,11 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _inspectorDetailsToggle;
         private readonly VisualElement _inspectorDetails;
         private readonly Label _trialInspectorDetails;
+        private readonly VisualElement _channelSection;
+        private readonly VisualElement _channelList;
+        private readonly Label _channelCount;
+        private readonly Label _channelHint;
+        internal event Action<MaterialChannelEntry> ChannelSelected;
         private bool _detailsOpen;
         private string _detailsSelectionId = string.Empty;
 
@@ -317,6 +322,10 @@ namespace Yedan.EagleTexturePicker
             _inspectorDetailsToggle = Required<Button>(documentRoot, "v2-inspector-details-toggle");
             _inspectorDetails = Required<VisualElement>(documentRoot, "v2-inspector-details");
             _trialInspectorDetails = Required<Label>(documentRoot, "v2-inspector-trial-details");
+            _channelSection = Required<VisualElement>(documentRoot, "v2-channel-section");
+            _channelList = Required<VisualElement>(documentRoot, "v2-channel-list");
+            _channelCount = Required<Label>(documentRoot, "v2-channel-count");
+            _channelHint = Required<Label>(documentRoot, "v2-channel-hint");
 
             _tagPanel = Required<VisualElement>(documentRoot, "v2-tag-panel");
             _tagTitle = Required<Label>(documentRoot, "v2-tag-title");
@@ -3528,6 +3537,109 @@ namespace Yedan.EagleTexturePicker
             _trialChannel.tooltip = fullSummary;
             _trialPanel.tooltip = fullSummary;
             _trialInspectorDetails.text = fullSummary;
+        }
+
+        internal void ClearMaterialChannels()
+        {
+            if (_channelSection == null)
+                return;
+            _channelList.Clear();
+            _channelCount.text = string.Empty;
+            _channelHint.text = string.Empty;
+            _channelHint.AddToClassList("is-hidden");
+            _channelHint.style.display = DisplayStyle.None;
+            _channelSection.AddToClassList("is-hidden");
+            _channelSection.style.display = DisplayStyle.None;
+        }
+
+        /// <summary>
+        /// Compact real channel list in the right rail. One row per actual
+        /// Material texture slot; active row matches the controller's single
+        /// binding. Clicking a row asks the window to bind that slot (this view
+        /// never mutates a Material).
+        /// </summary>
+        internal void SetMaterialChannels(
+            IReadOnlyList<MaterialChannelGroup> groups, Material activeMaterial,
+            string activePropertyName, string hint)
+        {
+            if (_channelSection == null)
+                return;
+            _channelList.Clear();
+            _channelSection.RemoveFromClassList("is-hidden");
+            _channelSection.style.display = DisplayStyle.Flex;
+            int count = 0;
+            if (groups != null)
+            {
+                for (int g = 0; g < groups.Count; g++)
+                {
+                    MaterialChannelGroup group = groups[g];
+                    if (group == null)
+                        continue;
+                    if (groups.Count > 1)
+                    {
+                        var materialHeader = new Label(string.IsNullOrEmpty(group.materialName)
+                            ? "材质" : group.materialName);
+                        materialHeader.AddToClassList("v2-channel-group");
+                        materialHeader.tooltip = "这个物体的材质：" + (string.IsNullOrEmpty(group.materialName)
+                            ? "未命名材质" : group.materialName);
+                        _channelList.Add(materialHeader);
+                    }
+                    for (int e = 0; e < group.entries.Count; e++)
+                    {
+                        MaterialChannelEntry entry = group.entries[e];
+                        if (entry == null)
+                            continue;
+                        bool active = activeMaterial != null &&
+                            ReferenceEquals(entry.material, activeMaterial) &&
+                            string.Equals(entry.propertyName, activePropertyName ?? string.Empty,
+                                StringComparison.Ordinal);
+                        var row = new Button();
+                        row.AddToClassList("v2-channel-row");
+                        if (active)
+                            row.AddToClassList("is-active");
+                        var name = new Label(entry.displayName);
+                        name.AddToClassList("v2-channel-row-name");
+                        row.Add(name);
+                        var meta = new Label(entry.HasCurrentTexture
+                            ? (entry.candidate != null && !string.IsNullOrEmpty(entry.candidate.currentTextureDimensions)
+                                ? entry.candidate.currentTextureDimensions : "已设置")
+                            : "未设置");
+                        meta.AddToClassList("v2-channel-row-meta");
+                        row.Add(meta);
+                        string tooltip = (active ? "当前预览 / 导入通道：" : "点击切换为预览 / 导入通道：") +
+                                         entry.displayName + "（" + entry.propertyName + "）\n材质：" +
+                                         (entry.material != null ? entry.material.name : "未知材质") +
+                                         "\n当前贴图：" + (entry.HasCurrentTexture
+                                             ? (string.IsNullOrEmpty(entry.currentTextureName)
+                                                 ? "已设置" : entry.currentTextureName)
+                                             : "未设置");
+                        row.tooltip = tooltip;
+                        MaterialChannelEntry captured = entry;
+                        row.clicked += () =>
+                        {
+                            Action<MaterialChannelEntry> handler = ChannelSelected;
+                            if (handler != null)
+                                handler(captured);
+                        };
+                        _channelList.Add(row);
+                        count++;
+                    }
+                }
+            }
+            _channelCount.text = count > 0 ? count.ToString() : string.Empty;
+            if (count == 0)
+            {
+                _channelHint.text = string.IsNullOrEmpty(hint)
+                    ? "当前选择没有可用的材质贴图通道。" : hint;
+                _channelHint.RemoveFromClassList("is-hidden");
+                _channelHint.style.display = DisplayStyle.Flex;
+            }
+            else
+            {
+                _channelHint.text = string.Empty;
+                _channelHint.AddToClassList("is-hidden");
+                _channelHint.style.display = DisplayStyle.None;
+            }
         }
 
         private void RefreshFolderInspector()

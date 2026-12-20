@@ -295,6 +295,12 @@ namespace Yedan.EagleTexturePicker
             Changed?.Invoke();
         }
 
+        public void ShowNotice(string text)
+        {
+            SetNotice(text);
+            Changed?.Invoke();
+        }
+
         private void SetNotice(string text)
         {
             _notice = text ?? string.Empty;

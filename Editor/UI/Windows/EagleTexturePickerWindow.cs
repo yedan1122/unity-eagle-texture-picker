@@ -21,6 +21,9 @@ namespace Yedan.EagleTexturePicker
         private PickerSessionController _controller;
         private PickerMinimalView _view;
         private UnityTargetBinding _pendingBinding;
+        private Material[] _pendingChannelMaterials;
+        private readonly List<MaterialChannelGroup> _channelGroups = new List<MaterialChannelGroup>();
+        private bool _channelContextActive;
         private bool _pendingChooseFolder;
         private bool _pendingClearTarget;
         private bool _closeSaveInProgress;
@@ -34,8 +37,14 @@ namespace Yedan.EagleTexturePicker
             window.minSize = new Vector2(WindowMinWidth, WindowMinHeight);
             window.Show();
             window.Focus();
+            window._pendingChannelMaterials = null;
+            window._channelGroups.Clear();
+            window._channelContextActive = false;
             if (window._controller != null)
+            {
                 window._controller.ClearTarget();
+                window._view?.ClearMaterialChannels();
+            }
             else
                 window._pendingClearTarget = true;
         }
@@ -96,7 +105,30 @@ namespace Yedan.EagleTexturePicker
             window.Show();
             window.Focus();
             window._pendingClearTarget = false;
+            window._pendingChannelMaterials = null;
+            window._channelGroups.Clear();
+            window._channelContextActive = false;
+            window._view?.ClearMaterialChannels();
             window.BindTarget(binding);
+        }
+
+        /// <summary>
+        /// E header entry: open the workbench immediately and show all real
+        /// texture slots of the originating material(s) in the right rail.
+        /// </summary>
+        internal static void OpenForMaterialChannels(UnityEngine.Object[] materials)
+        {
+            Material[] filtered = MaterialChannelInventory.FilterMaterials(materials);
+            if (filtered.Length == 0)
+                return;
+            EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(
+                false, WindowTitle, true);
+            window.minSize = new Vector2(WindowMinWidth, WindowMinHeight);
+            window.Show();
+            window.Focus();
+            window._pendingClearTarget = false;
+            window._pendingBinding = null;
+            window.ApplyChannelContext(filtered);
         }
 
         internal static void OpenForMaterialHeaderBinding(UnityTargetBinding binding)
@@ -108,6 +140,10 @@ namespace Yedan.EagleTexturePicker
 
         private void BindTarget(UnityTargetBinding binding)
         {
+            _pendingChannelMaterials = null;
+            _channelGroups.Clear();
+            _channelContextActive = false;
+            _view?.ClearMaterialChannels();
             if (_controller != null)
                 _controller.SetTarget(binding);
             else
@@ -127,6 +163,10 @@ namespace Yedan.EagleTexturePicker
         public void CreateGUI()
         {
             CleanupPresentation();
+            // Cleanup removes any previous subscription; subscribe once for
+            // this live presentation so scene selection drives the rail list.
+            Selection.selectionChanged -= OnSceneSelectionChanged;
+            Selection.selectionChanged += OnSceneSelectionChanged;
             _closeApproved = false;
             rootVisualElement.Clear();
             rootVisualElement.style.flexGrow = 1f;
@@ -162,6 +202,7 @@ namespace Yedan.EagleTexturePicker
             _controller.Changed += SyncUnsavedState;
             var locator = new EagleLocator(gateway);
             _view = new PickerMinimalView(_controller, documentRoot, locator);
+            _view.ChannelSelected += OnChannelSelected;
 
             if (_pendingBinding != null)
             {
@@ -173,6 +214,13 @@ namespace Yedan.EagleTexturePicker
             {
                 _pendingClearTarget = false;
                 _controller.ClearTarget();
+            }
+            if (_pendingChannelMaterials != null && _pendingChannelMaterials.Length > 0 &&
+                _pendingBinding == null && !_pendingClearTarget)
+            {
+                Material[] pending = _pendingChannelMaterials;
+                _pendingChannelMaterials = null;
+                ApplyChannelContext(pending);
             }
             _controller.Initialize();
             if (_pendingChooseFolder)
@@ -190,19 +238,114 @@ namespace Yedan.EagleTexturePicker
 
         private void CleanupPresentation()
         {
+            Selection.selectionChanged -= OnSceneSelectionChanged;
             if (_controller != null)
             {
                 _controller.SavedForClose -= OnSavedForClose;
                 _controller.Changed -= SyncUnsavedState;
             }
             if (_view != null)
+            {
+                _view.ChannelSelected -= OnChannelSelected;
                 _view.Dispose();
+            }
             if (_controller != null)
                 _controller.Dispose();
             _view = null;
             _controller = null;
             _closeSaveInProgress = false;
             hasUnsavedChanges = false;
+            _channelGroups.Clear();
+            _channelContextActive = false;
+        }
+
+        private void OnSceneSelectionChanged()
+        {
+            if (_controller == null)
+                return;
+            GameObject[] gameObjects = Selection.gameObjects;
+            Material[] sceneMaterials = MaterialChannelInventory.CollectSceneMaterials(gameObjects);
+            if (sceneMaterials.Length > 0)
+            {
+                ApplyChannelContext(sceneMaterials);
+                return;
+            }
+            Material materialAsset = Selection.activeObject as Material;
+            if (materialAsset != null)
+            {
+                ApplyChannelContext(new UnityEngine.Object[] { materialAsset });
+                return;
+            }
+            // Other asset selections (for example the texture just imported
+            // by this workbench) must not erase the current material context.
+            if (_channelContextActive)
+                ApplyChannelContext(new UnityEngine.Object[0]);
+        }
+
+        private void ApplyChannelContext(UnityEngine.Object[] rawMaterials)
+        {
+            Material[] materials = MaterialChannelInventory.FilterMaterials(rawMaterials);
+            if (_controller == null)
+            {
+                _pendingChannelMaterials = materials;
+                return;
+            }
+            string failure;
+            List<MaterialChannelGroup> groups = MaterialChannelInventory.BuildGroups(materials, out failure);
+            _channelGroups.Clear();
+            _channelGroups.AddRange(groups);
+            _channelContextActive = true;
+            if (_channelGroups.Count == 0)
+            {
+                _controller.ClearTarget();
+                _view?.SetMaterialChannels(_channelGroups, null, string.Empty,
+                    string.IsNullOrEmpty(failure) ? "当前选择没有可用的材质贴图通道。" : failure);
+                return;
+            }
+            MaterialChannelEntry active = MaterialChannelInventory.FindCurrentTarget(
+                _channelGroups, _controller.CurrentTarget);
+            if (active == null)
+                active = MaterialChannelInventory.PickPreferred(_channelGroups);
+            if (active != null && MaterialChannelInventory.FindCurrentTarget(
+                    _channelGroups, _controller.CurrentTarget) == null)
+                BindChannel(active);
+            else
+                RefreshChannelList(active);
+        }
+
+        private void OnChannelSelected(MaterialChannelEntry entry)
+        {
+            if (_controller == null || entry == null)
+                return;
+            BindChannel(entry);
+        }
+
+        private void BindChannel(MaterialChannelEntry entry)
+        {
+            if (_controller == null || entry == null || entry.material == null || entry.candidate == null)
+                return;
+            string failure;
+            UnityTargetBinding binding = MaterialHeaderEntryAdapter.CreateMaterialHeaderBinding(
+                new UnityEngine.Object[] { entry.material }, entry.candidate, out failure);
+            if (binding == null)
+            {
+                _controller.ShowNotice(string.IsNullOrEmpty(failure)
+                    ? "无法绑定这个纹理通道。" : failure);
+                RefreshChannelList(null);
+                return;
+            }
+            _controller.SetTarget(binding);
+            RefreshChannelList(entry);
+        }
+
+        private void RefreshChannelList(MaterialChannelEntry active)
+        {
+            if (_view == null)
+                return;
+            _view.SetMaterialChannels(_channelGroups,
+                active != null ? active.material : null,
+                active != null ? active.propertyName : string.Empty,
+                "当前选择没有可用的材质贴图通道。");
         }
 
         private void SyncUnsavedState()

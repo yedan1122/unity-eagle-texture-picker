@@ -1,5 +1,13 @@
 # 变更记录
 
+### 材质 E 入口直达工作台 + 右侧纹理通道（2026-12-21）
+
+- 取消点击材质标题 E 按钮先弹“材质贴图槽位”面板的旧流程；删除 `MaterialSlotPopup`、拖动位置记忆及对应旧测试，E 直接调用 `OpenForMaterialChannels` 打开/复用工作台，去掉旧 `GUI.DragWindow` 报错来源。
+- 工作台右侧新增统一深色紧凑“纹理通道”列表：每条真实可用的材质贴图槽一行（友好通道名 + 未设置/当前尺寸），当前预览/导入通道橙色高亮，悬停有指针反馈；多材质时按材质名称分组。默认优先 `_MainTex/_BaseMap/Albedo`，仅在绑定中，不自动开始试贴。
+- 场景选择联动：工作台监听 `Selection.selectionChanged`；选中场景物体（含子 Renderer）或 Material 资产时重新检索真实材质槽位并更新右栏；点击任意通道通过既有候选校验创建单材质绑定并 `SetTarget`，保留当前候选与已有试贴/恢复/导入/Undo 保护。若当前绑定仍在新列表中则沿用，不重置试贴。
+- BRB 开发报告评审采纳：复用现有 `MaterialHeaderCandidate` 检索与 `TextureTrialSession`，不新造材质管理器；无可用材质/槽位显示简短空状态；其他资产选择（如刚导入的贴图）不清空材质上下文。
+- 验证：Unity 2023.1.20f1c1 无图形全套 **104 项 = 91 通过、13 跳过、0 失败**；新增 `MaterialChannelInventory_BuildsRealGroupsAndPrefersMainTexture`（Standard 真实槽位/去重/默认主纹理/绑定目标匹配/场景 Renderer 材质回收）与右栏通道列表真实 UI 断言；接口桩 0 警告/0 错误。`MaterialSlotPopup` 旧测试已移除，展开日志无 Dragwindow/编译错误。
+
 ### 材质槽位弹窗可拖动并记住位置（2026-12-20）
 
 - 材质贴图槽位弹窗新增自定义标题栏拖动：按住顶部标题栏（“材质贴图槽位”右侧“拖动”提示与握把点、移动箭头光标）即可移动整个弹窗；列表行点击、悬停、键盘上下与 Enter/Esc 行为不变。

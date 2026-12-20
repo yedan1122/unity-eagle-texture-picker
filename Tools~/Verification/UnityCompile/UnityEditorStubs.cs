@@ -200,6 +200,8 @@ namespace UnityEditor
     public static class Selection
     {
         public static UnityEngine.Object activeObject { get; set; }
+        public static GameObject[] gameObjects { get; set; } = new GameObject[0];
+        public static event Action selectionChanged;
     }
 
     public static class EditorApplication

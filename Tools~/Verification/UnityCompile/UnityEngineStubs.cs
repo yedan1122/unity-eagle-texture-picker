@@ -60,6 +60,7 @@ namespace UnityEngine
         public GameObject(string objectName) { this.name = objectName; }
         public T AddComponent<T>() where T : Component, new() { return new T(); }
         public T GetComponent<T>() where T : Component, new() { return new T(); }
+        public T[] GetComponentsInChildren<T>(bool includeInactive) { return new T[0]; }
     }
     public class Transform : Component
     {

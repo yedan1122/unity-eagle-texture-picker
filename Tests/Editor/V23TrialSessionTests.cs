@@ -551,6 +551,56 @@ namespace Yedan.EagleTexturePicker.Tests
                 yield return null;
                 Assert.AreEqual(PickerDensityScale.MaxIndex, view.DensityForTests,
                     "Pointer right of the track clamps to the largest stop.");
+
+                // Right rail texture entries: one compact row per real slot;
+                // exactly the controller's active channel is highlighted.
+                Shader standard = Shader.Find("Standard");
+                Assert.IsNotNull(standard);
+                var channelMaterial = new Material(standard) { name = "演示物体材质" };
+                try
+                {
+                    string channelFailure;
+                    List<MaterialChannelGroup> channelGroups = MaterialChannelInventory.BuildGroups(
+                        new[] { channelMaterial }, out channelFailure);
+                    Assert.GreaterOrEqual(channelGroups[0].entries.Count, 3, channelFailure);
+                    VisualElement channelSection = doc.Q("v2-channel-section");
+                    VisualElement channelList = doc.Q("v2-channel-list");
+                    view.SetMaterialChannels(channelGroups, channelMaterial, "_MainTex", string.Empty);
+                    yield return null;
+                    Assert.IsFalse(channelSection.ClassListContains("is-hidden"),
+                        "Channel section is visible after selecting a material/object.");
+                    Assert.AreEqual(channelGroups[0].entries.Count, channelList.childCount);
+                    int activeRows = 0;
+                    VisualElement activeRow = null;
+                    foreach (VisualElement child in channelList.Children())
+                    {
+                        if (!child.ClassListContains("v2-channel-row"))
+                            continue;
+                        if (child.ClassListContains("is-active"))
+                        {
+                            activeRows++;
+                            activeRow = child;
+                        }
+                    }
+                    Assert.AreEqual(1, activeRows, "Only the current preview/import channel is highlighted.");
+                    Assert.IsNotNull(activeRow);
+                    Assert.IsTrue(CollectLabelTexts(activeRow).Contains("Albedo"),
+                        "The active row uses the human-readable channel name.");
+                    MaterialChannelEntry metallic = MaterialChannelInventory.FindEntry(
+                        channelGroups, channelMaterial, "_MetallicGlossMap");
+                    Assert.IsNotNull(metallic);
+                    view.SetMaterialChannels(channelGroups, channelMaterial,
+                        metallic.propertyName, string.Empty);
+                    yield return null;
+                    Assert.AreEqual("Metallic", metallic.displayName);
+                    view.ClearMaterialChannels();
+                    Assert.IsTrue(channelSection.ClassListContains("is-hidden"),
+                        "Property-field entry can hide channel section again.");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(channelMaterial);
+                }
             }
             finally
             {
