@@ -499,10 +499,20 @@ namespace Yedan.EagleTexturePicker
             }
         }
 
-        private sealed class SizeSortRecord
+        private struct SizeSortRecord
         {
             public CatalogEntry Entry;
             public SortKey NameKey;
+        }
+
+        private sealed class NameThenIdComparer : IComparer<CatalogEntry>
+        {
+            public static readonly NameThenIdComparer Instance = new NameThenIdComparer();
+
+            public int Compare(CatalogEntry left, CatalogEntry right)
+            {
+                return CompareByName(left, right);
+            }
         }
 
         /// <summary>
@@ -517,19 +527,46 @@ namespace Yedan.EagleTexturePicker
         private static void SortBySizeWithPreparedNameKeys(List<CatalogEntry> entries)
         {
             CompareInfo compareInfo = CultureInfo.CurrentCulture.CompareInfo;
-            var records = new SizeSortRecord[entries.Count];
-            for (int i = 0; i < entries.Count; i++)
+            // Size is the primary key for every row; culture-aware names only
+            // decide equal-size ties. Sort by size first, then prepare culture
+            // keys only inside large tie runs. Small/medium runs compare names
+            // directly, avoiding GetSortKey allocations for most real queries.
+            entries.Sort(CompareBySizeOnly);
+            const int DirectNameSortThreshold = 32;
+            int start = 0;
+            while (start < entries.Count)
             {
-                CatalogEntry entry = entries[i];
-                records[i] = new SizeSortRecord
+                long size = entries[start].Size;
+                int end = start + 1;
+                while (end < entries.Count && entries[end].Size == size)
+                    end++;
+                int runLength = end - start;
+                if (runLength > 1)
                 {
-                    Entry = entry,
-                    NameKey = compareInfo.GetSortKey(entry.Name ?? string.Empty, CompareOptions.IgnoreCase)
-                };
+                    if (runLength <= DirectNameSortThreshold)
+                    {
+                        entries.Sort(start, runLength, NameThenIdComparer.Instance);
+                    }
+                    else
+                    {
+                        var records = new SizeSortRecord[runLength];
+                        for (int i = 0; i < runLength; i++)
+                        {
+                            CatalogEntry entry = entries[start + i];
+                            records[i] = new SizeSortRecord
+                            {
+                                Entry = entry,
+                                NameKey = compareInfo.GetSortKey(
+                                    entry.Name ?? string.Empty, CompareOptions.IgnoreCase)
+                            };
+                        }
+                        Array.Sort(records, ComparePreparedSizeRecords);
+                        for (int i = 0; i < runLength; i++)
+                            entries[start + i] = records[i].Entry;
+                    }
+                }
+                start = end;
             }
-            Array.Sort(records, ComparePreparedSizeRecords);
-            for (int i = 0; i < records.Length; i++)
-                entries[i] = records[i].Entry;
         }
 
         private static int ComparePreparedSizeRecords(SizeSortRecord left, SizeSortRecord right)
@@ -541,6 +578,11 @@ namespace Yedan.EagleTexturePicker
             if (result != 0)
                 return result;
             return string.CompareOrdinal(left.Entry.Id, right.Entry.Id);
+        }
+
+        private static int CompareBySizeOnly(CatalogEntry left, CatalogEntry right)
+        {
+            return right.Size.CompareTo(left.Size);
         }
 
         private static CatalogSortMode NormalizeSortMode(CatalogSortMode mode)

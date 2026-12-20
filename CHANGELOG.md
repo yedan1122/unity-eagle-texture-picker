@@ -1,5 +1,11 @@
 # 变更记录
 
+### [PERF] 材质通道轮询与重 Size 排序优化（2026-12-21）
+
+- **4 Hz 材质指纹轮询**：旧路径在每次 `ComputeFingerprint` 中构建完整候选并为每个槽位执行 `FindObjectsByType<Renderer>` 统计使用情况；现按 Shader 实例缓存槽位描述，仅实时读取贴图引用/名称/尺寸，跳过与指纹变化无关的候选/渲染器扫描。真实 Unity、64渲染器/1材质、三对交替批次：单次中位 **0.6916→0.0053 ms（-99.23%，约130倍）**，p95 **2.2263→0.0102 ms（-99.54%）**；按4Hz折算空闲主线程占比估计0.277%→0.0021%。赋图/清除/Undo/Shader切换与切回测试通过，指纹长度331保持一致。
+- **目录查询重 Size 排序**：先按 Size 主键分组，≤32条并列组直接文化比较（无排序键），更大组仅对并列段生成 SortKey；`SizeSortRecord` 改 struct。真实 Unity 探针三对交替批次：中位 10k **34.329→27.587 ms（-19.6%）**、40k **152.626→142.492 ms（-6.6%）**、100k **397.506→365.640 ms（-8.0%）**；p95分别 -17.5%/-4.8%/-2.8%。所有并列组直接比较的X2候选在100k退化至586ms已拒绝；最终版无跨查询常驻缓存、查询后快照内存增量与基线同量级，短/大并列组跨en-US/tr-TR顺序回归新增并通过。
+- **验证**：真实 Unity 2023.1.20f1c1 全量 **108项=94通过、14跳过、0失败**；接口桩0警告/0错误；新增 `UnityInteractionPerformanceTests` opt-in 轮询探针并更新性能报告/原始批次证据。绝对规模下100k重Size p95仍约441ms、真实10万UI帧/IO/GPU未覆盖；详见 `Documentation~/acceptance/v2.4-performance-review.md`。
+
 ### 清除材质标题栏 BrandE 图标残留底框（2026-12-21）
 
 - 用户截图显示 E 图标下方仍有一条深色底框/斜面。检查：上一轮只清了 `GUIStyle` 的 normal/hover/active/focused 背景，`EnsureStyle` 仍从 `EditorStyles.miniButton` 复制了 `onNormal/onHover/onActive/onFocused` 状态；按钮在启用/按下/焦点等 on 状态下仍会绘制 miniButton 的灰色底框。

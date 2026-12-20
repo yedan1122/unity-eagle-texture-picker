@@ -414,6 +414,10 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.AreEqual(1, groups[0].entries.Count,
                         "Unlit/Texture exposes only its real texture slot after the Shader switch.");
                     Assert.AreEqual("_MainTex", groups[0].entries[0].propertyName);
+                    material.shader = shader;
+                    Assert.AreEqual(assignedFingerprint,
+                        MaterialChannelInventory.ComputeFingerprint(new[] { material }),
+                        "Switching back reuses the Standard descriptor cache without leaking Unlit slots.");
                 }
                 finally
                 {

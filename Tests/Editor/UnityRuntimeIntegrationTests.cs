@@ -377,6 +377,79 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void CatalogSizeSort_LargeTieRun_PreparedKeysMatchCultureAndOrdinalOracle()
+        {
+            CultureInfo previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("en-US");
+                string[] names =
+                {
+                    "Éclair", "eclair", "alpha", "Alpha", "a-b", "ab",
+                    "中文", "Zeta", "å", "A", "Istanbul", "item"
+                };
+                var data = new EagleLibraryData
+                {
+                    library = new EagleLibraryDescriptor { path = "Z:/LargeTieLibrary", name = "Large Tie" },
+                    folders = new EagleFolder[0]
+                };
+                var items = new List<EagleItem>();
+                for (int i = 0; i < 70; i++)
+                {
+                    items.Add(new EagleItem
+                    {
+                        id = "large-tie-" + (69 - i).ToString("D2", CultureInfo.InvariantCulture),
+                        name = names[i % names.Length],
+                        ext = "png",
+                        size = 500,
+                        width = 32,
+                        height = 32,
+                        tags = new string[0],
+                        folders = new string[0],
+                        lastModified = 100 + i
+                    });
+                }
+                items.Add(new EagleItem
+                {
+                    id = "large", name = "首项", ext = "png", size = 900,
+                    width = 32, height = 32, tags = new string[0], folders = new string[0],
+                    lastModified = 200
+                });
+                var snapshot = new CatalogSnapshot(data, items.ToArray());
+                var engine = new CatalogQueryEngine(snapshot);
+                CultureInfo[] cultures =
+                {
+                    new CultureInfo("en-US"),
+                    new CultureInfo("tr-TR")
+                };
+                for (int c = 0; c < cultures.Length; c++)
+                {
+                    CultureInfo.CurrentCulture = cultures[c];
+                    var oracle = new List<EagleItem>(items);
+                    oracle.Sort((left, right) =>
+                    {
+                        int bySize = right.size.CompareTo(left.size);
+                        if (bySize != 0)
+                            return bySize;
+                        int byName = StringComparer.CurrentCultureIgnoreCase.Compare(left.name, right.name);
+                        return byName != 0 ? byName : string.CompareOrdinal(left.id, right.id);
+                    });
+                    CatalogQueryResult result = engine.Execute(
+                        new CatalogQuery(null, null, null, CatalogSortMode.Size));
+                    Assert.AreEqual(oracle.Count, result.TotalCount);
+                    for (int i = 0; i < oracle.Count; i++)
+                        Assert.AreEqual(oracle[i].id, result.Items[i].id,
+                            "Large equal-size run must keep exact culture/ordinal order at " +
+                            cultures[c].Name + "[" + i + "].");
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
+        }
+
+        [Test]
         public async Task WorkbenchView_InitializesFromUxml_WithFakeCatalog_AndDisposesCleanly()
         {
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));

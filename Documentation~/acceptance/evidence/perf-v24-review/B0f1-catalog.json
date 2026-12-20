@@ -1,0 +1,56 @@
+{
+  "probe": "in-memory CatalogQueryEngine inside Unity EditMode (no UI, IO, thumbnails or Profiler)",
+  "unityVersion": "2023.1.20f1c1",
+  "processorCount": 8,
+  "capturedAtUtc": "2026-12-20T19:00:00.8579489Z",
+  "warmups": 3,
+  "measuredRounds": 15,
+  "p95Method": "nearest-rank on 15 samples",
+  "datasets": [
+    {
+      "items": 10000,
+      "rawFixtureDeltaMiB": 3.805,
+      "snapshotDeltaMiB": 4.984,
+      "postQuerySnapshotDeltaMiB": -0.055,
+      "snapshotBuildMs": 29.047,
+      "queries": [
+        {"name": "all_default", "resultCount": 10000, "facetTotal": 10000, "medianMs": 8.491, "p95Ms": 17.952, "minMs": 7.933, "maxMs": 17.952, "coldMs": 12.525},
+        {"name": "search_common_hero", "resultCount": 834, "facetTotal": 834, "medianMs": 4.243, "p95Ms": 4.694, "minMs": 3.827, "maxMs": 4.694, "coldMs": 5.909},
+        {"name": "search_multi_hero_fx", "resultCount": 834, "facetTotal": 834, "medianMs": 4.514, "p95Ms": 5.031, "minMs": 4.364, "maxMs": 5.031, "coldMs": 4.737},
+        {"name": "folder_root_search_hero", "resultCount": 834, "facetTotal": 834, "medianMs": 4.371, "p95Ms": 7.312, "minMs": 3.915, "maxMs": 7.312, "coldMs": 4.404},
+        {"name": "png_size_desc", "resultCount": 9000, "facetTotal": 9000, "medianMs": 34.266, "p95Ms": 43.97, "minMs": 32.913, "maxMs": 43.97, "coldMs": 37.706},
+        {"name": "search_rare_exact", "resultCount": 1, "facetTotal": 1, "medianMs": 1.871, "p95Ms": 1.951, "minMs": 1.802, "maxMs": 1.951, "coldMs": 1.931}
+      ]
+    },
+    {
+      "items": 40000,
+      "rawFixtureDeltaMiB": 15.734,
+      "snapshotDeltaMiB": 20.855,
+      "postQuerySnapshotDeltaMiB": -0.293,
+      "snapshotBuildMs": 98.569,
+      "queries": [
+        {"name": "all_default", "resultCount": 40000, "facetTotal": 40000, "medianMs": 37.247, "p95Ms": 72.903, "minMs": 34.339, "maxMs": 72.903, "coldMs": 36.625},
+        {"name": "search_common_hero", "resultCount": 3334, "facetTotal": 3334, "medianMs": 18.344, "p95Ms": 19.606, "minMs": 17.647, "maxMs": 19.606, "coldMs": 19.273},
+        {"name": "search_multi_hero_fx", "resultCount": 3334, "facetTotal": 3334, "medianMs": 20.844, "p95Ms": 27.439, "minMs": 20.355, "maxMs": 27.439, "coldMs": 20.42},
+        {"name": "folder_root_search_hero", "resultCount": 3334, "facetTotal": 3334, "medianMs": 19.131, "p95Ms": 19.869, "minMs": 18.024, "maxMs": 19.869, "coldMs": 19.648},
+        {"name": "png_size_desc", "resultCount": 36000, "facetTotal": 36000, "medianMs": 150.691, "p95Ms": 177.22, "minMs": 142.303, "maxMs": 177.22, "coldMs": 162.418},
+        {"name": "search_rare_exact", "resultCount": 1, "facetTotal": 1, "medianMs": 8.339, "p95Ms": 8.683, "minMs": 7.944, "maxMs": 8.683, "coldMs": 8.53}
+      ]
+    },
+    {
+      "items": 100000,
+      "rawFixtureDeltaMiB": 11.832,
+      "snapshotDeltaMiB": 51.207,
+      "postQuerySnapshotDeltaMiB": -0.73,
+      "snapshotBuildMs": 259.458,
+      "queries": [
+        {"name": "all_default", "resultCount": 100000, "facetTotal": 100000, "medianMs": 105.356, "p95Ms": 159.127, "minMs": 89.077, "maxMs": 159.127, "coldMs": 94.699},
+        {"name": "search_common_hero", "resultCount": 8334, "facetTotal": 8334, "medianMs": 48.357, "p95Ms": 62.85, "minMs": 47.325, "maxMs": 62.85, "coldMs": 48.183},
+        {"name": "search_multi_hero_fx", "resultCount": 8334, "facetTotal": 8334, "medianMs": 53.731, "p95Ms": 55.594, "minMs": 52.925, "maxMs": 55.594, "coldMs": 53.925},
+        {"name": "folder_root_search_hero", "resultCount": 8334, "facetTotal": 8334, "medianMs": 49.011, "p95Ms": 60.712, "minMs": 47.055, "maxMs": 60.712, "coldMs": 46.991},
+        {"name": "png_size_desc", "resultCount": 90000, "facetTotal": 90000, "medianMs": 397.506, "p95Ms": 453.882, "minMs": 367.013, "maxMs": 453.882, "coldMs": 404.984},
+        {"name": "search_rare_exact", "resultCount": 1, "facetTotal": 1, "medianMs": 22.839, "p95Ms": 23.851, "minMs": 22.394, "maxMs": 23.851, "coldMs": 22.755}
+      ]
+    }
+  ]
+}

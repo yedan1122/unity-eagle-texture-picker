@@ -218,10 +218,74 @@ namespace Yedan.EagleTexturePicker
         }
 
         /// <summary>
-        /// Cheap material/shader/slot/texture identity used by the workbench
-        /// rail to notice Shader switches and assigned/removed textures even
-        /// when Editor selection itself did not change.
+        /// Material/shader/slot/texture identity used by the workbench rail's
+        /// 4 Hz idle poll to notice Shader switches and assigned/removed
+        /// textures without rebuilding candidates or scanning scene renderers.
+        /// Shader slot descriptors are cached per Shader instance; texture
+        /// references, names and dimensions are still read live per call.
         /// </summary>
+        private struct FingerprintSlot
+        {
+            public string PropertyName;
+            public string FriendlyName;
+        }
+
+        private sealed class FingerprintLayout
+        {
+            public string ShaderName;
+            public FingerprintSlot[] Slots;
+            public string EmptyFailure;
+        }
+
+        private static readonly Dictionary<int, FingerprintLayout> FingerprintLayouts =
+            new Dictionary<int, FingerprintLayout>();
+
+        private static FingerprintLayout GetFingerprintLayout(Shader shader)
+        {
+            int id = shader.GetInstanceID();
+            FingerprintLayout layout;
+            string shaderName = shader.name ?? string.Empty;
+            if (FingerprintLayouts.TryGetValue(id, out layout) &&
+                string.Equals(layout.ShaderName, shaderName, StringComparison.Ordinal))
+                return layout;
+            var slots = new List<FingerprintSlot>();
+            bool sawUnsupportedDimension = false;
+            bool sawTextureEnvironment = false;
+            int count = ShaderUtil.GetPropertyCount(shader);
+            for (int i = 0; i < count; i++)
+            {
+                if (ShaderUtil.GetPropertyType(shader, i) != ShaderUtil.ShaderPropertyType.TexEnv)
+                    continue;
+                sawTextureEnvironment = true;
+                if (MaterialHeaderEntryAdapter.IsHiddenShaderProperty(shader, i))
+                    continue;
+                if (!MaterialHeaderEntryAdapter.SupportsTexture2D(
+                        MaterialHeaderEntryAdapter.GetRequiredTextureDimension(shader, i)))
+                {
+                    sawUnsupportedDimension = true;
+                    continue;
+                }
+                string propertyName = ShaderUtil.GetPropertyName(shader, i);
+                if (string.IsNullOrEmpty(propertyName))
+                    continue;
+                string description = ShaderUtil.GetPropertyDescription(shader, i);
+                string friendly = string.IsNullOrEmpty(description) || description == propertyName
+                    ? MaterialHeaderEntryAdapter.HumanizeShaderProperty(propertyName)
+                    : description;
+                slots.Add(new FingerprintSlot { PropertyName = propertyName, FriendlyName = friendly });
+            }
+            layout = new FingerprintLayout
+            {
+                ShaderName = shaderName,
+                Slots = slots.ToArray(),
+                EmptyFailure = sawUnsupportedDimension || sawTextureEnvironment
+                    ? "当前 Shader 只有非 Texture2D 维度或隐藏的贴图槽位，不能作为实时试贴/导入目标。"
+                    : "当前 Shader 没有可选择的贴图槽位。"
+            };
+            FingerprintLayouts[id] = layout;
+            return layout;
+        }
+
         public static string ComputeFingerprint(Material[] materials)
         {
             var sb = new StringBuilder();
@@ -240,25 +304,35 @@ namespace Yedan.EagleTexturePicker
                 Shader shader = material.shader;
                 sb.Append("s:").Append(shader != null ? shader.GetInstanceID() : 0)
                     .Append(':').Append(shader != null ? shader.name : "<none>").Append(';');
-                string failure;
-                List<MaterialHeaderCandidate> candidates =
-                    MaterialHeaderEntryAdapter.CollectMaterialCandidates(
-                        new UnityEngine.Object[] { material }, out failure);
-                if (candidates.Count == 0)
+                FingerprintLayout layout = shader != null ? GetFingerprintLayout(shader) : null;
+                if (layout == null || layout.Slots.Length == 0)
                 {
-                    sb.Append("empty:").Append(failure).Append(';');
+                    sb.Append("empty:").Append(layout != null ? layout.EmptyFailure :
+                        "当前 Shader 没有可选择的贴图槽位。").Append(';');
                     continue;
                 }
-                for (int c = 0; c < candidates.Count; c++)
+                for (int c = 0; c < layout.Slots.Length; c++)
                 {
-                    MaterialHeaderCandidate candidate = candidates[c];
-                    Texture texture = material.GetTexture(candidate.propertyName);
-                    sb.Append(candidate.propertyName).Append('^')
-                        .Append(candidate.friendlyName).Append('^')
+                    FingerprintSlot slot = layout.Slots[c];
+                    Texture texture = material.GetTexture(slot.PropertyName);
+                    string textureName = texture != null ? texture.name : string.Empty;
+                    string currentTextureName = "未设置贴图";
+                    string currentTextureDimensions = string.Empty;
+                    if (texture != null)
+                    {
+                        currentTextureName = string.IsNullOrEmpty(textureName)
+                            ? texture.GetType().Name : textureName;
+                        Texture2D tex2D = texture as Texture2D;
+                        currentTextureDimensions = tex2D != null
+                            ? " · " + tex2D.width + "×" + tex2D.height
+                            : " · " + texture.GetType().Name;
+                    }
+                    sb.Append(slot.PropertyName).Append('^')
+                        .Append(slot.FriendlyName).Append('^')
                         .Append(texture != null ? texture.GetInstanceID() : 0).Append('^')
-                        .Append(texture != null ? texture.name : string.Empty).Append('^')
-                        .Append(candidate.currentTextureName).Append('^')
-                        .Append(candidate.currentTextureDimensions).Append('|');
+                        .Append(textureName).Append('^')
+                        .Append(currentTextureName).Append('^')
+                        .Append(currentTextureDimensions).Append('|');
                 }
             }
             return sb.ToString();

@@ -1,0 +1,18 @@
+{
+  "probe": "MaterialChannelInventory.ComputeFingerprint inside Unity EditMode (64 renderers, 1 Standard Material, main thread)",
+  "unityVersion": "2023.1.20f1c1",
+  "processorCount": 8,
+  "capturedAtUtc": "2026-12-20T19:03:58.1142648Z",
+  "renderers": 64,
+  "materials": 1,
+  "warmups": 5,
+  "measuredRounds": 30,
+  "fingerprintLength": 331,
+  "samplesMs": [0.7582, 0.7130, 0.6901, 0.6875, 0.7019, 0.6878, 0.6786, 0.6872, 2.6843, 0.7169, 0.6964, 0.7058, 0.6915, 0.6879, 0.6980, 0.6844, 0.6941, 0.6917, 0.6911, 0.6984, 0.6905, 0.6814, 0.6938, 2.2263, 0.7254, 0.7048, 0.6925, 0.7407, 0.7085, 0.6931],
+  "medianMs": 0.6941,
+  "p95Ms": 2.2263,
+  "minMs": 0.6786,
+  "maxMs": 2.6843,
+  "pollHz": 4,
+  "estimatedIdleCpuPercent": 0.278
+}
