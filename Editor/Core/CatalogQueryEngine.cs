@@ -302,7 +302,7 @@ namespace Yedan.EagleTexturePicker
             }
             else if (usedRelevance)
             {
-                entries.Sort((left, right) => CompareByRelevance(left, right, search));
+                SortByPreparedRelevance(entries, search);
             }
             else
             {
@@ -496,15 +496,42 @@ namespace Yedan.EagleTexturePicker
             return result != 0 ? result : CompareByName(left, right);
         }
 
-        private static int CompareByRelevance(CatalogEntry left, CatalogEntry right, string search)
+        private struct RelevanceSortRecord
         {
-            int scoreLeft = GetSearchScore(left, search);
-            int scoreRight = GetSearchScore(right, search);
-            int result = scoreLeft.CompareTo(scoreRight);
+            public CatalogEntry Entry;
+            public int Score;
+        }
+
+        /// <summary>
+        /// Relevance score is invariant for one entry/search pair, but the
+        /// comparison sort would otherwise recompute prefix/contains/tag scans
+        /// for every comparison. Compute each score once, then sort records
+        /// with the identical score/lastModified/name ordering.
+        /// </summary>
+        private static void SortByPreparedRelevance(List<CatalogEntry> entries, string search)
+        {
+            var records = new RelevanceSortRecord[entries.Count];
+            for (int i = 0; i < entries.Count; i++)
+            {
+                CatalogEntry entry = entries[i];
+                records[i] = new RelevanceSortRecord
+                {
+                    Entry = entry,
+                    Score = GetSearchScore(entry, search)
+                };
+            }
+            Array.Sort(records, ComparePreparedRelevance);
+            for (int i = 0; i < records.Length; i++)
+                entries[i] = records[i].Entry;
+        }
+
+        private static int ComparePreparedRelevance(RelevanceSortRecord left, RelevanceSortRecord right)
+        {
+            int result = left.Score.CompareTo(right.Score);
             if (result != 0)
                 return result;
-            result = right.LastModified.CompareTo(left.LastModified);
-            return result != 0 ? result : CompareByName(left, right);
+            result = right.Entry.LastModified.CompareTo(left.Entry.LastModified);
+            return result != 0 ? result : CompareByName(left.Entry, right.Entry);
         }
 
         // Kept in the legacy order: name exact, name prefix, name contains,

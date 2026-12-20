@@ -33,6 +33,7 @@ namespace Yedan.EagleTexturePicker.Tests
             public double p95Ms;
             public double minMs;
             public double maxMs;
+            public double coldMs;
         }
 
         private sealed class DatasetStat
@@ -40,6 +41,7 @@ namespace Yedan.EagleTexturePicker.Tests
             public int items;
             public double fixtureMiB;
             public double snapshotDeltaMiB;
+            public double postQuerySnapshotDeltaMiB;
             public double buildMs;
             public List<QueryStat> queries = new List<QueryStat>();
         }
@@ -166,9 +168,13 @@ namespace Yedan.EagleTexturePicker.Tests
 
             const int Warmups = 3;
             const int Rounds = 15;
+            CatalogQueryResult result = null;
             foreach (KeyValuePair<string, CatalogQuery> pair in queries)
             {
-                CatalogQueryResult result = null;
+                var coldWatch = Stopwatch.StartNew();
+                result = engine.Execute(pair.Value);
+                coldWatch.Stop();
+                double coldMs = coldWatch.Elapsed.TotalMilliseconds;
                 for (int w = 0; w < Warmups; w++)
                     result = engine.Execute(pair.Value);
                 Assert.IsNotNull(result);
@@ -190,7 +196,8 @@ namespace Yedan.EagleTexturePicker.Tests
                     medianMs = samples[Rounds / 2],
                     p95Ms = samples[p95Index],
                     minMs = samples[0],
-                    maxMs = samples[Rounds - 1]
+                    maxMs = samples[Rounds - 1],
+                    coldMs = coldMs
                 });
             }
             if (size == 40000)
@@ -198,6 +205,13 @@ namespace Yedan.EagleTexturePicker.Tests
                 DatasetStat same = dataset;
                 Assert.AreEqual(40000, same.items);
             }
+            result = null;
+            engine = null;
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            long afterQueries = GC.GetTotalMemory(true);
+            dataset.postQuerySnapshotDeltaMiB = (afterQueries - afterSnapshot) / (1024.0 * 1024.0);
             GC.KeepAlive(snapshot);
             raw = null;
             snapshot = null;
@@ -227,6 +241,7 @@ namespace Yedan.EagleTexturePicker.Tests
                 json.AppendLine("      \"items\": " + ds.items + ",");
                 json.AppendLine("      \"rawFixtureDeltaMiB\": " + Num(ds.fixtureMiB) + ",");
                 json.AppendLine("      \"snapshotDeltaMiB\": " + Num(ds.snapshotDeltaMiB) + ",");
+                json.AppendLine("      \"postQuerySnapshotDeltaMiB\": " + Num(ds.postQuerySnapshotDeltaMiB) + ",");
                 json.AppendLine("      \"snapshotBuildMs\": " + Num(ds.buildMs) + ",");
                 json.AppendLine("      \"queries\": [");
                 for (int q = 0; q < ds.queries.Count; q++)
@@ -235,9 +250,10 @@ namespace Yedan.EagleTexturePicker.Tests
                     json.Append("        {\"name\": \"" + Escape(s.name) + "\", \"resultCount\": " + s.resultCount +
                                 ", \"facetTotal\": " + s.facetTotal +
                                 ", \"medianMs\": " + Num(s.medianMs) +
-                                ", \"p95Ms\": " + Num(s.p95Ms) +
-                                ", \"minMs\": " + Num(s.minMs) +
-                                ", \"maxMs\": " + Num(s.maxMs) + "}");
+                                    ", \"p95Ms\": " + Num(s.p95Ms) +
+                                    ", \"minMs\": " + Num(s.minMs) +
+                                    ", \"maxMs\": " + Num(s.maxMs) +
+                                    ", \"coldMs\": " + Num(s.coldMs) + "}");
                     json.AppendLine(q + 1 < ds.queries.Count ? "," : string.Empty);
                 }
                 json.AppendLine("      ]");

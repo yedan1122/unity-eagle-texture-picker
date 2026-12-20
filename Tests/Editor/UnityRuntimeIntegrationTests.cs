@@ -348,6 +348,27 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.AreEqual(oracle[i].id, result.Items[i].id,
                         "Size sort tie order must match CurrentCultureIgnoreCase name then ordinal id at index " + i + ".");
                 }
+
+                // Reuse the same snapshot/entries under another culture: cached
+                // sort keys must be invalidated when CompareInfo changes.
+                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+                var oracleTr = new List<EagleItem>(items);
+                oracleTr.Sort((left, right) =>
+                {
+                    int bySize = right.size.CompareTo(left.size);
+                    if (bySize != 0)
+                        return bySize;
+                    int byName = StringComparer.CurrentCultureIgnoreCase.Compare(left.name, right.name);
+                    return byName != 0 ? byName : string.CompareOrdinal(left.id, right.id);
+                });
+                CatalogQueryResult trResult = new CatalogQueryEngine(snapshot).Execute(
+                    new CatalogQuery(null, null, null, CatalogSortMode.Size));
+                Assert.AreEqual(oracleTr.Count, trResult.TotalCount);
+                for (int i = 0; i < oracleTr.Count; i++)
+                {
+                    Assert.AreEqual(oracleTr[i].id, trResult.Items[i].id,
+                        "Cached size-sort keys must be recalculated for tr-TR at index " + i + ".");
+                }
             }
             finally
             {
