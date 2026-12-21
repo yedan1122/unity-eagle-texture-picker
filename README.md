@@ -1,5 +1,9 @@
 # Eagle Texture Bridge
 
+[![Eagle Texture Bridge 演示：从 Eagle 素材库试贴 5 张贴图，只将选中的 2 张导入 Unity](https://github.com/yedan1122/unity-eagle-texture-picker/releases/download/v0.6.1/Flux-preview.webp)](https://github.com/yedan1122/unity-eagle-texture-picker/releases/download/v0.6.1/Eagle-Texture-Bridge-Flux.mp4)
+
+[下载完整演示视频 · 35 秒 · 1080p · 中英字幕与配乐](https://github.com/yedan1122/unity-eagle-texture-picker/releases/download/v0.6.1/Eagle-Texture-Bridge-Flux.mp4)
+
 **在 Unity 中直接浏览 EAGLE 贴图，实时预览场景效果，确认后再导入并应用。**
 
 面向 Unity 美术、特效师和技术美术（TA）的 EAGLE 贴图选用工具。
