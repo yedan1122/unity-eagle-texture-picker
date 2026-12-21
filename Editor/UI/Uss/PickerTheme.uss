@@ -375,3 +375,36 @@
 .v2-tag-items { flex-grow: 1; }
 .v2-tag-row { height: 23px; flex-direction: row; align-items: center; margin-bottom: 2px; padding-left: 6px; background-color: #424242; border-radius: 3px; }
 .v2-tag-label { flex-grow: 1; flex-shrink: 1; color: #E1E3E5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Top-right tool entry and the conditional update reminder. The native
+   EditorWindow title bar cannot host buttons, so these sit at the same visual
+   corner inside the workbench toolbar. The update button is not rendered at
+   all unless a stable release is confirmed. */
+.v2-toolbar-help { margin-left: 6px; flex-shrink: 0; }
+.v2-toolbar-update { height: 28px; min-width: 28px; flex-shrink: 0; flex-direction: row; align-items: center; padding: 0px 8px 0px 6px; margin-left: 4px; border-width: 1px; border-color: #23435F; border-radius: 4px; background-color: #162738; color: #8FD3FF; font-size: 11px; }
+.v2-toolbar-update:hover { border-color: #3297FF; background-color: #1E3B53; color: #FFFFFF; }
+.v2-toolbar-update:disabled { border-color: #2B3943; background-color: #1A252E; color: #7791A4; }
+.v2-toolbar-update-icon { width: 16px; height: 16px; flex-shrink: 0; margin-right: 4px; background-color: transparent; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #7CCBFF; }
+.v2-toolbar-update-label { margin: 0px; padding: 0px; color: #9BD8FF; font-size: 11px; }
+.v2-toolbar-update:disabled .v2-toolbar-update-label { color: #7791A4; }
+
+/* About & Help uses the existing popup overlay and scrim. */
+.v2-popup-panel.is-about { width: 440px; min-width: 360px; max-width: 440px; max-height: 650px; padding: 10px 0px 10px 0px; }
+.v2-about-body { flex-grow: 0; flex-shrink: 0; padding: 0px 16px 8px 16px; }
+.v2-about-brand { color: #F7F8F8; font-size: 20px; -unity-font-style: bold; margin-top: 1px; }
+.v2-about-version { color: #A3A5A8; font-size: 11px; margin-top: 3px; white-space: normal; }
+.v2-about-section { color: #858C96; font-size: 11px; margin-top: 13px; margin-bottom: 3px; }
+.v2-about-text { color: #B8BBC0; font-size: 11px; white-space: normal; margin-top: 2px; margin-bottom: 2px; }
+.v2-about-status { color: #D2D6DC; font-size: 12px; margin-top: 2px; margin-bottom: 2px; white-space: normal; }
+.v2-about-status.is-available { color: #9BD8FF; }
+.v2-about-status.is-ok { color: #A9D6AE; }
+.v2-about-status.is-warn { color: #E2BE85; }
+.v2-about-actions { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 5px; }
+.v2-about-link { height: 25px; padding-left: 9px; padding-right: 9px; margin-right: 6px; margin-bottom: 5px; border-width: 1px; border-color: #353639; border-radius: 4px; background-color: #24262A; color: #D7DCE2; font-size: 11px; -unity-text-align: middle-center; }
+.v2-about-link:hover { border-color: #4D5865; background-color: #2E333A; color: #FFFFFF; }
+.v2-about-link.is-primary { border-color: #2F7FBE; background-color: #17354A; color: #9BD8FF; }
+.v2-about-link.is-primary:hover { border-color: #3297FF; background-color: #1E4663; color: #FFFFFF; }
+.v2-about-link:disabled { border-color: #2C2E33; background-color: #202226; color: #6E727A; }
+.v2-about-help-note { color: #858C96; font-size: 10px; margin-top: 1px; margin-bottom: 2px; white-space: normal; }
+.v2-about-footer { color: #AEB3BA; font-size: 11px; margin-top: 3px; white-space: normal; }
+.v2-about-footer-title { color: #E1E3E5; font-size: 12px; -unity-font-style: bold; margin-top: 2px; margin-bottom: 3px; }

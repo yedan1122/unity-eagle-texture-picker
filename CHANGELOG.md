@@ -1,5 +1,12 @@
 # 变更记录
 
+## 未发版 — 更新提醒、关于与帮助与诊断信息（2026-12-21）
+
+- 窗口内容区顶部工具栏最右端新增常驻「关于与帮助」入口；仅在确认有兼容的正式新版时显示蓝色更新按钮（`更新 vX.Y.Z`），无更新、检查中、失败时完全隐藏。没有修改 Unity 原生标题栏。
+- 关于面板包含当前版本与安装来源、版本检查状态、手动检查、发行说明与下载入口、使用说明、安装迁移、问题反馈、GitHub 仓库、第三方许可、脱敏诊断信息复制和免费使用 / 自愿支持文案。新加 Unity 菜单 `Eagle/关于与帮助…` 与 `Eagle/检查更新…`。
+- 更新检查读取公开 GitHub Releases：过滤 draft/prerelease、按 SemVer 比较、要求正式安装包及校验依据、只接受本仓库的 release 链接；24 小时缓存、失败不误报最新。P0（公开仓库 / LICENSE / 支持链接）仍未定，因此不发布新版本、不自动下载或安装；当前私有仓库实测返回 HTTP 404 时隐藏更新按钮。
+- 实现与验证见 [更新提醒与关于帮助实现记录](Documentation~/development/update-help-implementation.md)；测试见 `Tests/Editor/PickerUpdateAndToolInfoTests.cs`。
+
 ## v0.6.1 — 2026-12-21
 
 - 发布 `EagleTextureBridge-0.6.1.tgz`（385,136 bytes，SHA-256 `5dd18e5ae01b8239ec1937e9121070e4556086c9e0073d797527ea693cc48d2b`）：包含全部 26 族 / 130 张图标、104 个密度变体和 `Third Party Notices.md`；已在 Unity 2022.3.62f2c1 隔离新工程中安装通过。详见 [v0.6.1 发行说明](Documentation~/releases/v0.6.1.md) 与 [安装包验收](Documentation~/acceptance/v0.6.1-tarball-release.md)。

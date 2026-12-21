@@ -79,6 +79,7 @@ SHA-256：`5dd18e5ae01b8239ec1937e9121070e4556086c9e0073d797527ea693cc48d2b`
 - [v0.6.0 安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)
 - [v0.6.1 发行说明](Documentation~/releases/v0.6.1.md)
 - [v0.6.1 安装包验收](Documentation~/acceptance/v0.6.1-tarball-release.md)
+- [更新提醒与关于帮助实现记录（未发版）](Documentation~/development/update-help-implementation.md)
 - [Unity 2022.3 GUI 主流程验收](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)
 - [Line-Rebuild-01 图标替换记录](Documentation~/acceptance/v0.6.0-line-rebuild-01-icons.md)
 - [Line-Rebuild-02 图标补充记录](Documentation~/acceptance/v0.6.0-line-rebuild-02-icons.md)
