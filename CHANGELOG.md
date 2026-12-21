@@ -1,5 +1,12 @@
 # 变更记录
 
+### 接入 Line-Rebuild-02，补齐 Preview / Info / Sort / Density（2026-12-21）
+
+- 用户提供 `Bridge-Line-02.zip`（54,042 bytes，SHA-256 `c626d5f6…6e5d4`）；新增 **4 族 / 20 张 PNG** 和 20 个 `.meta`。图标总数现为 **26 族 / 130 张 PNG**。
+- `PickerIconKind` 新增 `Info`、`Sort`、`Density`；`MenuIconFor` 现在把 `Preview` 用于预览及“显示通道与背景”，`Info` 用于「详情与回执…」，`Sort` 用于“排序”子菜单及排序项，`Density` 用于“缩略图”子菜单，`Filter` 用于格式筛选。`Preview` 不再使用程序化回退。
+- 来源：Preview / Info / Sort 为 AI Canvas Line（各附来源链接）；Density 为项目原创。已把补充包的 credits 追加到 `Third Party Notices.md`，并记录 `Line-02-SHA256SUMS.txt` 41/41 通过、20 PNG 的 RGBA/尺寸/可见像素检查通过。
+- `eagle-icon-density-manifest.txt` 更新为 **104** 个密度 PNG 的 SHA-256；`V22DisplayAndMenuTests` 的图标族列表与密度下限更新为 26 族 / 104 个。原 [待补图标请求表](Documentation~/development/missing-icons-request.md) 标记为已补齐。详见 [Line-Rebuild-02 图标补充记录](Documentation~/acceptance/v0.6.0-line-rebuild-02-icons.md)。
+
 ### 替换图标为 Line-Rebuild-01，并移除 EAGLE 原版路径图标（2026-12-21）
 
 - 用户提供 `Bridge-Line-v0.6.0.zip`（297,186 bytes，SHA-256 `f1c42fa2…38b68`），已替换 `Editor/UI/Icons/` 全部 **22 族 / 110 张** PNG；全部 110 个 `.meta` 与旧文件逐字节一致（GUID 和导入设置不变）。

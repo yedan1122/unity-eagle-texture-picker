@@ -509,7 +509,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.Less(painted, total / 2, kind + " must stay a lightweight line/dot icon");
                 Assert.AreEqual((byte)0, icon[3], kind + " transparent background");
             }
-            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
+            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Preview,
+                         PickerIconKind.Info, PickerIconKind.Sort, PickerIconKind.Density,
+                         PickerIconKind.Layout,
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
                          PickerIconKind.Next, PickerIconKind.Import,
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
@@ -544,7 +546,9 @@ namespace Yedan.EagleTexturePicker.Tests
             // an opaque near-black interior. The supplied line PNGs keep
             // RGB=0 on fully transparent pixels, so only painted pixels are
             // checked here (Unity imports these with alphaIsTransparency=1).
-            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
+            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Preview,
+                         PickerIconKind.Info, PickerIconKind.Sort, PickerIconKind.Density,
+                         PickerIconKind.Layout,
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
                          PickerIconKind.Next, PickerIconKind.Import,
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
@@ -582,6 +586,10 @@ namespace Yedan.EagleTexturePicker.Tests
             switch (kind)
             {
                 case PickerIconKind.ChevronDown: width = 14; height = 14; break;
+                case PickerIconKind.Preview:
+                case PickerIconKind.Info:
+                case PickerIconKind.Sort:
+                case PickerIconKind.Density:
                 case PickerIconKind.Import:
                 case PickerIconKind.SidebarAll:
                 case PickerIconKind.SidebarUnfiled:
@@ -620,8 +628,20 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.IsFalse(string.IsNullOrEmpty(basePath));
             string baseFull = Path.GetFullPath(Path.Combine(Application.dataPath, "..", basePath));
             string directory = Path.GetDirectoryName(baseFull);
-            string[] variants = Directory.GetFiles(directory, "EagleIcon_*_d*.png");
-            Assert.GreaterOrEqual(variants.Length, 88, "22 active icons x 4 physical-density rasters.");
+            string[] candidates = Directory.GetFiles(directory, "EagleIcon_*.png");
+            var variants = new List<string>();
+            foreach (string candidate in candidates)
+            {
+                string name = Path.GetFileName(candidate);
+                if (name.EndsWith("_d100.png", StringComparison.Ordinal) ||
+                    name.EndsWith("_d125.png", StringComparison.Ordinal) ||
+                    name.EndsWith("_d150.png", StringComparison.Ordinal) ||
+                    name.EndsWith("_d200.png", StringComparison.Ordinal))
+                    variants.Add(candidate);
+            }
+            // Exact suffixes matter: the active "Density" family base is
+            // EagleIcon_Density.png and must not be mistaken for a d-density raster.
+            Assert.AreEqual(104, variants.Count, "26 active icons x 4 physical-density rasters.");
             foreach (string file in variants)
             {
                 string meta = File.ReadAllText(file + ".meta");

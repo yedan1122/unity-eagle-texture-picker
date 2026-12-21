@@ -2141,9 +2141,26 @@ namespace Yedan.EagleTexturePicker
         {
             if (node == null)
                 return null;
-            if (node.HasChildren && (node.label == "更多操作" || node.label == "更多" ||
-                                     node.label == "清理与设置"))
-                return PickerIconKind.MoreDots;
+            if (node.HasChildren)
+            {
+                switch (node.label)
+                {
+                    case "更多操作":
+                    case "更多":
+                    case "清理与设置":
+                        return PickerIconKind.MoreDots;
+                    case "显示通道与背景":
+                        return PickerIconKind.Preview;
+                    case "排序":
+                        return PickerIconKind.Sort;
+                    case "格式筛选":
+                        return PickerIconKind.Filter;
+                    case "缩略图":
+                        return PickerIconKind.Density;
+                    default:
+                        return null;
+                }
+            }
             if (node.item == null)
                 return null;
             switch (node.item.command)
@@ -2156,6 +2173,14 @@ namespace Yedan.EagleTexturePicker
                     return PickerIconKind.Search;
                 case PickerCommandKind.ClearFilters:
                     return PickerIconKind.Filter;
+                case PickerCommandKind.SetExtension:
+                    return PickerIconKind.Filter;
+                case PickerCommandKind.SetSort:
+                    return PickerIconKind.Sort;
+                case PickerCommandKind.SetDensity:
+                    return PickerIconKind.Density;
+                case PickerCommandKind.OpenInfo:
+                    return PickerIconKind.Info;
                 case PickerCommandKind.RefreshCatalog:
                 case PickerCommandKind.ResetViewPreferences:
                     return PickerIconKind.Refresh;

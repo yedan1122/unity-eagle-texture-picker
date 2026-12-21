@@ -79,7 +79,8 @@ SHA-256：`8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`
 - [v0.6.0 安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)
 - [Unity 2022.3 GUI 主流程验收](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)
 - [Line-Rebuild-01 图标替换记录](Documentation~/acceptance/v0.6.0-line-rebuild-01-icons.md)
-- [待补图标请求表](Documentation~/development/missing-icons-request.md)
+- [Line-Rebuild-02 图标补充记录](Documentation~/acceptance/v0.6.0-line-rebuild-02-icons.md)
+- [图标请求表（已补齐）](Documentation~/development/missing-icons-request.md)
 - [安装、迁移与回退（开发者）](Documentation~/installation-and-migration.md)
 - [变更日志](CHANGELOG.md)
 

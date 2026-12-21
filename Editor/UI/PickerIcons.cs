@@ -11,7 +11,8 @@ namespace Yedan.EagleTexturePicker
         Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next,
         SidebarAll, SidebarUnfiled, SidebarUntagged, LibraryLogo, ToggleSidebar,
         FolderClose, FolderOpen, Add,
-        Refresh, Tag, MoreDots, OpenExternal, ZoomIn, ZoomOut, BrandE
+        Refresh, Tag, MoreDots, OpenExternal, ZoomIn, ZoomOut, BrandE,
+        Info, Sort, Density
     }
 
     /// <summary>

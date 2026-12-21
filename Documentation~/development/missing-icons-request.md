@@ -1,5 +1,7 @@
 # 待补图标请求表（Line-Rebuild-01 之后）
 
+> **状态：已补齐（2026-12-21）**。`Bridge-Line-02.zip` 已提供 `Preview`、`Info`、`Sort`、`Density` 4 族（20 张 PNG），均已接入并更新映射。下面保留的是请求时的原表和规格记录，不再是待补清单；详见 [Line-Rebuild-02 图标补充记录](../acceptance/v0.6.0-line-rebuild-02-icons.md)。目前唯一没有 PNG 的 `More` 无调用点，建议复用 `MoreDots`/删除枚举，不请求制图。
+
 日期：2026-12-21
 
 背景：`Bridge-Line-v0.6.0.zip` 提供 22 族 / 110 张 PNG，已全部替换。本表记录当前代码仍需要、但新包没有提供 PNG，或 UI 中仍有图标空位的项目。供其他智能体出图使用。
