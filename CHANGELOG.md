@@ -6,6 +6,7 @@
 - 发布产物：`EagleTextureBridge-0.6.0.tgz`，**307,498 bytes**，SHA-256 `8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`；附 `SHA256SUMS.txt`。
 - 在全新 Unity **2022.3.62f2c1** 空工程中通过 `.tgz` 参考实际安装：`packages-lock.json` 为 `local-tarball`，`PackageInfo.source=LocalTarball`、version=0.6.0，Editor/Annotations 程序集加载，`Eagle/纹理选择器` 菜单创建 1 个窗口实例，退出码 0、0 个编译错误/警告。详见[安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)。
 - 本机未安装 Unity 2023.1.20f1c1，未重复做 `.tgz` 的 2023.1 安装复验；2023.1 的 v0.6.0 验收仍为同一源码的本地 UPM 目录验证。README 顶部与安装区已换成实际 Release 下载链接与 SHA-256。
+- GitHub Release 已发布（非 draft / 非 prerelease）：<https://github.com/yedan1122/unity-eagle-texture-picker/releases/tag/v0.6.0>。发布后重新下载附件核对 SHA-256，下载文件、本地包与 GitHub asset digest 三者一致。
 
 ### GitHub 首页改为面向普通用户的发布页（2026-12-21）
 
