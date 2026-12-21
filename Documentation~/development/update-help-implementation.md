@@ -22,15 +22,15 @@
 - 当前版本和安装来源来自 `PackageInfo`（读不到时回退 `0.6.1` / 未识别）；来源显示中文，不直接暴露内部枚举。
 - 本版更新面板只提供「查看 vX 发行说明」「下载更新包」的外部浏览器链接，**不下载到本机、不校验文件、不改 manifest、不自动安装**。所以不会覆盖现有版本，也不承诺一键更新。
 
-### 关于与帮助面板
+### 关于与帮助面板（当前：2026-12-21 最小改版后）
 
-复用现有 popup layer（仍是模态、Esc/点击遮罩关闭、关闭后恢复背景焦点），内容分组：
+复用现有 popup layer（仍是模态、Esc/点击遮罩关闭、关闭后恢复背景焦点），当前内容：
 
-1. 产品名、`当前版本 v0.6.1 · 安装来源`。
-2. 版本与更新：状态、上次检查时间、可选新版说明/发行说明/下载链接、检查更新。
-3. 帮助与反馈：使用说明与快捷键、安装迁移与常见问题、问题反馈、GitHub 仓库、第三方许可与致谢。
-4. 排障：诊断信息说明 + 「复制诊断信息」。只含插件版本、Unity 版本、系统版本、安装来源、更新状态、最近错误类别/检查时间；不含项目路径、EAGLE 素材库名称、素材 ID、场景/材质名、用户名、Token。不上传。
-5. 免费使用与自愿支持：`Eagle Texture Bridge 免费使用。…是否支持完全自愿，不影响任何功能、版本更新或使用权限。` 支持页链接为空时**不显示按钮**，避免打开虚构/无关地址。
+1. `Eagle Texture Bridge` 18px 标题 + `v0.6.1 · 安装来源`。
+2. 版本与更新：状态点 + 短状态、上次检查时间、一行状态详情（固定高度的空占位保全状态布局）、轻量文字操作；仅 Available 的实际主操作才使用强调按钮。
+3. 帮助与反馈：无边框文字行 + 右箭头——使用说明、安装与迁移、问题反馈（主入口），GitHub 仓库、第三方许可（弱化）。
+4. 诊断信息：默认折叠的 disclosure；展开才显示简短说明与「复制诊断信息」，反馈行压缩为一句。诊断只含插件版本、Unity 版本、系统版本、安装来源、更新状态、最近错误类别/检查时间；不含项目路径、EAGLE 素材库名称、素材 ID、场景/材质名、用户名、Token。不上传。
+5. 底部一行免费使用/自愿支持承诺；支持页链接为空时不显示按钮。关闭改为弹窗内部右上角 24×24 `×`（原底部「关闭」按钮移除；Esc 与遮罩关闭保留）。弹窗按实际内容高度垂直居中，不再按最大高度顶对齐。
 
 ### 支持链接
 
@@ -51,10 +51,10 @@
 ## 验证
 
 - Unity 2022.3.62f2c1 编译：isCompiling=false，Console errors=0。
-- 运行态：Help、Update 对象存在；真实 GitHub HTTP 失败 → `Failed`/`http-404`/更新按钮隐藏；真实 GitHub Releases JSON（通过 gh 拉取的正式版元数据）→ `UpToDate | 当前已是最新版本 v0.6.1`。
-- 合成 `v9.9.9` 新版 JSON → `Available | 发现新版本 v9.9.9`；注入现有 View 后按钮显示 `更新 v9.9.9`，关于面板显示状态、发行说明/下载按钮。截图：[模拟新版状态（合成 JSON）](../acceptance/evidence/v062-update-help/about-update-available-synthetic.png)。真实私有仓库 404 状态：[失败即隐藏更新按钮](../acceptance/evidence/v062-update-help/about-update-failed-private-repo.png)。
-- 关于面板实测宽 440、高 554，标题 `关于与帮助`，含 10 个按钮（检查/发行说明/说明/安装/反馈/仓库/许可/诊断/关闭等）；关闭后打开原布局菜单恢复宽 314，证明没有把 About 的 inline width 留在共享 popup 上。
-- 菜单：`Eagle/关于与帮助…` 返回 true 且 `IsAboutOpen=true`；`Eagle/检查更新…` 返回 true、打开面板并进入 Checking，随后真实请求返回 Failed/http-404。
+- 私有期间运行态：Help、Update 对象存在；匿名 GitHub HTTP 失败 → `Failed`/`http-404`/更新按钮隐藏。公开后匿名 API HTTP 200，同一真实检查路径变为 `UpToDate | 当前已是最新版本 v0.6.1`。改版后的真实检查也实测经过 Checking 并返回 UpToDate、updateHidden=true。
+- 初版（改版前）的合成 `v9.9.9` JSON → `Available | 发现新版本 v9.9.9`；截图 [初版模拟新版状态](../acceptance/evidence/v062-update-help/about-update-available-synthetic.png) 与 [私有期 404 失败态](../acceptance/evidence/v062-update-help/about-update-failed-private-repo.png) 保留作历史证据。
+- 改版后关于面板（Unity 窗口 root height=675）：默认折叠 **440×440**，top=139 / bottom=579，上下 gap=118 / 117；展开诊断 **440×505**，top=106 / bottom=611，gap=85 / 85。UpToDate / Available / Failed / Checking 四种状态实测均为 **440×440**，且在相同窗口下 top 相同，无纵向跳动。详见 [verification.txt](../acceptance/evidence/v062-about-redesign/verification.txt) 与 [默认截图](../acceptance/evidence/v062-about-redesign/about-redesign-default.png)、[诊断展开](../acceptance/evidence/v062-about-redesign/about-redesign-diagnostics.png)、[合成 Available](../acceptance/evidence/v062-about-redesign/about-redesign-available.png)。
+- 菜单：`Eagle/关于与帮助…` 仍返回 true 且 `IsAboutOpen=true`；打开后 popup 位于 440×440 内容尺寸并居中。`ClosePopup` 后 `IsAboutOpen=false`、popupLayer 与新的 `v2-about-close` 均隐藏，原布局菜单宽度复位 314 的逻辑保留。
 - `Tests/Editor/PickerUpdateAndToolInfoTests.cs` 新增 11 项：SemVer 数字比较/非法值、稳定版/草稿/预发布/缺资产过滤、没有校验依据不提示、GitHub 外链拒绝、24h 缓存新鲜度、来源中文名、诊断脱敏与失败不误报、HttpClient 404 不误报且不带 Authorization、有效 JSON 可用。已把测试编译为 netstandard2.1 并在当前 Unity 进程中逐项运行：**11/11 通过**；结果见 [unit-test-harness-result.txt](../acceptance/evidence/v062-update-help/unit-test-harness-result.txt)。
 
 ## 帮助图标清晰度修复（2026-12-21，后续）
@@ -73,3 +73,18 @@
   - 搜索：Button 28×28，glyph 16×16，`EagleIcon_Search_d200` 56×56
   - 帮助：Button 28×28，glyph 16×16，`EagleIcon_Info_d100` 16×16
 - 截图见 [toolbar-glyph-matched-topbar.png](../acceptance/evidence/v062-update-help/toolbar-glyph-matched-topbar.png) 与 [toolbar-glyph-matched-workbench.png](../acceptance/evidence/v062-update-help/toolbar-glyph-matched-workbench.png)。
+
+## 关于与帮助最小改版（2026-12-21，后续）
+
+依据用户确认的 BRB 分析实施，不新增功能、不扩宽弹窗，核心是压缩文案和重新分配视觉重量：
+
+- 品牌标题 20→18px；版本行改为 `v0.6.1 · 安装来源`（省略重复的「当前版本」）。
+- 更新状态改为「状态点 + 短句」：`已是最新版本 v0.6.1` / `发现新版本 v9.9.9` / `正在检查更新…` / `暂时无法检查更新`。状态详情缩短为一行；上次检查时间仍是弱信息。
+- 更新操作和发行说明从同样式的描边按钮改为轻量文字操作；仅 Available 的「查看 v9.9.9 发行说明」保留强调按钮。Failed 的主动作为「重试」；Checking 的检查按钮禁用并显示「检查中…」。
+- 五个帮助入口改为无边框行、右箭头、整行可点；前 3 项正常亮度，`GitHub 仓库` / `第三方许可` 弱化为次级 11px。原长标签缩为：`使用说明`、`安装与迁移`、`问题反馈`、`GitHub 仓库`、`第三方许可`。
+- `诊断信息` 改为默认折叠的 disclosure；箭头 › / ⌄ 切换。展开才显示一段说明、「复制诊断信息」和反馈。成功反馈缩短为 `已复制；内容不包含路径、素材库或账号信息。`
+- 免费支持三行缩为一行：`本工具免费使用。欢迎自愿支持作者；支持与否不影响任何功能、更新或使用权限。` 免费与自愿支持承诺、支持链接为空时不显示按钮的规则未变。
+- 底部「关闭」按钮移除；在弹窗内部右上角增加 24×24 `×`（`v2-about-close`），仅关于面板显示，按钮仍沿用 Esc / 遮罩关闭。关闭后恢复背景焦点。
+- 更新状态详情行与操作行保底高度（15 / 28px），上次检查行始终保留位置；四种状态均为 **440×440**。面板使用 `GeometryChangedEvent` 和延迟布局回调按实际高度垂直居中（此前按最大高度计算，短版会顶偏）。
+
+最终验证（Unity 2022.3.62f2c1，窗口 root height 675）：默认 440×440、top 139；诊断展开 440×505、top 106；四状态高度和 top 一致；真实检查从 UpToDate 经过 Checking 返回 UpToDate。截图与数字见 [关于与帮助最小改版验证](../acceptance/evidence/v062-about-redesign/verification.txt)。

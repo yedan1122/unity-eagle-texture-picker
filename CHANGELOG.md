@@ -2,6 +2,7 @@
 
 ## 未发版 — 更新提醒、关于与帮助与诊断信息（2026-12-21）
 
+- 关于与帮助最小改版（按 BRB 分析）：标题缩至18px；更新状态/详情/操作精简并保留固定占位，四种状态实测均为440×440；五个帮助入口改为无边框文字行+右箭头（后两项弱化）；诊断信息默认折叠，展开才显示说明与复制诊断；三行支持声明压缩成一行；底部关闭按钮移到弹窗内部右上角24×24 `×`，面板按实际高度居中。操作均保留，无新增功能或上传。验证见 [关于与帮助最小改版验证](Documentation~/acceptance/evidence/v062-about-redesign/verification.txt)。
 - 清晰度修复：顶部 `关于与帮助` 不能把原本用于 16px 菜单的 Info 图直接设为 28px Button 背景再 stretch-to-fit（会把 16px 放大成 28px 并明显发虚）。改为 28px 按钮内的原生 16px 图标子元素，仍使用 `PickerIcons.Get(Info, pp)` 的 d100/d125/d150/d200 对应密度；实测按钮 28×28、图标 16×16、纹理 `EagleIcon_Info_d100` 16×16。
 - 工具栏尺寸对齐：右侧排列、筛选、搜索三个 28px 旧图标也改为 28×28 点击区内的 16×16 glyph，与帮助图标视觉大小一致；这三个图标改用 `d200` 56px 源图下采样到 16px，避免直接显示 28px 或低清缩小。实测四者按钮均 28×28、glyph 均 16×16，纹理分别为 Layout/Search/Filter d200 56×56 与 Info d100 16×16。
 - P0 后续：按用户选择，主仓库已公开，项目自有源代码改为 [MIT License](LICENSE)（`package.json` 同步 `license: MIT`）；AI Canvas Line 图标不适用 MIT，仍按 `Third Party Notices.md`。捐赠入口按选择暂不启用。公开后匿名 Releases API HTTP 200，Unity 更新检查为 `UpToDate / 当前已是最新版本 v0.6.1`；公开前的私有仓库 404 失败路径仍留档。

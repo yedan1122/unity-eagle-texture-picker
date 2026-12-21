@@ -218,6 +218,7 @@ namespace Yedan.EagleTexturePicker
         private bool _updateCheckInFlight;
         private double _nextAutomaticUpdateCheckAt = -1d;
         private bool _aboutOpen;
+        private bool _aboutDiagnosticsOpen;
         private Label _aboutFeedbackLabel;
         private string _aboutFeedback = string.Empty;
 
@@ -226,6 +227,7 @@ namespace Yedan.EagleTexturePicker
         private readonly VisualElement _popupItems;
         private readonly ScrollView _popupScroll;
         private readonly Label _popupTitle;
+        private readonly Button _aboutCloseButton;
         private readonly VisualElement _searchRow;
         private readonly VisualElement _menuFilterRow;
         private readonly VisualElement _globalSearchRow;
@@ -397,6 +399,7 @@ namespace Yedan.EagleTexturePicker
             _popupItems = Required<VisualElement>(documentRoot, "v2-popup-items");
             _popupScroll = Required<ScrollView>(documentRoot, "v2-popup-scroll");
             _popupTitle = Required<Label>(documentRoot, "v2-popup-title");
+            _aboutCloseButton = Required<Button>(documentRoot, "v2-about-close");
             _searchRow = Required<VisualElement>(documentRoot, "v2-search-row");
             _menuFilterRow = Required<VisualElement>(documentRoot, "v2-menu-filter-row");
             _globalSearchRow = Required<VisualElement>(documentRoot, "v2-global-search-row");
@@ -876,6 +879,7 @@ namespace Yedan.EagleTexturePicker
             _toolbarFilterButton.clicked += ShowToolbarFilterMenu;
             _toolbarHelpButton.clicked += ShowAboutPanel;
             _toolbarUpdateButton.clicked += ShowAboutPanel;
+            _aboutCloseButton.clicked += ClosePopup;
             _filterConditionColor.clicked += () => ShowFilterColorMenu(_filterConditionColor);
             _filterConditionTag.clicked += () => ShowFilterTagMenu(_filterConditionTag);
             _filterConditionFormat.clicked += () => ShowFilterFormatMenu(_filterConditionFormat);
@@ -1001,6 +1005,7 @@ namespace Yedan.EagleTexturePicker
                     ClosePreview();
             });
             _previewStage.RegisterCallback<GeometryChangedEvent>(evt => RefreshPreviewBackdrop());
+            _popupPanel.RegisterCallback<GeometryChangedEvent>(OnAboutPanelGeometryChanged);
             Required<Button>(RootOf(_previewOverlay), "v2-preview-close").clicked += ClosePreview;
             _previewRgb.clicked += () => { _controller.SetPreviewChannel(PreviewChannel.Rgb); RefreshPreview(); };
             _previewAlpha.clicked += () => { _controller.SetPreviewChannel(PreviewChannel.Alpha); RefreshPreview(); };
@@ -2950,6 +2955,7 @@ namespace Yedan.EagleTexturePicker
             CloseSidePanels();
             RememberBackgroundFocus(_toolbarHelpButton);
             _aboutOpen = true;
+            _aboutDiagnosticsOpen = false;
             _aboutFeedback = string.Empty;
             _aboutFeedbackLabel = null;
             _popupOpen = true;
@@ -2960,14 +2966,13 @@ namespace Yedan.EagleTexturePicker
             _popupPanel.RemoveFromClassList("is-layout");
             _popupTitle.text = "关于与帮助";
             _popupTitle.RemoveFromClassList("is-hidden");
+            _aboutCloseButton.RemoveFromClassList("is-hidden");
             _searchRow.AddToClassList("is-hidden");
             _popupLayer.RemoveFromClassList("is-hidden");
             _popupScroll.scrollOffset = Vector2.zero;
             RenderAboutPanel();
             PositionAboutPopup();
-            Button close = _popupItems.Q<Button>("v2-about-close");
-            if (close != null)
-                close.Focus();
+            _aboutCloseButton.Focus();
         }
 
         private void PositionAboutPopup()
@@ -2983,7 +2988,32 @@ namespace Yedan.EagleTexturePicker
             _popupPanel.style.maxWidth = panelWidth;
             _popupPanel.style.maxHeight = panelHeight;
             _popupPanel.style.left = Mathf.Max(8f, (rootWidth - panelWidth) * 0.5f);
-            _popupPanel.style.top = Mathf.Max(8f, (rootHeight - panelHeight) * 0.5f);
+            float currentHeight = _popupPanel.resolvedStyle.height;
+            if (float.IsNaN(currentHeight) || currentHeight <= 0f)
+                currentHeight = panelHeight;
+            _popupPanel.style.top = Mathf.Max(8f, (rootHeight - currentHeight) * 0.5f);
+            EditorApplication.delayCall -= CenterAboutPopupVertically;
+            EditorApplication.delayCall += CenterAboutPopupVertically;
+        }
+
+        private void CenterAboutPopupVertically()
+        {
+            if (_disposed || !_aboutOpen)
+                return;
+            float rootHeight = _root.resolvedStyle.height;
+            float actualHeight = _popupPanel.resolvedStyle.height;
+            if (float.IsNaN(rootHeight) || float.IsNaN(actualHeight) || actualHeight <= 0f)
+                return;
+            _popupPanel.style.top = Mathf.Max(8f, (rootHeight - actualHeight) * 0.5f);
+        }
+
+        private void OnAboutPanelGeometryChanged(GeometryChangedEvent evt)
+        {
+            if (_disposed || !_aboutOpen)
+                return;
+            if (Mathf.Abs(evt.newRect.height - evt.oldRect.height) <= 0.1f)
+                return;
+            CenterAboutPopupVertically();
         }
 
         private static Label AddAboutLabel(
@@ -3013,9 +3043,31 @@ namespace Yedan.EagleTexturePicker
             return button;
         }
 
-        private static void AddAboutSection(VisualElement parent, string title)
+        private static Button AddAboutRowButton(
+            VisualElement parent, string name, string text, string tooltip,
+            string className, string arrowGlyph, Action clicked)
         {
-            AddAboutLabel(parent, string.Empty, title, "v2-about-section");
+            var button = new Button();
+            button.name = name;
+            button.text = string.Empty;
+            button.tooltip = tooltip ?? string.Empty;
+            button.AddToClassList("v2-about-row");
+            if (!string.IsNullOrEmpty(className))
+                button.AddToClassList(className);
+
+            var label = new Label(text ?? string.Empty);
+            label.AddToClassList("v2-about-row-label");
+            label.pickingMode = PickingMode.Ignore;
+            button.Add(label);
+
+            var arrow = new Label(arrowGlyph ?? "›");
+            arrow.AddToClassList("v2-about-row-arrow");
+            arrow.pickingMode = PickingMode.Ignore;
+            button.Add(arrow);
+
+            button.clicked += clicked;
+            parent.Add(button);
+            return button;
         }
 
         private string UpdateStatusHeadline()
@@ -3024,20 +3076,23 @@ namespace Yedan.EagleTexturePicker
             {
                 case PickerUpdateState.Checking: return "正在检查更新…";
                 case PickerUpdateState.Available:
-                    return !string.IsNullOrEmpty(_updateResult.message)
-                        ? _updateResult.message
-                        : "发现新版本 v" + (_updateResult.latest != null
-                            ? _updateResult.latest.version : "?");
-                case PickerUpdateState.UpToDate:
-                    return !string.IsNullOrEmpty(_updateResult.message)
-                        ? _updateResult.message
-                        : "当前已是最新版本 v" + _toolInfo.version;
-                case PickerUpdateState.Failed:
-                    return !string.IsNullOrEmpty(_updateResult.message)
-                        ? _updateResult.message : "暂时无法检查更新，请稍后重试。";
-                default:
-                    return "尚未检查更新。";
+                    return _updateResult.latest != null &&
+                           !string.IsNullOrEmpty(_updateResult.latest.version)
+                        ? "发现新版本 v" + _updateResult.latest.version
+                        : "发现新版本";
+                case PickerUpdateState.UpToDate: return "已是最新版本 v" + _toolInfo.version;
+                case PickerUpdateState.Failed: return "暂时无法检查更新";
+                default: return "尚未检查更新";
             }
+        }
+
+        private string UpdateStateDetail()
+        {
+            if (_updateResult.state == PickerUpdateState.Available)
+                return "可在 GitHub 查看说明并下载新包；不会自动替换当前版本。";
+            if (_updateResult.state == PickerUpdateState.Failed)
+                return "请检查网络后重试；不影响使用当前版本。";
+            return string.Empty;
         }
 
         private void RenderAboutPanel()
@@ -3052,106 +3107,122 @@ namespace Yedan.EagleTexturePicker
 
             AddAboutLabel(body, "v2-about-title", "Eagle Texture Bridge", "v2-about-brand");
             AddAboutLabel(body, "v2-about-version",
-                "当前版本 v" + _toolInfo.version + " · " + _toolInfo.sourceLabel,
+                "v" + _toolInfo.version + " · " + _toolInfo.sourceLabel,
                 "v2-about-version");
 
-            AddAboutSection(body, "版本与更新");
-            Label status = AddAboutLabel(body, "v2-about-update-status",
+            AddAboutLabel(body, "v2-about-update-heading", "版本与更新", "v2-about-section");
+            VisualElement statusRow = new VisualElement();
+            statusRow.AddToClassList("v2-about-status-row");
+            body.Add(statusRow);
+            var statusDot = new VisualElement();
+            statusDot.AddToClassList("v2-about-status-dot");
+            statusRow.Add(statusDot);
+            Label status = AddAboutLabel(statusRow, "v2-about-update-status",
                 UpdateStatusHeadline(), "v2-about-status");
             if (_updateResult.state == PickerUpdateState.Available)
+            {
+                statusDot.AddToClassList("is-available");
                 status.AddToClassList("is-available");
+            }
             else if (_updateResult.state == PickerUpdateState.UpToDate)
+            {
+                statusDot.AddToClassList("is-ok");
                 status.AddToClassList("is-ok");
+            }
             else if (_updateResult.state == PickerUpdateState.Failed)
+            {
+                statusDot.AddToClassList("is-warn");
                 status.AddToClassList("is-warn");
+            }
 
-            if (_updateResult.checkedUtc != DateTime.MinValue &&
-                _updateResult.state != PickerUpdateState.Checking)
-            {
-                AddAboutLabel(body, string.Empty,
-                    "上次检查：" + _updateResult.checkedUtc.ToLocalTime()
-                        .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
-                    "v2-about-help-note");
-            }
-            if (_updateResult.state == PickerUpdateState.Available && _updateResult.latest != null)
-            {
-                PickerReleaseInfo latest = _updateResult.latest;
-                AddAboutLabel(body, "v2-about-update-description",
-                    "当前安装 v" + _toolInfo.version + "，最新正式版 v" + latest.version +
-                    "。本版先提供手动更新：在 GitHub 查看本版说明并下载新安装包，再按安装说明更新。",
-                    "v2-about-text");
-                VisualElement updateActions = new VisualElement();
-                updateActions.AddToClassList("v2-about-actions");
-                body.Add(updateActions);
-                string releaseUrl = !string.IsNullOrEmpty(latest.htmlUrl)
-                    ? latest.htmlUrl : PickerToolLinks.ReleasesUrl;
-                AddAboutButton(updateActions, "v2-about-view-release",
-                    "查看 v" + latest.version + " 发行说明", "在浏览器打开 GitHub 发行说明",
-                    "is-primary", () => OpenToolUrl(releaseUrl));
-                if (!string.IsNullOrEmpty(latest.packageDownloadUrl))
-                {
-                    AddAboutButton(updateActions, "v2-about-download-package",
-                        "下载更新包", "在浏览器下载 EagleTextureBridge-" + latest.version + ".tgz",
-                        string.Empty, () => OpenToolUrl(latest.packageDownloadUrl));
-                }
-            }
-            else if (_updateResult.state == PickerUpdateState.Failed)
-            {
-                AddAboutLabel(body, "v2-about-update-description",
-                    "网络不可用，或更新源暂时未公开。仍可继续正常使用当前版本。",
-                    "v2-about-text");
-            }
+            string checkedText = _updateResult.checkedUtc == DateTime.MinValue
+                ? string.Empty
+                : "上次检查：" + _updateResult.checkedUtc.ToLocalTime()
+                    .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+            AddAboutLabel(body, "v2-about-checked-at", checkedText, "v2-about-meta");
+
+            // Keep the state-detail and action rows present (min-height) even
+            // when a state has no explanatory sentence, so checking/failure/
+            // available do not cause the whole panel to jump vertically.
+            AddAboutLabel(body, "v2-about-update-description", UpdateStateDetail(), "v2-about-text");
 
             VisualElement updateButtons = new VisualElement();
             updateButtons.AddToClassList("v2-about-actions");
             body.Add(updateButtons);
+            if (_updateResult.state == PickerUpdateState.Available && _updateResult.latest != null)
+            {
+                PickerReleaseInfo latest = _updateResult.latest;
+                string releaseUrl = !string.IsNullOrEmpty(latest.htmlUrl)
+                    ? latest.htmlUrl : PickerToolLinks.ReleasesUrl;
+                AddAboutButton(updateButtons, "v2-about-view-release",
+                    "查看 v" + latest.version + " 发行说明", "在浏览器打开 GitHub 发行说明",
+                    "is-primary", () => OpenToolUrl(releaseUrl));
+                if (!string.IsNullOrEmpty(latest.packageDownloadUrl))
+                {
+                    AddAboutButton(updateButtons, "v2-about-download-package",
+                        "下载更新包", "在浏览器下载 EagleTextureBridge-" + latest.version + ".tgz",
+                        string.Empty, () => OpenToolUrl(latest.packageDownloadUrl));
+                }
+            }
             Button check = AddAboutButton(updateButtons, "v2-about-check-update",
-                _updateResult.state == PickerUpdateState.Checking ? "正在检查更新…" :
-                (_updateResult.state == PickerUpdateState.Failed ? "重试检查更新" : "检查更新"),
+                _updateResult.state == PickerUpdateState.Checking ? "检查中…" :
+                (_updateResult.state == PickerUpdateState.Failed ? "重试" : "检查更新"),
                 "从 GitHub Releases 检查正式版本；不包含预发布版本",
                 string.Empty, () => { _ = CheckForUpdatesAsync(); });
             check.SetEnabled(_updateResult.state != PickerUpdateState.Checking);
             AddAboutButton(updateButtons, "v2-about-releases",
-                "全部发行说明", "在浏览器打开 GitHub Releases",
+                _updateResult.state == PickerUpdateState.Available ? "全部发行说明" : "发行说明",
+                "在浏览器打开 GitHub Releases",
                 string.Empty, () => OpenToolUrl(PickerToolLinks.ReleasesUrl));
 
-            AddAboutSection(body, "帮助与反馈");
-            VisualElement helpActions = new VisualElement();
-            helpActions.AddToClassList("v2-about-actions");
-            body.Add(helpActions);
-            AddAboutButton(helpActions, "v2-about-readme", "使用说明与快捷键",
-                "在浏览器打开 README", string.Empty, () => OpenToolUrl(PickerToolLinks.ReadmeUrl));
-            AddAboutButton(helpActions, "v2-about-install-guide", "安装、迁移与常见问题",
-                "在浏览器打开安装与迁移文档", string.Empty,
+            AddAboutLabel(body, "v2-about-help-heading", "帮助与反馈", "v2-about-section");
+            VisualElement helpList = new VisualElement();
+            helpList.AddToClassList("v2-about-row-list");
+            body.Add(helpList);
+            AddAboutRowButton(helpList, "v2-about-readme", "使用说明",
+                "在浏览器打开 README、使用说明与快捷键", string.Empty, "›",
+                () => OpenToolUrl(PickerToolLinks.ReadmeUrl));
+            AddAboutRowButton(helpList, "v2-about-install-guide", "安装与迁移",
+                "在浏览器打开安装、迁移与常见问题文档", string.Empty, "›",
                 () => OpenToolUrl(PickerToolLinks.InstallGuideUrl));
-            AddAboutButton(helpActions, "v2-about-issues", "问题反馈",
-                "在浏览器打开 GitHub Issues", string.Empty, () => OpenToolUrl(PickerToolLinks.IssuesUrl));
-            AddAboutButton(helpActions, "v2-about-repository", "GitHub 仓库",
-                "在浏览器打开项目仓库", string.Empty, () => OpenToolUrl(PickerToolLinks.RepositoryUrl));
-            AddAboutButton(helpActions, "v2-about-notices", "第三方许可与致谢",
-                "在浏览器打开 Third Party Notices", string.Empty,
+            AddAboutRowButton(helpList, "v2-about-issues", "问题反馈",
+                "在浏览器打开 GitHub Issues", string.Empty, "›",
+                () => OpenToolUrl(PickerToolLinks.IssuesUrl));
+            AddAboutRowButton(helpList, "v2-about-repository", "GitHub 仓库",
+                "在浏览器打开项目仓库", "is-secondary", "›",
+                () => OpenToolUrl(PickerToolLinks.RepositoryUrl));
+            AddAboutRowButton(helpList, "v2-about-notices", "第三方许可",
+                "在浏览器打开 Third Party Notices 与致谢", "is-secondary", "›",
                 () => OpenToolUrl(PickerToolLinks.ThirdPartyNoticesUrl));
 
-            AddAboutSection(body, "排障");
-            AddAboutLabel(body, string.Empty,
-                "诊断信息只包含插件版本、Unity 版本、系统版本、安装来源与更新状态；不包含项目路径、素材库名称、用户名或认证信息。",
-                "v2-about-help-note");
-            VisualElement diagnosticActions = new VisualElement();
-            diagnosticActions.AddToClassList("v2-about-actions");
-            body.Add(diagnosticActions);
-            AddAboutButton(diagnosticActions, "v2-about-copy-diagnostics", "复制诊断信息",
-                "复制到系统剪贴板；不会上传", string.Empty, CopyDiagnosticInfo);
-            var feedback = new Label(_aboutFeedback);
-            feedback.AddToClassList("v2-about-help-note");
-            feedback.style.display = string.IsNullOrEmpty(_aboutFeedback) ? DisplayStyle.None : DisplayStyle.Flex;
-            _aboutFeedbackLabel = feedback;
-            body.Add(feedback);
+            var divider = new VisualElement();
+            divider.AddToClassList("v2-about-divider");
+            body.Add(divider);
+            AddAboutRowButton(body, "v2-about-diagnostics-toggle", "诊断信息",
+                _aboutDiagnosticsOpen ? "收起诊断信息" : "展开诊断信息与复制按钮",
+                "is-disclosure", _aboutDiagnosticsOpen ? "⌄" : "›", ToggleAboutDiagnostics);
+            if (_aboutDiagnosticsOpen)
+            {
+                AddAboutLabel(body, "v2-about-diagnostics-description",
+                    "仅包含插件、Unity 与系统版本、安装来源及更新状态；不含项目路径、素材库信息或账号认证信息。",
+                    "v2-about-diagnostic-note");
+                VisualElement diagnosticActions = new VisualElement();
+                diagnosticActions.AddToClassList("v2-about-actions");
+                body.Add(diagnosticActions);
+                AddAboutButton(diagnosticActions, "v2-about-copy-diagnostics", "复制诊断信息",
+                    "复制到系统剪贴板；不会上传", "is-copy", CopyDiagnosticInfo);
+                Label feedback = AddAboutLabel(body, "v2-about-diagnostics-feedback",
+                    _aboutFeedback, "v2-about-diagnostic-feedback");
+                feedback.style.display = string.IsNullOrEmpty(_aboutFeedback)
+                    ? DisplayStyle.None : DisplayStyle.Flex;
+                _aboutFeedbackLabel = feedback;
+            }
 
-            AddAboutSection(body, "免费使用与自愿支持");
-            AddAboutLabel(body, string.Empty, "Eagle Texture Bridge 免费使用。", "v2-about-footer-title");
-            AddAboutLabel(body, string.Empty,
-                "如果这个工具对你的工作有所帮助，欢迎自愿支持作者，用于后续维护、改进和持续开发。" +
-                "是否支持完全自愿，不影响任何功能、版本更新或使用权限。感谢每一份支持。",
+            var footerDivider = new VisualElement();
+            footerDivider.AddToClassList("v2-about-divider");
+            body.Add(footerDivider);
+            AddAboutLabel(body, "v2-about-support-copy",
+                "本工具免费使用。欢迎自愿支持作者；支持与否不影响任何功能、更新或使用权限。",
                 "v2-about-footer");
             if (PickerToolLinks.HasSupportPage)
             {
@@ -3162,12 +3233,20 @@ namespace Yedan.EagleTexturePicker
                     "在浏览器打开作者的支持页面", string.Empty,
                     () => OpenToolUrl(PickerToolLinks.SupportUrl));
             }
+        }
 
-            VisualElement footerActions = new VisualElement();
-            footerActions.AddToClassList("v2-about-actions");
-            body.Add(footerActions);
-            AddAboutButton(footerActions, "v2-about-close", "关闭",
-                "关闭关于与帮助（Esc）", string.Empty, ClosePopup);
+        private void ToggleAboutDiagnostics()
+        {
+            if (_disposed || !_aboutOpen)
+                return;
+            _aboutDiagnosticsOpen = !_aboutDiagnosticsOpen;
+            Vector2 offset = _popupScroll.scrollOffset;
+            RenderAboutPanel();
+            PositionAboutPopup();
+            _popupScroll.scrollOffset = offset;
+            Button toggle = _popupItems.Q<Button>("v2-about-diagnostics-toggle");
+            if (toggle != null)
+                toggle.Focus();
         }
 
         private void OpenToolUrl(string url)
@@ -3193,11 +3272,11 @@ namespace Yedan.EagleTexturePicker
                 string report = PickerDiagnosticReport.Build(
                     _toolInfo, _updateResult, Application.unityVersion, SystemInfo.operatingSystem);
                 EditorGUIUtility.systemCopyBuffer = report;
-                _aboutFeedback = "诊断信息已复制。内容不包含项目路径、素材库名称、用户名或认证信息。";
+                _aboutFeedback = "已复制；内容不包含路径、素材库或账号信息。";
             }
             catch (Exception)
             {
-                _aboutFeedback = "复制失败，请稍后重试。";
+                _aboutFeedback = "复制失败，请重试。";
             }
             if (_aboutFeedbackLabel != null)
             {
@@ -3275,6 +3354,7 @@ namespace Yedan.EagleTexturePicker
                 return;
             Vector2 offset = _popupScroll.scrollOffset;
             RenderAboutPanel();
+            PositionAboutPopup();
             _popupScroll.scrollOffset = offset;
             if (!focusCheckButton)
                 return;
@@ -3302,6 +3382,7 @@ namespace Yedan.EagleTexturePicker
             bool wasOpen = _popupOpen;
             _popupOpen = false;
             _aboutOpen = false;
+            _aboutDiagnosticsOpen = false;
             _aboutFeedbackLabel = null;
             _aboutFeedback = string.Empty;
             _menuModel = null;
@@ -3313,6 +3394,7 @@ namespace Yedan.EagleTexturePicker
             _popupPanel.style.maxWidth = StyleKeyword.Null;
             _popupPanel.style.maxHeight = StyleKeyword.Null;
             _popupLayer.AddToClassList("is-hidden");
+            _aboutCloseButton.AddToClassList("is-hidden");
             if (wasOpen)
                 RestoreBackgroundFocus();
         }

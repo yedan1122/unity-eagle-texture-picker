@@ -1,0 +1,38 @@
+关于与帮助最小改版验证（Unity 2022.3.62f2c1，2026-12-21）
+================================================================
+编译：isCompiling=false，Console errors=0。
+
+默认视图（真实缓存 UpToDate，诊断折叠）
+- 面板 UI Toolkit worldBound：440 × 440（改造前用户截图约 444 × 535）
+- 窗口 root height 675；面板 top=139，bottom=579；上下 gap=118 / 117
+- 顶部右侧关闭按钮 v2-about-close：24 × 24，位于弹窗内部右上角
+- 默认按钮：v2-about-check-update、v2-about-releases、5 个帮助行、v2-about-diagnostics-toggle
+- 顶层可见文字共 19 个 Label、156 字符（不含空白）
+- 默认不包含 v2-about-copy-diagnostics / v2-about-diagnostics-description
+
+诊断展开
+- 点击 disclosure：_aboutDiagnosticsOpen=true，箭头由 › 变为 ⌄
+- 显示说明、复制诊断信息按钮与反馈 Label
+- 面板 440 × 505，top=106，bottom=611，上下 gap=85 / 85
+- 再点击后回到无复制按钮的折叠状态
+
+四种更新状态（同一窗口位置下实测 worldBound）
+- UpToDate：440 × 440；状态「已是最新版本 v0.6.1」
+- Available（合成 v9.9.9 fixture）：440 × 440；状态「发现新版本 v9.9.9」，仅该状态出现强调按钮 v2-about-view-release
+- Failed（合成）：440 × 440；状态「暂时无法检查更新」，按钮为「重试」
+- Checking（合成）：440 × 440；状态「正在检查更新…」；检查按钮 disabled
+- 四者均保留上次检查元信息、详情占位、操作区占位，无纵向跳动
+
+真实更新检查
+- 在公开仓库下从 UpToDate 触发真实 CheckForUpdatesAsync，状态经过 Checking 并返回 UpToDate
+- updateHidden=true；面板回到 440 × 440；中心 top=139
+
+交互/菜单
+- Eagle/关于与帮助… 菜单 → IsAboutOpen=true
+- ClosePopup 后 IsAboutOpen=false，popupLayer 与 v2-about-close 都恢复 is-hidden
+- 先前的 Help / 更新按钮、布局菜单宽度复位（314）与 11 项纯逻辑测试仍保留
+
+图像说明
+- about-redesign-default.png = 最终默认（真实 UpToDate，折叠）
+- about-redesign-diagnostics.png = 最终诊断展开（真实 UpToDate）
+- about-redesign-available.png = 合成 v9.9.9 fixture 的 Available 状态，不是实际线上新版本

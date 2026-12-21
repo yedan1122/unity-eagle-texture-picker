@@ -125,6 +125,7 @@
             <ui:VisualElement name="v2-popup-scrim" class="v2-scrim" />
             <ui:VisualElement name="v2-popup-panel" class="v2-popup-panel">
                 <ui:Label name="v2-popup-title" class="v2-popup-title" text="" />
+                <ui:Button name="v2-about-close" class="v2-about-close is-hidden" text="×" tooltip="关闭关于与帮助（Esc）" />
                 <ui:VisualElement name="v2-search-row" class="v2-search-row is-hidden">
                     <ui:VisualElement name="v2-menu-filter-row" class="v2-menu-filter-row">
                         <ui:VisualElement name="v2-menu-filter-icon" class="v2-menu-filter-icon" picking-mode="Ignore" />
