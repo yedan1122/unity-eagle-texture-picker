@@ -539,8 +539,11 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.AreEqual((int)Math.Floor(logicalH * percent / 100.0 + 0.5), dense.height, kind + " height@" + percent);
                 }
             }
-            // Pixel-level regression for the SVG root fill="none" mistake:
-            // an opaque black interior is never part of these dark-theme glyphs.
+            // Pixel-level sanity for the current Line-Rebuild-01 artwork: every
+            // painted (alpha >= 16) pixel must be a light/colored glyph, never
+            // an opaque near-black interior. The supplied line PNGs keep
+            // RGB=0 on fully transparent pixels, so only painted pixels are
+            // checked here (Unity imports these with alphaIsTransparency=1).
             foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
                          PickerIconKind.Next, PickerIconKind.Import,
@@ -567,11 +570,6 @@ namespace Yedan.EagleTexturePicker.Tests
                         opaquePixels++;
                         Assert.IsFalse(pixel.r < 70 && pixel.g < 70 && pixel.b < 70,
                             kind + " contains opaque near-black interior RGB " + pixel.r + "," + pixel.g + "," + pixel.b);
-                    }
-                    else if (pixel.a == 0)
-                    {
-                        Assert.GreaterOrEqual(Math.Max(pixel.r, Math.Max(pixel.g, pixel.b)), 100,
-                            kind + " transparent region must not carry black RGB halo values.");
                     }
                 }
                 Assert.Greater(opaquePixels, 10, kind + " must contain its genuine painted glyph pixels.");

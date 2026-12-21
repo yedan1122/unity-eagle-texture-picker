@@ -1,0 +1,9 @@
+﻿priority,kind,file_pattern,required,usage,description,suggested_size,current_status
+P0,Preview,EagleIcon_Preview.png + _d100/_d125/_d150/_d200.png,yes,命令菜单预览类动作：大图预览、RGB/Alpha 预览、预览底色、循环切换底色,线性预览/查看图标：眼睛轮廓加瞳孔，或带画框的预览符号；与 Search 放大镜区分,"16 logical: base64,d100 16,d125 20,d150 24,d200 32",无 PNG；PickerIcons.BuildRgba 旧程序化眼睛回退
+not needed,More,EagleIcon_More.png + densities,no,无实际调用，仅枚举和旧回退测试,三点省略号，与 MoreDots 重复；建议复用 MoreDots 或删枚举,if used: 16 logical,无 PNG；无调用点
+P1,Info (suggested),EagleIcon_Info.png + densities,optional,OpenInfo「详情与回执…」,圆圈 i / 文档带信息点 / 资料卡；查看详情与回执,"16 logical: base64,d100 16,d125 20,d150 24,d200 32",MenuIconFor 返回 null，图标槽留空
+P2,Sort (suggested),EagleIcon_Sort.png + densities,optional,SetSort 排序子菜单,上下箭头加横线或 A→Z + 竖线，与 Layout 区分,"16 logical: base64,d100 16,d125 20,d150 24,d200 32",MenuIconFor 返回 null，图标槽留空
+P2,Density (suggested),EagleIcon_Density.png + densities,optional,SetDensity 缩略图大小子菜单,大小不同的网格方块/四宫格加放大镜，表达缩略图密度,"16 logical: base64,d100 16,d125 20,d150 24,d200 32",MenuIconFor 返回 null，图标槽留空
+P3,FormatFilter (optional) / reuse Filter,optional; can reuse Filter,optional,SetExtension 格式筛选子菜单,可直接复用 Filter，或带扩展名角标的漏斗,16 logical,无映射；当前留空
+P3,SelectFolder/ToggleFolder (reuse),optional; reuse FolderOpen/FolderClose,optional,查看此目录；展开/收起子目录,复用 FolderOpen / FolderClose，无需新画,16 logical,无映射；当前留空
+P3,Dismiss (optional),EagleIcon_Dismiss.png (optional),optional,清空搜索、清空目录筛选、标签移除（当前显示 × 文本）,细线圆角叉号，12–16px 可读,12–16 logical,目前是有意使用的文本符号，不是缺失资产

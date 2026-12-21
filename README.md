@@ -78,5 +78,11 @@ SHA-256：`8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`
 - [v0.6.0 发行说明](Documentation~/releases/v0.6.0.md)
 - [v0.6.0 安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)
 - [Unity 2022.3 GUI 主流程验收](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)
+- [Line-Rebuild-01 图标替换记录](Documentation~/acceptance/v0.6.0-line-rebuild-01-icons.md)
+- [待补图标请求表](Documentation~/development/missing-icons-request.md)
 - [安装、迁移与回退（开发者）](Documentation~/installation-and-migration.md)
 - [变更日志](CHANGELOG.md)
+
+## 图标与许可
+
+界面图标来自 AI Canvas Line 与项目自绘。第三方署名与使用要求见 [Third Party Notices](<Third Party Notices.md>)；不得把图标单独拆出作为图标集再分发。

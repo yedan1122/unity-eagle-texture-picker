@@ -1,5 +1,13 @@
 # 变更记录
 
+### 替换图标为 Line-Rebuild-01，并移除 EAGLE 原版路径图标（2026-12-21）
+
+- 用户提供 `Bridge-Line-v0.6.0.zip`（297,186 bytes，SHA-256 `f1c42fa2…38b68`），已替换 `Editor/UI/Icons/` 全部 **22 族 / 110 张** PNG；全部 110 个 `.meta` 与旧文件逐字节一致（GUID 和导入设置不变）。
+- 新来源：**AI Canvas Line 19 族 / 95 张**；项目自绘 3 族 / 15 张（BrandE、LibraryLogo、SidebarUntagged）。旧 EAGLE 原版路径重绘图已全部移除；旧 provenance 标为历史。`PickerIcons.cs` 改为新的来源注释。
+- 合规：根目录新增 `Third Party Notices.md`（保留 AI Canvas 的署名；不得单独作为图标集再分发）；README 增加图标与许可说明；新包内容和署名说明已记入 [Line-Rebuild-01 图标替换记录](Documentation~/acceptance/v0.6.0-line-rebuild-01-icons.md) 与 [图标审计 CSV](Documentation~/acceptance/evidence/v060-line-rebuild-01/Line-audit.csv)。
+- 验证：新图标 110/110 哈希、宽高与用户审计 CSV 一致，110/110 与旧图标不同；Unity 2022.3 重新导入后 22 个现有 PNG 族按 `EagleIcon_<Kind>_d100` 正常加载；透明像素为 `(0,0,0,0)` 的新格式与旧 “alpha=0 RGB≥100” 断言不同，已把该测试收窄为只检查 alpha≥16 的可见像素不得近黑。
+- 缺失：`PickerIconKind.Preview`（仍在菜单使用程序化眼睛回退）与 `PickerIconKind.More`（无调用）没有 PNG；另有 6 个菜单命令无图标映射。待第三方补图清单见 [missing-icons-request.md](Documentation~/development/missing-icons-request.md)。
+
 ### 统一发布页的中文特效工作流用语（2026-12-21 文案修订）
 
 - 用户反馈“试贴”等说法不符合日常 Unity 特效工作语境。经 BRB/ChatGPT 审阅，确认原稿混用了开发术语、宣传口语与制作习惯用语，整体改为更自然的中文产品说明，不以堆术语代替准确表达。
