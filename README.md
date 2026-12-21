@@ -1,5 +1,7 @@
 # Eagle Texture Bridge v0.6.0（Unity Editor）
 
+> **正式基线（2026-12-21）**：经用户验收确认，v0.6.0 已在 Unity 2022.3.62f2c1 与 2023.1.20f1c1 验收通过，并合并到 `main` 作为后续基线。2022.3 实机 GUI 主流程记录见 [v0.6.0-2022.3-gui-main-flow.md](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)。下文日期更早的“实现候选 / 2022.3 未验 / 不得标为…”是合并前历史状态。
+
 > **新用户使用演示（2026-12-20）**：1 分 29 秒实机视频，用「给一颗还没贴图的小球换蓝色能量纹理」演示找图、按颜色筛选、试贴、恢复、导入并应用与 Ctrl+Z 撤销；全片无底层技术术语。观看 [1600×900 MP4](Documentation~/demo/user-onboarding/EAGLE纹理工作台_新用户使用演示_1600x900.mp4)，字幕与源截图见 [user-onboarding](Documentation~/demo/user-onboarding/README.md)。
 
 面向 Unity 美术、特效与 TA 的纹理选用工作台：从材质贴图槽进入，或独立打开，在同一个窗口内完成「缩小范围 → 查看候选 → 技术检查 → 导入应用 → 核对回执」。素材库管理仍由本机 EAGLE 负责，本插件负责连接素材与当前 Unity 制作任务。

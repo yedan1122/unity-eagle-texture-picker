@@ -1,5 +1,12 @@
 # 变更记录
 
+### v0.6.0 正式基线：双版本验收确认并合并 `main`（2026-12-21）
+
+- 用户确认 Unity 2022.3 与 2023.1 验收通过；将 `feature/uitoolkit-workbench` 合并到 `main` 作为后续基线，创建 `v0.6.0` 标签。
+- Unity 2022.3.62f2c1 实机 GUI 主流程通过：`Particle` 搜索 7,709→780；选择 `Particle_Blood04`（`MGLN1FH13F2OU`, 128×128 PNG）；Fit 与 Alpha 预览；`_DetailMap`/`_BaseMap` 通道切换；点击 `apply-button` 得到 `Completed`、`applied=1/1`、新导入文件并写入克隆 Material；Undo 恢复原 `Trail_0004_tzj_c.png`；再次应用得到 `wasAlreadyImported=true` 的“已复用并应用”，再次 Undo 恢复；清空搜索回 7,709。全程 warning/error=0。
+- 2022.3 验收期间另修复并验证 `ITextEdition.placeholder` API 的编译保护（`8a2e9fa`）与 Material Inspector 标题栏原生 `HeaderItemDelegate` E 图标（`e290261`，旧 `EAGLE 贴图` 文字行隐藏）；随后解决 UPM 安装位置、默认 `Packages` 显示与标题栏图标样式。
+- 详细记录：[v0.6.0 Unity 2022.3 GUI 主流程验收](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)。测试用克隆材质、导入目录、workspace 均已清理/恢复；未写 EAGLE 标签。
+
 ### [PERF] 材质通道轮询与重 Size 排序优化（2026-12-21）
 
 - **4 Hz 材质指纹轮询**：旧路径在每次 `ComputeFingerprint` 中构建完整候选并为每个槽位执行 `FindObjectsByType<Renderer>` 统计使用情况；现按 Shader 实例缓存槽位描述，仅实时读取贴图引用/名称/尺寸，跳过与指纹变化无关的候选/渲染器扫描。真实 Unity、64渲染器/1材质、三对交替批次：单次中位 **0.6916→0.0053 ms（-99.23%，约130倍）**，p95 **2.2263→0.0102 ms（-99.54%）**；按4Hz折算空闲主线程占比估计0.277%→0.0021%。赋图/清除/Undo/Shader切换与切回测试通过，指纹长度331保持一致。
