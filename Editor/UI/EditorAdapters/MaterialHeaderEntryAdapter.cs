@@ -389,6 +389,7 @@ namespace Yedan.EagleTexturePicker
     internal static class MaterialHeaderEntryAdapter
     {
         public const string VerifiedUnityVersion = "2023.1.20f1c1";
+        private const string VerifiedUnity2022Version = "2022.3.62f2c1";
         private const string DelegateTypeName = "HeaderItemDelegate";
         private const string MethodsFieldName = "s_EditorHeaderItemsMethods";
         private const string DrawMethodName = "DrawEditorHeaderItems";
@@ -413,6 +414,11 @@ namespace Yedan.EagleTexturePicker
         private static string CurrentUnityVersion
         {
             get { return VersionProbe != null ? VersionProbe() : string.Empty; }
+        }
+
+        internal static bool IsSupportedUnityVersion(string version)
+        {
+            return version == VerifiedUnityVersion || version == VerifiedUnity2022Version;
         }
 
         static MaterialHeaderEntryAdapter()
@@ -440,9 +446,9 @@ namespace Yedan.EagleTexturePicker
         {
             if (_scheduled || _enabled || _disposed || _permanentFailure)
                 return;
-            if (CurrentUnityVersion != VerifiedUnityVersion)
+            if (!IsSupportedUnityVersion(CurrentUnityVersion))
             {
-                FailPermanent("停用：候选仅验证 Unity " + VerifiedUnityVersion +
+                FailPermanent("停用：候选仅验证 Unity " + VerifiedUnityVersion + " / " + VerifiedUnity2022Version +
                               "，当前为 " + CurrentUnityVersion + "；保留 Eagle 顶层与旧入口。");
                 return;
             }
@@ -536,9 +542,9 @@ namespace Yedan.EagleTexturePicker
         internal static bool ValidateContract(out string reason)
         {
             reason = string.Empty;
-            if (CurrentUnityVersion != VerifiedUnityVersion)
+            if (!IsSupportedUnityVersion(CurrentUnityVersion))
             {
-                reason = "Unity 版本不是已验证的 " + VerifiedUnityVersion + "。";
+                reason = "Unity 版本不是已验证的 " + VerifiedUnityVersion + " / " + VerifiedUnity2022Version + "。";
                 return false;
             }
             Type utility = typeof(EditorGUIUtility);

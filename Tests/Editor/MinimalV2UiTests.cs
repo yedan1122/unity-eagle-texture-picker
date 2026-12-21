@@ -1307,7 +1307,7 @@ namespace Yedan.EagleTexturePicker.Tests
             {
                 MaterialHeaderEntryAdapter.ResetForTests();
                 // Permanent version mismatch: stop and do not retry automatically.
-                MaterialHeaderEntryAdapter.VersionProbe = () => "2022.3.62f2c1";
+                MaterialHeaderEntryAdapter.VersionProbe = () => "2021.3.30f1";
                 field.SetValue(null, synthetic);
                 string reason;
                 Assert.IsFalse(MaterialHeaderEntryAdapter.TryEnable(out reason));
