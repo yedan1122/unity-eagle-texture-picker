@@ -445,6 +445,25 @@ namespace Yedan.EagleTexturePicker.Tests
         }
 
         [Test]
+        public void NativeWindowChrome_UsesSingle2022StyleRowWithoutLosingResizableWindowBorder()
+        {
+            const long observed2023FloatingStyle = 0x16CF0000L;
+            long frameless = PickerNativeWindowChrome.FramelessWindowStyle(observed2023FloatingStyle);
+            Assert.AreEqual(0L, frameless & PickerNativeWindowChrome.WsCaption,
+                "The redundant Windows 2023.1 caption bit must be removed.");
+            Assert.IsTrue(PickerNativeWindowChrome.IsFramelessStyle(frameless));
+            Assert.AreEqual(observed2023FloatingStyle & ~PickerNativeWindowChrome.WsCaption, frameless,
+                "Only WS_CAPTION is removed; no other window style bit is changed.");
+            Assert.AreNotEqual(0L, frameless & PickerNativeWindowChrome.WsThickFrame,
+                "The floating workbench remains resizable by its native border.");
+            Assert.AreEqual(frameless,
+                PickerNativeWindowChrome.FramelessWindowStyle(frameless),
+                "Polling/reapplying on an already frameless window is a no-op.");
+            Assert.IsFalse(PickerNativeWindowChrome.IsFramelessStyle(observed2023FloatingStyle),
+                "The raw Windows 2023.1 window still starts with its native caption.");
+        }
+
+        [Test]
         public void Branding_UsesEagleTextureBridgeAndTextureBridgeWindowTitle()
         {
             Assert.AreEqual("Eagle Texture Bridge", EagleTexturePickerWindow.ProductName,

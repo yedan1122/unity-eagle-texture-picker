@@ -33,6 +33,10 @@ namespace Yedan.EagleTexturePicker
         private bool _pendingClearTarget;
         private bool _closeSaveInProgress;
         private bool _closeApproved;
+#if UNITY_EDITOR_WIN && UNITY_2023_1_OR_NEWER
+        private IntPtr _nativeChromeHandle;
+        private double _nextNativeChromeCheckAt;
+#endif
 
         [MenuItem("Eagle/纹理选择器")]
         public static void OpenWindow()
@@ -173,7 +177,49 @@ namespace Yedan.EagleTexturePicker
             Texture2D brandIcon = PickerIcons.Get(PickerIconKind.BrandE, EditorGUIUtility.pixelsPerPoint);
             titleContent = new GUIContent(WindowTitle, brandIcon);
             minSize = new Vector2(WindowMinWidth, WindowMinHeight);
+#if UNITY_EDITOR_WIN && UNITY_2023_1_OR_NEWER
+            // Unity 2023.1 adds a native caption above Unity's own tab strip
+            // for floating Windows EditorWindows. Keep the 2022-style single
+            // dark title row by stripping only this window's WS_CAPTION.
+            _nativeChromeHandle = IntPtr.Zero;
+            _nextNativeChromeCheckAt = 0;
+            EditorApplication.update -= MaintainFramelessNativeChrome;
+            EditorApplication.update += MaintainFramelessNativeChrome;
+            EditorApplication.delayCall -= ApplyFramelessNativeChrome;
+            EditorApplication.delayCall += ApplyFramelessNativeChrome;
+#endif
         }
+
+#if UNITY_EDITOR_WIN && UNITY_2023_1_OR_NEWER
+        private void OnFocus()
+        {
+            ApplyFramelessNativeChrome();
+        }
+
+        private void ApplyFramelessNativeChrome()
+        {
+            if (this == null)
+                return;
+            IntPtr hwnd = PickerNativeWindowChrome.FindWorkbenchWindow(
+                WindowTitle, ref _nativeChromeHandle);
+            if (hwnd != IntPtr.Zero)
+                PickerNativeWindowChrome.StripNativeCaption(hwnd);
+        }
+
+        private void MaintainFramelessNativeChrome()
+        {
+            if (this == null)
+                return;
+            // Unity can recreate/reset the native container after a tab drag
+            // or maximize/restore. Check four times per second and reapply the
+            // frameless style to this plugin's window only when needed.
+            double now = EditorApplication.timeSinceStartup;
+            if (now < _nextNativeChromeCheckAt)
+                return;
+            _nextNativeChromeCheckAt = now + 0.25;
+            ApplyFramelessNativeChrome();
+        }
+#endif
 
         public void CreateGUI()
         {
@@ -251,6 +297,11 @@ namespace Yedan.EagleTexturePicker
 
         private void OnDisable()
         {
+#if UNITY_EDITOR_WIN && UNITY_2023_1_OR_NEWER
+            EditorApplication.update -= MaintainFramelessNativeChrome;
+            EditorApplication.delayCall -= ApplyFramelessNativeChrome;
+            _nativeChromeHandle = IntPtr.Zero;
+#endif
             CleanupPresentation();
         }
 

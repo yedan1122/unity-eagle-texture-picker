@@ -1,5 +1,10 @@
 # 变更记录
 
+### Windows / Unity 2023.1：移除浮动工作台重复的原生标题栏（2026-12-22）
+
+- **根因**：Unity 2023.1 起，Windows 上浮动的普通 EditorWindow 会新增一行 OS 原生标题栏（系统图标、窗口标题、最小化/最大化/关闭），而 Unity 自己的标签条（当前带 BrandE 图标、“Texture Bridge”、标签菜单）仍在其下，形成图1的红框重复标题栏；Unity 2022.3 使用单一深色标题/标签行，没有这行额外原生 caption。这是宿主版本差异，不是插件多画了一个标题控件。
+- **修复**：新增 `PickerNativeWindowChrome`（仅 `UNITY_EDITOR_WIN && UNITY_2023_1_OR_NEWER` 有效），只查找**当前 Unity 进程**里标题为 `Texture Bridge` 的 `UnityContainerWndClass` 顶层窗口（即本插件自己的工作台），从其 Win32 样式中仅移除 `WS_CAPTION`，保留 `WS_THICKFRAME` 与 Unity 标签条；不改 Unity 主窗口、其他面板、其他平台，也不在 Unity 2022.3 执行。由 `OnEnable`、`OnFocus` 与 4Hz 编辑器更新维护；若 Unity 在标签拖动/重建后恢复原生样式，自动重新移除。
+- **验证**：旧实测窗口样式 `0x16CF0000`（含 `0x00C00000` caption）→ `0x160F0000`，`WS_CAPTION` 已清除、`WS_THICKFRAME` 保留。刷新运行中的 Unity 2023.1.20f1c1 后，实拍工作台仅剩一行 Unity 深色标签栏：BrandE 图标 + `Texture Bridge` + 标签菜单，不再有系统立方图标/Windows 标题栏；与 2022.3 参考风格一致。手动模拟 Unity 把 caption 样式写回，900ms 内自动恢复无 caption 样式；Unity 标签条仍可拖动工作台，边框仍可缩放。新增 `NativeWindowChrome_UsesSingle2022StyleRowWithoutLosingResizableWindowBorder` 纯样式测试；真实 Unity 全套 **109 项 = 95 通过、14 跳过、0 失败**，接口桩0/0。
 ### v0.6.0 正式基线：双版本验收确认并合并 `main`（2026-12-21）
 
 - 用户确认 Unity 2022.3 与 2023.1 验收通过；将 `feature/uitoolkit-workbench` 合并到 `main` 作为后续基线，创建 `v0.6.0` 标签。
