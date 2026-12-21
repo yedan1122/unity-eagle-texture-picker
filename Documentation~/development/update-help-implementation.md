@@ -36,11 +36,17 @@
 
 `PickerToolLinks.SupportUrl` 当前为空。待作者提供真实支持页（建议爱发电）后只改这一处常量即可显示 `自愿支持作者` 按钮；不改变免费承诺，不做弹窗、不要求输入金额，不支持功能解锁。README/Release 的支持说明待链接后补。
 
-## 本轮未做/未决
+## P0 已落地（2026-12-21，后续）
 
-- **P0 未解**：仓库仍为 PRIVATE，无 LICENSE。匿名 GitHub API 实测返回 HTTP 404，当前自动/手动检查因此显示 `Failed`，更新图标隐藏；这是预期失败路径，不代表检查逻辑未运行。仓库公开或另建公开发行源前，不能给普通用户兑现“看到新版本”。
-- 没有一键安装、没有下载到磁盘、没有 SHA-256 本地校验、没有 UPM 重装/域重载/回滚。按方案需先完成 P0，再做 P3/P4 验证。
-- 未发布新 tag/Release；版本仍为 0.6.1。
+- 按用户选择：**主仓库公开**；项目自有源代码采用 **MIT License**（`LICENSE`、`package.json` 的 `license: MIT`、README 已同步），AI Canvas Line 图标明确不适用 MIT，仍按 `Third Party Notices.md` 的条款使用。
+- 支持页链接按用户选择**暂不启用**；`PickerToolLinks.SupportUrl` 仍为空，面板只显示免费使用与自愿支持文案。
+- 公开后核验：GitHub license API 返回 `MIT | LICENSE`；无认证的 Releases API 返回 HTTP **200**，最新 tag `v0.6.1`、draft=false、prerelease=false；Unity 内的真实检查从之前的 `Failed/http-404` 变为 **`UpToDate`、`当前已是最新版本 v0.6.1`、更新按钮隐藏**。
+- 之前私有仓库时捕获的 404 失败路径仍保留为 [失败态截图](../acceptance/evidence/v062-update-help/about-update-failed-private-repo.png) 与验证记录，作为“失败不误报最新”的证据。
+
+## 仍未做
+
+- 没有一键安装、没有下载到磁盘、没有 SHA-256 本地校验、没有 UPM 重装/域重载/回滚；这些是后续 P3/P4。
+- 没有发新 tag/Release，包版本仍为 0.6.1。当前公开发布的最新安装包仍未包含这轮“更新提醒/关于与帮助”代码；要交付给用户需另做下一版本。
 
 ## 验证
 
