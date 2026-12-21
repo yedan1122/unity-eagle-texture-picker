@@ -56,3 +56,9 @@
 - 关于面板实测宽 440、高 554，标题 `关于与帮助`，含 10 个按钮（检查/发行说明/说明/安装/反馈/仓库/许可/诊断/关闭等）；关闭后打开原布局菜单恢复宽 314，证明没有把 About 的 inline width 留在共享 popup 上。
 - 菜单：`Eagle/关于与帮助…` 返回 true 且 `IsAboutOpen=true`；`Eagle/检查更新…` 返回 true、打开面板并进入 Checking，随后真实请求返回 Failed/http-404。
 - `Tests/Editor/PickerUpdateAndToolInfoTests.cs` 新增 11 项：SemVer 数字比较/非法值、稳定版/草稿/预发布/缺资产过滤、没有校验依据不提示、GitHub 外链拒绝、24h 缓存新鲜度、来源中文名、诊断脱敏与失败不误报、HttpClient 404 不误报且不带 Authorization、有效 JSON 可用。已把测试编译为 netstandard2.1 并在当前 Unity 进程中逐项运行：**11/11 通过**；结果见 [unit-test-harness-result.txt](../acceptance/evidence/v062-update-help/unit-test-harness-result.txt)。
+
+## 帮助图标清晰度修复（2026-12-21，后续）
+
+- 用户反馈右上角 Info / 关于与帮助图标模糊。根因是按钮为 28×28，但 `Info` 是为菜单行设计的 16 逻辑像素图标：原实现把它直接设为 Button 的背景图并受 `.v2-toolbar-icon-button` 的 `scale-to-fit` 影响，16×16 被拉伸到 28×28。
+- 改为 UXML 在按钮内放 `v2-toolbar-help-icon` 16×16 子元素；按钮的 28×28 点击区不变，子元素 `picking-mode=Ignore`，背景图使用 `PickerIcons.Get(PickerIconKind.Info, pp)` 的对应密度（d100=16 / d125=20 / d150=24 / d200=32 物理像素）。不再用按钮文字占位 `?`，也不再设置 Button 自身背景图。
+- Unity 2022.3.62f2c1 运行态实测：按钮 resolved 28×28、子图 resolved 16×16、纹理 `EagleIcon_Info_d100` 16×16；重新截图与放大裁切见 `E:/DeedSeedWorkState/.research` 与 [help-icon-fixed-closeup.png](../acceptance/evidence/v062-update-help/help-icon-fixed-closeup.png)。编译 Console errors 0。

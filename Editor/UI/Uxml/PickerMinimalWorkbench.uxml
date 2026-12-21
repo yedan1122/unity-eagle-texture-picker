@@ -47,7 +47,9 @@
                             <ui:TextField name="v2-toolbar-search-input" class="v2-toolbar-search-input" value="" tooltip="搜索名称、ID、标签或备注；Enter 确认，Esc 退出" />
                             <ui:Button name="v2-toolbar-search-clear" class="v2-toolbar-search-clear is-hidden" text="×" tooltip="清空搜索" />
                         </ui:VisualElement>
-                        <ui:Button name="v2-toolbar-help" class="v2-toolbar-icon-button v2-toolbar-help" text="" tooltip="关于与帮助" />
+                        <ui:Button name="v2-toolbar-help" class="v2-toolbar-icon-button v2-toolbar-help" text="" tooltip="关于与帮助">
+                            <ui:VisualElement name="v2-toolbar-help-icon" class="v2-toolbar-help-icon" picking-mode="Ignore" />
+                        </ui:Button>
                         <ui:Button name="v2-toolbar-update" class="v2-toolbar-update is-hidden" text="" tooltip="">
                             <ui:VisualElement name="v2-toolbar-update-icon" class="v2-toolbar-update-icon" picking-mode="Ignore" />
                             <ui:Label name="v2-toolbar-update-label" class="v2-toolbar-update-label" text="" picking-mode="Ignore" />

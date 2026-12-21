@@ -184,6 +184,7 @@ namespace Yedan.EagleTexturePicker
         private readonly TextField _toolbarSearchInput;
         private readonly Button _toolbarSearchClear;
         private readonly Button _toolbarHelpButton;
+        private readonly VisualElement _toolbarHelpIcon;
         private readonly Button _toolbarUpdateButton;
         private readonly VisualElement _toolbarUpdateIcon;
         private readonly Label _toolbarUpdateLabel;
@@ -366,6 +367,7 @@ namespace Yedan.EagleTexturePicker
             _toolbarSearchInput = Required<TextField>(documentRoot, "v2-toolbar-search-input");
             _toolbarSearchClear = Required<Button>(documentRoot, "v2-toolbar-search-clear");
             _toolbarHelpButton = Required<Button>(documentRoot, "v2-toolbar-help");
+            _toolbarHelpIcon = Required<VisualElement>(documentRoot, "v2-toolbar-help-icon");
             _toolbarUpdateButton = Required<Button>(documentRoot, "v2-toolbar-update");
             _toolbarUpdateIcon = Required<VisualElement>(documentRoot, "v2-toolbar-update-icon");
             _toolbarUpdateLabel = Required<Label>(documentRoot, "v2-toolbar-update-label");
@@ -548,7 +550,16 @@ namespace Yedan.EagleTexturePicker
             SetActionIcon(_toolbarSearchButton, menuMagnifier, "⌕");
             if (menuMagnifier != null)
                 _menuFilterIcon.style.backgroundImage = new StyleBackground(menuMagnifier);
-            SetActionIcon(_toolbarHelpButton, PickerIcons.Get(PickerIconKind.Info, pp), "?");
+            // Info is authored as a 16-logical-pixel icon (the same size used
+            // in menu rows). The Help button has a 28px hit target; assigning
+            // that 16px texture directly to the Button background made Unity
+            // stretch it to 28px and visibly blur it. Put it inside a native
+            // 16px child and keep the selectable 28px parent.
+            Texture2D helpIcon = PickerIcons.Get(PickerIconKind.Info, pp);
+            if (helpIcon != null)
+                _toolbarHelpIcon.style.backgroundImage = new StyleBackground(helpIcon);
+            else
+                _toolbarHelpButton.text = "?";
             Texture2D updateIcon = PickerIcons.Get(PickerIconKind.Refresh, pp);
             if (updateIcon != null)
                 _toolbarUpdateIcon.style.backgroundImage = new StyleBackground(updateIcon);
