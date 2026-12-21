@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "com.yedan.eagle-texture-picker": {
+      "version": "file:E:/DeedSeedWorkState/release-artifacts/v0.6.1/EagleTextureBridge-0.6.1.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {}
+    }
+  }
+}

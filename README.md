@@ -6,7 +6,7 @@
 
 无需在 EAGLE 和 Unity 之间反复导出、导入和手动替换贴图。在 Unity 编辑器内即可浏览本机 EAGLE 素材库、查看贴图效果，并把选中的贴图应用到当前材质。
 
-当前版本：**v0.6.0**（Windows） · [下载安装包](../../releases/download/v0.6.0/EagleTextureBridge-0.6.0.tgz) · [发行说明](../../releases/tag/v0.6.0) · [开始使用](#开始使用)
+当前版本：**v0.6.1**（Windows） · [下载安装包](../../releases/download/v0.6.1/EagleTextureBridge-0.6.1.tgz) · [发行说明](../../releases/tag/v0.6.1) · [开始使用](#开始使用)
 
 ## 主要功能
 
@@ -29,15 +29,15 @@
 
 ## 安装
 
-**下载**：[EagleTextureBridge-0.6.0.tgz](../../releases/download/v0.6.0/EagleTextureBridge-0.6.0.tgz)（约 300 KB）· [SHA256SUMS.txt](../../releases/download/v0.6.0/SHA256SUMS.txt)
+**下载**：[EagleTextureBridge-0.6.1.tgz](../../releases/download/v0.6.1/EagleTextureBridge-0.6.1.tgz)（约 380 KB）· [SHA256SUMS.txt](../../releases/download/v0.6.1/SHA256SUMS.txt)
 
-SHA-256：`8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`
+SHA-256：`5dd18e5ae01b8239ec1937e9121070e4556086c9e0073d797527ea693cc48d2b`
 
 下载后按下面步骤安装：
 
 1. 打开 Unity 的 **Window → Package Manager**。
 2. 点击左上角 **+** → **Install package from tarball…**。
-3. 选择下载的 `EagleTextureBridge-0.6.0.tgz`，等待导入和编译完成。
+3. 选择下载的 `EagleTextureBridge-0.6.1.tgz`，等待导入和编译完成。
 4. 选中需要更换贴图的 Material，点击 Inspector 标题区域的 **E 图标**；也可以通过菜单 **Eagle → 纹理选择器** 打开独立浏览窗口。
 
 ## 开始使用
@@ -77,6 +77,8 @@ SHA-256：`8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`
 - [v0.6.0 验收记录](Documentation~/acceptance/v0.6.0-acceptance.md)
 - [v0.6.0 发行说明](Documentation~/releases/v0.6.0.md)
 - [v0.6.0 安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)
+- [v0.6.1 发行说明](Documentation~/releases/v0.6.1.md)
+- [v0.6.1 安装包验收](Documentation~/acceptance/v0.6.1-tarball-release.md)
 - [Unity 2022.3 GUI 主流程验收](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)
 - [Line-Rebuild-01 图标替换记录](Documentation~/acceptance/v0.6.0-line-rebuild-01-icons.md)
 - [Line-Rebuild-02 图标补充记录](Documentation~/acceptance/v0.6.0-line-rebuild-02-icons.md)

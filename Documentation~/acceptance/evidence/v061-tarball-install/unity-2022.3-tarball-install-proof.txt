@@ -1,0 +1,5 @@
+assembly=Yedan.EagleTexturePicker.Editor 0.0.0.0
+type=Yedan.EagleTexturePicker.EagleTexturePickerWindow
+annotations=Yedan.EagleTexturePicker.Annotations
+package=com.yedan.eagle-texture-picker version=0.6.1 source=LocalTarball resolvedPath=E:\DeedSeedWorkState\v061-tgz-verify-2022\Library\PackageCache\com.yedan.eagle-texture-picker@5cbfbf3d087f
+executeMenuItem=True windowInstances=1

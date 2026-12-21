@@ -1,5 +1,10 @@
 # 变更记录
 
+## v0.6.1 — 2026-12-21
+
+- 发布 `EagleTextureBridge-0.6.1.tgz`（385,136 bytes，SHA-256 `5dd18e5ae01b8239ec1937e9121070e4556086c9e0073d797527ea693cc48d2b`）：包含全部 26 族 / 130 张图标、104 个密度变体和 `Third Party Notices.md`；已在 Unity 2022.3.62f2c1 隔离新工程中安装通过。详见 [v0.6.1 发行说明](Documentation~/releases/v0.6.1.md) 与 [安装包验收](Documentation~/acceptance/v0.6.1-tarball-release.md)。
+- 本版包含下面两条图标替换与补充；`package.json` 版本已从 `0.6.0` 升为 `0.6.1`。`v0.6.0` 的旧图标安装包不再作为当前下载。
+
 ### 接入 Line-Rebuild-02，补齐 Preview / Info / Sort / Density（2026-12-21）
 
 - 用户提供 `Bridge-Line-02.zip`（54,042 bytes，SHA-256 `c626d5f6…6e5d4`）；新增 **4 族 / 20 张 PNG** 和 20 个 `.meta`。图标总数现为 **26 族 / 130 张 PNG**。
