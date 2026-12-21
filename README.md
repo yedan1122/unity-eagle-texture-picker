@@ -89,4 +89,4 @@ SHA-256：`5dd18e5ae01b8239ec1937e9121070e4556086c9e0073d797527ea693cc48d2b`
 
 ## 图标与许可
 
-界面图标来自 AI Canvas Line 与项目自绘。第三方署名与使用要求见 [Third Party Notices](<Third Party Notices.md>)；不得把图标单独拆出作为图标集再分发。
+项目自有源代码采用 [MIT License](LICENSE)。界面图标来自 AI Canvas Line 与项目自绘；AI Canvas Line 图标不适用 MIT，其署名与使用要求见 [Third Party Notices](<Third Party Notices.md>)，不得把图标单独拆出作为图标集再分发。

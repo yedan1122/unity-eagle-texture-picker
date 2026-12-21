@@ -2,6 +2,7 @@
   "name": "com.yedan.eagle-texture-picker",
   "version": "0.6.1",
   "displayName": "Eagle Texture Bridge",
+  "license": "MIT",
   "description": "Eagle Texture Bridge：基于 UI Toolkit 的 EAGLE 纹理桥接工作台，在 Unity 材质通道与 EAGLE 素材库之间浏览、实时预览纹理，并以来源校验与 Undo 完成正式导入和应用。",
   "unity": "2022.3",
   "keywords": [
