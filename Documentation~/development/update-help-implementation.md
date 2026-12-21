@@ -62,3 +62,14 @@
 - 用户反馈右上角 Info / 关于与帮助图标模糊。根因是按钮为 28×28，但 `Info` 是为菜单行设计的 16 逻辑像素图标：原实现把它直接设为 Button 的背景图并受 `.v2-toolbar-icon-button` 的 `scale-to-fit` 影响，16×16 被拉伸到 28×28。
 - 改为 UXML 在按钮内放 `v2-toolbar-help-icon` 16×16 子元素；按钮的 28×28 点击区不变，子元素 `picking-mode=Ignore`，背景图使用 `PickerIcons.Get(PickerIconKind.Info, pp)` 的对应密度（d100=16 / d125=20 / d150=24 / d200=32 物理像素）。不再用按钮文字占位 `?`，也不再设置 Button 自身背景图。
 - Unity 2022.3.62f2c1 运行态实测：按钮 resolved 28×28、子图 resolved 16×16、纹理 `EagleIcon_Info_d100` 16×16；重新截图与放大裁切见 `E:/DeedSeedWorkState/.research` 与 [help-icon-fixed-closeup.png](../acceptance/evidence/v062-update-help/help-icon-fixed-closeup.png)。编译 Console errors 0。
+
+## 顶部工具栏右侧图标尺寸对齐（2026-12-21，后续）
+
+- 用户指出右侧图标尺寸不匹配且当前过大。检查得到：排列（`Layout`）、筛选（`Filter`）、搜索（`Search`）的 d100 栅格是 28×28，旧实现按 28px 填满 Button；帮助 `Info` 的 d100 是 16×16。两者视觉大小相差明显。
+- 统一方案：四个按钮都保留 **28×28** 的点击区，图标都放入 **16×16** 的 `v2-toolbar-icon-glyph` 子元素并居中（`justify-content: center; align-items: center`）。三个旧 28px 图标改用 d200 的 **56×56** 源图缩放绘制到 16px，避免把 28px 直接当 16px 或把 28px 放大。搜索按钮仍保留 `#F7F8F8` 白色 tint。
+- Unity 2022.3.62f2c1 运行态实测（1× DPI）：
+  - 排列：Button 28×28，glyph 16×16，`EagleIcon_Layout_d200` 56×56
+  - 筛选：Button 28×28，glyph 16×16，`EagleIcon_Filter_d200` 56×56
+  - 搜索：Button 28×28，glyph 16×16，`EagleIcon_Search_d200` 56×56
+  - 帮助：Button 28×28，glyph 16×16，`EagleIcon_Info_d100` 16×16
+- 截图见 [toolbar-glyph-matched-topbar.png](../acceptance/evidence/v062-update-help/toolbar-glyph-matched-topbar.png) 与 [toolbar-glyph-matched-workbench.png](../acceptance/evidence/v062-update-help/toolbar-glyph-matched-workbench.png)。

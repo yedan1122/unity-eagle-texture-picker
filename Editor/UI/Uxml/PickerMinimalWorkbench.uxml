@@ -38,17 +38,23 @@
                             <ui:Button name="v2-density-plus" class="v2-density-step" text="" tooltip="放大一档" />
                         </ui:VisualElement>
                         <ui:VisualElement name="v2-toolbar-spacer" class="v2-toolbar-spacer" />
-                        <ui:Button name="v2-toolbar-sort" class="v2-toolbar-icon-button" text="" tooltip="排列方式：布局、排序方向与显示选项" />
-                        <ui:Button name="v2-toolbar-filter" class="v2-toolbar-icon-button" text="" tooltip="筛选工具（Ctrl+Shift+F）" />
+                        <ui:Button name="v2-toolbar-sort" class="v2-toolbar-icon-button" text="" tooltip="排列方式：布局、排序方向与显示选项">
+                            <ui:VisualElement name="v2-toolbar-sort-icon" class="v2-toolbar-icon-glyph" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="v2-toolbar-filter" class="v2-toolbar-icon-button" text="" tooltip="筛选工具（Ctrl+Shift+F）">
+                            <ui:VisualElement name="v2-toolbar-filter-icon" class="v2-toolbar-icon-glyph" picking-mode="Ignore" />
+                        </ui:Button>
                         <ui:VisualElement name="v2-toolbar-search-box" class="v2-toolbar-search-box">
-                            <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button v2-toolbar-search-icon" text="" tooltip="搜索素材（Ctrl+F）" />
+                            <ui:Button name="v2-toolbar-search" class="v2-toolbar-icon-button v2-toolbar-search-icon" text="" tooltip="搜索素材（Ctrl+F）">
+                                <ui:VisualElement name="v2-toolbar-search-glyph" class="v2-toolbar-icon-glyph" picking-mode="Ignore" />
+                            </ui:Button>
                             <ui:Label name="v2-toolbar-search-caret" class="v2-toolbar-search-caret" text="⌄" picking-mode="Ignore" />
                             <ui:Label name="v2-toolbar-search-hint" class="v2-toolbar-search-hint" text="搜索" picking-mode="Ignore" />
                             <ui:TextField name="v2-toolbar-search-input" class="v2-toolbar-search-input" value="" tooltip="搜索名称、ID、标签或备注；Enter 确认，Esc 退出" />
                             <ui:Button name="v2-toolbar-search-clear" class="v2-toolbar-search-clear is-hidden" text="×" tooltip="清空搜索" />
                         </ui:VisualElement>
                         <ui:Button name="v2-toolbar-help" class="v2-toolbar-icon-button v2-toolbar-help" text="" tooltip="关于与帮助">
-                            <ui:VisualElement name="v2-toolbar-help-icon" class="v2-toolbar-help-icon" picking-mode="Ignore" />
+                            <ui:VisualElement name="v2-toolbar-help-icon" class="v2-toolbar-icon-glyph" picking-mode="Ignore" />
                         </ui:Button>
                         <ui:Button name="v2-toolbar-update" class="v2-toolbar-update is-hidden" text="" tooltip="">
                             <ui:VisualElement name="v2-toolbar-update-icon" class="v2-toolbar-update-icon" picking-mode="Ignore" />

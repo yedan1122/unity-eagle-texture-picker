@@ -167,7 +167,9 @@ namespace Yedan.EagleTexturePicker
         private VisualElement _verticalDividerGlow;
         private VisualElement _inspectorDividerGlow;
         private readonly Button _toolbarSortButton;
+        private readonly VisualElement _toolbarSortIcon;
         private readonly Button _toolbarFilterButton;
+        private readonly VisualElement _toolbarFilterIcon;
         private readonly VisualElement _filterBar;
         private readonly Button _filterConditionColor;
         private readonly Button _filterConditionTag;
@@ -178,6 +180,7 @@ namespace Yedan.EagleTexturePicker
         private readonly Button _filterBarClear;
         private bool _filterBarOpen;
         private readonly Button _toolbarSearchButton;
+        private readonly VisualElement _toolbarSearchIcon;
         private readonly VisualElement _toolbarSearchBox;
         private readonly Label _toolbarSearchCaret;
         private readonly Label _toolbarSearchHint;
@@ -351,7 +354,9 @@ namespace Yedan.EagleTexturePicker
             _densityKnob = Required<VisualElement>(documentRoot, "v2-density-knob");
             _densityTrack = Required<VisualElement>(documentRoot, "v2-density-track");
             _toolbarSortButton = Required<Button>(documentRoot, "v2-toolbar-sort");
+            _toolbarSortIcon = Required<VisualElement>(documentRoot, "v2-toolbar-sort-icon");
             _toolbarFilterButton = Required<Button>(documentRoot, "v2-toolbar-filter");
+            _toolbarFilterIcon = Required<VisualElement>(documentRoot, "v2-toolbar-filter-icon");
             _filterBar = Required<VisualElement>(documentRoot, "v2-filter-bar");
             _filterConditionColor = Required<Button>(documentRoot, "v2-filter-condition-color");
             _filterConditionTag = Required<Button>(documentRoot, "v2-filter-condition-tag");
@@ -361,6 +366,7 @@ namespace Yedan.EagleTexturePicker
             _filterConditionRating = Required<Button>(documentRoot, "v2-filter-condition-rating");
             _filterBarClear = Required<Button>(documentRoot, "v2-filter-bar-clear");
             _toolbarSearchButton = Required<Button>(documentRoot, "v2-toolbar-search");
+            _toolbarSearchIcon = Required<VisualElement>(documentRoot, "v2-toolbar-search-glyph");
             _toolbarSearchBox = Required<VisualElement>(documentRoot, "v2-toolbar-search-box");
             _toolbarSearchCaret = Required<Label>(documentRoot, "v2-toolbar-search-caret");
             _toolbarSearchHint = Required<Label>(documentRoot, "v2-toolbar-search-hint");
@@ -546,26 +552,30 @@ namespace Yedan.EagleTexturePicker
         private void ApplyBottomBarIcons()
         {
             float pp = EditorGUIUtility.pixelsPerPoint;
+            // The toolbar keeps a 28px click target but the glyph itself is
+            // 16 logical pixels, matching Help. Their d100 rasters are 28px
+            // because these buttons were previously drawn at that size; use
+            // the 56px d200 raster for the 16px child so the strokes stay crisp.
+            float toolbarGlyphPp = Mathf.Max(2f, pp);
             Texture2D menuMagnifier = PickerIcons.Get(PickerIconKind.Search, pp);
-            SetActionIcon(_toolbarSearchButton, menuMagnifier, "⌕");
+            SetGlyphIcon(_toolbarSearchButton, _toolbarSearchIcon,
+                PickerIcons.Get(PickerIconKind.Search, toolbarGlyphPp), "⌕");
             if (menuMagnifier != null)
                 _menuFilterIcon.style.backgroundImage = new StyleBackground(menuMagnifier);
-            // Info is authored as a 16-logical-pixel icon (the same size used
-            // in menu rows). The Help button has a 28px hit target; assigning
-            // that 16px texture directly to the Button background made Unity
-            // stretch it to 28px and visibly blur it. Put it inside a native
-            // 16px child and keep the selectable 28px parent.
+            // Info is authored as a 16-logical-pixel icon. The button has a
+            // 28px hit target; assigning it directly to the Button background
+            // made Unity stretch it to 28px and visibly blur it. Keep a native
+            // 16px child and the selectable 28px parent.
             Texture2D helpIcon = PickerIcons.Get(PickerIconKind.Info, pp);
-            if (helpIcon != null)
-                _toolbarHelpIcon.style.backgroundImage = new StyleBackground(helpIcon);
-            else
-                _toolbarHelpButton.text = "?";
+            SetGlyphIcon(_toolbarHelpButton, _toolbarHelpIcon, helpIcon, "?");
             Texture2D updateIcon = PickerIcons.Get(PickerIconKind.Refresh, pp);
             if (updateIcon != null)
                 _toolbarUpdateIcon.style.backgroundImage = new StyleBackground(updateIcon);
-            SetActionIcon(_toolbarSortButton, PickerIcons.Get(PickerIconKind.Layout, pp), "▦");
+            SetGlyphIcon(_toolbarSortButton, _toolbarSortIcon,
+                PickerIcons.Get(PickerIconKind.Layout, toolbarGlyphPp), "▦");
             Texture2D funnelIcon = PickerIcons.Get(PickerIconKind.Filter, pp);
-            SetActionIcon(_toolbarFilterButton, funnelIcon, "▽");
+            SetGlyphIcon(_toolbarFilterButton, _toolbarFilterIcon,
+                PickerIcons.Get(PickerIconKind.Filter, toolbarGlyphPp), "▽");
             if (funnelIcon != null)
                 _railFilterIcon.style.backgroundImage = new StyleBackground(funnelIcon);
             Texture2D addIcon = PickerIcons.Get(PickerIconKind.Add, pp);
@@ -599,6 +609,19 @@ namespace Yedan.EagleTexturePicker
             {
                 button.text = string.Empty;
                 button.style.backgroundImage = new StyleBackground(icon);
+            }
+            else
+                button.text = fallbackGlyph;
+        }
+
+        private static void SetGlyphIcon(
+            Button button, VisualElement glyph, Texture2D icon, string fallbackGlyph)
+        {
+            glyph.style.display = icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (icon != null)
+            {
+                button.text = string.Empty;
+                glyph.style.backgroundImage = new StyleBackground(icon);
             }
             else
                 button.text = fallbackGlyph;
