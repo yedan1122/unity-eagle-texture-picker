@@ -1,5 +1,12 @@
 # 变更记录
 
+### 发布首个下载安装包 EagleTextureBridge-0.6.0.tgz（2026-12-21）
+
+- 从 v0.6.0 代码制作干净的 UPM tarball：只包含 `package.json`、`Editor/`、`Runtime/` 及对应 `.meta`，共 **340 个文件**、1,630,699 bytes（压缩前），不包含 `Tests/`、`Tools~/`、`Documentation~/`、`Documents/`、截图或 `.git/`。
+- 发布产物：`EagleTextureBridge-0.6.0.tgz`，**307,498 bytes**，SHA-256 `8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`；附 `SHA256SUMS.txt`。
+- 在全新 Unity **2022.3.62f2c1** 空工程中通过 `.tgz` 参考实际安装：`packages-lock.json` 为 `local-tarball`，`PackageInfo.source=LocalTarball`、version=0.6.0，Editor/Annotations 程序集加载，`Eagle/纹理选择器` 菜单创建 1 个窗口实例，退出码 0、0 个编译错误/警告。详见[安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)。
+- 本机未安装 Unity 2023.1.20f1c1，未重复做 `.tgz` 的 2023.1 安装复验；2023.1 的 v0.6.0 验收仍为同一源码的本地 UPM 目录验证。README 顶部与安装区已换成实际 Release 下载链接与 SHA-256。
+
 ### GitHub 首页改为面向普通用户的发布页（2026-12-21）
 
 - README 从约 1.2 万字的开发验收档案，重写为面向 Unity 美术、特效与 TA 的大白话首页：首屏说明用途、适用环境、下载与安装路径，只保留普通用户会问的功能、使用步骤、常用按键、限制与反馈入口。

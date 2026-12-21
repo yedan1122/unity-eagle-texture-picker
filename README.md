@@ -4,7 +4,7 @@
 
 面向 Unity 美术、特效与 TA 的纹理选择工具。不用先把图片从 EAGLE 导出来再拖进工程——在一个窗口里就能找图、看效果，并应用到当前材质。
 
-当前版本：**v0.6.0**（Windows） · [下载与安装](#安装) · [开始使用](#开始使用)
+当前版本：**v0.6.0**（Windows） · [下载安装包](../../releases/download/v0.6.0/EagleTextureBridge-0.6.0.tgz) · [发行说明](../../releases/tag/v0.6.0) · [开始使用](#开始使用)
 
 ## 它能做什么
 
@@ -27,14 +27,16 @@
 
 ## 安装
 
-**下载**：前往 [Releases](../../releases) 下载 `EagleTextureBridge-0.6.0.tgz`。首个安装包发布后，按下面步骤安装：
+**下载**：[EagleTextureBridge-0.6.0.tgz](../../releases/download/v0.6.0/EagleTextureBridge-0.6.0.tgz)（约 300 KB）· [SHA256SUMS.txt](../../releases/download/v0.6.0/SHA256SUMS.txt)
+
+SHA-256：`8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`
+
+下载后按下面步骤安装：
 
 1. 打开 Unity 的 **Window → Package Manager**。
 2. 点击左上角 **+** → **Install package from tarball…**。
 3. 选择下载的 `EagleTextureBridge-0.6.0.tgz`，等待导入和编译完成。
 4. 选中带贴图的 Material，点击 Inspector 标题区域的 **E 图标**；也可以从菜单 **Eagle → 纹理选择器** 打开独立浏览窗口。
-
-> 目前首个安装包还未上传到 Releases 页面。
 
 ## 开始使用
 
@@ -71,6 +73,8 @@
 以下资料包含工程实现、验收细节和历史记录，面向开发者与验收同事：
 
 - [v0.6.0 验收记录（历史与最终说明）](Documentation~/acceptance/v0.6.0-acceptance.md)
+- [v0.6.0 发行说明](Documentation~/releases/v0.6.0.md)
+- [v0.6.0 安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)
 - [Unity 2022.3 GUI 主流程验收](Documentation~/acceptance/v0.6.0-2022.3-gui-main-flow.md)
 - [安装、迁移与回退（开发者）](Documentation~/installation-and-migration.md)
 - [变更日志](CHANGELOG.md)
