@@ -353,14 +353,18 @@ namespace Yedan.EagleTexturePicker
             _toolbarSearchHint = Required<Label>(documentRoot, "v2-toolbar-search-hint");
             _toolbarSearchInput = Required<TextField>(documentRoot, "v2-toolbar-search-input");
             _toolbarSearchClear = Required<Button>(documentRoot, "v2-toolbar-search-clear");
+#if UNITY_2023_1_OR_NEWER
             _toolbarSearchInput.textEdition.placeholder = "搜索";
+#endif
             _toolbarBackButton = Required<Button>(documentRoot, "v2-toolbar-back");
             _toolbarForwardButton = Required<Button>(documentRoot, "v2-toolbar-forward");
             _categoryHost = Required<VisualElement>(documentRoot, "v2-category-host");
             _railFilterButton = Required<Button>(documentRoot, "v2-rail-filter-button");
             _railFilterIcon = Required<VisualElement>(documentRoot, "v2-rail-filter-icon");
             _railFilterInput = Required<TextField>(documentRoot, "v2-rail-filter-input");
+#if UNITY_2023_1_OR_NEWER
             _railFilterInput.textEdition.placeholder = "筛选";
+#endif
             _railFilterClear = Required<Button>(documentRoot, "v2-rail-filter-clear");
             _categoryScroll = Required<ScrollView>(documentRoot, "v2-category-scroll");
 
@@ -1762,7 +1766,9 @@ namespace Yedan.EagleTexturePicker
             _popupItems.Add(grid);
             var hexField = new TextField();
             hexField.AddToClassList("v2-filter-color-hex");
+#if UNITY_2023_1_OR_NEWER
             hexField.textEdition.placeholder = "#RRGGBB";
+#endif
             hexField.SetValueWithoutNotify(_controller.ColorHex ?? string.Empty);
             hexField.RegisterCallback<KeyDownEvent>(evt =>
             {
