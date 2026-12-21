@@ -293,6 +293,7 @@ namespace UnityEngine
             set { s_DataPath = value; }
         }
         public static string productName { get { return "EagleStubProject"; } }
+        public static bool isBatchMode { get; set; } = false;
     }
 
     public enum GraphicsDeviceType
@@ -304,6 +305,7 @@ namespace UnityEngine
     public static class SystemInfo
     {
         public static GraphicsDeviceType graphicsDeviceType { get; set; } = GraphicsDeviceType.Null;
+        public static string operatingSystem { get { return "Windows"; } }
     }
 
     public static class Debug

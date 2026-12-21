@@ -1,10 +1,69 @@
 # 变更记录
 
+### 更新当前分支到最新 main / v0.6.1（2026-12-22）
+
+- 用户反馈“当前版本不是最新的”后核对：`feature/uitoolkit-workbench` 此前停在 `v0.6.0`（`c28fa9b`）加一条本机标题栏修复，而 `main` 已到 `v0.6.1`/`7383bda`，领先 14 个提交：包含 Line-Rebuild-01/02 全部新图标（26 族/104 密度）、许可证与发布包说明、更新提醒/关于与帮助/诊断信息、工具栏 16px glyph 对齐等。并行修改的旧标题栏修复未丢失。
+- 已将最新 `main` 合并到当前分支并保留 `PickerNativeWindowChrome`：解决 `CHANGELOG.md` 与 `EagleTexturePickerWindow.cs` 的字段冲突（同时保留 `_pendingAboutPanel/_pendingUpdateCheck` 与 Windows 2023 无 caption 字段/生命周期），其他最新文件自动合并；`package.json` 现为 **0.6.1**、`license: MIT`。未强制推送，保留现有提交历史。
+- 同步补齐本地接口桩的 `UnityEditor.PackageManager`、`SystemInfo.operatingSystem`、`EditorGUIUtility.systemCopyBuffer`、`Application.isBatchMode`，接口桩 **0 警告 / 0 错误**。
+- 真实 Unity 2023.1.20f1c1 全套（含最新图标、更新/About/Help、诊断与旧有 UI/性能/原生标题栏测试）：**120 项 = 106 通过、14 跳过、0 失败**。运行中的 `TA_Work` 已重载新代码：About 面板实际显示 `Eagle Texture Bridge v0.6.1 · UPM 本地文件夹`、`已是最新版本 v0.6.1`；同时保持单行无原生 caption 的标题栏。
+
 ### Windows / Unity 2023.1：移除浮动工作台重复的原生标题栏（2026-12-22）
 
 - **根因**：Unity 2023.1 起，Windows 上浮动的普通 EditorWindow 会新增一行 OS 原生标题栏（系统图标、窗口标题、最小化/最大化/关闭），而 Unity 自己的标签条（当前带 BrandE 图标、“Texture Bridge”、标签菜单）仍在其下，形成图1的红框重复标题栏；Unity 2022.3 使用单一深色标题/标签行，没有这行额外原生 caption。这是宿主版本差异，不是插件多画了一个标题控件。
 - **修复**：新增 `PickerNativeWindowChrome`（仅 `UNITY_EDITOR_WIN && UNITY_2023_1_OR_NEWER` 有效），只查找**当前 Unity 进程**里标题为 `Texture Bridge` 的 `UnityContainerWndClass` 顶层窗口（即本插件自己的工作台），从其 Win32 样式中仅移除 `WS_CAPTION`，保留 `WS_THICKFRAME` 与 Unity 标签条；不改 Unity 主窗口、其他面板、其他平台，也不在 Unity 2022.3 执行。由 `OnEnable`、`OnFocus` 与 4Hz 编辑器更新维护；若 Unity 在标签拖动/重建后恢复原生样式，自动重新移除。
 - **验证**：旧实测窗口样式 `0x16CF0000`（含 `0x00C00000` caption）→ `0x160F0000`，`WS_CAPTION` 已清除、`WS_THICKFRAME` 保留。刷新运行中的 Unity 2023.1.20f1c1 后，实拍工作台仅剩一行 Unity 深色标签栏：BrandE 图标 + `Texture Bridge` + 标签菜单，不再有系统立方图标/Windows 标题栏；与 2022.3 参考风格一致。手动模拟 Unity 把 caption 样式写回，900ms 内自动恢复无 caption 样式；Unity 标签条仍可拖动工作台，边框仍可缩放。新增 `NativeWindowChrome_UsesSingle2022StyleRowWithoutLosingResizableWindowBorder` 纯样式测试；真实 Unity 全套 **109 项 = 95 通过、14 跳过、0 失败**，接口桩0/0。
+
+## 未发版 — 更新提醒、关于与帮助与诊断信息（2026-12-21）
+
+- 关于与帮助最小改版（按 BRB 分析）：标题缩至18px；更新状态/详情/操作精简并保留固定占位，四种状态实测均为440×440；五个帮助入口改为无边框文字行+右箭头（后两项弱化）；诊断信息默认折叠，展开才显示说明与复制诊断；三行支持声明压缩成一行；底部关闭按钮移到弹窗内部右上角24×24 `×`，面板按实际高度居中。操作均保留，无新增功能或上传。验证见 [关于与帮助最小改版验证](Documentation~/acceptance/evidence/v062-about-redesign/verification.txt)。
+- 清晰度修复：顶部 `关于与帮助` 不能把原本用于 16px 菜单的 Info 图直接设为 28px Button 背景再 stretch-to-fit（会把 16px 放大成 28px 并明显发虚）。改为 28px 按钮内的原生 16px 图标子元素，仍使用 `PickerIcons.Get(Info, pp)` 的 d100/d125/d150/d200 对应密度；实测按钮 28×28、图标 16×16、纹理 `EagleIcon_Info_d100` 16×16。
+- 工具栏尺寸对齐：右侧排列、筛选、搜索三个 28px 旧图标也改为 28×28 点击区内的 16×16 glyph，与帮助图标视觉大小一致；这三个图标改用 `d200` 56px 源图下采样到 16px，避免直接显示 28px 或低清缩小。实测四者按钮均 28×28、glyph 均 16×16，纹理分别为 Layout/Search/Filter d200 56×56 与 Info d100 16×16。
+- P0 后续：按用户选择，主仓库已公开，项目自有源代码改为 [MIT License](LICENSE)（`package.json` 同步 `license: MIT`）；AI Canvas Line 图标不适用 MIT，仍按 `Third Party Notices.md`。捐赠入口按选择暂不启用。公开后匿名 Releases API HTTP 200，Unity 更新检查为 `UpToDate / 当前已是最新版本 v0.6.1`；公开前的私有仓库 404 失败路径仍留档。
+- 窗口内容区顶部工具栏最右端新增常驻「关于与帮助」入口；仅在确认有兼容的正式新版时显示蓝色更新按钮（`更新 vX.Y.Z`），无更新、检查中、失败时完全隐藏。没有修改 Unity 原生标题栏。
+- 关于面板包含当前版本与安装来源、版本检查状态、手动检查、发行说明与下载入口、使用说明、安装迁移、问题反馈、GitHub 仓库、第三方许可、脱敏诊断信息复制和免费使用 / 自愿支持文案。新加 Unity 菜单 `Eagle/关于与帮助…` 与 `Eagle/检查更新…`。
+- 更新检查读取公开 GitHub Releases：过滤 draft/prerelease、按 SemVer 比较、要求正式安装包及校验依据、只接受本仓库的 release 链接；24 小时缓存、失败不误报最新。不自动下载或安装；公开前私有仓库实测 HTTP 404 时隐藏更新按钮。
+- 实现与验证见 [更新提醒与关于帮助实现记录](Documentation~/development/update-help-implementation.md)；测试见 `Tests/Editor/PickerUpdateAndToolInfoTests.cs`。
+
+## v0.6.1 — 2026-12-21
+
+- 发布 `EagleTextureBridge-0.6.1.tgz`（385,136 bytes，SHA-256 `5dd18e5ae01b8239ec1937e9121070e4556086c9e0073d797527ea693cc48d2b`）：包含全部 26 族 / 130 张图标、104 个密度变体和 `Third Party Notices.md`；已在 Unity 2022.3.62f2c1 隔离新工程中安装通过。详见 [v0.6.1 发行说明](Documentation~/releases/v0.6.1.md) 与 [安装包验收](Documentation~/acceptance/v0.6.1-tarball-release.md)。
+- 本版包含下面两条图标替换与补充；`package.json` 版本已从 `0.6.0` 升为 `0.6.1`。`v0.6.0` 的旧图标安装包不再作为当前下载。
+
+### 接入 Line-Rebuild-02，补齐 Preview / Info / Sort / Density（2026-12-21）
+
+- 用户提供 `Bridge-Line-02.zip`（54,042 bytes，SHA-256 `c626d5f6…6e5d4`）；新增 **4 族 / 20 张 PNG** 和 20 个 `.meta`。图标总数现为 **26 族 / 130 张 PNG**。
+- `PickerIconKind` 新增 `Info`、`Sort`、`Density`；`MenuIconFor` 现在把 `Preview` 用于预览及“显示通道与背景”，`Info` 用于「详情与回执…」，`Sort` 用于“排序”子菜单及排序项，`Density` 用于“缩略图”子菜单，`Filter` 用于格式筛选。`Preview` 不再使用程序化回退。
+- 来源：Preview / Info / Sort 为 AI Canvas Line（各附来源链接）；Density 为项目原创。已把补充包的 credits 追加到 `Third Party Notices.md`，并记录 `Line-02-SHA256SUMS.txt` 41/41 通过、20 PNG 的 RGBA/尺寸/可见像素检查通过。
+- `eagle-icon-density-manifest.txt` 更新为 **104** 个密度 PNG 的 SHA-256；`V22DisplayAndMenuTests` 的图标族列表与密度下限更新为 26 族 / 104 个。原 [待补图标请求表](Documentation~/development/missing-icons-request.md) 标记为已补齐。详见 [Line-Rebuild-02 图标补充记录](Documentation~/acceptance/v0.6.0-line-rebuild-02-icons.md)。
+
+### 替换图标为 Line-Rebuild-01，并移除 EAGLE 原版路径图标（2026-12-21）
+
+- 用户提供 `Bridge-Line-v0.6.0.zip`（297,186 bytes，SHA-256 `f1c42fa2…38b68`），已替换 `Editor/UI/Icons/` 全部 **22 族 / 110 张** PNG；全部 110 个 `.meta` 与旧文件逐字节一致（GUID 和导入设置不变）。
+- 新来源：**AI Canvas Line 19 族 / 95 张**；项目自绘 3 族 / 15 张（BrandE、LibraryLogo、SidebarUntagged）。旧 EAGLE 原版路径重绘图已全部移除；旧 provenance 标为历史。`PickerIcons.cs` 改为新的来源注释。
+- 合规：根目录新增 `Third Party Notices.md`（保留 AI Canvas 的署名；不得单独作为图标集再分发）；README 增加图标与许可说明；新包内容和署名说明已记入 [Line-Rebuild-01 图标替换记录](Documentation~/acceptance/v0.6.0-line-rebuild-01-icons.md) 与 [图标审计 CSV](Documentation~/acceptance/evidence/v060-line-rebuild-01/Line-audit.csv)。
+- 验证：新图标 110/110 哈希、宽高与用户审计 CSV 一致，110/110 与旧图标不同；Unity 2022.3 重新导入后 22 个现有 PNG 族按 `EagleIcon_<Kind>_d100` 正常加载；透明像素为 `(0,0,0,0)` 的新格式与旧 “alpha=0 RGB≥100” 断言不同，已把该测试收窄为只检查 alpha≥16 的可见像素不得近黑。
+- 缺失：`PickerIconKind.Preview`（仍在菜单使用程序化眼睛回退）与 `PickerIconKind.More`（无调用）没有 PNG；另有 6 个菜单命令无图标映射。待第三方补图清单见 [missing-icons-request.md](Documentation~/development/missing-icons-request.md)。
+
+### 统一发布页的中文特效工作流用语（2026-12-21 文案修订）
+
+- 用户反馈“试贴”等说法不符合日常 Unity 特效工作语境。经 BRB/ChatGPT 审阅，确认原稿混用了开发术语、宣传口语与制作习惯用语，整体改为更自然的中文产品说明，不以堆术语代替准确表达。
+- 对外功能名由“试贴 / 先试贴”改为“场景实时预览 / 预览场景效果”；“挑”改为“浏览 / 选用”，“纹理”在资产说明中改称“贴图”，“材质通道 / 纹理字段”改为“贴图槽位 / 组件贴图属性”，“图墙 / 大预览”改为“缩略图区域 / 大图预览”，“贴图引用”改为“贴图设置”。
+- 保留真实 UI 文案“导入并应用”“导入并选中”“大图预览”“纹理通道”和菜单名“Eagle → 纹理选择器”；将 `MaterialPropertyBlock` 等实现词留在技术验收文档。同步更新 README、GitHub Release 正文与 GitHub About；未改动已发布 `.tgz` 的字节和 `v0.6.0` 标签。
+
+### 发布首个下载安装包 EagleTextureBridge-0.6.0.tgz（2026-12-21）
+
+- 从 v0.6.0 代码制作干净的 UPM tarball：只包含 `package.json`、`Editor/`、`Runtime/` 及对应 `.meta`，共 **340 个文件**、1,630,699 bytes（压缩前），不包含 `Tests/`、`Tools~/`、`Documentation~/`、`Documents/`、截图或 `.git/`。
+- 发布产物：`EagleTextureBridge-0.6.0.tgz`，**307,498 bytes**，SHA-256 `8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5`；附 `SHA256SUMS.txt`。
+- 在全新 Unity **2022.3.62f2c1** 空工程中通过 `.tgz` 参考实际安装：`packages-lock.json` 为 `local-tarball`，`PackageInfo.source=LocalTarball`、version=0.6.0，Editor/Annotations 程序集加载，`Eagle/纹理选择器` 菜单创建 1 个窗口实例，退出码 0、0 个编译错误/警告。详见[安装包验收](Documentation~/acceptance/v0.6.0-tarball-release.md)。
+- 本机未安装 Unity 2023.1.20f1c1，未重复做 `.tgz` 的 2023.1 安装复验；2023.1 的 v0.6.0 验收仍为同一源码的本地 UPM 目录验证。README 顶部与安装区已换成实际 Release 下载链接与 SHA-256。
+- GitHub Release 已发布（非 draft / 非 prerelease）：<https://github.com/yedan1122/unity-eagle-texture-picker/releases/tag/v0.6.0>。发布后重新下载附件核对 SHA-256，下载文件、本地包与 GitHub asset digest 三者一致。
+
+### GitHub 首页改为面向普通用户的发布页（2026-12-21）
+
+- README 从约 1.2 万字的开发验收档案，重写为面向 Unity 美术、特效与 TA 的大白话首页：首屏说明用途、适用环境、下载与安装路径，只保留普通用户会问的功能、使用步骤、常用按键、限制与反馈入口。
+- 旧状态冲突与实现细节移出首页：`交付状态（必读）`、测试数量、V2.3/V2.4 实施记录、旧布局契约、固定参考、`没有 PNG 图标`、`v0.7 不包含实际材质预览` 等不再出现在 README；保留在验收与开发文档。
+- 同步修正安装文档中“当前未完成 Unity 实机验收 / 2022.3 尚未实测”的旧表述；技术资料与验收记录继续从 README 底部链接。
+
 ### v0.6.0 正式基线：双版本验收确认并合并 `main`（2026-12-21）
 
 - 用户确认 Unity 2022.3 与 2023.1 验收通过；将 `feature/uitoolkit-workbench` 合并到 `main` 作为后续基线，创建 `v0.6.0` 标签。

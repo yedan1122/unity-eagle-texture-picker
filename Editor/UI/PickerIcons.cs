@@ -11,14 +11,12 @@ namespace Yedan.EagleTexturePicker
         Search, Preview, More, Import, Layout, ChevronDown, Filter, Prev, Next,
         SidebarAll, SidebarUnfiled, SidebarUntagged, LibraryLogo, ToggleSidebar,
         FolderClose, FolderOpen, Add,
-        Refresh, Tag, MoreDots, OpenExternal, ZoomIn, ZoomOut, BrandE
+        Refresh, Tag, MoreDots, OpenExternal, ZoomIn, ZoomOut, BrandE,
+        Info, Sort, Density
     }
 
     /// <summary>
-    /// Plugin-owned 24 logical unit icon canvases. Icons are generated at the
-    /// requested physical density with antialiased coverage, transparent
-    /// background and no dependency on Editor built-in bitmaps. Original
-    /// artwork authored for this project (no third-party asset license).
+    /// PNG artwork includes AI Canvas Line icons. See Third Party Notices.md.
     /// </summary>
     internal static class PickerIcons
     {
@@ -29,11 +27,7 @@ namespace Yedan.EagleTexturePicker
 
         public static Texture2D Get(PickerIconKind kind, float pixelsPerPoint)
         {
-            // Active workbench icons are rasterized from the original Eagle
-            // dark-theme SVG path geometry into self-contained transparent PNG
-            // textures (canvas/padding preserved). No installer file is read at
-            // runtime. Legacy kinds without a path redraw fall back to the
-            // original procedural marks below.
+            // Load the density-specific PNG before procedural fallback.
             Texture2D redrawn = LoadPathRedrawn(kind, pixelsPerPoint);
             if (redrawn != null)
                 return redrawn;

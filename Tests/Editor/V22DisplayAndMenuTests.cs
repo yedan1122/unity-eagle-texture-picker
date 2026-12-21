@@ -528,7 +528,9 @@ namespace Yedan.EagleTexturePicker.Tests
                 Assert.Less(painted, total / 2, kind + " must stay a lightweight line/dot icon");
                 Assert.AreEqual((byte)0, icon[3], kind + " transparent background");
             }
-            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
+            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Preview,
+                         PickerIconKind.Info, PickerIconKind.Sort, PickerIconKind.Density,
+                         PickerIconKind.Layout,
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
                          PickerIconKind.Next, PickerIconKind.Import,
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
@@ -558,9 +560,14 @@ namespace Yedan.EagleTexturePicker.Tests
                     Assert.AreEqual((int)Math.Floor(logicalH * percent / 100.0 + 0.5), dense.height, kind + " height@" + percent);
                 }
             }
-            // Pixel-level regression for the SVG root fill="none" mistake:
-            // an opaque black interior is never part of these dark-theme glyphs.
-            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Layout,
+            // Pixel-level sanity for the current Line-Rebuild-01 artwork: every
+            // painted (alpha >= 16) pixel must be a light/colored glyph, never
+            // an opaque near-black interior. The supplied line PNGs keep
+            // RGB=0 on fully transparent pixels, so only painted pixels are
+            // checked here (Unity imports these with alphaIsTransparency=1).
+            foreach (PickerIconKind kind in new[] { PickerIconKind.Search, PickerIconKind.Preview,
+                         PickerIconKind.Info, PickerIconKind.Sort, PickerIconKind.Density,
+                         PickerIconKind.Layout,
                          PickerIconKind.Filter, PickerIconKind.ChevronDown, PickerIconKind.Prev,
                          PickerIconKind.Next, PickerIconKind.Import,
                          PickerIconKind.SidebarAll, PickerIconKind.SidebarUnfiled,
@@ -587,11 +594,6 @@ namespace Yedan.EagleTexturePicker.Tests
                         Assert.IsFalse(pixel.r < 70 && pixel.g < 70 && pixel.b < 70,
                             kind + " contains opaque near-black interior RGB " + pixel.r + "," + pixel.g + "," + pixel.b);
                     }
-                    else if (pixel.a == 0)
-                    {
-                        Assert.GreaterOrEqual(Math.Max(pixel.r, Math.Max(pixel.g, pixel.b)), 100,
-                            kind + " transparent region must not carry black RGB halo values.");
-                    }
                 }
                 Assert.Greater(opaquePixels, 10, kind + " must contain its genuine painted glyph pixels.");
                 UnityEngine.Object.DestroyImmediate(decoded);
@@ -603,6 +605,10 @@ namespace Yedan.EagleTexturePicker.Tests
             switch (kind)
             {
                 case PickerIconKind.ChevronDown: width = 14; height = 14; break;
+                case PickerIconKind.Preview:
+                case PickerIconKind.Info:
+                case PickerIconKind.Sort:
+                case PickerIconKind.Density:
                 case PickerIconKind.Import:
                 case PickerIconKind.SidebarAll:
                 case PickerIconKind.SidebarUnfiled:
@@ -641,8 +647,20 @@ namespace Yedan.EagleTexturePicker.Tests
             Assert.IsFalse(string.IsNullOrEmpty(basePath));
             string baseFull = Path.GetFullPath(Path.Combine(Application.dataPath, "..", basePath));
             string directory = Path.GetDirectoryName(baseFull);
-            string[] variants = Directory.GetFiles(directory, "EagleIcon_*_d*.png");
-            Assert.GreaterOrEqual(variants.Length, 88, "22 active icons x 4 physical-density rasters.");
+            string[] candidates = Directory.GetFiles(directory, "EagleIcon_*.png");
+            var variants = new List<string>();
+            foreach (string candidate in candidates)
+            {
+                string name = Path.GetFileName(candidate);
+                if (name.EndsWith("_d100.png", StringComparison.Ordinal) ||
+                    name.EndsWith("_d125.png", StringComparison.Ordinal) ||
+                    name.EndsWith("_d150.png", StringComparison.Ordinal) ||
+                    name.EndsWith("_d200.png", StringComparison.Ordinal))
+                    variants.Add(candidate);
+            }
+            // Exact suffixes matter: the active "Density" family base is
+            // EagleIcon_Density.png and must not be mistaken for a d-density raster.
+            Assert.AreEqual(104, variants.Count, "26 active icons x 4 physical-density rasters.");
             foreach (string file in variants)
             {
                 string meta = File.ReadAllText(file + ".meta");

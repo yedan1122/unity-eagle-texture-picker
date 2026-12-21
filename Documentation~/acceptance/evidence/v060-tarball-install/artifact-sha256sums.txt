@@ -1,0 +1,1 @@
+8a5eeb16bafff18b7cce93b77a45f24dec54af73b3799598aa8931ea5112afd5  EagleTextureBridge-0.6.0.tgz

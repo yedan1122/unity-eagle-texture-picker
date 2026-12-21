@@ -37,6 +37,8 @@ namespace Yedan.EagleTexturePicker
         private IntPtr _nativeChromeHandle;
         private double _nextNativeChromeCheckAt;
 #endif
+        private bool _pendingAboutPanel;
+        private bool _pendingUpdateCheck;
 
         [MenuItem("Eagle/纹理选择器")]
         public static void OpenWindow()
@@ -73,6 +75,36 @@ namespace Yedan.EagleTexturePicker
                 window._controller.ChooseImportFolder();
             else
                 window._pendingChooseFolder = true;
+        }
+
+        [MenuItem("Eagle/关于与帮助…")]
+        public static void OpenAboutFromMenu()
+        {
+            EagleTexturePickerWindow window = ShowWindowForToolMenu();
+            if (window._view != null)
+                window._view.ShowAboutPanel();
+            else
+                window._pendingAboutPanel = true;
+        }
+
+        [MenuItem("Eagle/检查更新…")]
+        public static void CheckForUpdatesFromMenu()
+        {
+            EagleTexturePickerWindow window = ShowWindowForToolMenu();
+            if (window._view != null)
+                window._view.CheckForUpdatesFromMenu();
+            else
+                window._pendingUpdateCheck = true;
+        }
+
+        private static EagleTexturePickerWindow ShowWindowForToolMenu()
+        {
+            EagleTexturePickerWindow window = GetWindow<EagleTexturePickerWindow>(
+                false, WindowTitle, true);
+            window.minSize = new Vector2(WindowMinWidth, WindowMinHeight);
+            window.Show();
+            window.Focus();
+            return window;
         }
 
         public static void OpenForMaterialProperty(
@@ -293,6 +325,16 @@ namespace Yedan.EagleTexturePicker
                 _controller.ChooseImportFolder();
             }
             SyncUnsavedState();
+            if (_pendingAboutPanel)
+            {
+                _pendingAboutPanel = false;
+                _view.ShowAboutPanel();
+            }
+            if (_pendingUpdateCheck)
+            {
+                _pendingUpdateCheck = false;
+                _view.CheckForUpdatesFromMenu();
+            }
         }
 
         private void OnDisable()
